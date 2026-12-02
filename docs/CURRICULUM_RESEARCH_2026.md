@@ -261,6 +261,28 @@ loop traces, function result shapes, and mutating versus copying array results;
 the same pure functions are verified by Node.js tests. This provides authentic
 output evidence without moving DOM instruction ahead of Chapter 5.
 
+### 8.3 December audit: asynchronous browser programming and data boundaries
+
+The Chapter 6 audit compared the planned session with the WHATWG HTML and Fetch
+Standards, ECMA-262, RFC 8259, current MDN guidance, University of Washington
+CSE 154, Stanford CS142, and *Eloquent JavaScript*, fourth edition. The comparison
+showed that a robust first asynchronous chapter must teach more than the syntax
+of `fetch(...).then(...)`: students need an execution-order model, explicit
+promise transformation rules, the distinction between transport and HTTP
+failure, validation at the JSON boundary, visible interface states,
+cancellation, stale-result protection, CORS ownership, and origin-scoped
+storage.
+
+The resulting chapter therefore distinguishes tasks, microtasks, rendering
+opportunities, and host work; compares sequential and concurrent `await`;
+classifies transport, policy, HTTP, representation, contract, application, and
+cancellation outcomes; and introduces timeout, stream, concurrency-limit,
+async-iteration, and cache concepts without displacing their later advanced
+treatment. The Week 6 laboratory converts those ideas into inspectable browser,
+Network-panel, test, and Git evidence. Server implementation remains deferred
+until the Node.js and HTTP server chapters so that client and server
+responsibilities remain explicit.
+
 ## 9. Editorial conclusion
 
 The promise should not be “complete forever,” because web standards, runtimes,

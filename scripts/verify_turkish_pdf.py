@@ -1,4 +1,4 @@
-"""Verify the source-driven Turkish Chapter 5 publication assembly."""
+"""Verify the source-driven Turkish Chapters 5 and 6 publication assembly."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def verify() -> None:
     if not PDF.exists():
         raise FileNotFoundError(PDF)
     reader = PdfReader(str(PDF))
-    if len(reader.pages) <= LEGACY_BASE_PAGES + 20:
+    if len(reader.pages) <= LEGACY_BASE_PAGES + 45:
         raise AssertionError(f"Turkish PDF is unexpectedly short: {len(reader.pages)} pages")
 
     page_width = float(reader.pages[0].mediabox.width)
@@ -38,18 +38,28 @@ def verify() -> None:
         "MutationObserver",
         "Shadow DOM",
         "multipart/form-data",
-        "Yanıt 40",
+        "Yanıt 50",
         "Şekil 5.11",
         "Tablo 5.6",
+        "Oturum 6 - Eşzamansız JavaScript ve Web API'leri",
+        "Promise.allSettled",
+        "AbortController",
+        "Kaynak Paylaşımı (Cross-Origin Resource Sharing - CORS)",
+        "Yanıt 40",
+        "Şekil 6.12",
+        "Tablo 6.8",
     ]
     missing = [value for value in required if value not in chapter_text]
     if missing:
-        raise AssertionError(f"Turkish Chapter 5 evidence missing: {missing}")
+        raise AssertionError(f"Turkish source-driven chapter evidence missing: {missing}")
 
     outline_titles = [getattr(item, "title", str(item)) for item in flatten_outline(reader.outline)]
     chapter_outlines = [title for title in outline_titles if "Oturum 5" in title]
     if len(chapter_outlines) != 1:
         raise AssertionError(f"Expected one Turkish Chapter 5 bookmark, found {len(chapter_outlines)}")
+    chapter6_outlines = [title for title in outline_titles if "Oturum 6" in title]
+    if len(chapter6_outlines) != 1:
+        raise AssertionError(f"Expected one Turkish Chapter 6 bookmark, found {len(chapter6_outlines)}")
 
     annotations = sum(len(page.get("/Annots", [])) for page in reader.pages)
     if annotations < 1:

@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "npm run test:links && npm run test:week01 && npm run test:week04 && npm run test:week05 && npm run test:foundations",
+    "test": "npm run test:links && npm run test:week01 && npm run test:week04 && npm run test:week05 && npm run test:week06 && npm run test:foundations",
     "test:links": "node scripts/check-local-links.mjs",
     "test:week01": "node scripts/check-week01.mjs",
     "test:week04": "node scripts/check-week04.mjs",
     "test:week05": "node scripts/check-week05.mjs",
+    "test:week06": "node scripts/check-week06.mjs",
     "test:foundations": "node scripts/check-foundations.mjs",
     "pdf": "python scripts/build_pdf.py",
     "pdf:verify": "python scripts/verify_pdf.py",
@@ -28,7 +29,10 @@
     "serve:week04:solution": "node scripts/serve-static.mjs labs/solutions/week-04 8000",
     "serve:week05:starter": "node scripts/serve-static.mjs labs/starters/week-05 8000",
     "serve:week05:solution": "node scripts/serve-static.mjs labs/solutions/week-05 8000",
-    "serve:week05": "node scripts/serve-static.mjs labs/week-05 8000"
+    "serve:week05": "node scripts/serve-static.mjs labs/week-05 8000",
+    "serve:week06": "node scripts/serve-static.mjs labs/week-06 8000",
+    "serve:week06:starter": "node scripts/serve-static.mjs labs/starters/week-06 8000",
+    "serve:week06:solution": "node scripts/serve-static.mjs labs/solutions/week-06 8000"
   },
   "engines": {
     "node": ">=26 <27"

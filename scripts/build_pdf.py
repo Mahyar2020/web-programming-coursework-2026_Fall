@@ -129,6 +129,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-05-browser-output.png",
         "Figure 5.8. The completed Campus Hub event explorer exposes labeled filters, a polite result status, rendered event cards, availability, and saved-state controls.",
     ),
+    "week-06-browser-output": (
+        ROOT / "assets" / "images" / "week-06-browser-output.png",
+        "Figure 6.12. The completed asynchronous Campus Hub shows an explicit ready state, fetched event cards, availability, saved state, and a reload control.",
+    ),
 }
 MEDIA_MAX_HEIGHT_MM = {
     "development-workstation-evidence-loop": 100,
@@ -144,6 +148,7 @@ MEDIA_MAX_HEIGHT_MM = {
 
 TURKISH_MEDIA_CAPTIONS = {
     "week-05-browser-output": "Şekil 5.8. Tamamlanmış Campus Hub etkinlik gezgini etiketli filtreleri, nazik sonuç durumunu, çizilmiş etkinlik kartlarını, uygunluk bilgisini ve kaydetme denetimlerini gösterir.",
+    "week-06-browser-output": "Şekil 6.12. Tamamlanmış eşzamansız Campus Hub; açık bir hazır durumu, ağdan alınan etkinlik kartlarını, uygunluk bilgisini, kalıcı kaydetme durumunu ve yeniden yükleme denetimini gösterir.",
 }
 AUTHOR = "Dr. Mahyar Teymournezhad"
 
@@ -575,6 +580,17 @@ class ConceptFigure(Flowable):
         "dom-read-decide-write": "Figure 5.9. Grouping DOM reads, decisions, and writes helps the browser combine visual work.",
         "mutation-observer-batch": "Figure 5.10. Events report occurrences; a mutation observer later receives a batch of DOM change records.",
         "shadow-dom-boundary": "Figure 5.11. A shadow host connects light DOM, an encapsulated shadow tree, slots, and a retargeted public event path.",
+        "async-event-loop": "Figure 6.1. Browser facilities wait outside the JavaScript stack, then schedule tasks or microtasks that run to completion on the stack.",
+        "promise-states": "Figure 6.2. A promise is pending until it settles once as fulfilled or rejected; resolution may adopt another promise's eventual state.",
+        "async-await-suspension": "Figure 6.3. await suspends only the current async function while its caller and the browser remain able to continue.",
+        "fetch-pipeline": "Figure 6.4. Fetch crosses several boundaries: request, HTTP response, body decoding, data validation, state, and rendering.",
+        "async-failure-boundaries": "Figure 6.5. Different failure boundaries require different evidence and different user-facing responses.",
+        "async-cancellation-race": "Figure 6.6. Cancellation and a latest-request guard prevent an obsolete response from replacing newer state.",
+        "cors-preflight": "Figure 6.7. A cross-origin non-simple request may require a preflight before the browser permits the actual response to reach JavaScript.",
+        "browser-storage-scopes": "Figure 6.8. Memory, session storage, local storage, and IndexedDB differ in lifetime, capacity, and access cost.",
+        "fetch-body-lifecycle": "Figure 6.9. A response body is consumed once; clone must branch the stream before either consumer reads it.",
+        "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
+        "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
     }
 
     turkish_captions = {
@@ -588,6 +604,17 @@ class ConceptFigure(Flowable):
         "dom-read-decide-write": "Şekil 5.9. DOM okumalarını, kararları ve yazmaları gruplamak tarayıcının görsel işi birleştirmesine yardım eder.",
         "mutation-observer-batch": "Şekil 5.10. Olaylar oluşumları bildirir; değişiklik gözlemcisi DOM değişiklik kayıtlarını daha sonra toplu alır.",
         "shadow-dom-boundary": "Şekil 5.11. Shadow host; light DOM, kapsüllenmiş gölge ağacı, slotlar ve yeniden hedeflenen genel olay yolunu bağlar.",
+        "async-event-loop": "Şekil 6.1. Tarayıcı olanakları JavaScript yığınının dışında bekler; ardından yığında tamamlanarak çalışan task veya microtask zamanlar.",
+        "promise-states": "Şekil 6.2. Promise beklemededir ve yalnız bir kez fulfilled ya da rejected olarak sonuçlanır; çözülme başka bir promise'in sonucunu benimseyebilir.",
+        "async-await-suspension": "Şekil 6.3. await yalnızca içinde bulunduğu async işlevi askıya alır; çağıran kod ve tarayıcı çalışmayı sürdürebilir.",
+        "fetch-pipeline": "Şekil 6.4. Fetch; istek, HTTP yanıtı, gövde çözme, veri doğrulama, durum ve çizim sınırlarını geçer.",
+        "async-failure-boundaries": "Şekil 6.5. Farklı hata sınırları farklı kanıtlar ve kullanıcıya yönelik farklı yanıtlar gerektirir.",
+        "async-cancellation-race": "Şekil 6.6. İptal ve en-son-istek koruması, eski bir yanıtın daha yeni durumu değiştirmesini önler.",
+        "cors-preflight": "Şekil 6.7. Basit olmayan kaynaklar arası istek, gerçek yanıtın JavaScript'e ulaşmasından önce preflight gerektirebilir.",
+        "browser-storage-scopes": "Şekil 6.8. Bellek, sessionStorage, localStorage ve IndexedDB yaşam süresi, kapasite ve erişim maliyeti bakımından ayrılır.",
+        "fetch-body-lifecycle": "Şekil 6.9. Response gövdesi bir kez tüketilir; clone iki tüketiciden biri okumadan önce stream'i dallandırmalıdır.",
+        "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
+        "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
     }
 
     turkish_labels = {
@@ -609,6 +636,16 @@ class ConceptFigure(Flowable):
         "Measure first; optimize only an observed interaction cost": "Önce ölçün; yalnızca gözlenen etkileşim maliyetini iyileştirin",
         "User event": "Kullanıcı olayı", "State + render": "Durum + çizim", "DOM changes": "DOM değişiklikleri", "One later callback receives the queued record batch": "Daha sonraki tek geri çağrı kuyruktaki kayıtları toplu alır",
         "Light DOM child": "Light DOM çocuğu", "Internal button": "Dahili düğme", "Shadow tree styles + structure": "Gölge ağacı stilleri + yapı", "SHADOW HOST": "SHADOW HOST", "composed event crosses; target may be retargeted": "composed olay geçer; hedef yeniden ayarlanabilir",
+        "Call stack": "Çağrı yığını", "Browser facilities": "Tarayıcı olanakları", "Microtasks": "Microtask kuyruğu", "Tasks": "Task kuyrukları", "render opportunity": "çizim fırsatı",
+        "adopts another promise": "başka promise'i benimser", "Caller continues": "Çağıran devam eder", "Async function": "Async işlev", "await pending promise": "await: bekleyen promise", "Resume as microtask": "Microtask olarak sürdür",
+        "Request": "İstek", "Response": "Yanıt", "Decode body": "Gövdeyi çöz", "Validate data": "Veriyi doğrula", "UI state": "Arayüz durumu", "Render": "Çiz",
+        "Transport": "Aktarım", "HTTP status": "HTTP durumu", "Representation": "Temsil", "Data contract": "Veri sözleşmesi", "Application": "Uygulama",
+        "Request 1": "İstek 1", "Request 2": "İstek 2", "abort old": "eskiyi iptal et", "latest guard": "en-son koruması", "Only current result renders": "Yalnız güncel sonuç çizilir",
+        "Page origin": "Sayfa origin'i", "OPTIONS preflight": "OPTIONS preflight", "Server permission": "Sunucu izni", "Actual request": "Gerçek istek", "Readable response": "Okunabilir yanıt",
+        "Memory": "Bellek", "this page lifetime": "bu sayfanın ömrü", "tab session": "sekme oturumu", "origin persistence": "origin kalıcılığı", "large structured data": "büyük yapılı veri",
+        "Response body stream": "Response gövde stream'i", "clone before reading": "okumadan önce clone", "Consumer A: json()": "Tüketici A: json()", "Consumer B: text()": "Tüketici B: text()", "bodyUsed = true": "bodyUsed = true",
+        "Start request": "İsteği başlat", "busy + status": "busy + status", "success": "başarı", "empty": "boş", "error": "hata", "FOCUS": "ODAK",
+        "SCOPE": "KAPSAM", "who can see it?": "kim görebilir?", "QUOTA": "KOTA", "how much fits?": "ne kadar sığar?", "RETENTION": "SAKLAMA", "may it be evicted?": "silinebilir mi?", "AUTHORITY": "YETKİ", "may it be trusted?": "güvenilebilir mi?",
     }
 
     def __init__(self, kind: str, width: float, language: str = "en"):
@@ -655,6 +692,17 @@ class ConceptFigure(Flowable):
             "dom-read-decide-write": 72,
             "mutation-observer-batch": 76,
             "shadow-dom-boundary": 82,
+            "async-event-loop": 80,
+            "promise-states": 72,
+            "async-await-suspension": 74,
+            "fetch-pipeline": 74,
+            "async-failure-boundaries": 78,
+            "async-cancellation-race": 76,
+            "cors-preflight": 78,
+            "browser-storage-scopes": 78,
+            "fetch-body-lifecycle": 76,
+            "accessible-async-state": 80,
+            "storage-reliability-boundaries": 78,
         }
         self.height = heights_mm.get(kind, 62) * mm
 
@@ -1705,6 +1753,125 @@ class ConceptFigure(Flowable):
         self._arrow(c, 135 * mm, 56 * mm, 39 * mm, 68 * mm, color=TEAL)
         c.setFillColor(TEAL); c.setFont("BookSans-Bold", 5.0)
         c.drawCentredString(91 * mm, 73 * mm, self._t("composed event crosses; target may be retargeted"))
+
+    def _draw_async_event_loop(self, c):
+        self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)
+        self._box(c, 8 * mm, 25 * mm, 48 * mm, 16 * mm, "Browser facilities", fill=PALE_BLUE, stroke=BLUE, size=6.0)
+        self._box(c, 65 * mm, 25 * mm, 44 * mm, 16 * mm, "Microtasks", fill=PALE_TEAL, stroke=TEAL, size=6.0)
+        self._box(c, 118 * mm, 25 * mm, 44 * mm, 16 * mm, "Tasks", fill=WHITE, stroke=NAVY, size=6.0)
+        self._arrow(c, 32 * mm, 41 * mm, 71 * mm, 52 * mm, color=BLUE)
+        self._arrow(c, 87 * mm, 41 * mm, 87 * mm, 52 * mm, color=TEAL)
+        self._arrow(c, 140 * mm, 41 * mm, 107 * mm, 52 * mm, color=NAVY)
+        c.setFillColor(MUTED); c.setFont("BookSans", 5.3)
+        c.drawCentredString(self.width / 2, 16 * mm, self._t("render opportunity"))
+
+    def _draw_promise_states(self, c):
+        self._box(c, 10 * mm, 39 * mm, 39 * mm, 15 * mm, "pending", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.4)
+        self._box(c, 122 * mm, 50 * mm, 40 * mm, 14 * mm, "fulfilled", fill=PALE_TEAL, stroke=TEAL, size=6.2)
+        self._box(c, 122 * mm, 25 * mm, 40 * mm, 14 * mm, "rejected", fill=WHITE, stroke=HexColor("#B85C4A"), size=6.2)
+        self._box(c, 61 * mm, 39 * mm, 46 * mm, 15 * mm, "adopts another promise", fill=PALE_BLUE, stroke=BLUE, size=5.3)
+        self._arrow(c, 49 * mm, 46.5 * mm, 61 * mm, 46.5 * mm)
+        self._arrow(c, 49 * mm, 50 * mm, 122 * mm, 57 * mm, color=TEAL)
+        self._arrow(c, 49 * mm, 43 * mm, 122 * mm, 32 * mm, color=HexColor("#B85C4A"))
+        self._arrow(c, 107 * mm, 49 * mm, 122 * mm, 57 * mm, color=TEAL)
+        self._arrow(c, 107 * mm, 43 * mm, 122 * mm, 32 * mm, color=HexColor("#B85C4A"))
+
+    def _draw_async_await_suspension(self, c):
+        xs, ws = self._horizontal_layout([32, 34, 42, 38], left_mm=4, right_mm=4)
+        labels = ["Caller continues", "Async function", "await pending promise", "Resume as microtask"]
+        for i, (x, w, label) in enumerate(zip(xs, ws, labels)):
+            self._box(c, x, 37 * mm, w, 18 * mm, label, fill=[PALE_BLUE, PALE_GOLD, WHITE, PALE_TEAL][i], stroke=[BLUE, HexColor("#B06A2F"), NAVY, TEAL][i], size=5.2)
+            if i < 3: self._arrow(c, x + w, 46 * mm, xs[i + 1], 46 * mm)
+        c.setFillColor(MUTED); c.setFont("BookSans", 5.2)
+        c.drawCentredString(self.width / 2, 22 * mm, "await does not block the browser event loop" if self.language == "en" else "await tarayıcı olay döngüsünü engellemez")
+
+    def _draw_fetch_pipeline(self, c):
+        labels = ["Request", "Response", "Decode body", "Validate data", "UI state", "Render"]
+        xs, ws = self._horizontal_layout([23, 24, 27, 27, 23, 22], left_mm=4, right_mm=4)
+        for i, (x, w, label) in enumerate(zip(xs, ws, labels)):
+            self._box(c, x, 39 * mm, w, 17 * mm, label, fill=PALE_TEAL if i == 5 else (PALE_GOLD if i in (2, 3) else PALE_BLUE), stroke=TEAL if i == 5 else (HexColor("#B06A2F") if i in (2, 3) else BLUE), size=4.9)
+            if i < 5: self._arrow(c, x + w, 47.5 * mm, xs[i + 1], 47.5 * mm)
+        c.setFillColor(MUTED); c.setFont("BookSans", 5.1)
+        c.drawCentredString(self.width / 2, 23 * mm, "Each boundary can succeed or fail independently" if self.language == "en" else "Her sınır bağımsız olarak başarılı olabilir veya hata verebilir")
+
+    def _draw_async_failure_boundaries(self, c):
+        labels = ["Transport", "HTTP status", "Representation", "Data contract", "Application"]
+        xs, ws = self._horizontal_layout([28, 30, 30, 30, 28], left_mm=5, right_mm=5)
+        for i, (x, w, label) in enumerate(zip(xs, ws, labels)):
+            self._box(c, x, 45 * mm, w, 16 * mm, label, fill=PALE_BLUE if i % 2 == 0 else PALE_GOLD, stroke=BLUE if i % 2 == 0 else HexColor("#B06A2F"), size=5.0)
+            c.setFillColor(MUTED); c.setFont("BookSans", 4.7)
+            evidence = ["catch", "response.ok", "content-type", "validation", "state + message"][i]
+            c.drawCentredString(x + w / 2, 35 * mm, evidence)
+        c.setFillColor(INK); c.setFont("BookSans-Bold", 5.4)
+        c.drawCentredString(self.width / 2, 20 * mm, "Do not collapse every outcome into 'network error'" if self.language == "en" else "Her sonucu 'ağ hatası' adı altında birleştirmeyin")
+
+    def _draw_async_cancellation_race(self, c):
+        self._box(c, 8 * mm, 49 * mm, 37 * mm, 14 * mm, "Request 1", fill=WHITE, stroke=MUTED, size=6)
+        self._box(c, 8 * mm, 25 * mm, 37 * mm, 14 * mm, "Request 2", fill=PALE_BLUE, stroke=BLUE, size=6)
+        self._box(c, 67 * mm, 49 * mm, 38 * mm, 14 * mm, "abort old", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=5.8)
+        self._box(c, 67 * mm, 25 * mm, 38 * mm, 14 * mm, "latest guard", fill=PALE_TEAL, stroke=TEAL, size=5.8)
+        self._box(c, 125 * mm, 34 * mm, 39 * mm, 20 * mm, "Only current result renders", fill=PALE_TEAL, stroke=TEAL, size=5.0)
+        self._arrow(c, 45 * mm, 56 * mm, 67 * mm, 56 * mm, color=HexColor("#B06A2F"))
+        self._arrow(c, 45 * mm, 32 * mm, 67 * mm, 32 * mm, color=BLUE)
+        self._arrow(c, 105 * mm, 32 * mm, 125 * mm, 42 * mm, color=TEAL)
+
+    def _draw_cors_preflight(self, c):
+        labels = ["Page origin", "OPTIONS preflight", "Server permission", "Actual request", "Readable response"]
+        xs, ws = self._horizontal_layout([28, 32, 32, 29, 30], left_mm=4, right_mm=4)
+        for i, (x, w, label) in enumerate(zip(xs, ws, labels)):
+            self._box(c, x, 43 * mm, w, 18 * mm, label, fill=PALE_TEAL if i == 4 else (PALE_GOLD if i in (1, 2) else PALE_BLUE), stroke=TEAL if i == 4 else (HexColor("#B06A2F") if i in (1, 2) else BLUE), size=4.8)
+            if i < 4: self._arrow(c, x + w, 52 * mm, xs[i + 1], 52 * mm)
+        c.setFillColor(MUTED); c.setFont("BookSans", 5.1)
+        c.drawCentredString(self.width / 2, 26 * mm, "The server grants permission; JavaScript cannot grant it to itself" if self.language == "en" else "İzni sunucu verir; JavaScript kendisine izin veremez")
+
+    def _draw_browser_storage_scopes(self, c):
+        labels = [("Memory", "this page lifetime"), ("sessionStorage", "tab session"), ("localStorage", "origin persistence"), ("IndexedDB", "large structured data")]
+        xs, ws = self._horizontal_layout([37, 39, 39, 39], left_mm=5, right_mm=5)
+        for i, ((title, detail), x, w) in enumerate(zip(labels, xs, ws)):
+            self._box(c, x, 43 * mm, w, 17 * mm, title, fill=PALE_BLUE if i < 2 else PALE_TEAL, stroke=BLUE if i < 2 else TEAL, size=5.7)
+            c.setFillColor(MUTED); c.setFont("BookSans", 4.8)
+            c.drawCentredString(x + w / 2, 34 * mm, self._t(detail))
+        c.setFillColor(INK); c.setFont("BookSans-Bold", 5.3)
+        c.drawCentredString(self.width / 2, 20 * mm, "Storage is origin-scoped and is not a safe place for secrets" if self.language == "en" else "Depolama origin kapsamındadır ve sırlar için güvenli değildir")
+
+    def _draw_fetch_body_lifecycle(self, c):
+        self._box(c, 8 * mm, 42 * mm, 42 * mm, 17 * mm, "Response body stream", fill=PALE_BLUE, stroke=BLUE, size=5.3)
+        self._box(c, 64 * mm, 42 * mm, 43 * mm, 17 * mm, "clone before reading", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=5.2)
+        self._box(c, 122 * mm, 53 * mm, 41 * mm, 14 * mm, "Consumer A: json()", fill=PALE_TEAL, stroke=TEAL, size=5.3)
+        self._box(c, 122 * mm, 27 * mm, 41 * mm, 14 * mm, "Consumer B: text()", fill=PALE_TEAL, stroke=TEAL, size=5.3)
+        self._arrow(c, 50 * mm, 50.5 * mm, 64 * mm, 50.5 * mm, color=BLUE)
+        self._arrow(c, 107 * mm, 53 * mm, 122 * mm, 60 * mm, color=TEAL)
+        self._arrow(c, 107 * mm, 47 * mm, 122 * mm, 34 * mm, color=TEAL)
+        c.setFillColor(INK); c.setFont("BookSans-Bold", 5.5)
+        c.drawCentredString(self.width / 2, 18 * mm, self._t("bodyUsed = true"))
+
+    def _draw_accessible_async_state(self, c):
+        self._box(c, 7 * mm, 48 * mm, 31 * mm, 15 * mm, "Start request", fill=PALE_BLUE, stroke=BLUE, size=5.3)
+        self._box(c, 52 * mm, 48 * mm, 34 * mm, 15 * mm, "busy + status", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=5.3)
+        outcomes = [("success", 101, 60, PALE_TEAL, TEAL), ("empty", 101, 41, WHITE, BLUE), ("error", 101, 22, WHITE, HexColor("#B85C4A"))]
+        self._arrow(c, 38 * mm, 55.5 * mm, 52 * mm, 55.5 * mm, color=BLUE)
+        for label, x, y, fill, stroke in outcomes:
+            self._box(c, x * mm, y * mm, 31 * mm, 12 * mm, label, fill=fill, stroke=stroke, size=5.6)
+            self._arrow(c, 86 * mm, 55.5 * mm, x * mm, (y + 6) * mm, color=stroke)
+        self._box(c, 141 * mm, 39 * mm, 24 * mm, 19 * mm, "FOCUS", fill=PALE_BLUE, stroke=NAVY, size=5.2)
+        for _, x, y, _, stroke in outcomes:
+            self._arrow(c, (x + 31) * mm, (y + 6) * mm, 141 * mm, 48.5 * mm, color=stroke)
+        c.setFillColor(MUTED); c.setFont("BookSans", 4.9)
+        c.drawCentredString(self.width / 2, 14 * mm, "aria-busy becomes false only after one coherent result" if self.language == "en" else "aria-busy yalnız tutarlı tek sonuçtan sonra false olur")
+
+    def _draw_storage_reliability_boundaries(self, c):
+        entries = [
+            ("SCOPE", "who can see it?", 8, 49, PALE_BLUE, BLUE),
+            ("QUOTA", "how much fits?", 91, 49, PALE_GOLD, HexColor("#B06A2F")),
+            ("RETENTION", "may it be evicted?", 8, 23, PALE_TEAL, TEAL),
+            ("AUTHORITY", "may it be trusted?", 91, 23, WHITE, NAVY),
+        ]
+        for title, detail, x, y, fill, stroke in entries:
+            self._box(c, x * mm, y * mm, 73 * mm, 17 * mm, title, fill=fill, stroke=stroke, size=6.0)
+            c.setFillColor(MUTED); c.setFont("BookSans", 5.0)
+            c.drawCentredString((x + 36.5) * mm, (y - 5) * mm, self._t(detail))
+        c.setFillColor(INK); c.setFont("BookSans-Bold", 5.2)
+        c.drawCentredString(self.width / 2, 12 * mm, "Persistence answers only one part of the storage decision" if self.language == "en" else "Kalıcılık depolama kararının yalnız bir bölümünü yanıtlar")
 
 
 class BookDocTemplate(BaseDocTemplate):

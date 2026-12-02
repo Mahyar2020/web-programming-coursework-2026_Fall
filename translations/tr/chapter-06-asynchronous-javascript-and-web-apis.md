@@ -1,0 +1,1252 @@
+# Oturum 6 - Eşzamansız JavaScript ve Web API'leri
+
+5. Bölüm, verileri önceden `model.js` içinde bulunan bir arayüzle sona erdi. Bu
+düzen Belge Nesne Modelini (Document Object Model - DOM) öğrenirken yararlıydı;
+ancak gerçek bir etkinlik listesi sayfadan bağımsız olarak değişir. Yeni
+etkinlikler yayımlanır, kontenjanlar dolar ve bir hizmet yavaşlayabilir ya da
+geçici olarak kullanılamayabilir. Tarayıcı, arayüzü dondurmadan güncel veriyi
+istemeli; yanıtı yorumlamalı ve belirsizliği kullanıcıya açıkça göstermelidir.
+
+Bu bölüm bütün yolu kurar. Önce gözlenebilir çalışma sırasını ve olay döngüsünü
+açıklar; ardından promise yapıları, `async`/`await`, Fetch API, JavaScript Object
+Notation (JSON), iptal, Kaynaklar Arası Kaynak Paylaşımı (Cross-Origin Resource
+Sharing - CORS) ve tarayıcı depolamasını öğretir. Campus Hub örneği; yükleniyor,
+boş, hata ve hazır durumları açıkça modellenen veri güdümlü bir uygulamaya dönüşür.
+
+## Oturum haritası
+
+Tablo 6.1, öğretim sırasını ve her aşamada incelenebilecek kanıtı gösterir.
+
+**Tablo 6.1 - Oturum 6 öğrenme sırası ve incelenebilir kanıtlar**
+
+| Aşama | Temel soru | Kanıt |
+|---|---|---|
+| çalışma sırası | Daha önce başlayan işlem neden daha sonra bitebilir? | sıra izi ve çağrı yığını |
+| promise | Gelecekteki sonuç nasıl temsil edilir ve dönüştürülür? | durum şeması ve zincir sonucu |
+| `async`/`await` | Ne askıya alınır, ne çalışmaya devam eder? | askıya alma izi ve dönen promise |
+| Fetch ve JSON | Yanıt ağ ve veri sınırını nasıl geçer? | Network kaydı, durum, başlıklar ve veri |
+| dayanıklılık | Arayüz belirsizliği ve hatayı nasıl gösterir? | yükleniyor, boş, hata ve hazır durumları |
+| iptal | Artık gerekli olmayan işler nasıl durdurulur? | iptal edilen istek ve güncellik denetimi |
+| CORS | Adres çubuğunda açılan URL neden betikten okunamayabilir? | origin karşılaştırması ve preflight |
+| depolama | Bu tarayıcıda ve origin'de ne kalıcı olabilir? | Application paneli ve `storage` olayı |
+| laboratuvar | Campus Hub özelliği açıklanıp sınanabilir mi? | tarayıcı çıktısı, testler ve Git commit'i |
+
+## Ön koşullar
+
+Bu oturumdan önce şunları yapabilmelisiniz:
+
+- 4. Bölümdeki JavaScript çağrı ve çağrı yığını modelini izlemek;
+- diziler, nesneler, işlevler, istisnalar, modüller, `Map` ve `Set` ile çalışmak;
+- 1. Bölümdeki URL, origin, HTTP isteği ve HTTP yanıtını ayırt etmek;
+- 5. Bölümde DOM seçmek, olay işlemek, durum tutmak ve çizim yapmak; ve
+- depo kökünden npm komutu çalıştırıp Console ile Network panellerini incelemek.
+
+## Öğrenme çıktıları
+
+Bu oturum sonunda öğrenci:
+
+1. eşzamanlı çalışmayı, task'ları, microtask'ları, çizim fırsatlarını ve çağrı
+   yığını dışında yürüyen host işini ayırt edebilecek;
+2. yaygın zamanlayıcı ve promise sıralarını tek bir FIFO kuyruğu varsaymadan
+   öngörebilecek;
+3. promise durumlarını, zincirlemeyi, reddin yayılmasını ve `finally` davranışını
+   açıklayabilecek;
+4. `async` işlevler yazıp bağımsız işlerin ardışık mı eşzamanlı mı başlaması
+   gerektiğine karar verebilecek;
+5. `fetch` ile kaynak isteyip `Response` durumunu ve başlıklarını denetleyecek,
+   JSON'u çözecek ve ortaya çıkan değeri doğrulayabilecek;
+6. aktarım, HTTP, temsil, veri sözleşmesi, uygulama ve iptal sonuçlarını
+   sınıflandırabilecek;
+7. `AbortController` ile eski işi iptal edip eski yanıtların yeni durumu ezmesini
+   önleyebilecek;
+8. same-origin politikası, CORS, preflight ve kimlik bilgisi sınırını açıklayacak;
+9. bellek, `sessionStorage`, `localStorage` ve IndexedDB arasında güvenlik ve
+   mahremiyet temelli seçim yapabilecek; ve
+10. eşzamansız Campus Hub etkinlik yükleyicisini uygulayıp doğrulayabilecek.
+
+---
+
+# 1. Sayfayı dondurmadan beklemek
+
+Kullanıcı **Etkinlikleri yeniden yükle** düğmesini seçtiğinde ağ 20 milisaniyede,
+iki saniyede veya hiç yanıt vermeyebilir. JavaScript yanıt gelene kadar ana
+çalışma yolunu bir döngüyle işgal ederse klavye girdisi, düğmeler ve çizim donar.
+Beklemek yararlı hesaplama yapmak değildir.
+
+Tarayıcı bu nedenle birçok host işlemini başlatır ve JavaScript'in devam etmesine
+izin verir. İşlem anlamlı bir noktaya ulaştığında host, sonucu işleyecek
+JavaScript'i planlar. Dil; işlev, promise ve job kavramlarını; tarayıcı ise
+zamanlayıcı, ağ, kullanıcı olayı ve çizim API'lerini sağlar. Şekil 6.1 bu
+sorumlulukların birlikte nasıl çalıştığını gösterir.
+
+<!-- figure:async-event-loop -->
+
+Şekil 6.1'deki kutular birlikte çalışır. Çağrı yığını aynı anda bir JavaScript
+işini yürütür. Tarayıcı tesisleri JavaScript çerçevesini yığında tutmadan zamanı,
+ağı veya kullanıcıyı bekleyebilir. Kuyruktaki iş, çalışan işlevin ortasında
+JavaScript'i kesmez.
+
+## 1.1 İlk sıralama izi
+
+Bu modülü çalıştırmadan önce çıktıyı öngörün:
+
+```js
+console.log("A: script starts");
+setTimeout(() => console.log("D: timer task"), 0);
+Promise.resolve().then(() => console.log("C: promise microtask"));
+console.log("B: script ends");
+```
+
+Belirli sıra şöyledir:
+
+```text
+A: script starts
+B: script ends
+C: promise microtask
+D: timer task
+```
+
+`setTimeout(..., 0)` “şimdi çalıştır” anlamına gelmez. Host'tan, en az belirtilen
+gecikmeden sonra bir task'ı uygun hâle getirmesini ister. Geçerli script biter,
+promise reaction microtask denetim noktasında çalışır, ardından zamanlayıcı task'ı
+seçilebilir.
+
+## 1.2 Task, microtask ve çizim fırsatı
+
+Tablo 6.2 pratik modeli verir. HTML Standardı daha ayrıntılıdır: tarayıcı farklı
+task kaynaklarına bağlı birden çok task kuyruğuna sahip olabilir. Bu nedenle
+“tek kuyruk” anlatımı tam algoritma değildir.
+
+**Tablo 6.2 - Tarayıcı planlama kategorileri ve örnek kaynaklar**
+
+| Kategori | Örnek kaynak | JavaScript ne zaman çalışır? |
+|---|---|---|
+| geçerli task | ilk script, tıklama işleyicisi | yığın boşalana kadar |
+| microtask | promise reaction, `queueMicrotask` | sonraki normal task'tan önceki denetim noktasında |
+| sonraki task | zamanlayıcı, kullanıcı ve ağ işi | geçerli task ve microtask'lar bittikten sonra seçildiğinde |
+| çizim fırsatı | style, layout ve paint | uygun olay döngüsü dönüşleri arasında |
+| paralel host işi | ağ ve dış sistem işi | geçerli yığın dışında; sonuç daha sonra iş planlar |
+
+Microtask zinciri sürekli yeni microtask üretirse tarayıcı giriş ve çizime
+geçemez. “Eşzamansız” sözcüğü otomatik olarak hızlı, paralel veya duyarlı
+anlamına gelmez. Uzun eşzamanlı hesaplama ana iş parçacığını yine engeller.
+
+## 1.3 Zamanlayıcı en erken süreyi belirtir
+
+`setTimeout(callback, 1000)`, callback'in yaklaşık bir saniyeden önce uygun
+olmamasını sağlar; daha geç çalışabilir. Geçen süre önemliyse hedef zamandan veya
+`performance.now()` değerinden hesaplayın. Her tick'te sayıyı bir azaltmak gecikme
+birikimine neden olur.
+
+---
+
+# 2. Promise gelecekteki sonucu temsil eder
+
+Callback “bu işlevi sonra çağır” der. Promise ise gelecekteki sonucu temsil eden,
+döndürülebilen, saklanabilen ve birleştirilebilen bir nesne sağlar.
+
+Promise **pending** başlar; bir değerle **fulfilled** veya bir nedenle
+**rejected** olur. Son iki durum settled durumlarıdır ve bir kez yerleşen promise
+değişmez. Şekil 6.2, başka bir promise'i izlemeye karar vermiş resolved promise'in
+hemen fulfilled olmak zorunda olmadığını da gösterir.
+
+<!-- figure:promise-states -->
+
+## 2.1 Tüketici çoğunlukla promise oluşturmaz
+
+`fetch("./data/events.json")` zaten promise döndürür. Bunu yeniden `new Promise`
+ile sarmalamak gereksiz hata yolları oluşturur. Promise constructor, gerçek bir
+callback API'sini uyarlarken veya yeni bir eşzamansız temel tanımlarken gerekir.
+
+## 2.2 Zincir sonuçları dönüştürür
+
+`then` yeni bir promise döndürür. Callback normal değer döndürürse sonraki
+promise o değerle fulfilled olur; promise döndürürse onun sonucunu izler; hata
+fırlatırsa rejected olur. Blok gövdeli callback'te `response.json()` önünde
+`return` unutulursa sonraki halka `undefined` alır.
+
+```js
+fetch("./data/events.json")
+  .then(checkHttpStatus)
+  .then((response) => response.json())
+  .then(validateEvents)
+  .then(renderEvents)
+  .catch(renderFailure);
+```
+
+## 2.3 catch ve finally
+
+`catch(handler)`, `then(undefined, handler)` ile eşdeğerdir. Catch yalnızca log
+yazıp normal dönerse sonraki promise fulfilled olur. Hata hâlâ çağıranı
+ilgilendiriyorsa yeniden fırlatın. `finally` temizlik içindir; sonuç parametresi
+almaz ve normal biterse önceki değer ya da neden yoluna devam eder.
+
+## 2.4 Bağımsız promise'leri birleştirmek
+
+**Tablo 6.3 - Promise birleştiricileri ve karar kuralları**
+
+| Yöntem | Ne zaman fulfilled olur? | Ne zaman rejected olur? | Kullanım sorusu |
+|---|---|---|---|
+| `Promise.all` | bütün girdiler başarılı olduğunda | ilk ret geldiğinde | Bütün sonuçlar zorunlu mu? |
+| `Promise.allSettled` | bütün girdiler settled olduğunda | girdi reddi nedeniyle reddetmez | Her işlemin sonucu gerekli mi? |
+| `Promise.any` | ilk başarıda | hepsi reddedildiğinde | Herhangi bir kaynak yeterli mi? |
+| `Promise.race` | ilk settled sonuç başarıysa | ilk settled sonuç retse | İlk tamamlanan sonuç mu belirleyici? |
+
+Bağımsız işleri önce başlatıp sonra `Promise.all` ile beklemek eşzamanlı ilerleme
+sağlar. İkinci işlem birincinin kimliğine ihtiyaç duyuyorsa ardışık `await`
+doğrudur.
+
+## 2.5 İşlenmemiş rejection bir tanı kanıtıdır, kurtarma yöntemi değildir
+
+Host denetim yaptığı sırada bir promise'e rejection işleyicisi bağlanmamışsa bu
+sonuç *işlenmemiş rejection* sayılır. Tarayıcı durumu Console'da ve
+`unhandledrejection` olayıyla bildirir. Bu olay merkezi telemetriye ve eksik hata
+sahipliğini bulmaya yardımcı olur; ancak bir özelliğin olağan kurtarma yolu olmak
+için çok geçtir:
+
+```js
+window.addEventListener("unhandledrejection", (event) => {
+  console.error("İşlenmemiş eşzamansız hata", event.reason);
+});
+```
+
+Console'u susturmak için gelişigüzel `preventDefault()` çağırmayın. Eksik
+`await`, `return` veya `catch` ifadesini özelliğin sorumluluk sınırında düzeltin.
+Sonucu beklenmeyecek bir işlemde bile politika açık olmalıdır; örneğin
+`void sendTelemetry().catch(logTelemetryFailure)` hem sonucun kullanılmadığını
+belgeler hem de hatayı gözlemler.
+
+`Promise.withResolvers()`, dışarıdaki bir olayın promise'i sonuçlandırması
+gereken daha seyrek durumlar için güncel bir yöntemdir ve `{ promise, resolve,
+reject }` döndürür. Uygulama kodunun çoğu promise üretmek yerine API'lerin
+döndürdüğü promise'leri tüketmelidir. Eski ortamlarla uyumluluk gerekiyorsa bu
+yeni yöntemi kullanmadan önce projenin tarayıcı tabanını denetleyin.
+
+---
+
+# 3. async ve await promise modelini korur
+
+`async` işlev her zaman promise döndürür. `return 42`, promise'i 42 ile fulfilled
+eder; hata fırlatmak onu reddeder. `await`, çevreleyen async işlevi askıya alır;
+bütün tarayıcıyı engellemez. Şekil 6.3 bu sınırı gösterir.
+
+<!-- figure:async-await-suspension -->
+
+```js
+async function loadTitles() {
+  const events = await fetchEvents();
+  return events.map((event) => event.title);
+}
+```
+
+## 3.1 Yapılandırılmış hata işleme
+
+Bu işlev hatayı anlamlı biçimde giderecek veya çevirecekse `try`/`catch` kullanın;
+her iki yolda gereken temizlik için `finally` kullanın. Geniş bir catch bütün
+programlama hatalarını “ağ hatası” diye göstermemelidir.
+
+## 3.2 Ardışık ve eşzamanlı başlangıç
+
+700 ms ve 900 ms süren bağımsız iki isteği ardışık beklemek yaklaşık 1600 ms,
+ikisini önce başlatmak yaklaşık 900 ms sürer. Bu yalnızca bağımsızlık varsa
+doğrudur; performans gerçek veri bağımlılığını ortadan kaldırmaz.
+
+## 3.3 Modül düzeyinde await
+
+Top-level `await` modüllerde kullanılabilir, ancak içe aktaran modüller o
+değerlendirmeyi bekler. Yaygın kullanılan bir modülde yavaş ağ isteği bütün
+modül grafiğini geciktirebilir. Açık bir başlangıç işlevi yükleniyor ve hata
+arayüzü için çoğu zaman daha anlaşılırdır.
+
+---
+
+# 4. Fetch HTTP sınırını geçer
+
+Fetch API bir URL veya `Request` alır ve `Response` için promise döndürür. Durum
+ve başlıklar geldiğinde Response oluşabilir; gövdeyi okumak ayrı bir eşzamansız
+iştir. Şekil 6.4 sınırları ayırır.
+
+<!-- figure:fetch-pipeline -->
+
+```js
+async function fetchEvents({ signal } = {}) {
+  const response = await fetch("./data/events.json", {
+    headers: { Accept: "application/json" },
+    signal,
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const value = await response.json();
+  return validateEvents(value);
+}
+```
+
+## 4.1 Fulfilled fetch başarısız HTTP taşıyabilir
+
+Fetch; çevrimdışı ağ, iptal veya CORS gibi kullanılabilir yanıt üretmeyen
+durumlarda reddedilir. `404` ve `503` gibi HTTP yanıtlarında çoğunlukla fulfilled
+olur. `response.ok`, 200-299 aralığını bildirir; her başarı tam olarak 200 değildir.
+
+## 4.2 Başlıklar temsili açıklar
+
+`Content-Type`, gövdenin medya türünü açıklar. JSON beklerken HTML hata sayfası
+gelirse medya türü denetimi sorunu ayrıştırmadan önce tanımlar. Response gövdesi
+bir stream'dir ve normalde bir kez tüketilir. İki gerçek tüketici varsa tüketmeden
+önce clone düşünülür; clone sınırsız gövdeyi bedava yapmaz.
+
+## 4.3 JSON metindir, sonra güvenilmeyen değerdir
+
+JSON; string, number, boolean, `null`, array ve object taşır. `undefined`, işlev,
+`BigInt`, `Map`, `Set`, sınıf davranışı ve döngüsel nesne grafiğini doğrudan
+korumaz. `JSON.parse` sözdizimini kanıtlar; alanların iş kurallarına uygunluğunu
+kanıtlamaz. Runtime veri sözleşmesini ayrıca doğrulayın ve JSON'u `eval` ile
+çalıştırmayın.
+
+## 4.4 İstek yöntemi, query, başlık ve gövde
+
+Kullanıcı girdisini elle birleştirmek yerine `URL` ve `URLSearchParams` kullanın.
+JSON gövdesini `JSON.stringify` ile üretip `Content-Type: application/json`
+bildirin. İstemcinin düğmeyi gizlemesi veya yöntem seçmesi yetkilendirme değildir;
+sunucu bu sınırları yeniden doğrular.
+
+**Tablo 6.4 - Fetch nesneleri ve ayrı sorumlulukları**
+
+| Nesne/değer | Sorumluluk | Kanıt |
+|---|---|---|
+| `URL` | yapılandırılmış adres ve query | Network'teki son adres |
+| `Request` | method, URL, header, body, mode, credentials, signal | istek başlıkları |
+| `Response` | status, header, body stream ve response type | yanıt kanıtı |
+| ayrıştırılmış JSON | yanıt metninin JavaScript değeri | debugger değeri |
+| doğrulanmış alan verisi | uygulama kurallarını sağlayan değer | test ve çizim |
+
+## 4.5 Response gövdesi tek kullanımlık bir stream'dir
+
+Durum ve başlıklar gövde tüketilmeden incelenebilir. `response.json()`,
+`response.text()` veya başka bir gövde okuma yöntemi çağrıldığında response
+stream'i tüketilir. Bundan sonra `response.bodyUsed` değeri `true` olur ve ikinci
+okuma reddedilir. Gövdeyi loglayıp sonra yeniden parse etmeye çalışan geliştirici
+bu sınırla sık karşılaşır.
+
+```js
+const response = await fetch("./data/events.json");
+console.log(response.status, response.headers.get("content-type"));
+
+const events = await response.json();
+console.log(response.bodyUsed); // true
+```
+
+İki gerçek tüketici aynı küçük yanıta ihtiyaç duyuyorsa, iki tüketimden de önce
+clone oluşturun:
+
+```js
+const response = await fetch("./data/events.json");
+const auditCopy = response.clone();
+
+const events = await response.json();
+const auditText = await auditCopy.text();
+```
+
+Şekil 6.9, `clone()` ile oluşan iki dalı gösterir. Clone sınırsız ve ücretsiz
+depolama sağlamaz; okunmayan veri yavaş tüketici için bellekte tutulabilir. Büyük
+gövdelerde gelişigüzel clone yerine tek bir streaming hattı tasarlayın.
+
+<!-- figure:fetch-body-lifecycle -->
+
+---
+
+# 5. Hata tek bir sonuç değildir
+
+“API çalışmadı” onarım için yeterli değildir. Şekil 6.5 ve Tablo 6.5, hata
+sınırlarını sırayla ayırır.
+
+<!-- figure:async-failure-boundaries -->
+
+**Tablo 6.5 - Eşzamansız veri özelliği için hata sınıflandırması**
+
+| Sınır | Örnek | Kanıt | Yaklaşım |
+|---|---|---|---|
+| istek oluşturma | geçersiz URL | Network kaydından önce exception | istemci kodunu düzelt |
+| aktarım/politika | offline, DNS, TLS, CORS | rejected fetch, Console ve Network | kontrollü tekrar veya sunucu/politika onarımı |
+| HTTP sonucu | 404, 429, 503 | non-ok `Response` | duruma özgü mesaj/politika |
+| temsil | JSON yerine HTML | `Content-Type`, parse hatası | route/proxy sözleşmesini düzelt |
+| veri sözleşmesi | zorunlu alan eksik | validator hatası | veriyi reddet, üreticiyi düzelt |
+| uygulama kuralı | etkinlik dolu | geçerli veri ve alan sonucu | sonucu açıkla |
+| iptal | istek bilerek durduruldu | `AbortError` veya signal reason | çoğunlukla hata duyurma |
+
+## 5.1 Yükleniyor, boş, hata, hazır ve eski veri
+
+Arayüz; idle, loading, empty, error, ready ve gerekiyorsa stale durumlarını açıkça
+modellemelidir. Empty başarılı biçimde sıfır sonuç öğrenmektir; error sonucu
+bilememektir. Eski veri gösteriliyorsa son güncellenme zamanı ve tazelik durumu
+açıklanmalıdır.
+
+## 5.2 İptal artık gerekmeyen işi durdurur
+
+`AbortController` bir signal yönetir. Signal'i destekleyen işleme verin ve sonuç
+eskidiğinde `abort()` çağırın. İptal işbirlikçidir; sunucuda gerçekleşmiş bir
+değişikliği geri almaz.
+
+## 5.3 Eski yanıt yarışını önlemek
+
+A isteği başlar, B daha sonra başlayıp önce biter, ardından A gelirse eski A yeni
+B'yi ezebilir. Şekil 6.6 iki savunmayı gösterir: eski isteği iptal etmek ve
+monoton istek numarasını durum yazmadan önce karşılaştırmak.
+
+<!-- figure:async-cancellation-race -->
+
+## 5.4 Yalnızca politikayla tekrar deneyin
+
+Tekrar; güvenli/idempotent işlem, geçici hata, `Retry-After`, deneme sınırı, toplam
+zaman bütçesi ve iptal kuralı gerektirir. Üstel geri çekilme örneği şöyledir:
+
+```text
+hamGecikme = min(tavan, taban * 2^deneme)
+gercekGecikme = hamGecikme * 0.5 ile 1.0 arasında rastgele değer
+```
+
+Jitter, çok sayıda istemcinin aynı anda tekrar denemesini azaltır.
+
+## 5.5 İptal nedenlerini bilinçli biçimde birleştirin
+
+Bir işlem birkaç nedenle gereksiz hâle gelebilir: kullanıcı daha yeni bir istek
+başlatabilir, görünümden ayrılabilir, İptal düğmesine basabilir veya ürünün zaman
+sınırı aşılabilir. Güncel tarayıcılar bu politikaları birleştirmek için
+`AbortSignal.timeout(milliseconds)` ve `AbortSignal.any(signals)` sağlar:
+
+```js
+const viewController = new AbortController();
+const signal = AbortSignal.any([
+  viewController.signal,
+  AbortSignal.timeout(5000),
+]);
+
+await fetch("./data/events.json", { signal });
+```
+
+Signal; `aborted` ve `reason` bilgilerini taşır. `throwIfAborted()` bilinçli bir
+kontrol noktasında aynı nedeni fırlatır. “Kullanıcı isteği yenisiyle değiştirdi”
+ile “hizmet beş saniyeyi aştı” farklı log ve mesaj gerektirebilir; bu nedenle
+nedeni koruyun. Timeout bir ürün politikasıdır, sunucunun kapalı olduğunun kanıtı
+değildir. Genel iptal davranışı promise'e değil, promise'in temsil ettiği API'ye
+aittir.
+
+## 5.6 Yüklenme durumu yalnız görünür değil, algılanabilir olmalıdır
+
+Metinsiz spinner ekran okuyucu kullanan kişi için anlamsız olabilir; az gören
+veya dikkati bölünen kullanıcı tarafından da fark edilmeyebilir. Campus Hub kısa
+duyurular için status öğesini kullanır ve güncellenen sonuç bölgesini geçerli
+istek beklerken busy olarak işaretler. İlgili değişiklikler başlamadan önce
+`aria-busy="true"`, bölge tek ve tutarlı bir durumu temsil ettiğinde
+`aria-busy="false"` ayarlayın.
+
+```js
+eventList.setAttribute("aria-busy", String(state.phase === "loading"));
+status.textContent = state.phase === "loading"
+  ? "Güncel etkinlikler yükleniyor..."
+  : `${state.events.length} etkinlik yüklendi.`;
+```
+
+Şekil 6.10, bir isteği kullanıcı tarafından algılanabilir durumlar boyunca
+izler. Aynı istek sürerken Yenile düğmesini devre dışı bırakmak yinelenen işi
+önler; ilgisiz gezinme kullanılabilir kalmalıdır. Her yenilemede klavye odağını
+taşımayın; işlem gerçekten bağlamı değiştirmiyorsa sonucu duyurun ve kullanıcının
+yerini koruyun.
+
+<!-- figure:accessible-async-state -->
+
+---
+
+# 6. Same-origin politikası ve CORS
+
+Origin; scheme, host ve port birleşimidir. Tarayıcı betikleri normalde başka
+origin yanıtlarını okuyamaz. CORS, sunucunun seçili origin'lere yanıtı okuma izni
+verdiği HTTP başlık protokolüdür; kimlik doğrulama sistemi değildir.
+
+Şekil 6.7, same-origin yolunu ve `OPTIONS` preflight gerektiren cross-origin
+yolunu karşılaştırır.
+
+<!-- figure:cors-preflight -->
+
+## 6.1 İzni yanıtlayan sunucu verir
+
+İstemci JavaScript'i eksik `Access-Control-Allow-Origin` başlığını onaramaz.
+Tarayıcı güvenliğini kapatan eklentiler normal çözüm değildir. `mode: "no-cors"`
+okunabilir JSON üretmez; status'u 0 olan opaque yanıtın gövdesi betiğe kapalıdır.
+
+## 6.2 Kimlik bilgileri dar bir sözleşme ister
+
+Cross-origin istek varsayılan olarak kimlik bilgisi göndermez.
+`credentials: "include"` kullanıldığında sunucu wildcard yerine tam origin ve
+`Access-Control-Allow-Credentials: true` döndürmelidir. Cookie ve `SameSite`
+kuralları yine geçerlidir.
+
+## 6.3 Preflight iş isteği değildir
+
+Preflight, yönteme ve istek başlıklarına izin olup olmadığını sorar. Etkinlik
+oluşturmamalı veya ödeme yapmamalıdır. Network'te hem `OPTIONS` hem gerçek isteği
+inceleyin.
+
+## 6.4 “Basit istek” kesin bir protokol sınıfıdır
+
+Cross-origin istek ancak CORS safelist koşullarını karşılarsa preflight olmadan
+ilerler: safelisted yöntemlerden (`GET`, `HEAD` veya `POST`) birini kullanmalı,
+yalnız safelisted istek başlıklarını taşımalı ve `Content-Type` uygulama
+tarafından yazılıyorsa safelisted medya türlerinden biri seçilmelidir.
+`Authorization` eklemek, `PUT` kullanmak veya `application/json` göndermek
+genellikle preflight yolunu açar. “Basit” sözcüğü güvenli, kimliği doğrulanmış
+veya zararsız anlamına gelmez.
+
+JavaScript'in safelisted olmayan bir response başlığını okuyabilmesi için
+sunucunun `Access-Control-Expose-Headers` döndürmesi gerekebilir. Network
+panelinde görünen her başlık `response.headers` üzerinden otomatik olarak
+okunamaz. Rastgele seçenek değiştirmek yerine sayfa origin'ini, hedef origin'i,
+yöntemi, uygulamanın eklediği istek başlıklarını, credentials modunu, preflight
+yanıtını ve gerçek yanıtı birlikte kaydedin.
+
+---
+
+# 7. Tarayıcı depolaması yerel, kapsamlı ve güvenilmeyendir
+
+Şekil 6.8, bu bölümdeki yaşam sürelerini ve kapsamları karşılaştırır.
+
+<!-- figure:browser-storage-scopes -->
+
+**Tablo 6.6 - Tarayıcı tarafı depolama seçimi**
+
+| Mekanizma | Süre ve kapsam | Arayüz | Uygun örnek |
+|---|---|---|---|
+| bellek | geçerli sayfa çalışması | JavaScript değerleri | geçerli istek ve filtre |
+| `sessionStorage` | origin ve tek sekme oturumu | eşzamanlı string anahtar/değer | sekmeye özgü form ilerlemesi |
+| `localStorage` | origin; politikaya bağlı kalıcı | eşzamanlı string anahtar/değer | küçük, hassas olmayan tercih |
+| IndexedDB | origin; yapılandırılmış kalıcı kayıtlar | eşzamansız transaction ve sorgu | büyük çevrimdışı veri |
+
+## 7.1 Web Storage string saklar
+
+Yapılandırılmış değeri `JSON.stringify`, okunan metni `JSON.parse` ile işleyin.
+Depolama engellenebilir, dolabilir, bozulabilir veya kullanıcı tarafından
+değiştirilebilir. Okunan şekli doğrulayın. API eşzamanlıdır; büyük ve sık işlemler
+ana iş parçacığını engeller.
+
+## 7.2 storage olayı diğer belgeleri eşgüdümler
+
+Bir same-origin belge Web Storage'ı değiştirince diğer ilgili belgeler `storage`
+olayı alabilir. Yazmayı yapan belge kendi yazısı için bu olayı almaz; kendi
+durumunu doğrudan günceller.
+
+## 7.3 Depolama sır kasası veya yetki kaynağı değildir
+
+Web Storage'a parola, özel anahtar, uzun ömürlü bearer token veya yetki koymayın.
+Kaydedilen etkinlik kimliği yalnızca bu tarayıcının tercihidir; rezervasyon
+değildir. Veri minimizasyonu, amaç, saklama süresi ve silme seçeneği mahremiyet
+tasarımının parçasıdır.
+
+## 7.4 IndexedDB zihinsel modelde yer alır
+
+IndexedDB yapılandırılmış kayıtları, index ve transaction'larla eşzamansız
+saklar. Bu bölüm seçimi tanıtır; service worker ve offline-first tasarım 23.
+Bölümdedir. Tarayıcı verisi tek profile ait olduğu için PostgreSQL'in yerini
+almaz.
+
+## 7.5 Kota, silinme ve partitioning “kalıcı” sözünü zayıflatır
+
+Tarayıcı tarafından yönetilen depolama varsayılan olarak best effort'tur.
+Kullanıcı veriyi silebilir; private browsing veriyi genellikle özel oturumun
+sonunda kaldırır; depolama baskısı eviction'a yol açabilir; mahremiyet savunmaları
+iframe içindeki üçüncü taraf origin'i ayrı partition'a ayırabilir. Kesin kotalar
+tarayıcıya ve aygıta göre değiştiği için uygulama tek ezberlenmiş sayıya
+dayanmamalıdır.
+
+`navigator.storage.estimate()` yaklaşık kullanım ve kota döndürür. Sıkıştırma,
+deduplication ve fingerprinting'i azaltma önlemleri nedeniyle bu sayılar bilerek
+kesin değildir.
+
+```js
+if (navigator.storage?.estimate) {
+  const { usage = 0, quota = 0 } = await navigator.storage.estimate();
+  console.log(`Yaklaşık ${usage} / ${quota} bayt kullanılıyor.`);
+}
+```
+
+Yazma işlemleri `QuotaExceededError` fırlatabilir; storage adapter bu nedenle
+`try`/`catch` ve özelliğe uygun bir geri dönüş davranışı içermelidir. Şekil 6.11
+dört bağımsız gerçeği ayırır: kapsam veriyi kimin görebileceğini, kota ne kadar
+saklanabileceğini, retention tarayıcının veriyi silip silemeyeceğini, authority
+ise veriye güvenilip güvenilemeyeceğini belirler. Kalıcılık diğer üçünü garanti
+etmez.
+
+<!-- figure:storage-reliability-boundaries -->
+
+---
+
+# 8. Yönlendirmeli laboratuvar: canlı Campus Hub etkinlikleri
+
+Laboratuvar 5. Bölümdeki gezgini geliştirir. HTML kabuğu önce gelir; `app.js`
+`data/events.json` ister; `api.js` ağ ve veri sözleşmesini uygular; `storage.js`
+kaydedilen kimlikleri korur. Şekil 6.12 test edilmiş hazır durumu gösterir.
+
+<!-- media:week-06-browser-output -->
+
+## 8.1 Depo kökünden başlayın
+
+```powershell
+Get-Item package.json
+npm run serve:week06:starter
+```
+
+Sunucu terminalini açık bırakıp `http://localhost:8000/` adresini açın.
+
+## 8.2 Uygulamadan önce isteği inceleyin
+
+Network panelinde `events.json` satırının URL, status, `Content-Type`, response ve
+initiator alanlarını kaydedin. Bu statik öğretim sunucusunun JSON sunduğunu
+kanıtlar; onu üretim API'sine dönüştürmez.
+
+## 8.3 API sınırını tamamlayın
+
+`api.js` içinde dizi ve kayıt şeklini doğrulayın; `fetchImpl` çağrısına `Accept`
+ve signal verin; non-ok HTTP için `HttpError` fırlatın; JSON medya türünü denetleyin;
+gövdeyi bir kez çözün ve veriyi doğrulayın; üstel jitter gecikmesini hesaplayın.
+
+## 8.4 Depolama davranışını tamamlayın
+
+JSON'u `try`/`catch` içinde okuyun, string dizisi şartını uygulayın ve `Set`
+döndürün. Set'i JSON dizisi olarak yazın. `toggleSaved` girdiyi değiştirmeden yeni
+Set döndürmelidir.
+
+## 8.5 Dört gözlenebilir sonucu çizin
+
+`app.js` içinde yükleniyor, hata, boş ve hazır durumlarını ayrı çizin. Yüklenmeyi
+açıklamasız eski içerikle, boş sonucu hatayla karıştırmayın.
+
+## 8.6 İptal ve eski sonuç koruması ekleyin
+
+Her yüklemeden önce önceki controller'ı iptal edin ve `requestNumber` değerini
+artırın. Sonucu yazmadan önce yakalanan numaranın hâlâ güncel olduğunu doğrulayın.
+`AbortError` beklenen iptaldir.
+
+## 8.7 Kaydedilen durum ve diğer sekmeler
+
+Kaydetme tıklamasını listeden devredin, yeni Set'i depolayın, tekrar çizin ve
+odağı yenilenen düğmeye döndürün. İkinci sekmede güncelleme için `storage` olayını
+işleyin.
+
+## 8.8 Test ve kanıt
+
+```text
+npm run test:week06
+```
+
+Son satır şu olmalıdır:
+
+```text
+Week 6 asynchronous JavaScript, Fetch, storage, and resilience checks passed.
+```
+
+Network'te 200 JSON yanıtını, dört kartı, tekrarsız reload'u, kalıcı kaydı, iki
+sekme eşgüdümünü ve klavye odağını doğrulayın. URL'yi geçici olarak eksik JSON ve
+`index.html` yaparak HTTP ile medya türü hatalarını gözleyin; sonra doğru URL'yi
+geri yükleyin.
+
+## 8.9 Referans çözümle karşılaştırın
+
+```text
+npm run serve:week06:solution
+```
+
+Her farkı planlama, HTTP, veri şekli, iptal, arayüz durumu, depolama veya
+erişilebilirlik sözleşmesiyle açıklayın. Ardından çalışmanızı commit edip push edin.
+
+## 8.10 Dayanıklılık ve kanıt laboratuvarını tamamlayın
+
+İlk laboratuvar özelliği kurar. İkinci laboratuvar, yalnız happy path'e
+dayanmadan sınırları açıklayıp test edip edemediğinizi araştırır.
+`labs/week-06/advanced-lab-tr.md` dosyasını açın ve sekiz istasyonu tamamlayın:
+
+1. çalıştırmadan önce task/microtask sırasını tahmin edin;
+2. dört promise birleştiricisini karşılaştırın;
+3. işlenmemiş rejection'ı gözleyip onarın;
+4. response gövdesinin tek kullanımlık olduğunu ve clone'un önce alınması
+   gerektiğini kanıtlayın;
+5. timeout, yerine yenisini koyma ve açık iptal nedenlerini ayırın;
+6. Network kanıtından CORS preflight belgesi çıkarın;
+7. `aria-busy`, status duyurusu ve korunmuş klavye odağını doğrulayın; ve
+8. sayfayı kaybetmeden bozuk veri ve kota hatası yollarını zorlayın.
+
+Her istasyon için tahmin, gözlenen kanıt, açıklama ve onarım kaydedin. Referans
+tartışması `labs/solutions/week-06/advanced-lab-answers-tr.md` dosyasındadır; kendi
+kanıtınızı koruduktan sonra okuyun.
+
+---
+
+# 9. İleri eşzamansız mühendislik
+
+## 9.1 Timeout bir iptal politikasıdır
+
+Son tarih kimin kararıdır, kullanıcı ne görür ve sonraki tekrar ne zaman başlar?
+Timeout alttaki beklemeyi iptal etmeli, ayrı nedeni korumalı ve çakışan sessiz
+tekrarlar üretmemelidir.
+
+## 9.2 Stream bütün gövdeyi beklemeyi önler
+
+`Response.body` bir `ReadableStream` nesnesidir. Stream parçaları işler ve
+backpressure ile hızlı üreticiyi sınırlar. Küçük Week 6 JSON'u için `json()`
+uygundur. Ağ chunk sınırları JSON öğesi sınırları değildir.
+
+## 9.3 Eşzamanlılığı sınırlayın
+
+`Promise.all(items.map(loadItem))` bütün işleri hemen başlatır. Bir limiter en
+fazla `k` aktif işlem tutar ve biri settled olduğunda sıradakini başlatır. `k`
+değerini kanıt ve hizmet politikası belirler.
+
+## 9.4 Async iteration zaman içindeki sırayı temsil eder
+
+Async iterable her adım için promise üretir. `for await...of` sıradaki değeri
+bekler; normal dizi döngüsünü otomatik olarak eşzamanlı yapmaz.
+
+## 9.5 Cache davranışı HTTP davranışıdır
+
+Her URL'ye rastgele timestamp eklemek doğrulama cache'ini bozabilir. Önce
+`Cache-Control`, `ETag`, status ve Network kanıtını inceleyin. Service-worker
+cache'i ayrı programlanabilir katmandır.
+
+## 9.6 Eşzamansız işi zaman çizelgesinde ölçün
+
+Console zamanları ilk iz için yararlıdır; ancak ana iş parçacığı engelini,
+çizimi veya ağ evrelerini açıklamaz. Performance paneli long task, promise
+callback, çizim ve kullanıcı girdisini aynı zaman çizelgesine; Network paneli
+bağlantı ve aktarım sürelerini yerleştirir. `performance.mark()` ve
+`performance.measure()` algoritmayı değiştirmeden uygulamaya özgü sınırlar ekler:
+
+```js
+performance.mark("events:start");
+const events = await fetchEvents();
+performance.mark("events:ready");
+performance.measure("events request", "events:start", "events:ready");
+```
+
+Temsilî etkileşimi ölçün, sürenin neyi içerdiğini açıklayın ve iyileştirme iddiası
+öncesinde ölçümü tekrarlayın. Daha hızlı ağ yanıtı daha hızlı çizimi kanıtlamaz;
+kısa ortalama zararlı yavaş uç değerleri gizleyebilir.
+
+## 9.7 Zaman, hata ve sıralamayı kontrollü girdi olarak test edin
+
+Güvenilir eşzamansız testler genel İnternet'i veya gerçek duvar saati
+beklemelerini kullanmaz. `fetch`, timer veya delay işlevini enjekte edin;
+kontrollü promise'ler döndürün ve testin istediği sırada sonuçlandırın. Eski
+sonuç testi B isteğini A'dan önce bilerek tamamlamalıdır. Retry testi saniyelerce
+uyumak yerine talep edilen gecikmeleri kaydetmelidir. Böylece concurrency,
+aralıklı bir tesadüf olmaktan çıkar ve yeniden üretilebilir girdiye dönüşür.
+
+---
+
+# 10. Hata ayıklama kliniği
+
+**Tablo 6.7 - Belirti, olası anlam ve ilk kanıt**
+
+| Belirti | Olası anlam | İlk kanıt |
+|---|---|---|
+| `await is only valid...` | async işlev veya modül bağlamı yok | script etiketi ve işlev |
+| `Unexpected token < in JSON` | JSON yerine HTML çözüldü | status, Content-Type, preview |
+| 404 fetch fulfilled | status denetlenmedi | `response.status`, `response.ok` |
+| spinner bitmiyor | cleanup atlandı veya promise pending | debugger ve Network |
+| eski arama yeniyi eziyor | stale-response yarışı | istek zaman çizelgesi ve kimlik |
+| iptal outage gibi gösteriliyor | `AbortError` yanlış sınıflandı | signal ve error name |
+| CORS Console hatası | sunucu okuma izni vermedi | origin, preflight ve başlıklar |
+| `no-cors` status 0 | opaque yanıt | `response.type` |
+| `[object Object]` depolandı | JSON serialization yapılmadı | Application paneli |
+| sayfa tepkisiz | uzun eşzamanlı iş/microtask açlığı | Performance long task |
+
+---
+
+# 11. Alıştırmalar
+
+1. İlk sıralama örneğinin çıktısını gerekçelendirin.
+2. Sıfır gecikmeli timer'ın neden geçerli işlevi kesemediğini açıklayın.
+3. Microtask starvation örneği ve görünür etkisini verin.
+4. Host paralelliği ile ana thread JavaScript'ini ayırın.
+5. Promise durumlarını ve izinli geçişleri çizin.
+6. Fulfilled ve resolved farkını açıklayın.
+7. `response.json()` sonucunu return etmeyen zinciri onarın.
+8. Catch'in reddi nasıl başarıya çevirebildiğini açıklayın.
+9. `finally` parametresini ve sonuç akışını açıklayın.
+10. `all`, `allSettled`, `any`, `race` için uygun kullanım seçin.
+11. Promise zincirini `async`/`await` ile yeniden yazın.
+12. `await` sırasında neyin durduğunu açıklayın.
+13. Bağımsız 700 ve 900 ms isteklerin ardışık/eşzamanlı süresini hesaplayın.
+14. Top-level await için doğru ve riskli örnek verin.
+15. Fetch'in neden 404'te normalde reddedilmediğini açıklayın.
+16. Status'u koruyan `checkStatus` yazın.
+17. `Content-Type` denetiminin yararını açıklayın.
+18. JSON'un doğrudan korumadığı beş JavaScript yapısı sayın.
+19. String `id` alanlı nesne dizisini doğrulayın.
+20. `URL` ile `/api/events?category=arts&limit=10` oluşturun.
+21. Offline, 503, bozuk JSON ve eksik `title` durumlarını sınıflandırın.
+22. Empty ve error için karışmayan mesajlar tasarlayın.
+23. POST'u iptal etmenin sunucu işlemini neden geri almadığını açıklayın.
+24. A-B yarışında request-id denetimini yerleştirin.
+25. Taban 300 ms, tavan 2000 ms için 0-4 gecikmeleri hesaplayın.
+26. Jitter'ın neden yararlı olduğunu açıklayın.
+27. GET veri ve POST ödeme için tekrar kararını karşılaştırın.
+28. Same-origin erişim ile CORS izinli erişimi karşılaştırın.
+29. Preflight'ın ne sorduğunu ve ne yapmaması gerektiğini açıklayın.
+30. `no-cors` neden JSON okuyucuyu onarmaz?
+31. Credentialed CORS koşullarını yazın.
+32. Dört gereksinim için bellek, session, local veya IndexedDB seçin.
+33. Local storage'dan string dizisini savunmacı okuyun.
+34. Local storage neden rezervasyonu kanıtlayamaz?
+35. `storage` olayının alıcılarını açıklayın.
+36. Büyük Web Storage işlemlerinin etkisini açıklayın.
+37. Loading, empty, error, ready, stale için state tasarlayın.
+38. `Unexpected token <` için kanıt toplama planı yazın.
+39. Bir stream chunk'ının neden bir JSON öğesi olmadığını açıklayın.
+40. Campus Hub yenileme için tam hata ve iptal politikası tasarlayın.
+41. `unhandledrejection` olayının neyi kanıtladığını ve neyi onarmadığını açıklayın.
+42. `Promise.any` rejection ile `Promise.race` rejection davranışını karşılaştırın.
+43. `bodyUsed` değerini gösterin ve `clone()` çağrısını tek güvenli noktaya yerleştirin.
+44. View-lifetime ve timeout iptalini nedeni koruyarak birleştirin.
+45. Odağı gereksiz taşımadan erişilebilir loading, success, empty ve error duyuruları tasarlayın.
+46. `Authorization` taşıyan cross-origin JSON `POST` için preflight kararını ve incelenecek kanıtı yazın.
+47. Network'te görünen response başlığının koddan neden okunamayabileceğini açıklayın.
+48. Geçerli bellek seçimini kaybetmeden ve yanlış “kaydedildi” demeden `QuotaExceededError` işleyin.
+49. `navigator.storage.estimate()` sonucunun neden yaklaşık olduğunu açıklayın.
+50. B isteğini A'dan önce sonuçlandırıp A'nın yeni sonucu ezemediğini kanıtlayan deterministik test tasarlayın.
+
+---
+
+# 12. Gerekçeli yanıtlar
+
+## Yanıt 1
+
+Sıra A, B, C, D'dir. A ve B geçerli script task'ındadır. Promise reaction
+microtask, timer ise sonraki task'tır. Yığın boşalınca önce microtask denetim
+noktası tamamlanır. Sıfır milisaniye yalnızca uygunluk zamanını etkiler.
+
+## Yanıt 2
+
+JavaScript çalışan işlevi timer için yarıda kesmez. Callback ancak geçerli task ve
+microtask denetimi tamamlandıktan sonra seçilebilir.
+
+## Yanıt 3
+
+Kendi devamını sürekli `queueMicrotask` ile ekleyen kod kuyruğu boşaltmaz;
+kullanıcı olayı ve çizim gecikir. İş sınırlandırılmalı veya uygun task sınırında
+yield edilmelidir.
+
+## Yanıt 4
+
+Tarayıcı ağı geçerli JavaScript yığını dışında yürütebilir; sonucu işleyen
+callback yine ilgili agent'ta tek iş olarak çalışır. Worker olmadan uygulama
+JavaScript'i otomatik paralelleşmez.
+
+## Yanıt 5
+
+Promise pending başlar ve bir kez fulfilled ya da rejected olur. Son iki durum
+settled'dır; geri dönüş yoktur.
+
+## Yanıt 6
+
+Fulfilled nihai değer durumudur. Resolved, promise'in kaderinin belirlenmiş olması
+ve başka pending promise'i izleyebilmesi demektir.
+
+## Yanıt 7
+
+`.then((response) => response.json())` yazın veya blok içinde
+`return response.json();` kullanın. Aksi hâlde sonraki adım `undefined` alır.
+
+## Yanıt 8
+
+Catch log yazıp normal dönerse dönen promise o değerle fulfilled olur. Giderme
+tamamlanmadıysa hatayı yeniden fırlatın.
+
+## Yanıt 9
+
+`finally` değer veya hata nedeni almaz. Normal biterse önceki sonuç geçer; kendi
+hatası varsa yeni ret olur.
+
+## Yanıt 10
+
+Tüm zorunlu sonuçlar için `all`, bütün rapor için `allSettled`, ilk başarı için
+`any`, ilk settlement için `race` seçilir.
+
+## Yanıt 11
+
+```js
+try {
+  const response = await fetch(url);
+  const data = await response.json();
+  render(data);
+} catch (error) {
+  renderFailure(error);
+}
+```
+
+Promise modeli korunur; üretim kodu ayrıca `response.ok` denetler.
+
+## Yanıt 12
+
+Çevreleyen async işlev askıya alınır. Tarayıcı, olay döngüsü ve diğer uygun işler
+durmaz.
+
+## Yanıt 13
+
+Ardışık yaklaşık 1600 ms, bağımsız ve birlikte başlayan işler yaklaşık 900 ms
+sürer. Ölçüm overhead'den etkilenebilir.
+
+## Yanıt 14
+
+Küçük zorunlu modül verisi geçerli örnektir. Çok modülün içe aktardığı yerde
+yavaş uzak istek, bütün modül grafiğini geciktiren riskli örnektir.
+
+## Yanıt 15
+
+404 tamamlanmış HTTP alışverişidir ve Response üretir. Uygulama `ok` veya
+`status` denetlemelidir.
+
+## Yanıt 16
+
+Non-ok durumda status'u alan Error üretip fırlatın; böylece 404, 429 ve 503
+sonraki katmanda ayırt edilebilir.
+
+## Yanıt 17
+
+HTML hata sayfasını JSON olarak çözmeye çalışmadan önce temsil uyumsuzluğunu
+tanımlar; incelemeyi URL, route, proxy ve sunucuya yöneltir.
+
+## Yanıt 18
+
+`undefined`, function, `BigInt`, `Map`, `Set`, Date kimliği ve cyclic graph
+örneklerdir. Date string olabilir ama otomatik olarak Date nesnesine dönmez.
+
+## Yanıt 19
+
+`Array.isArray(value)` ve `value.every(item => item && typeof item === "object"
+&& typeof item.id === "string")` koşullarını uygulayıp başarısızlıkta TypeError
+fırlatın.
+
+## Yanıt 20
+
+`new URL("/api/events", location.origin)` oluşturup `searchParams.set` ile
+`category` ve `limit` ekleyin. Bu yöntem escaping'i güvenli yönetir.
+
+## Yanıt 21
+
+Offline aktarım; 503 HTTP outcome; bozuk JSON representation; eksik `title` data
+contract hatasıdır.
+
+## Yanıt 22
+
+Empty: “İstek başarılı, fakat etkinlik yok.” Error: “Etkinlikler yüklenemedi;
+bağlantıyı denetleyip tekrar deneyin.” İlki bilinen sıfırı, ikincisi belirsizliği
+anlatır.
+
+## Yanıt 23
+
+İptal istemcinin beklemesini durdurur. İstek sunucuya ulaşıp commit edilmiş
+olabilir. Mutation için idempotency veya request kimliği gerekir.
+
+## Yanıt 24
+
+Beklemeden önce `const mine = ++requestNumber`; dönüşte yalnızca
+`mine === requestNumber` ise durumu yazın. B başlayınca A'nın numarası eskir.
+
+## Yanıt 25
+
+Ham sıra 300, 600, 1200, 2000, 2000 ms'dir. 2400 ve sonrası tavanla kesilir;
+jitter daha sonra uygulanır.
+
+## Yanıt 26
+
+Jitter aynı anda hata alan istemcilerin aynı anlarda yeniden yüklenmesini azaltır;
+iyileşen hizmet üzerindeki dalgayı dağıtır.
+
+## Yanıt 27
+
+GET veri isteği sınırlı politikayla çoğunlukla güvenle tekrarlanabilir. Ödeme POST'u
+idempotency key ve sunucu sözleşmesi olmadan çift ücret üretebilir.
+
+## Yanıt 28
+
+Same-origin okuma normal tarayıcı politikasıyla mümkündür. Cross-origin yanıtı
+okumak için yanıtlayan sunucu CORS izni vermelidir.
+
+## Yanıt 29
+
+`OPTIONS` preflight origin, method ve header iznini sorar; asıl business işlemini
+gerçekleştirmez.
+
+## Yanıt 30
+
+`no-cors` opaque yanıt üretir; JSON gövdesi, status ve başlıklar okunamaz. Sunucu
+izin vermeli veya kontrol edilen aynı-origin sunucu aracılığı kullanılmalıdır.
+
+## Yanıt 31
+
+İstemci `credentials: "include"`; sunucu tam origin ve
+`Access-Control-Allow-Credentials: true` kullanır. Wildcard geçersizdir; cookie
+ve CSRF politikası ayrıca uygulanır.
+
+## Yanıt 32
+
+Geçerli controller bellek; tek sekme formu session; küçük tema veya kaydedilen
+kimlik local; büyük sorgulanabilir offline katalog IndexedDB için uygundur.
+
+## Yanıt 33
+
+`getItem` sonucunu `?? "[]"` ile parse edin; array ve bütün elemanların string
+olduğunu doğrulayın; hata veya bozuk biçimde boş Set döndürün.
+
+## Yanıt 34
+
+Local storage kullanıcı ve same-origin script tarafından değiştirilebilir, ortak
+kontenjanı güncellemez ve yetki kanıtlamaz. Yalnızca yerel tercihtir.
+
+## Yanıt 35
+
+Değişiklikten etkilenen diğer same-origin belgeler olayı alır; yazan belge kendi
+yazısı için almaz ve kendi state'ini doğrudan günceller.
+
+## Yanıt 36
+
+Web Storage eşzamanlıdır; büyük serialization ve I/O ana thread'i işgal ederek
+giriş ve çizimi geciktirir. Büyük veri için IndexedDB seçilir.
+
+## Yanıt 37
+
+`{ phase, data, error, lastUpdatedAt, requestId }` yararlı modeldir. `phase` idle,
+loading, empty, error, ready veya stale olabilir; tazelik veriden ayrı tutulur.
+
+## Yanıt 38
+
+Request URL, status, Content-Type, response preview, redirect ve initiator
+incelenir. `<` çoğu zaman HTML login, 404 veya fallback sayfasını gösterir.
+
+## Yanıt 39
+
+Chunk sınırını buffering ve timing belirler; JSON token'ı bölünebilir veya bir
+chunk birden çok öğe taşıyabilir. Akış için açık framing ve incremental decoder
+gerekir.
+
+## Yanıt 40
+
+Campus Hub önceki GET'i iptal etmeli, request id artırmalı ve yalnızca güncel
+sonucu yazmalıdır. Abort beklenen; aktarım/CORS unavailable; non-ok HTTP status;
+yanlış medya representation; eksik alan contract; sıfır kayıt empty success olarak
+sınıflanır. UI loading ve retry göstermeli, stale veri varsa etiketlemeli, güvenli
+GET retry'larını jitter ve sınırla uygulamalı, `Retry-After` değerine uymalı ve
+özel veriyi loglamamalıdır. POST için ayrı idempotency politikası gerekir.
+
+## Yanıt 41
+
+Olay, host denetim yaptığı sırada rejection'ın işleyicisiz kaldığını kanıtlar.
+Eksik sahipliği buldurur; fakat hangi bileşenin retry göstereceğini, iptali
+sessizce geçeceğini veya stale veriyi koruyacağını bilemez. Kaynak özellikte
+`await`, `return` ya da açık `catch` ile onarın; global olayı tanı için saklayın.
+
+## Yanıt 42
+
+`Promise.any` ancak bütün girdiler reddedildiğinde, bütün nedenleri taşıyan
+`AggregateError` ile reddedilir. `Promise.race` ilk settlement'ı benimser; hızlı
+tek rejection birleşik sonucu reddedebilir. Seçim, ürünün ilk başarıyı mı yoksa
+ilk sonucu mu istediğini ifade eder.
+
+## Yanıt 43
+
+`await response.json()` sonrasında `bodyUsed` true olur ve ikinci gövde okuması
+reddedilir. İki tüketici gerçekten gerekiyorsa `const copy = response.clone()`
+iki okumadan da önce çalışmalıdır. Original ve clone birer kez tüketilebilir;
+büyük gövdelerde buffering ve backpressure maliyeti ayrıca tasarlanır.
+
+## Yanıt 44
+
+View controller ve timeout signal oluşturup
+`AbortSignal.any([viewController.signal, timeoutSignal])` değerini işleme verin.
+Hata yolunda birleşik signal'ın `reason` değerini inceleyin. Yerine yeni istek
+gelmesi beklenen sessiz iptal olabilir; timeout ayrı mesaj gerektirebilir. Eski
+ortamda bir controller ve `finally` içinde temizlenen timer aynı sahipliği kurar.
+
+## Yanıt 45
+
+Kısa `role="status"` mesajı kullanın, istek boyunca sonuç bölgesinde
+`aria-busy="true"` ayarlayın ve tek tutarlı sonuçtan sonra false yapın. Yalnız
+yinelenen eylemi devre dışı bırakın. İşlem yeni bağlam açmıyorsa odağı koruyun.
+Animasyon tek başına algılanabilir durum kanıtı değildir.
+
+## Yanıt 46
+
+`Authorization` safelisted değildir; `application/json` da uygulamanın yazdığı
+safelisted içerik türü değildir. Bu nedenle istek normalde preflight gerektirir.
+Origin'leri, `OPTIONS` satırını, istenen method/header'ları, izin yanıtlarını,
+credentials modunu ve gerçek `POST` sonucunu inceleyin. Başarılı preflight iş
+işleminin başarılı olacağını garanti etmez.
+
+## Yanıt 47
+
+Developer Tools tarayıcının gördüğü ağ metadatasını gösterebilir; same-origin
+politikası sayfa JavaScript'inin okuyabileceği veriyi yine sınırlar. Safelisted
+olmayan başlık genellikle `Access-Control-Expose-Headers` içinde adlandırılmalıdır.
+Network'te görünürlük, betiğe okuma izni değildir.
+
+## Yanıt 48
+
+Storage exception'ı adapter sınırında yakalayıp açık başarısızlık sonucu döndürün.
+Geçerli sayfa çalışmaya devam etsin diye seçimi bellekte koruyun; fakat sonraki
+oturum için saklanamadığını duyurun. Yazma başarısızken “kaydedildi” göstermeyin.
+
+## Yanıt 49
+
+Tarayıcı sıkıştırma, deduplication, partitioning veya padding kullanabilir ve
+fingerprinting'i azaltmak için hassasiyeti bilerek düşürür. Aygıt alanı ile
+tarayıcı politikası da değişebilir. Estimate izleme içindir; ayrılmış bayt veya
+kalıcılık garantisi değildir.
+
+## Yanıt 50
+
+İki dışarıdan denetlenen promise döndüren sahte loader enjekte edin. A'yı, sonra
+B'yi başlatın; önce B'yi fulfilled edip görünür olduğunu doğrulayın; sonra A'yı
+fulfilled edip görünür durumun B kaldığını doğrulayın. Gerçek ağ gecikmesi
+kullanmayın; settlement sırası test girdisidir. Abort ile monoton request-id
+birlikte kullanılabilir; son stale-write savunması kimlik denetimidir.
+
+---
+
+# 13. Hatırlama kısa sınavı
+
+1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
+2. `setTimeout(fn, 0)` hemen çalışır mı? **Hayır.**
+3. Sonraki task'tan önce ne biter? **Geçerli task ve microtask denetim noktası.**
+4. Promise reaction mı sıfır timer mı önce? **Promise microtask.**
+5. Uzun eşzamanlı döngü sayfayı dondurur mu? **Evet.**
+6. Promise durumları nelerdir? **Pending, fulfilled, rejected.**
+7. Settled promise değişir mi? **Hayır.**
+8. `then` ne döndürür? **Yeni promise.**
+9. `then` callback hata fırlatırsa? **Dönen promise reddedilir.**
+10. Normal dönen catch ne yapar? **Sonraki promise'i dönen değerle fulfilled eder.**
+11. `finally` değer alır mı? **Hayır.**
+12. İlk retle duran combinator? **`Promise.all`.**
+13. Bütün sonuçları veren? **`Promise.allSettled`.**
+14. Async işlev ne döndürür? **Promise.**
+15. `await` bütün tarayıcıyı durdurur mu? **Hayır.**
+16. Bağımsız istekler nasıl birlikte başlar? **İkisini await etmeden önce başlatarak.**
+17. `fetch` ne döndürür? **Response için promise.**
+18. 404 fetch'i normalde reddeder mi? **Hayır.**
+19. `response.ok` aralığı? **200-299.**
+20. `response.json()` eşzamanlı mı? **Hayır.**
+21. JSON parse neyi kanıtlar? **Sözdizimini, alan sözleşmesini değil.**
+22. Content-Type neden denetlenir? **Temsilin decoder ile uyumunu doğrulamak için.**
+23. Body normalde iki kez okunur mu? **Hayır.**
+24. Fetch nasıl iptal edilir? **Abort edilmiş signal ile.**
+25. Abort sunucuyu geri alır mı? **Hayır.**
+26. Eski sonucu ne engeller? **Güncel request-id denetimi ve iptal.**
+27. Empty hata mıdır? **Hayır.**
+28. Backoff neyi değiştirir? **Denemeler arasındaki gecikmeyi.**
+29. Jitter neden kullanılır? **Senkron tekrarları azaltmak için.**
+30. CORS açılımı? **Cross-Origin Resource Sharing.**
+31. Cross-origin okuma iznini kim verir? **Yanıtlayan sunucu.**
+32. Preflight yöntemi? **`OPTIONS`.**
+33. `no-cors` JSON'u okunur yapar mı? **Hayır.**
+34. Credentialed CORS wildcard kullanır mı? **Hayır.**
+35. Web Storage ne saklar? **String.**
+36. Local storage eşzamansız mı? **Hayır.**
+37. Local storage bütün sitelerce ortak mı? **Hayır, origin-scoped.**
+38. Yazan belge kendi storage olayını alır mı? **Hayır.**
+39. Eşzamansız yapılandırılmış tarayıcı veritabanı? **IndexedDB.**
+40. Tarayıcı depolaması yetki kaynağı olabilir mi? **Hayır.**
+41. `unhandledrejection` neyi gösterir? **Rejection amaçlanan işleyici sınırından kaçmıştır.**
+42. `Promise.any` ne zaman reddedilir? **Bütün girdiler reddedildiğinde `AggregateError` ile.**
+43. `Response.clone()` ne zaman çağrılır? **İki gövdeden biri tüketilmeden önce.**
+44. Promise kendi başına genel iptal sağlar mı? **Hayır; alttaki işlem desteklemelidir.**
+45. Birden çok iptal signal'ını ne birleştirir? **`AbortSignal.any()`.**
+46. Sonuç bölgesinin tutarlı güncellendiğini ne belirtir? **`aria-busy="true"`.**
+47. Uygulamanın yazdığı `application/json` CORS safelisted mıdır? **Normalde hayır.**
+48. Safelisted olmayan response başlığını ne açabilir? **`Access-Control-Expose-Headers`.**
+49. Tarayıcı depolaması silinebilir mi? **İlgili politika garanti vermiyorsa evet.**
+50. Stale-response yarışı nasıl test edilir? **Denetlenen promise'leri sıra dışı sonuçlandırarak.**
+
+---
+
+# 14. Özet ve sözlük
+
+Eşzamansız tarayıcı programlama, belirsiz işlemleri geçerli çağrı yığınını
+beklerken işgal etmeden koordine eder. Task, microtask, çizim ve host işi farklı
+sorumluluklardır. Promise gelecekteki sonucu temsil eder; `async`/`await` aynı
+modelin yapılandırılmış sözdizimidir. Fetch HTTP yanıt sınırını açar; JSON çözme
+ve alan doğrulama ayrı adımlardır. Profesyonel arayüz loading, empty, error, ready
+ve stale durumlarını ayırır; eski işi iptal eder ve eski sonucu reddeder. CORS
+sunucunun verdiği tarayıcı okuma iznidir. Tarayıcı depolaması yerel tercihtir;
+sır veya sunucu yetkisi değildir.
+
+**Tablo 6.8 - Oturum 6 sözlüğü**
+
+| Terim | Anlam |
+|---|---|
+| asynchronous operation | bekleme sırasında geçerli yığını işgal etmeyen işlem |
+| task | script, timer veya kullanıcı olayına ait olay döngüsü işi |
+| microtask | promise reaction gibi denetim noktası işi |
+| promise | gelecekteki fulfillment veya rejection'ı temsil eden nesne |
+| settlement | pending durumdan fulfilled/rejected duruma geçiş |
+| async function | promise döndüren ve `await` kullanabilen işlev |
+| Fetch API | HTTP biçimli istek ve yanıt arayüzleri |
+| JSON | taşınabilir yapılandırılmış veri metin biçimi |
+| data contract | değiştirilen verinin runtime şekil ve anlam koşulları |
+| cancellation | artık gerekli olmayan işi durdurma isteği |
+| stale response | daha yeni işlemden sonra gelen eski sonuç |
+| backoff | denemeler arasındaki süreyi artıran politika |
+| jitter | eşzamanlı tekrarları azaltan rastgele gecikme |
+| CORS | seçili origin'lere tarayıcı okuma izni veren protokol |
+| preflight | method/header iznini soran `OPTIONS` isteği |
+| opaque response | betiğin içeriğini okuyamadığı kısıtlı yanıt |
+| Web Storage | eşzamanlı origin-scoped string anahtar/değer deposu |
+| IndexedDB | eşzamansız yapılandırılmış tarayıcı veritabanı |
+| `unhandledrejection` | rejection'ın amaçlanan sahiplik sınırından kaçtığını bildiren host tanı olayı |
+| `bodyUsed` | response gövdesinin tüketilmeye başlandığını gösteren bayrak |
+| storage quota | origin verisi için tarayıcının yönettiği yaklaşık depolama sınırı |
+
+## Öğretim elemanı rehberi
+
+16-18 ders saati ve bağımsız laboratuvar zamanı ayırın. İlk toplantıda çağrı
+yığını, microtask, timer ve çizim sırasını öğrencilerden tahmin etmelerini
+isteyerek izleyin. İkinci toplantıda aynı isteği promise zinciri ve
+`async`/`await` ile kurun. Üçüncüde Network üzerinden fetch rejection, HTTP
+status, body decoding ve data validation sınırlarını ayırın. Dördüncüde iptal,
+stale-result, iki origin ile CORS ve iki sekme ile Web Storage gösterin.
+
+Yaygın yanılgılar: async ana thread'i paralelleştirir; sıfır timer hemen çalışır;
+404 fetch'i reddeder; parse edilen JSON güvenilirdir; CORS istemci seçeneğidir;
+abort sunucuyu geri alır; local storage güvenli veritabanıdır. Laboratuvarı test,
+Network kanıtı, klavye davranışı, durum geçişleri, hata deneyleri ve sınır
+açıklamasıyla değerlendirin; yalnız ekran görüntüsüyle değerlendirmeyin.
+
+## Standartlar ve ileri okuma
+
+- WHATWG, [*HTML Standard: Web application APIs and event loops*](https://html.spec.whatwg.org/multipage/webappapis.html).
+  Olay döngüsü, task kaynağı ve microtask modelinin normatif kaynağıdır.
+- ECMA International, [*ECMAScript Language Specification*](https://tc39.es/ecma262/).
+  Promise, job, async function ve `await` davranışını tanımlar.
+- WHATWG, [*Fetch Standard*](https://fetch.spec.whatwg.org/). Request, Response,
+  body, CORS ve credentials davranışının normatif kaynağıdır.
+- IETF, [RFC 8259: The JSON Data Interchange Format](https://www.rfc-editor.org/rfc/rfc8259).
+  JSON gramerini ve güvenlik değerlendirmelerini açıklar.
+- MDN, [*JavaScript execution model*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model),
+  [*Using promises*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises)
+  ve [*Using Fetch*](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch).
+  Standartları uygulamalı örneklerle bağlar.
+- MDN, [*Cross-Origin Resource Sharing*](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+  ve [*Web Storage API*](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API).
+  Güncel tarayıcı izin ve depolama rehberidir.
+- MDN, [*AbortSignal*](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal),
+  [*Promise.withResolvers()*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers)
+  ve [*Storage API*](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API).
+  İptal birleştirme, dışarıdan promise sonuçlandırma, yaklaşık kota, kalıcılık ve
+  eviction için güncel rehberdir.
+- W3C, [*WAI-ARIA: aria-busy*](https://www.w3.org/TR/wai-aria/#aria-busy).
+  Değişen bölgeyi tek tutarlı güncelleme olarak sunma sözleşmesini açıklar.
+- University of Washington CSE 154, [*Async/Await*](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec11-async-await/)
+  ve [*APIs, JSON, Fetch*](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec13-apis-json-fetch/).
+  Promise'den HTTP verisine ilerleyen üniversite öğretim sırasını gösterir.
+- Stanford CS142, [*Web Applications lecture materials*](https://web.stanford.edu/class/cs142/lectures.html).
+  Tarayıcıdaki eşzamansız işi sunucu iletişimine bağlayan tamamlayıcı kaynaktır.
+- Marijn Haverbeke, [*Eloquent JavaScript, 4th edition*](https://eloquentjavascript.net/).
+  Eşzamansız programlama ve tarayıcı uygulamaları için ileri okumadır.
+
+Teknik inceleme tarihi: 2 Aralık 2026. Olay döngüsü, Fetch, CORS, depolama ve
+tarayıcı uyumluluğu yaşayan standartlara bağlıdır; her yeni baskıdan önce yeniden
+incelenmelidir.

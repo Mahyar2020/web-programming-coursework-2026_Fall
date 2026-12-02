@@ -1,0 +1,34 @@
+[
+  {
+    "id": "robotics-night",
+    "title": "Robotics night",
+    "category": "Technology",
+    "capacity": 80,
+    "registered": 62,
+    "startsAt": "2026-12-08T18:30:00+03:00"
+  },
+  {
+    "id": "campus-orchestra",
+    "title": "Campus orchestra",
+    "category": "Arts",
+    "capacity": 120,
+    "registered": 120,
+    "startsAt": "2026-12-10T19:00:00+03:00"
+  },
+  {
+    "id": "sustainable-gardens",
+    "title": "Sustainable gardens",
+    "category": "Community",
+    "capacity": 40,
+    "registered": 18,
+    "startsAt": "2026-12-12T11:00:00+03:00"
+  },
+  {
+    "id": "secure-web-clinic",
+    "title": "Secure Web clinic",
+    "category": "Technology",
+    "capacity": 48,
+    "registered": 31,
+    "startsAt": "2026-12-15T16:00:00+03:00"
+  }
+]

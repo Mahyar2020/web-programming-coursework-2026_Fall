@@ -1,4 +1,4 @@
-"""Append the source-driven Turkish Chapter 5 to the translated checkpoint PDF.
+"""Append source-driven Turkish Chapters 5 and 6 to the translated checkpoint PDF.
 
 The first 214 Turkish pages predate the editable translation-source workflow.
 They remain the legacy base. This builder renders the new chapter from Markdown,
@@ -19,9 +19,12 @@ import build_pdf as book
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "output" / "pdf" / "web-programming-from-platform-to-production-foundations-edition-revised-v21-tr.pdf"
-CHAPTER = ROOT / "translations" / "tr" / "chapter-05-dom-events-and-forms.md"
+CHAPTERS = [
+    ("chapter5-tr", ROOT / "translations" / "tr" / "chapter-05-dom-events-and-forms.md"),
+    ("chapter6-tr", ROOT / "translations" / "tr" / "chapter-06-asynchronous-javascript-and-web-apis.md"),
+]
 TEMP_DIR = ROOT / "tmp" / "pdfs"
-CHAPTER_PDF = TEMP_DIR / "chapter-05-tr-source-build.pdf"
+CHAPTER_PDF = TEMP_DIR / "chapters-05-06-tr-source-build.pdf"
 ASSEMBLED = TEMP_DIR / "web-programming-v21-tr-assembled.pdf"
 LEGACY_BASE_PAGES = 214
 
@@ -50,6 +53,19 @@ def continuation_page(styles) -> list:
             ' ........................................................................ 216',
             styles["body"],
         ),
+        Spacer(1, 7 * mm),
+        Paragraph(
+            '<a href="#chapter6-tr"><b>Oturum 6 - Eşzamansız JavaScript ve Web API\'leri</b></a>',
+            styles["body"],
+        ),
+        Spacer(1, 4 * mm),
+        Paragraph(
+            "Olay döngüsü; task ve microtask; promise; async/await; Fetch ve JSON; "
+            "hata sınıflandırması; açık arayüz durumları; iptal ve yarış koşulları; "
+            "CORS; tarayıcı depolaması; laboratuvar; alıştırmalar, gerekçeli yanıtlar "
+            "ve kısa sınav.",
+            styles["body"],
+        ),
         Spacer(1, 4 * mm),
         Paragraph(
             "Canlı DOM ağacı; güvenli seçim ve değişiklik; uygulama durumu ve çizim; "
@@ -65,13 +81,13 @@ def continuation_page(styles) -> list:
             styles["small"],
         ),
         PageBreak(),
-        AnchorFlowable("chapter5-tr"),
     ]
 
 
 def build_chapter_pdf() -> Path:
-    if not CHAPTER.exists():
-        raise FileNotFoundError(f"Turkish Chapter 5 source not found: {CHAPTER}")
+    missing = [str(path) for _, path in CHAPTERS if not path.exists()]
+    if missing:
+        raise FileNotFoundError(f"Turkish chapter source not found: {missing}")
     TEMP_DIR.mkdir(parents=True, exist_ok=True)
     book.register_fonts()
     styles = book.make_styles()
@@ -95,12 +111,16 @@ def build_chapter_pdf() -> Path:
         bottomMargin=book.BOTTOM_MARGIN,
         title="Web Programlama: Platformdan Üretime - Gözden Geçirilmiş Temeller Baskısı",
         author=book.AUTHOR,
-        subject="Üniversite web programlama ders kitabı - Türkçe kaynak tabanlı bölüm",
+        subject="Üniversite web programlama ders kitabı - Türkçe kaynak tabanlı bölümler",
         creator="Reproducible ReportLab Turkish chapter build pipeline",
     )
     doc.addPageTemplates([PageTemplate(id="body", frames=[frame], onPage=draw_turkish_body_page)])
     story = continuation_page(styles)
-    story.extend(book.markdown_to_flowables(CHAPTER.read_text(encoding="utf-8"), styles, language="tr"))
+    for index, (anchor, chapter) in enumerate(CHAPTERS):
+        if index:
+            story.append(PageBreak())
+        story.append(AnchorFlowable(anchor))
+        story.extend(book.markdown_to_flowables(chapter.read_text(encoding="utf-8"), styles, language="tr"))
     doc.multiBuild(story)
     return CHAPTER_PDF
 

@@ -91,3 +91,23 @@ The commands below work only in the course-book source repository because its
   `http://localhost:8000/`.
 - Maintainer preview: run `npm run serve:week05:starter` or
   `npm run serve:week05:solution`.
+
+## Week 6
+
+- [Student laboratory](week-06/index.html)
+- [Maintainer starter](starters/week-06/index.html)
+- [Reference solution](solutions/week-06/index.html)
+- [Advanced resilience laboratory](week-06/advanced-lab.md) and
+  [Turkish activity](week-06/advanced-lab-tr.md)
+- [Advanced reference discussion](solutions/week-06/advanced-lab-answers.md) and
+  [Turkish discussion](solutions/week-06/advanced-lab-answers-tr.md)
+- Focus: task and promise ordering, `async`/`await`, Fetch, JSON boundary
+  validation, HTTP-versus-network failures, cancellation, stale-response
+  prevention, explicit loading/empty/error/ready states, and origin-scoped local
+  storage, one-use response bodies, accessible busy states, cancellation
+  reasons, CORS evidence, quota failure, and deterministic asynchronous tests.
+- Student preview: run `npm run serve:week06`, then visit
+  `http://localhost:8000/`.
+- Maintainer preview: run `npm run serve:week06:starter` or
+  `npm run serve:week06:solution`.
+- Automated reference checks: run `npm run test:week06`.

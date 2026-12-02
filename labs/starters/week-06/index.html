@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Load Campus Hub events asynchronously and preserve saved choices locally.">
+    <title>Campus Hub - Live event service</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body data-phase="idle">
+    <a class="skip-link" href="#main-content">Skip to live events</a>
+    <header class="site-header"><a class="brand" href="/">Campus Hub</a><p>Live data, resilient states, and saved choices.</p></header>
+    <main id="main-content" class="page-shell">
+      <p class="eyebrow">Week 6 asynchronous JavaScript laboratory</p>
+      <h1>Campus events, loaded when needed</h1>
+      <p>The page shell arrives first. JavaScript then requests JSON event data, validates it, and renders one explicit interface state.</p>
+      <div class="toolbar">
+        <button id="reload-events" type="button">Reload events</button>
+        <p><strong id="saved-count">0</strong> saved on this browser</p>
+      </div>
+      <p id="load-status" class="status" role="status" aria-live="polite">Waiting to load events.</p>
+      <section aria-labelledby="event-list-heading">
+        <h2 id="event-list-heading">Current events</h2>
+        <div id="event-list" class="event-grid" aria-busy="false"></div>
+      </section>
+    </main>
+    <template id="event-card-template">
+      <article class="event-card">
+        <p class="event-card__category"></p>
+        <h3 class="event-card__title"></h3>
+        <p class="event-card__time"></p>
+        <p class="event-card__availability"></p>
+        <button class="event-card__save" type="button" aria-pressed="false"></button>
+      </article>
+    </template>
+  </body>
+</html>
