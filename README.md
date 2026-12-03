@@ -9,7 +9,7 @@ course directory.
 ## Current status
 
 The curriculum is approved and the book is in active production. Part I and
-Chapters 4-5 are complete and verified. The remaining chapters in Parts II-IV
+Chapters 4-6 are complete and verified. The remaining chapters in Parts II-IV
 complete the core semester, while Part V forms the advanced reference. See the
 [research-based curriculum proposal](CURRICULUM_PROPOSAL.md),
 [2026 comparative research review](docs/CURRICULUM_RESEARCH_2026.md), and
@@ -24,6 +24,8 @@ dependencies, assessment model, and chapter release standard.
 - [Session 3 - CSS, Layout, and Responsive Design](book/part-1-foundations/03-css-cascade-layout-and-responsive-design.md)
 - [Session 4 - JavaScript from First Principles](book/part-2-browser-programming/04-javascript-from-first-principles.md)
 - [Session 5 - The DOM, Events, and Forms](book/part-2-browser-programming/05-dom-events-and-forms.md)
+- [Session 6 - Asynchronous JavaScript and Web APIs](book/part-2-browser-programming/06-asynchronous-javascript-and-web-apis.md)
+- [Week 6 laboratory guide](labs/week-06/README.md)
 - [Laboratory index](labs/README.md)
 
 ## Canonical GitHub repository
@@ -89,7 +91,7 @@ web-programming-coursework-2026_Fall/
   assets/images/        illustrations and evidence screenshots
   assessment/           current assessment packages
   labs/
-    week-01/ ... week-05/      direct student activities
+    week-01/ ... week-06/      direct student activities
     starters/week-01/ ...      maintainer starter sources
     solutions/week-01/ ...     tested instructor references
   scripts/              tests, local server, assessment, and PDF tooling
@@ -109,6 +111,7 @@ npm run serve:week02
 npm run serve:week03
 npm run serve:week04
 npm run serve:week05
+npm run serve:week06
 ```
 
 After the command prints `Open http://localhost:8000/`, leave that terminal
@@ -118,6 +121,20 @@ running and open `http://localhost:8000/` in a browser. Stop the server with
 
 Maintainers can preview a separated starter or solution with commands such as
 `npm run serve:week05:starter` and `npm run serve:week05:solution`.
+
+## Week 6 laboratory files
+
+The complete Week 6 activity is stored in the following three folders:
+
+- [`labs/week-06/`](labs/week-06/README.md) - the student activity and lab guide;
+- [`labs/starters/week-06/`](labs/starters/week-06/index.html) - the clean starter
+  maintained for teaching; and
+- [`labs/solutions/week-06/`](labs/solutions/week-06/index.html) - the tested
+  instructor reference implementation and answer discussion.
+
+Students should begin with the [Week 6 laboratory guide](labs/week-06/README.md),
+not the solution folder. The guide explains the two-terminal workflow, the twelve
+implementation tasks, expected browser evidence, tests, and submission checklist.
 
 ## Save work and send it to GitHub
 

@@ -94,7 +94,8 @@ The commands below work only in the course-book source repository because its
 
 ## Week 6
 
-- [Student laboratory](week-06/index.html)
+- [Student laboratory guide](week-06/README.md)
+- [Student application](week-06/index.html)
 - [Maintainer starter](starters/week-06/index.html)
 - [Reference solution](solutions/week-06/index.html)
 - [Advanced resilience laboratory](week-06/advanced-lab.md) and
