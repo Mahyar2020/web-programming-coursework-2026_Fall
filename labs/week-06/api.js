@@ -24,6 +24,9 @@ function isEventRecord(value) {
 
 export function validateEvents(value) {
   // TODO 1: require an array in which every entry satisfies isEventRecord.
+  if (!Array.isArray(value) || !value.every(isEventRecord)) {
+    throw new TypeError("The event response does not match the expected data contract.");
+  }
   return value;
 }
 
@@ -33,10 +36,24 @@ export async function fetchEvents({
   fetchImpl = fetch,
 } = {}) {
   // TODO 2: await fetchImpl with Accept and signal options.
+  const response = await fetchImpl(url, {
+    headers: { Accept: "application/json" },
+    signal,
+  });
+
   // TODO 3: distinguish unsuccessful HTTP status, wrong media type, and malformed JSON data.
+  if (!response.ok) throw new HttpError(response);
+
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) {
+    throw new TypeError(`Expected JSON but received ${contentType || "an unspecified media type"}.`);
+  }
+
+  return validateEvents(await response.json());
 }
 
 export function retryDelay(attempt, { base = 250, cap = 4000, random = Math.random } = {}) {
   // TODO 4: calculate capped exponential backoff with bounded jitter.
-  return 0;
+  const exponential = Math.min(cap, base * (2 ** attempt));
+  return Math.round(exponential * (0.5 + random() * 0.5));
 }
