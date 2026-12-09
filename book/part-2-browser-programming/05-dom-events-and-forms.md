@@ -1120,6 +1120,16 @@ The goal is to identify the violated contract, not merely make the symptom vanis
 
 ---
 
+## Foundations clinic 5 - Separate control state, data state, and rendered output
+
+With loaded data, change the threshold to 6 and submit. The app reports zero matches. This is valid input applied to valid data. Now clear the input and try to submit again. The native form control rejects the blank required field instead. Compare the two results: an empty set is a legitimate answer, while invalid input is a question the browser cannot accept yet.
+
+In `app.js`, examine the submit listener. `preventDefault()` stops the ordinary submission, and `render()` translates the current validated records and threshold into cards. Instead of treating rendered cards as the source of truth, the code rebuilds the list from data. Titles are inserted with `textContent`; a title is treated as text rather than parsed as markup. The visual result, the form validity, and the record array are three distinct facts. Instructors can ask learners to name the one that changed at each step.
+
+Run this checkpoint in the
+[Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic).
+Figure C.1 in the clinic appendix shows the browser evidence.
+
 # 12. Exercises
 
 1. Draw the DOM tree for `<main><h1>Hub</h1><p>Open</p></main>`, including text nodes.

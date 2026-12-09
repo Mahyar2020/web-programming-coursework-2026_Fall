@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus Hub | Foundations clinic</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Language / Dil"><a href="./">English</a> <a href="?lang=tr" lang="tr">Türkçe</a></nav>
+      <header>
+        <div>
+          <p class="eyebrow">CAMPUS HUB · 00–07</p>
+          <h1 data-tr="Adres çubuğundan etkinlik kartına">From address bar to event card</h1>
+          <p data-tr="Bir sayfa, ayrı bir veri isteği ve sınanabilir bir dönüşüm.">One page, a separate data request, and a transformation you can test.</p>
+        </div>
+        <svg width="260" height="130" viewBox="0 0 260 130" aria-hidden="true" focusable="false">
+          <rect x="8" y="25" width="92" height="64" rx="10" fill="#e4f6ff"/>
+          <path d="M8 43h92" stroke="#06756f" stroke-width="4"/>
+          <circle cx="22" cy="34" r="3" fill="#d97824"/>
+          <path d="M23 56h61m-61 13h40m-17 37h17m-8-17v17" stroke="#0b5368" stroke-width="4" stroke-linecap="round"/>
+          <path d="M110 48h43m-9-7 9 7-9 7M153 71h-43m9-7-9 7 9 7" fill="none" stroke="#ffcf77" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="166" y="19" width="80" height="86" rx="11" fill="#e4f6ff"/>
+          <path d="M177 42h58m-58 20h58m-58 20h58" stroke="#0b5368" stroke-width="7" stroke-linecap="round"/>
+          <path d="M221 42h7m-7 20h7m-7 20h7" stroke="#f1a247" stroke-width="3" stroke-linecap="round"/>
+          <text x="54" y="124" text-anchor="middle" fill="#fff" font-size="12" data-tr="Tarayıcı">Browser</text>
+          <text x="206" y="124" text-anchor="middle" fill="#fff" font-size="12" data-tr="Yerel sunucu">Local server</text>
+        </svg>
+      </header>
+      <form id="filter" action="./" method="get">
+        <label for="minimum" data-tr="En az boş yer sayısı">Minimum seats remaining</label>
+        <div class="controls">
+          <input id="minimum" name="minimum" type="number" min="0" max="1000" step="1" value="2" required>
+          <button type="submit" data-tr="Etkinlikleri süz">Filter events</button>
+          <button id="reload" type="button" data-tr="Veriyi yeniden yükle">Reload data</button>
+          <button id="missing" type="button" data-tr="Eksik dosyayı dene">Try a missing file</button>
+        </div>
+      </form>
+      <p id="status" role="status" data-tr="Veri bekleniyor.">Waiting for data.</p>
+      <ul id="events" class="cards" aria-label="Events"></ul>
+      <noscript><p>JavaScript is needed for this live fixture. / Canlı veri örneği için JavaScript gerekir.</p></noscript>
+    </main>
+  </body>
+</html>

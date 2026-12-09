@@ -149,12 +149,27 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "chapter-07-two-safety-gates-illustration-v1.png",
         "Figure 7.13. Static TypeScript checking and runtime data validation are consecutive safety gates that catch different classes of defect.",
     ),
+    "clinic-ready": (
+        ROOT / "assets" / "images" / "clinic-ready-en.png",
+        "Figure C.1. The running Campus Hub clinic keeps both events with at least two seats.",
+    ),
+    "clinic-narrow": (
+        ROOT / "assets" / "images" / "clinic-narrow-en.png",
+        "Figure C.2. At a narrow viewport the clinic preserves reading order while the cards stack.",
+    ),
+    "clinic-error": (
+        ROOT / "assets" / "images" / "clinic-error-en.png",
+        "Figure C.3. The built-in missing-file exercise leaves the interface available for recovery.",
+    ),
     "week-07-production-output": (
         ROOT / "assets" / "images" / "week-07-production-output.png",
         "Figure 7.14. Campus Hub running from the production directory. The three event cards show that the built application fetched, validated, and rendered its JSON fixture.",
     ),
 }
 MEDIA_MAX_HEIGHT_MM = {
+    "clinic-ready": 90,
+    "clinic-narrow": 118,
+    "clinic-error": 90,
     "development-workstation-evidence-loop": 100,
     "repository-first-workflow": 92,
     "client-server-software-roles": 82,
@@ -171,6 +186,9 @@ MEDIA_MAX_HEIGHT_MM = {
 }
 
 TURKISH_MEDIA_CAPTIONS = {
+    "clinic-ready": "Şekil C.1. Campus Hub en az iki boş yeri olan iki etkinliği de gösterir.",
+    "clinic-narrow": "Şekil C.2. Dar görüntü alanında kartlar okuma sırasını koruyarak alt alta yerleşir.",
+    "clinic-error": "Şekil C.3. Eksik dosya örneğinde kullanıcı veriyi yeniden yükleyebilir.",
     "week-07-production-output": "Şekil 7.14. Üretim dizininden sunulan Campus Hub. Üç kart, derlenen uygulamanın JSON verisini aldığını, doğruladığını ve ekrana çizdiğini gösterir.",
     "week-05-browser-output": "Şekil 5.8. Tamamlanmış Campus Hub etkinlik gezgini etiketli filtreleri, nazik sonuç durumunu, çizilmiş etkinlik kartlarını, uygunluk bilgisini ve kaydetme denetimlerini gösterir.",
     "week-06-browser-output": "Şekil 6.12. Tamamlanmış eşzamansız Campus Hub; açık bir hazır durumu, ağdan alınan etkinlik kartlarını, uygunluk bilgisini, kalıcı kaydetme durumunu ve yeniden yükleme denetimini gösterir.",
@@ -180,6 +198,9 @@ TURKISH_MEDIA_CAPTIONS = {
     "chapter-07-two-safety-gates": "Şekil 7.13. Statik TypeScript denetimi ile çalışma zamanı veri doğrulaması, farklı hata sınıflarını yakalayan ardışık iki güvenlik kapısıdır.",
 }
 TURKISH_MEDIA_FILES = {
+    "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",
+    "clinic-narrow": ROOT / "assets" / "images" / "clinic-narrow-tr.png",
+    "clinic-error": ROOT / "assets" / "images" / "clinic-error-tr.png",
     "week-07-concepts-output": ROOT / "assets" / "images" / "week-07-concepts-output-tr.png",
 }
 AUTHOR = "Dr. Mahyar Teymournezhad"
@@ -2519,6 +2540,9 @@ def build() -> Path:
             story.append(PageBreak())
         story.extend(markdown_to_flowables(chapter.read_text(encoding="utf-8"), styles))
     story.extend(appendix_solution(styles))
+    story.append(PageBreak())
+    clinic = ROOT / "book" / "appendices" / "foundations-clinic.md"
+    story.extend(markdown_to_flowables(clinic.read_text(encoding="utf-8"), styles))
 
     doc.multiBuild(story)
     return OUTPUT

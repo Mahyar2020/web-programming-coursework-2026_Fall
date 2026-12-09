@@ -137,6 +137,8 @@ def main() -> None:
         "Figure 7.10. The tested TypeScript Campus Hub displays validated events",
         "Figure 7.11. The tested concept-evidence page makes live bindings",
         "Figure 7.13. Static TypeScript checking and runtime data validation",
+        "Appendix C - Campus Hub foundations clinic evidence",
+        "Figure C.3.",
         "Runtime data must earn its type",
         "Answer 50",
     ]

@@ -1132,6 +1132,14 @@ Students should write what they saw and then explain what that observation means
 
 ---
 
+## Foundations clinic 2 - Examine what the browser knows about a form
+
+Open the clinic and click the words **Minimum seats remaining**. Focus should move to the number input. The label's `for` matches the input's `id`. This association works before the application handles any events. The input's `name`, in contrast, identifies the submitted value. Try Tab from the input and identify each button by its visible label. The filter button submits the form; the two data buttons have `type="button"`, so opening a data request does not also submit it.
+
+Clear the input and press **Filter events**. The browser can prevent an invalid submission because the input is `required`. Its message wording depends on browser and language. A field's visual placeholder would not provide an equally reliable label, and its existence would not make the input required. Instructors can check understanding by asking students to point separately to the label association, the submitted name, and the validity rule.
+
+Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic). Figures C.1 and C.2 in the clinic appendix show the relevant browser evidence.
+
 # Exercises
 
 ## Foundation

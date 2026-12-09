@@ -1049,6 +1049,14 @@ correlate it with Network, Sources, Application, and Performance.
 
 ---
 
+## Foundations clinic 6 - Distinguish waiting, a missing resource, and recovery
+
+Select **Try a missing file**. Inspect the 404 response in Network, then select **Reload data** without reopening the document. The Fetch API normally resolves to a response for an HTTP error status. Here the explicit `response.ok` check identifies that the file was not found. A connection or parsing failure reaches the catch path instead. A zero-match result is neither of these failures.
+
+The code creates an `AbortController` whenever a new load begins. It stops waiting for the old request and also checks that the response still belongs to the current controller before updating the interface. The identity check protects against stale completion after another request took ownership. When teaching this, use Network throttling to make the waiting message observable. A quick response may make that message too brief to see, so do not treat its absence from one screenshot as evidence that loading state does not exist.
+
+Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic). Figures C.1 and C.3 in the clinic appendix show the relevant browser evidence.
+
 # 11. Exercises
 
 1. Predict the output order of the first ordering trace and justify every move.

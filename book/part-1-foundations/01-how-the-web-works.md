@@ -1653,6 +1653,14 @@ work is committed and no secret or unrelated file is staged.
 
 ---
 
+## Foundations clinic 1 - A page can arrive while its data fails
+
+Keep the lab server open and visit `http://127.0.0.1:8078/`. Open Developer Tools, select **Network**, and reload. First find the document request for `/`. Then find `events.json` and inspect its response. Both can have status `200`, but one supplies HTML and the other supplies JSON. The browser first obtains a shell, then the module asks for data. The paired browser and server icons in the lab distinguish the two endpoints; the arrows show requests and responses, not a claim that everything travels in one exchange.
+
+Select **Try a missing file**. The interface remains visible because the document already arrived. The failed data request is a new exchange with status `404`, not a connection failure and not an empty event list. Explain the difference to a partner using two rows from Network. The worked interpretation is that status belongs to one response, not to the entire visible page.
+
+Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic). Figures C.1 and C.3 in the clinic appendix show the relevant browser evidence.
+
 # Exercises
 
 Attempt all exercises before opening the answers.

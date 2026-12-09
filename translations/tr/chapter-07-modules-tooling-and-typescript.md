@@ -947,6 +947,14 @@ nedeni açıklamaz.
 
 ---
 
+## Temeller laboratuvarı 7 - Modül sınırı veri doğrulamasının yerini tutmaz
+
+Network panelinde `index.html`, `app.js` ve `model.js` dosyalarının yüklenmesini izleyin. `events.json` ayrı bir istekle gelir. Bu örnekte kaynak modülleri tek tek gözlemleyebilmek için statik sunucuda doğrudan JavaScript modülleri kullanılır. Yedinci haftanın Vite derlemesi aynı kaynakları daha az sayıda çıktı dosyasına dönüştürebilir. Sorumluluklar yine ayrıdır. Bir modülün adresinin çözümlenmesi, JSON yanıtındaki alanın doğru türde olduğunu kanıtlamaz.
+
+`parseEvents` işlevini, ardından `scripts/check-foundations-clinic.mjs` dosyasındaki olumsuz örneği okuyun. Test, kapasitesi metin olarak yazılmış bir kayıt gönderir. Sayıya benzeyen bir metin, sayı değildir. `Number.isSafeInteger` bu değeri reddeder. Bir arayüz tanımı veya tür iddiası tek başına bu denetimi çalışma sırasında yapamaz. Doğrulamayı veri sınırında yapmak, sonraki hesapların örtük dönüşüme güvenmeden doğrulanmış sayılarla çalışmasını sağlar.
+
+[Temeller laboratuvarındaki](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic) bu adımın tarayıcı çıktısı için ekteki Şekil C.1 görsellerine bakın.
+
 # 10. Alıştırmalar
 
 1. Hafta 7'nin dört TypeScript modülü için import grafiği çizin.

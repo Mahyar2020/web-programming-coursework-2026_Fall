@@ -1506,6 +1506,14 @@ preference rather than writing “works” without a reproducible observation.
 
 ---
 
+## Foundations clinic 3 - Choose a card width from the content, not the device
+
+Resize the clinic from a wide window to a narrow one. The cards reflow without JavaScript changing their order. In `styles.css`, the inner `min(100%, 16rem)` prevents a track minimum wider than the available grid space; the outer `minmax(..., 1fr)` lets tracks grow. `auto-fit` collapses unused repeated tracks, so two cards can fill the remaining space. The number 16 describes a reading-width decision, not the width of a named phone.
+
+Predict what happens if you temporarily replace the track minimum with `16rem` alone and narrow the viewport below that width plus the surrounding padding. The grid can overflow even though it is otherwise responsive. Undo your edit, then test at 200 percent zoom and check both the controls and card titles. A narrow screenshot and a wide screenshot give evidence about those two configurations, not about every viewport.
+
+Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic). Figures C.1 and C.2 in the clinic appendix show the relevant browser evidence.
+
 # Exercises
 
 ## Foundation

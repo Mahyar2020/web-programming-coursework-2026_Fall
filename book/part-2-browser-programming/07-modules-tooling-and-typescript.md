@@ -1261,6 +1261,16 @@ evidence without explaining the cause.
 
 ---
 
+## Foundations clinic 7 - A module boundary is not a data guarantee
+
+Trace `index.html` to `app.js` and then `model.js` in the Network panel. A separate request loads `events.json`. This version deliberately uses native JavaScript modules on a static server so each source module is observable. Week 7's Vite build may combine source files into fewer generated files, but the responsibilities remain the same. Locating a module proves it can be fetched; it does not prove that a field in a JSON response has the right type.
+
+Read `parseEvents`, then look at the negative case in `scripts/check-foundations-clinic.mjs`. The test passes an event with capacity written as a string. A numerical-looking string is still a string and `Number.isSafeInteger` rejects it. An interface or a type assertion alone cannot perform this runtime check. The worked solution keeps the rule at the data boundary so downstream calculations receive a validated number instead of relying on implicit conversion.
+
+Run this checkpoint in the
+[Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic).
+Figure C.1 in the clinic appendix shows the browser evidence.
+
 # 10. Exercises
 
 1. Draw the import graph for `main.ts`, `boundary.ts`, `model.ts`, and `types.ts`.

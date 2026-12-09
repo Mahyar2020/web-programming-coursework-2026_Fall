@@ -1133,6 +1133,16 @@ installation during teaching time.
 
 ---
 
+## Foundations clinic 0 - Identify the terminal that owns the server
+
+Run `npm run serve:clinic` from the folder containing `package.json`. Leave that terminal open. The server’s output names the directory it serves and the local address. Visit `http://127.0.0.1:8078/`. The `:8078` in the address tells the browser which listening process to contact. The command starts a server; it does not open the page for you.
+
+Open a second terminal at the same repository root and run `npm run test:clinic`. The expected final line is `Foundations clinic passed: files, HTTP, fixture validation and filtering.` That check starts its own temporary listener and does not depend on port 8078. Predict what happens when you press Ctrl+C in the first terminal and then reload the browser. The visible page may remain until you reload, but a new request cannot reach that listener after it stops. If the address still works, check for another process rather than assuming the stop command failed.
+
+Run this checkpoint in the
+[Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic).
+Figure C.1 in the clinic appendix shows the browser evidence.
+
 # Orientation exercises
 
 ## Exercise 1 - Name the responsible tool

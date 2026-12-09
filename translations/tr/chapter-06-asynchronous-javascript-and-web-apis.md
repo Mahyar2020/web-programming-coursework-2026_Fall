@@ -757,6 +757,14 @@ aralıklı bir tesadüf olmaktan çıkar ve yeniden üretilebilir girdiye dönü
 
 ---
 
+## Temeller laboratuvarı 6 - Beklemeyi, eksik kaynağı ve toparlanmayı ayırın
+
+**Eksik dosyayı dene** düğmesine basın. Network panelinde `404` yanıtını inceleyin. Belgeyi yeniden açmadan **Veriyi yeniden yükle** düğmesine basın. Fetch API, sunucu bir HTTP hata kodu gönderdiğinde genellikle bir yanıt nesnesi döndürür. Burada dosyanın bulunamadığını `response.ok` denetimi ayırt eder. Bağlantı veya ayrıştırma başarısız olursa kod `catch` bloğuna geçer. Filtrenin sıfır sonuç vermesi bunlardan farklıdır.
+
+Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal eder ve arayüzü güncellemeden önce yanıtın hâlâ güncel isteğe ait olup olmadığını denetler. İstekler peş peşe başladığında eski sonucun yeni durumu ezmesi böylece önlenir. Bekleme mesajını derste daha rahat göstermek için Network panelinden bağlantıyı yavaşlatın. Hızlı bir yanıtta mesajın tek bir ekran görüntüsüne yansımaması, bekleme durumunun bulunmadığını göstermez.
+
+[Temeller laboratuvarındaki](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic) bu adımın tarayıcı çıktısı için ekteki Şekil C.1 ve Şekil C.3 görsellerine bakın.
+
 # 11. Alıştırmalar
 
 1. İlk sıralama örneğinin çıktısını gerekçelendirin.

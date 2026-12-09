@@ -1132,6 +1132,14 @@ Amaç belirtiyi gizlemek değil, hangi sözleşmenin bozulduğunu bulmaktır.
 
 ---
 
+## Temeller laboratuvarı 5 - Girdi, veri ve ekrandaki sonucu ayırın
+
+Veri yüklendikten sonra eşiği 6 yapıp formu gönderin. Sonuç sayısı sıfırdır. Bu, geçerli bir girdinin geçerli verilere uygulanmasıyla elde edilen doğru bir yanıttır. Şimdi alanı boş bırakıp tekrar göndermeyi deneyin. Tarayıcı, zorunlu alan boş olduğu için gönderimi durdurur. İlk durumda uygun kayıt yoktur. İkinci durumda tarayıcı henüz soruyu kabul edemez.
+
+`app.js` dosyasındaki gönderim işleyicisine bakın. `preventDefault()` olağan form gönderimini engeller. `render()` geçerli kayıtları ve eşiği kullanarak kartları oluşturur. Uygulama, ekrandaki kartları veri kaynağı kabul etmek yerine listeyi kayıtlardan yeniden kurar. Başlıklar `textContent` ile eklenir. Böylece etkinlik adı, işaretleme olarak yorumlanmadan metin biçiminde gösterilir. Her adımda alanın geçerliliği, kayıt dizisi ve ekran çıktısından hangisinin değiştiğini açıklayın.
+
+[Temeller laboratuvarındaki](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic) bu adımın tarayıcı çıktısı için ekteki Şekil C.1 görsellerine bakın.
+
 # 12. Alıştırmalar
 
 1. `<main><h1>Hub</h1><p>Open</p></main>` için metin düğümleri dahil DOM ağacını

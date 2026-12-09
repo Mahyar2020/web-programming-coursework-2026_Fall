@@ -23,6 +23,7 @@ CHAPTERS = [
     ("chapter5-tr", ROOT / "translations" / "tr" / "chapter-05-dom-events-and-forms.md"),
     ("chapter6-tr", ROOT / "translations" / "tr" / "chapter-06-asynchronous-javascript-and-web-apis.md"),
     ("chapter7-tr", ROOT / "translations" / "tr" / "chapter-07-modules-tooling-and-typescript.md"),
+    ("clinic-tr", ROOT / "translations" / "tr" / "foundations-clinic.md"),
 ]
 TEMP_DIR = ROOT / "tmp" / "pdfs"
 CHAPTER_PDF = TEMP_DIR / "chapters-05-07-tr-source-build.pdf"
@@ -90,9 +91,8 @@ def continuation_page(styles) -> list:
         ),
         Spacer(1, 8 * mm),
         Paragraph(
-            "Bu sayfa, kaynak tabanlı Türkçe yayın iş akışına eklenen yeni bölüm için "
-            "içindekiler devamıdır. Yukarıdaki bölüm başlığı PDF içinde tıklanabilir.",
-            styles["small"],
+            '<a href="#clinic-tr"><b>Ek C - Campus Hub temeller laboratuvarı</b></a>',
+            styles["body"],
         ),
         PageBreak(),
     ]

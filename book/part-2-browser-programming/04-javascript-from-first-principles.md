@@ -2292,6 +2292,16 @@ evidence rather than a statement that the task was attempted.
 
 ---
 
+## Foundations clinic 4 - Trace an inclusive boundary by hand
+
+The three records represent 5, 2, and 0 remaining seats. At threshold 2, predict which cards appear before pressing **Filter events**. `selectEvents` in `model.js` compares each computed value with `>= minimum`, so a record with exactly 2 seats is retained. With threshold 0 all three pass, with threshold 5 only the first passes, and with threshold 6 none do. The array remains in fixture order because `filter` preserves the order of retained elements.
+
+Run `npm run test:clinic` from the repository root and compare the resulting pass with the card display. The test calls the model independently of the browser. A correct screenshot cannot establish that invalid inputs were rejected, and a passing pure-function test cannot establish that event listeners were attached. Both kinds of evidence matter.
+
+Run this checkpoint in the
+[Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic).
+Figure C.1 in the clinic appendix shows the browser evidence.
+
 # Exercises
 
 ## Foundation

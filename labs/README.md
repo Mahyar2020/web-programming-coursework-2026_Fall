@@ -134,3 +134,10 @@ The commands below work only in the course-book source repository because its
 - Maintainer preview: run `npm run serve:week07:starter` or
   `npm run serve:week07:solution`.
 - Complete reference gate: run `npm run test:week07`.
+
+## Foundations clinic
+
+Use the [bilingual Campus Hub investigation](foundations-clinic/README.md)
+alongside Chapters 0-7. From the repository root, run `npm run serve:clinic`
+and open `http://127.0.0.1:8078/`. Run `npm run test:clinic` for the independent
+file delivery, data-boundary, and model checks.

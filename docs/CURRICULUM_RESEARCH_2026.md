@@ -323,6 +323,28 @@ relationships, exhaustive state and positive/negative runtime validation visible
 
 ### December 2026 release audit
 
+### Foundations clinic curriculum crosswalk
+
+The clinic uses the curriculum breadth of the [MDN Curriculum](https://developer.mozilla.org/en-US/curriculum/),
+the [Harvard CS50 Web introductory lecture](https://cs50.harvard.edu/web/notes/0/)
+and the [Stanford CS 142 course archive](https://web.stanford.edu/class/cs142/)
+as sequencing comparisons. Rather than bringing the server framework forward,
+the lab keeps the same simple HTTP server and adds a new question at each
+stage. The focus moves from workstation and HTTP evidence (0-1), to semantics
+and responsive layout (2-3), to model and interface behavior (4-5), and finally
+to asynchronous delivery and runtime contracts (6-7).
+
+The [W3C Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/) informs the
+independent label, keyboard, and control-validity observations. The
+[Fetch Standard](https://fetch.spec.whatwg.org/) distinguishes a response with
+an unsuccessful status from failure to fetch. The
+[MDN modules guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
+and [University of Helsinki Full Stack Open TypeScript unit](https://fullstackopen.com/en/part9/)
+provide the reference points for comparing JavaScript module delivery with
+runtime validation at a typed boundary. Sources checked 9 December 2026.
+
+### December 2026 audit findings
+
 The [MDN Curriculum](https://developer.mozilla.org/en-US/curriculum/) is an
 appropriate entry-level comparator for Chapters 0-4. [Harvard CS50 Web](https://cs50.harvard.edu/web/)
 and [Stanford CS 142](https://bulletin.stanford.edu/courses/cs-142) assume prior

@@ -1,0 +1,5 @@
+[
+  {"id":"web","en":"Accessible Web Studio","tr":"Erişilebilir Web Atölyesi","capacity":16,"registered":11},
+  {"id":"data","en":"Data Lab","tr":"Veri Laboratuvarı","capacity":12,"registered":10},
+  {"id":"career","en":"Career Forum","tr":"Kariyer Forumu","capacity":20,"registered":20}
+]
