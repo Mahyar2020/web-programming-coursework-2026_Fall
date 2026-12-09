@@ -83,6 +83,10 @@ and container queries and isolates two causes of Grid overflow. Run
 
 ## Week 4
 
+The [bilingual seat-request workshop](week-04-seat-check/README.md) compares
+conversion, validation, and availability through the same module in Node.js
+and the browser. Run `npm run serve:seat-check` on port 8084.
+
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),
   [a first browser page](starters/week-04/hello-browser.html), and
   [its external JavaScript](starters/week-04/hello-browser.js).

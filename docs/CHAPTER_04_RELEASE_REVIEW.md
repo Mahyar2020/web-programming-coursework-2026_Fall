@@ -1,6 +1,7 @@
 # Chapter 4 Release Review
 
-Review date: **20 November 2026**  
+Review date: **10 December 2026**
+
 Decision: **PASS - ready to support Chapter 5**
 
 ## Release judgment
@@ -10,11 +11,18 @@ Document Object Model (DOM), browser events, and interactive forms. It assumes n
 previous programming course and separates ECMAScript language behavior from APIs
 supplied by browsers and Node.js.
 
+The December follow-up expands conversion, safe integer representation, and
+tagged function results in a single seat-request workshop. The same model runs
+in Node.js and renders in the browser. Seven tests exercise the field policy,
+exact fit, insufficient availability and model-contract failure. Figure 4.18
+shows all eight input cases in each edition. The Turkish follow-up is editable
+Appendix H, linked from the continuation contents.
+
 ## Coverage and evidence
 
 | Area | Published evidence | Decision |
 |---|---|---|
-| Zero-start preparation | Tool roles, official installation route, version checks, project-root recognition, first Node.js file, first browser file, a five-file responsibility map, expected output, and evidence-led troubleshooting | Release-ready |
+| Zero-start preparation | Tool roles, official installation route, version checks, project-root recognition, first Node.js file, first browser file, a four-file responsibility map, expected output, and evidence-led troubleshooting | Release-ready |
 | Execution model | Language/host boundary, saved-source and runtime distinction, parsing, execution contexts, call stack, declaration timing, temporal dead zone, closure, Console and terminal evidence | Complete for synchronous foundations |
 | Values and bindings | Primitive types, objects, `typeof`, expressions, `const`, `let`, legacy `var`, declaration scope and timing, strings, and templates | Complete |
 | Operators and control flow | Arithmetic, strict equality, conversion, truthiness, nullish coalescing, branches, every basic loop form, termination reasoning, `break`, `continue`, nesting, and property-key iteration | Complete |
@@ -24,8 +32,8 @@ supplied by browsers and Node.js.
 | Standard data boundaries | Number precision, Unicode text, dates and `Intl`, JSON, and regular expressions | Complete at application-foundation depth |
 | Modules | Static imports and exports, module graph, strict mode, browser and Node.js interpretation | Language mechanism complete; tooling architecture remains in Chapter 7 |
 | Reliability | Error categories, deliberate validation, stack evidence, Node.js tests, and boundary cases | Complete |
-| Practice | Tested Node.js and browser orientation paths, extended Week 4 Campus Hub laboratory, eleven automated tests, two authentic browser evidence pages, thirty-six exercises with reasoned answers, forty-question quiz, debugging clinic, glossary, and instructor guide | Release-ready |
-| Visual teaching | Fifteen original vector diagrams plus two authentic browser screenshots, all numbered, captioned, and discussed in the prose | Release-ready |
+| Practice | Tested Node.js and browser paths, the Campus Hub availability lab and bilingual seat-request workshop, eighteen model tests, thirty-nine exercises with reasoned answers, forty-question quiz, debugging clinic, glossary, and instructor guide | Release-ready |
+| Visual teaching | Fifteen original vector diagrams plus three authentic browser screenshots in Chapter 4, all numbered, captioned, and discussed in the prose | Release-ready |
 
 ## Deliberate later placement
 

@@ -28,6 +28,7 @@ CHAPTERS = [
     ("journey-tr", ROOT / "translations" / "tr" / "http-request-journey.md"),
     ("form-receipt-tr", ROOT / "translations" / "tr" / "accessible-form-receipt.md"),
     ("layout-context-tr", ROOT / "translations" / "tr" / "responsive-layout-workshop.md"),
+    ("seat-check-tr", ROOT / "translations" / "tr" / "seat-request-workshop.md"),
 ]
 TEMP_DIR = ROOT / "tmp" / "pdfs"
 CHAPTER_PDF = TEMP_DIR / "chapters-05-07-tr-source-build.pdf"
@@ -74,10 +75,19 @@ def continuation_page(styles) -> list:
             '<a href="#layout-context-tr"><b>Ek G - Oturum 3 için duyarlı yerleşim atölyesi</b></a>',
             styles["body"],
         ),
+        Spacer(1, 3 * mm),
+        Paragraph(
+            '<a href="#seat-check-tr"><b>Ek H - Oturum 4 için JavaScript yer isteği atölyesi</b></a>',
+            styles["body"],
+        ),
         Spacer(1, 7 * mm),
         Paragraph(
-            '<a href="#chapter5-tr"><b>Oturum 5 - Belge Nesne Modeli, Olaylar ve Formlar</b></a>'
-            ' ........................................................................ 216',
+            '<a href="#chapter5-tr"><b>Oturum 5 - Belge Nesne Modeli, Olaylar ve Formlar</b></a>',
+            styles["body"],
+        ),
+        Paragraph(
+            "Canlı belge ağacı, öğe seçimi ve değişiklik, çizim, olay yayılması, "
+            "form verisi ve erişilebilir doğrulama. Laboratuvar ve açıklamalı sorular.",
             styles["body"],
         ),
         Spacer(1, 7 * mm),
@@ -85,33 +95,19 @@ def continuation_page(styles) -> list:
             '<a href="#chapter6-tr"><b>Oturum 6 - Eşzamansız JavaScript ve Web API\'leri</b></a>',
             styles["body"],
         ),
+        Paragraph(
+            "Olay döngüsü, görevler ve mikro görevler, promise, async/await, Fetch, "
+            "hata durumları, iptal ve tarayıcı depolaması.",
+            styles["body"],
+        ),
         Spacer(1, 7 * mm),
         Paragraph(
             '<a href="#chapter7-tr"><b>Oturum 7 - Modüller, Geliştirme Araçları ve TypeScript</b></a>',
             styles["body"],
         ),
-        Spacer(1, 4 * mm),
         Paragraph(
-            "ECMAScript modülleri; paket üst verisi ve kilit dosyası; bağımlılık "
-            "güveni; Vite geliştirme ve üretim yolları; lint, biçim ve kaynak "
-            "haritaları; katı TypeScript; narrowing, interface, generic ve çalışma "
-            "zamanı veri sınırları; laboratuvar ve gerekçeli yanıtlar.",
-            styles["body"],
-        ),
-        Spacer(1, 4 * mm),
-        Paragraph(
-            "Olay döngüsü; task ve microtask; promise; async/await; Fetch ve JSON; "
-            "hata sınıflandırması; açık arayüz durumları; iptal ve yarış koşulları; "
-            "CORS; tarayıcı depolaması; laboratuvar; alıştırmalar, gerekçeli yanıtlar "
-            "ve kısa sınav.",
-            styles["body"],
-        ),
-        Spacer(1, 4 * mm),
-        Paragraph(
-            "Canlı DOM ağacı; güvenli seçim ve değişiklik; uygulama durumu ve çizim; "
-            "olay yayılması ve devri; form verisi ve erişilebilir doğrulama; performans "
-            "ölçümü; MutationObserver; shadow DOM; özel öğeler; laboratuvar; alıştırmalar, "
-            "gerekçeli yanıtlar ve kısa sınav.",
+            "ECMAScript modülleri, paketler ve kilit dosyaları, Vite, kod "
+            "denetimi ve biçimlendirme, katı TypeScript ve veri sınırları.",
             styles["body"],
         ),
         Spacer(1, 8 * mm),

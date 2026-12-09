@@ -149,6 +149,8 @@ def main() -> None:
         "Figure 3.14. At 1140 CSS pixels",
         "Figure 3.15. The two card frames",
         "npm run serve:layout-context",
+        "Figure 4.18. Eight seat requests",
+        "npm run test:seat-check",
         "Figure C.3.",
         "Runtime data must earn its type",
         "Answer 50",

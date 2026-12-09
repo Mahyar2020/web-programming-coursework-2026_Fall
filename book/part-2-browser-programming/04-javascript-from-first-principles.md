@@ -756,6 +756,15 @@ accept numeric prefixes such as the `12` in `"12 seats"`; use them only when tha
 prefix behavior is part of the input contract, not as a general repair for bad
 data.
 
+Separate a text check, a conversion, and a domain decision. Suppose a seat
+request must be written with digits and must ask for one to eight seats.
+`Number("1e0")` can compute `1` because JavaScript accepts exponent
+notation. That does not make `"1e0"` a valid way to fill in this particular
+field. Conversely, `"4"` can be a valid request even when the event has only
+three seats left. How the number was written and whether the group fits are
+different questions. The seat-request workshop, pictured in Figure 4.18, puts
+the raw text, conversion result, and final decision alongside each other.
+
 ## 3.2 Truthiness and short-circuiting
 
 Conditions convert their expression to a boolean. `false`, `0`, `-0`, `0n`, an
@@ -1222,6 +1231,26 @@ function eventStatus(event) {
 `return;` with no expression returns `undefined`. Falling off the end does the
 same. A thrown exception is not a second kind of return value: it abruptly exits
 the normal call path and searches outward for a matching `catch`.
+
+### Give callers a way to tell results apart
+
+Consider three possible replies to “Can this group fit?” The input may be
+invalid, the group may fit, or the request may be valid but exceed the
+remaining seats. Returning `false` for both failures loses the distinction.
+Returning a sentence forces another part of the program to read prose to
+recover the decision. Return one object whose `kind` property names the
+outcome. The other properties carry what the caller needs for *that* outcome.
+The seat-request workshop returns `reason`, `remaining`, or `shortBy` this way.
+Read `kind` first. A `remaining` property belongs to the `fits` result,
+and its value can legitimately be zero.
+
+Use an ordinary result for a predictable outcome that a caller can present
+to the user. An invalid seat request belongs to that category. A negative
+number of available seats violates the workshop model's calling contract.
+The workshop throws a `RangeError` for that mistake rather than blaming the
+person who typed a request. Other applications may choose another error
+contract, but every caller needs to know which failures are returned and
+which interrupt the call.
 
 ## 5.3 Function calls take several important forms
 
@@ -2023,12 +2052,23 @@ boundaries matters more than memorizing every method.
 
 ## 14.1 Numbers are precise within stated limits
 
-JavaScript `Number` uses IEEE 754 binary64 floating-point representation.
+JavaScript `Number` uses the binary64 floating-point representation defined by
+the Institute of Electrical and Electronics Engineers (IEEE) 754 standard.
 Consequently, some decimal fractions cannot be represented exactly:
 `0.1 + 0.2 !== 0.3`. Compare measurements with a documented tolerance and store
-money in integer minor units when that matches the domain. Integers are exact
-only through `Number.MAX_SAFE_INTEGER`; `BigInt` supports larger integers but
-cannot be mixed directly with `Number` arithmetic and is not represented by JSON.
+money in integer minor units when that matches the domain, and check that
+intermediate arithmetic stays within the safe range.
+
+`Number.MAX_SAFE_INTEGER` is 9,007,199,254,740,991, or 2 to the power of 53
+minus 1. Some larger integers, including 9,007,199,254,740,992, are still
+represented exactly. The problem is that nearby integers are no longer
+guaranteed to have distinct representations. In Figure 4.18, the raw value
+`"9007199254740993"` and the converted number differ by one. Comparing the
+result with `Number.isInteger()` would still say that the rounded value is an
+integer. `Number.isSafeInteger()` checks the narrower guarantee the model needs.
+If an exact larger integer is required, convert directly from checked text to
+`BigInt`. Converting a rounded `Number` to `BigInt` does not restore the lost
+digits. Do not mix `Number` and `BigInt` in ordinary arithmetic.
 
 `Math.round()`, `Math.floor()`, and `Math.ceil()` answer different questions.
 `Math.random()` is suitable for demonstrations and ordinary sampling, not for
@@ -2061,9 +2101,10 @@ const formatter = new Intl.DateTimeFormat("en-GB", {
 });
 ```
 
-The forthcoming Temporal API is deliberately excluded from required code until
-it is part of the supported course runtime and browser baseline. Date handling
-must follow the tested platform, not a proposal article.
+The Temporal application programming interface (API) distinguishes concepts
+such as a calendar date, an instant, and a date-time in a particular time zone.
+It is not required for this laboratory. Check current support in each intended
+runtime before choosing it for a project.
 
 ## 14.4 JSON is text at a trust boundary
 
@@ -2080,6 +2121,13 @@ Parsing proves that the text has valid JSON grammar. It does not prove that
 `data.capacity` exists, is a number, or belongs to an authorized user. Validate
 the resulting structure before domain logic. Treat `JSON.parse()` as a safer
 data parser than `eval()`; never execute untrusted text as JavaScript.
+
+JSON permits integer literals longer than JavaScript can represent safely as
+`Number`. If an identifier must preserve all its digits, agree to transmit it
+as JSON text in quotes, for example `"9007199254740993"`, and keep it as a
+string if there is nothing to calculate. Checking a parsed numeric identifier
+cannot reconstruct digits already lost during conversion. The rounded number
+in Figure 4.18 demonstrates the same representation problem with `Number()`.
 
 ## 14.5 Regular expressions describe text patterns
 
@@ -2301,6 +2349,132 @@ Run `npm run test:clinic` from the repository root and compare the resulting pas
 Run this checkpoint in the
 [Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic).
 Figure C.1 in the clinic appendix shows the browser evidence.
+
+## Seat-request workshop - Convert, validate, then decide
+
+Three seats are free in the Campus Hub design workshop. A notice on the sign-up
+page says “Request one to eight seats.” One student types five. Another types
+zero. Both requests receive a negative reply, but for different reasons. A
+student asking for five met the input rule and can try another session. A student
+asking for zero needs to correct the entry. This workshop keeps those responses
+separate, and it never reserves a seat.
+
+### Step 1 - Identify the source, command, and output
+
+In Visual Studio Code, open the course repository folder using **File > Open
+Folder**. In the file explorer, check that `package.json` and `labs` appear at
+the same level. Choose **Terminal > New Terminal**. Run these commands in that
+panel, not in the editor or the browser address bar.
+
+```text
+dir package.json
+node labs/week-04-seat-check/trace.mjs
+```
+
+The first command lists `package.json` without starting a program. If that file
+is missing, open the course folder again. The second tells Node.js to start
+with the file after `node`. If it reports `MODULE_NOT_FOUND` for the entry file,
+verify the folder and checkout before changing any source. The trace prints
+eight lines. Here are three from a reference run.
+
+```text
+"" -> {"kind":"invalid","reason":"blank"}
+" 003 " -> {"kind":"fits","requested":3,"remaining":0}
+"4" -> {"kind":"not-enough","requested":4,"shortBy":1}
+```
+
+The quotes are added for display by `JSON.stringify()`. The input in the
+second line has spaces inside those quotes. `trace.mjs` imports the example
+inputs from `cases.js` and the shared functions from `seat-check.js`. Each
+row is a separate preview using the same three available seats. The row that
+fits does not reduce the availability for the next row.
+
+### Step 2 - Read the decisions in the browser
+
+From the same folder, run `npm run serve:seat-check`. It starts a local file
+server, prints `Open http://localhost:8084/`, and keeps running. Leave that
+terminal open. Type `http://localhost:8084/` in the browser address bar.
+The **Türkçe** link opens the same examples with Turkish explanations. If the
+port is in use by another service, run
+`node scripts/serve-static.mjs labs/week-04-seat-check 8184` and open
+`http://localhost:8184/`.
+
+In Figure 4.18 the middle column shows what `Number(raw)` alone produces.
+Follow the rows for blank text, `"1e0"`, and the sixteen-digit integer.
+The middle column is evidence about conversion, not about eligibility.
+The last column shows what the same function you ran in Node.js decides.
+The browser module `render.js` presents the result in the HyperText Markup
+Language (HTML) table. It uses browser document operations to show the rows.
+The decision module does not access the document, and the terminal app
+does not need those operations. Chapter 5 teaches the rendering mechanism.
+
+<!-- media:seat-check-workshop -->
+
+If the page keeps its “Waiting for the JavaScript module…” message, open
+the browser's developer tools with **F12** or **Ctrl+Shift+I**. In **Network**,
+reload and verify that `render.js`, `cases.js`, and `seat-check.js` loaded.
+In **Console**, look for the first error and its file and line. A page
+opened from `file:` rather than the local server may not load its modules.
+The browser's address will tell you which copy you opened.
+
+### Step 3 - Trace the algorithm, one gate at a time
+
+Read `parseSeatRequest(raw)` in `seat-check.js`. This is the sequence to
+write in your trace for each input.
+
+1. Check that `raw` is a string before calling its `trim()` method. Trim
+   returns a new string with leading and trailing white space removed. An
+   empty result is a missing entry, not a request for zero seats.
+2. Test `/^[0-9]+$/` on the trimmed string. The anchors mark the beginning
+   and end. `[0-9]` permits one decimal digit from the Basic Latin set, and
+   `+` repeats it one or more times. This workshop accepts leading zeroes
+   but not a decimal point, sign, exponent, or digits from other scripts.
+   That is a field policy, not a claim that those other forms cannot
+   represent numbers. A multilingual product can deliberately define and
+   test a different normalization policy.
+3. Convert the accepted spelling with `Number(text)`. Check
+   `Number.isSafeInteger(requested)` before treating it as an exact seat
+   count. Then check the inclusive range from one to eight. Writing the
+   format, precision, and range checks separately gives each failure a
+   useful name. If any check fails, the function returns early.
+4. In `previewSeats()`, check the calling contract for `available` and
+   then inspect the parser's `ok` property. If the request is valid,
+   compare it with availability. The equality case fits because the
+   condition uses `<=`. Subtract in the direction that produces a
+   nonnegative difference. It is either seats left or seats still needed,
+   not both.
+
+This computation has no side effects. Running it twice with the same
+inputs returns equivalent results. A real reservation would require the
+server to check current availability and record the change as one
+consistent operation. This preview sees only its fixed snapshot.
+
+### Step 4 - Change one input and test the boundary
+
+Keep the server running. Open a second terminal with **Terminal > New
+Terminal**. From the same course folder run `npm run test:seat-check`.
+Look for `tests 7`, `pass 7`, and `fail 0` in the test summary. The tests
+include malformed text, out-of-range counts, exact fits, too few seats,
+and broken model data. They also compare two different large strings
+that produce the same `Number`. The check runs the model, not the browser.
+
+In a practice copy, replace `"2 seats"` with `"2.0"` in `cases.js`.
+Predict both columns before saving. Rerun the terminal trace and refresh
+the browser. The middle column will now show `2`. The full decision
+still rejects the spelling. Restore the original file. Next predict what
+`previewSeats("1", 0)` will return. Use the test named “a valid request
+can exceed availability without being invalid input” to verify your answer.
+
+For the submission, record the three stages for `" 003 "`, `"9"`, and
+`"9007199254740993"`, and include the test summary. A screenshot confirms
+what the browser displayed. The tests confirm the branches under the
+conditions they exercise. Neither proves that a reservation was made.
+
+**Instructor checkpoint.** Ask students what they would tell the user
+for each rejected request. Award credit for separating invalid input,
+insufficient availability, and a programming error. The complete
+[seat-request workshop](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-04-seat-check)
+includes the shared model, two browser pages, a terminal trace and tests.
 
 # Exercises
 
@@ -2527,6 +2701,27 @@ produce an alphabetic copy. State the source identity and return value after
 each operation.
 
 ---
+
+### Exercise 37 - Follow the request through all three stages
+
+With three seats available, predict the middle and last columns for
+`""`, `"0"`, `" 003 "`, and `"4"`. Name the first check that rejects
+each invalid result. What exact field should a caller read from the result
+for `"4"`?
+
+### Exercise 38 - Detect an integer that already lost precision
+
+A developer starts with `Number("9007199254740993")` and converts the
+result to `BigInt` because the record number must preserve every digit.
+Explain why the resulting value is wrong. Give a representation for the
+identifier in the program and in a JSON message.
+
+### Exercise 39 - Design tests for a different policy
+
+Campus Hub decides that `"003"` should be rejected but `"3"` should
+still be accepted. Where would you enforce the rule? Identify one changed
+test and two tests that should keep their original results. Explain whether
+the meaning of “no seats available” changes.
 
 # Worked answers
 
@@ -2880,6 +3075,38 @@ alphabetic array. None of these outer-array copies deeply clones nested objects.
 
 ---
 
+## Answer 37
+
+`Number("")` gives `0`, but the workshop rejects the blank text before
+conversion. `Number("0")` also gives `0`. Here the text passes the digit
+check and the number passes the precision check. The range check rejects
+it because one is the minimum. `" 003 "` trims to `"003"`, converts to
+`3`, and returns a `fits` result with `remaining: 0`. `"4"` converts to
+`4` and is a valid request. The comparison returns
+`{ kind: "not-enough", requested: 4, shortBy: 1 }`. Read `kind`
+first and then `shortBy`. Neither branch should treat zero as a missing
+value or call a valid request invalid merely because the event is full.
+
+## Answer 38
+
+The first conversion has already rounded the number to 9,007,199,254,740,992.
+`BigInt` would preserve that rounded integer exactly, not recover the
+original. For an identifier, keep the original checked text as a string and
+place it in quotes in the JSON message. If the program really needs to compute
+with a large integer, pass the checked original text straight to `BigInt`.
+The representation decision belongs at the point where the data enters.
+
+## Answer 39
+
+Check the spelling before conversion, because `"003"` and `"3"` both
+become `3`. After trimming, the format rule can require a single zero or a
+nonzero first digit followed by any number of digits using
+`/^(0|[1-9][0-9]*)$/`. The range step still rejects the single zero.
+Update the leading-zero test to expect `syntax`. Keep the tests that
+`"3"` with three seats fits exactly and `"4"` with three seats returns
+`shortBy: 1`. Zero available seats remains a valid snapshot even though a
+request must ask for at least one seat.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -3081,6 +3308,9 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 16. MDN, [`var` statement](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/var). Use it to verify function scope, initialization, redeclaration, and global-script behavior in legacy code.
 17. MDN, [Functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions). Use it for parameter forms, return behavior, first-class function values, and advanced callable boundaries.
 18. MDN, [Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array). Use it to check current mutating, copying, iterative, searching, and ordering methods.
+19. Stanford University, [CS142 JavaScript Basics](https://web.stanford.edu/class/cs142/lectures/JavaScriptBasics.pdf). Use its progression from operators and functions to objects as a compact review. Consult the current language specification rather than relying on the slides for modern declaration guidance.
+20. MDN, [Number.isSafeInteger()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger) and [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse). Use them to distinguish successful conversion from exact representation and an application's own input policy.
+21. MDN, [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal). Use the overview and compatibility notes when choosing date and time facilities beyond this session.
 
 ## What changes often?
 
@@ -3088,7 +3318,7 @@ Core value, control-flow, function, array, and object semantics are stable.
 New ECMAScript editions add capabilities, Node.js download versions, diagnostics,
 and test-runner features evolve, and browser or editor interfaces change. Always
 use the latest available Node.js 26 LTS patch compatible with the course engine
-constraint. Technical review date: **20 November 2026**.
+constraint. Technical review date: **10 December 2026**.
 
 ## Instructor teaching guide
 
