@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 
 import pdfplumber
 from pypdf import PdfReader
@@ -94,6 +95,8 @@ def main() -> None:
         "Figure 0.6. The server and command terminals",
         "Figure 0.8. Network records requests",
         "Figure 0.9. A hypothetical ENOENT path",
+        "Figure 0.10. The browser displays the orientation marker",
+        "npm run serve:orientation",
         "produce an unexplained white page",
         "Figure 1.3. Client and server are roles within an exchange",
         "Figure 1.7. A page navigation coordinates naming",
@@ -149,7 +152,7 @@ def main() -> None:
         failures.append("replacement glyph found in extracted text")
     if "Text alternative:" in combined:
         failures.append("misleading visible Text alternative label found")
-    if "Figure 0.1" in combined:
+    if re.search(r"\bFigure 0\.1\b", combined):
         failures.append("the author's photograph must not have a numbered caption")
 
     for number, text in enumerate(page_text[1:], start=2):

@@ -36,6 +36,12 @@ local servers.
 The commands below work only in the course-book source repository because its
 `package.json` deliberately exposes separate starter and solution scripts.
 
+## Orientation
+
+The [workstation lab](orientation/README.md) is a small first exercise before
+Week 1. It works without npm dependencies already installed. Use separate
+terminals for the local server and the diagnostic.
+
 ## Week 1
 
 - [Starter](starters/week-01/index.html)

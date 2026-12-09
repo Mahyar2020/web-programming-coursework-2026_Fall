@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus Hub | Workstation check</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Language"><a href="./tr.html" lang="tr">Türkçe</a></nav>
+      <header>
+        <div>
+          <p class="kicker">CAMPUS HUB / ORIENTATION</p>
+          <h1>From a saved file to a browser page</h1>
+        </div>
+        <svg viewBox="0 0 120 92" role="img" aria-labelledby="path-title" width="120" height="92">
+          <title id="path-title">A file travels from disk to the browser through the local server</title>
+          <path d="M4 18h25l7 8h14v46H4z" fill="#f5c66b"/>
+          <path d="M51 46h18m-6-6 6 6-6 6" fill="none" stroke="#f5c66b" stroke-width="3"/>
+          <rect x="74" y="25" width="42" height="40" rx="5" fill="#e3f7ff"/>
+          <path d="M74 36h42m-33 10h23m-23 8h16" fill="none" stroke="#116a69" stroke-width="3"/>
+        </svg>
+      </header>
+      <section aria-labelledby="page-check">
+        <h2 id="page-check">Visible page marker</h2>
+        <p id="setup-marker" data-check="campus-hub-orientation">Campus Hub / Checkpoint A</p>
+        <p>Try editing the marker, saving the file, and reloading this address.</p>
+      </section>
+      <ol aria-label="Path from source to output">
+        <li><strong>1. Source</strong><code>labs/orientation/index.html</code></li>
+        <li><strong>2. Local server</strong><code>npm run serve:orientation</code></li>
+        <li><strong>3. Browser</strong><code>http://127.0.0.1:8079/</code></li>
+      </ol>
+      <footer>This page checks local delivery, not Internet access or GitHub authentication.</footer>
+    </main>
+  </body>
+</html>

@@ -149,6 +149,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "chapter-07-two-safety-gates-illustration-v1.png",
         "Figure 7.13. Static TypeScript checking and runtime data validation are consecutive safety gates that catch different classes of defect.",
     ),
+    "orientation-check": (
+        ROOT / "assets" / "images" / "orientation-check-en.png",
+        "Figure 0.10. The browser displays the orientation marker and the three labeled stages from source file to local server to page.",
+    ),
     "clinic-ready": (
         ROOT / "assets" / "images" / "clinic-ready-en.png",
         "Figure C.1. The running Campus Hub clinic keeps both events with at least two seats.",
@@ -167,6 +171,7 @@ MEDIA_FIGURES = {
     ),
 }
 MEDIA_MAX_HEIGHT_MM = {
+    "orientation-check": 88,
     "clinic-ready": 90,
     "clinic-narrow": 118,
     "clinic-error": 90,
@@ -186,6 +191,7 @@ MEDIA_MAX_HEIGHT_MM = {
 }
 
 TURKISH_MEDIA_CAPTIONS = {
+    "orientation-check": "Şekil 0.10. Tarayıcı kontrol noktasını, kaynak dosyayı, yerel sunucu komutunu ve sayfanın adresini gösterir.",
     "clinic-ready": "Şekil C.1. Campus Hub en az iki boş yeri olan iki etkinliği de gösterir.",
     "clinic-narrow": "Şekil C.2. Dar görüntü alanında kartlar okuma sırasını koruyarak alt alta yerleşir.",
     "clinic-error": "Şekil C.3. Eksik dosya örneğinde kullanıcı veriyi yeniden yükleyebilir.",
@@ -198,6 +204,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "chapter-07-two-safety-gates": "Şekil 7.13. Statik TypeScript denetimi ile çalışma zamanı veri doğrulaması, farklı hata sınıflarını yakalayan ardışık iki güvenlik kapısıdır.",
 }
 TURKISH_MEDIA_FILES = {
+    "orientation-check": ROOT / "assets" / "images" / "orientation-check-tr.png",
     "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",
     "clinic-narrow": ROOT / "assets" / "images" / "clinic-narrow-tr.png",
     "clinic-error": ROOT / "assets" / "images" / "clinic-error-tr.png",

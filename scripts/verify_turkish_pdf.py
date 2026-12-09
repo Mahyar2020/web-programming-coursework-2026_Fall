@@ -58,6 +58,9 @@ def verify() -> None:
         "Şekil 7.14",
         "Ek C - Campus Hub temeller laboratuvarı",
         "Şekil C.3",
+        "Ek D - Oturum 0 için güncel çalışma ortamı rehberi",
+        "Şekil 0.10",
+        "npm run serve:orientation",
         "Tablo 7.8",
     ]
     missing = [value for value in required if value not in chapter_text]

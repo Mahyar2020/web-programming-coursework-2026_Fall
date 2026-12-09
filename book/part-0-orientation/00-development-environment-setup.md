@@ -40,7 +40,7 @@ After completing this orientation, you should be able to:
 5. run the course verification suite and local development server;
 6. inspect a localhost request in browser developer tools;
 7. configure Git identity, create a small meaningful commit, and push it to the
-   approved remote repository; and
+   approved remote repository;
 8. distinguish the JavaScript language from the browser and Node.js environments
    that execute it; and
 9. collect useful diagnostic evidence without exposing passwords, access tokens,
@@ -64,6 +64,13 @@ checkpoint. The arrows describe a working process, not a claim that the tools ar
 one program.
 
 <!-- media:development-workstation-evidence-loop -->
+
+Think of the first visit to Campus Hub as three pieces of evidence. The
+editor can show a saved file, the server terminal can show a process listening
+for requests, and the browser can show a page. These are different facts.
+For instance, saving a file does not start a server. If the browser still
+shows an old version, first determine which file the running server is reading.
+Section 10.7 makes that distinction visible by changing one marked line.
 
 ### 1.1 Required equipment and access
 
@@ -91,6 +98,11 @@ server, developer tools, and Git. Students using a managed laboratory computer
 should confirm that work persists after sign-out and should push or copy approved
 work to durable storage before leaving.
 
+On a managed computer, ask where to save work before you clone anything.
+Some labs reset their desktops after sign-out. A private repository also
+does not preserve an uncommitted edit. Check the intended workspace and
+the approved submission method with your instructor before you rely on either.
+
 ### 1.2 Record the machine you are preparing
 
 Before downloading software, record:
@@ -107,6 +119,12 @@ Use a short local path that you can find again. Examples are
 inside a folder whose synchronization software repeatedly locks generated files.
 Never work directly inside an email attachment, a compressed ZIP archive, or a
 browser's temporary download preview.
+
+Keep the parent folder and project folder distinct. For example,
+`web-course` can contain several projects, but only the student project
+contains the course's `package.json`. Do not name the parent and the project
+identically. Reading both names in a terminal path helps you detect a nested
+clone or an accidentally extracted second copy.
 
 ## 2. Prepare the operating system and file view
 
@@ -127,6 +145,12 @@ On Windows 11, File Explorer provides **View > Show > File name extensions**. On
 macOS, Finder provides **Settings > Advanced > Show all filename extensions**.
 Linux file managers vary; the important evidence is that you can distinguish
 `index.html` from `index.html.txt`.
+
+Create a temporary text file outside the repository and type `Çalışma`.
+Save it as UTF-8, close it, and reopen it. Check the editor's encoding indicator
+and the file manager's visible extension. This exercise separates encoding,
+which controls how characters are represented, from the extension, which
+describes the file's intended use. Renaming a file does not change its bytes.
 
 ## 3. Install a current web browser
 
@@ -149,6 +173,13 @@ color or screen position: request URL, method, status, response headers, timing,
 and initiator. Do not install a large collection of browser extensions. An
 extension can change requests, inject content, consume memory, or confuse a
 laboratory observation. Use a clean browser profile when results are surprising.
+
+The **address bar** makes a navigation request. The **Console** evaluates
+JavaScript in the current page. The **Network** panel records requests the
+browser makes while recording is active. These are three distinct inputs and
+outputs. If a page is already open when you select Network, reload it to
+observe a fresh navigation. A blank list by itself does not prove the page
+failed to load.
 
 ## 4. Install and orient Visual Studio Code
 
@@ -205,6 +236,13 @@ review its publisher and permissions, and remove it if it changes course results
 AI completion is optional and must follow the university's assessment and privacy
 policy; it is never a prerequisite for this book.
 
+In VS Code, reopen the folder and then create a fresh integrated terminal.
+The folder in Explorer and the location of an already open terminal can
+differ. Use the location command from Table 0.3 in the terminal that will
+actually run the next command. Also look for the unsaved-change dot beside
+a tab. In the orientation lab, the browser gets bytes from disk, not text
+that has only been typed into the editor.
+
 ## 5. Learn the minimum terminal model
 
 A terminal window displays output and accepts commands through a **shell**.
@@ -216,6 +254,13 @@ The prompt may display a path followed by `>` or `$`. Do not type the prompt
 symbol shown in a tutorial. Type only the command. Press Enter to run it. Commands
 operate relative to a **current working directory**, so confirm the directory
 before deleting, moving, installing, or starting a server.
+
+Read a command from left to right. In `node --version`, `node` is the
+program name and `--version` is an option it understands. In
+`npm run serve:orientation`, npm reads the `scripts` object in the project
+manifest and runs the entry named `serve:orientation`. New terminals often
+start in a default folder, so the command still needs the correct location
+even if the shell remembers it in its history.
 
 **Table 0.3 - Essential navigation commands**
 
@@ -292,6 +337,12 @@ empty area inside the folder and choose **Open in Terminal** when Windows offers
 that command. Still run `dir package.json`; visual navigation can also end in the
 wrong nested folder.
 
+`dir package.json` proves a file exists, but another JavaScript project
+may contain a file with that name. Look for `.nvmrc`, `labs/orientation/`,
+and `package-lock.json` together. Run `node scripts/check-workstation.mjs`
+to check the named files without downloading dependencies. If the terminal
+cannot find the script itself, first return to the project root.
+
 ## 6. Install and configure Git
 
 Git is the version-control system used for checkpoints, review, collaboration,
@@ -335,7 +386,8 @@ must not expose a personal email address, use the privacy address offered by the
 course's hosting service. Confirm the result:
 
 ```text
-git config --global --list
+git config --get user.name
+git config --get user.email
 ```
 
 The repository contains `.editorconfig` rules that standardize text files. After
@@ -348,6 +400,13 @@ personal access token, private key, or multi-factor recovery code in a source
 file. When remote access is introduced, use the hosting service's supported
 credential manager or Secure Shell (SSH) workflow and enable multi-factor
 authentication.
+
+The `--global` commands set defaults for your operating-system account.
+On a shared machine or when a project must use a different identity, set
+the name and email with `git config --local` from that repository instead.
+The two `--get` commands report the effective values. Verify them privately,
+but do not paste a full Git configuration or a personal email into a public
+help post. Identity is recorded in a commit; it does not authenticate a push.
 
 ## 7. Install Node.js 26 LTS and npm
 
@@ -364,7 +423,7 @@ new academic year.
 ### 7.1 Windows and macOS installer path
 
 1. Open the official [Node.js download page](https://nodejs.org/en/download).
-2. Select the latest available **24.x LTS** installer for the computer's x64 or
+2. Select the latest available **26.x LTS** installer for the computer's x64 or
    ARM64 architecture.
 3. Run the installer and keep npm and `PATH` integration enabled.
 4. Close every old terminal window and open a new one.
@@ -400,10 +459,21 @@ two numbers are not expected to match because Node.js and npm are separate
 packages. If `node` works in one terminal but not another, compare the shells,
 restart VS Code, and inspect `PATH` before reinstalling software.
 
-Do not use `sudo npm install -g ...` or an elevated PowerShell for ordinary course
-packages. This repository currently needs no third-party package installation for
-the foundation tests. Later chapters will use local project dependencies recorded
-in `package.json` and a lockfile.
+To see the exact executable that ran, type `node -p "process.execPath"`.
+In PowerShell, `Get-Command node -All` finds other matching commands.
+Command Prompt users can type `where node`; macOS and Linux users can type
+`type -a node`. If you installed 26 but still see 24, inspect the resolved
+executable before changing anything. Installing a second copy does not
+guarantee the current shell will choose it. If PowerShell blocks the npm
+script launcher on a managed Windows computer, use `npm.cmd --version` to
+check the installed command shim or ask the laboratory administrator. Do
+not relax institutional policy to run a course command.
+
+Do not use `sudo npm install -g ...` or an elevated PowerShell for ordinary
+course packages. The orientation server and workstation check use only
+Node.js built-ins. The full repository test suite now includes Week 7 and
+needs the dependencies in `package-lock.json`. Section 9 shows when to use
+`npm ci`. They are separate checks with separate prerequisites.
 
 ### 7.5 JavaScript is the course's primary programming language
 
@@ -460,6 +530,11 @@ paste an unknown command into it. Some browsers display a self-XSS warning to
 protect users from being tricked into pasting malicious code. For this exercise,
 type the two short expressions manually and do not bypass the warning.
 
+When the Console echoes `"object"`, the quotes show that the returned value
+is text. The expression `typeof document` asks about the type. It does not
+display the page or declare a new variable. The same inquiry in the next
+subsection lets you compare the two host environments.
+
 ### 7.7 Verify JavaScript in Node.js
 
 From any terminal in which `node --version` succeeds, run:
@@ -475,6 +550,17 @@ create a browser document. The `-e` option asks Node.js to evaluate the short
 program that follows it. Later chapters will place programs in `.js` and `.mjs`
 files, import modules, and test them rather than writing substantial programs on
 the command line.
+
+Expected terminal output, one line per command:
+
+```text
+3
+undefined
+```
+
+If the shell prints an error before Node starts, check the copied quotes
+and use straight double quotes. If Node prints the result, the command was
+understood even when that result is `undefined`.
 
 ### 7.8 How JavaScript develops across the course
 
@@ -498,6 +584,16 @@ The sequence deliberately separates concerns before combining them:
 This means client-side and server-side programming are taught separately first,
 then integrated in full-stack applications. The language is shared; the security
 boundaries, available APIs, lifetime, and responsibilities are not.
+
+In the orientation lab, Node serves an HTML file without requiring any
+JavaScript in the browser page. This is useful evidence: delivery over
+Hypertext Transfer Protocol (HTTP) does not require a script in the page.
+Chapter 4 adds browser JavaScript to a delivery path you have already tested.
+
+In the orientation lab, Node serves an HTML file without running any
+JavaScript from it in the browser. This is useful evidence: a site can
+be delivered over Hypertext Transfer Protocol (HTTP) without a script in
+the page. Chapter 4 adds browser JavaScript to a working delivery path.
 
 ## 8. Create or obtain your remote repository before developing
 
@@ -739,6 +835,20 @@ grants your account permission. Do not make experimental commits on a protected
 shared book branch. The instructor may instead create one remote repository per
 student or require a personal fork.
 
+After cloning, compare `git remote -v` with the approved address. A
+successful clone proves read access, not permission to push to that
+remote or branch. Templates create separate histories, so new files in
+the instructor's template will not appear automatically in your existing
+assignment. Follow the course update instructions rather than cloning
+over work you have already done.
+
+After cloning, compare `git remote -v` with the approved repository
+address. A successful clone only proves you could read a repository; it
+does not prove that you have permission to push to that remote or branch.
+Templates create separate histories, so a new release in the instructor's
+template will not appear automatically in your existing assignment. Follow
+the course's update instructions rather than cloning over your work.
+
 ### 8.3 If you already have the repository on this computer
 
 Do not clone a second copy merely because the terminal opened elsewhere. Find the
@@ -767,6 +877,16 @@ it easy to edit one copy and run another, so keep one clearly named working copy
    Git and connect that specific remote. Because a mistaken remote can publish
    work to the wrong place, the instructor should verify `git remote -v` before
    the first push.
+
+If an exercise expects earlier commits or uses an assigned branch, a ZIP
+does not meet that requirement. It is still useful for reading examples
+offline. Keep it identified as an archive so it cannot be mistaken for
+the copy you will submit.
+
+If a course exercise expects earlier commits or uses an assigned branch, a
+ZIP does not meet that requirement. It is still useful for reading the
+examples offline. Keep it clearly marked as an archive so it cannot be
+mistaken for the copy you submit.
 
 ### 8.5 Open the whole repository in VS Code
 
@@ -803,6 +923,18 @@ password embedded in a command. Refresh the remote repository page afterward and
 confirm that the latest commit is visible. That visible remote commit is the
 evidence that the push succeeded.
 
+If you saved a file and `git diff` seems empty, read `git status --short`.
+A new untracked file appears with `??` but not in the ordinary diff.
+Changes you have already staged appear in `git diff --staged`. If neither
+view shows the edit, check the path of the editor tab and confirm that it
+belongs to the clone in which you ran Git.
+
+If you saved a file and `git diff` seems empty, read `git status --short`
+before changing anything. A new untracked file appears with `??` and is not
+shown by the ordinary diff. If you already staged a tracked file, its
+changes appear in `git diff --staged`. If neither view shows the change,
+check the path of the tab and confirm it belongs to the active clone.
+
 ## 9. Run the reproducible readiness test
 
 Do not begin with `npm test`. First prove where the terminal is. In Windows
@@ -822,6 +954,7 @@ one at a time:
 node --version
 npm --version
 git --version
+node scripts/check-workstation.mjs
 npm ci
 npm test
 ```
@@ -831,6 +964,14 @@ Run it after a fresh clone and when the lockfile changes. It replaces the local
 `node_modules` directory and does not rewrite the lockfile. These tools are
 needed for the full test suite even though the first static page does not need
 Vite. If installation fails, resolve that failure before running the tests.
+
+The diagnostic's `ROOT` line verifies the expected project files without
+using npm. `RUNTIME CHECK` means the terminal resolved the wrong Node major
+for this course. It may still be able to serve a static page, but that does
+not make it the course baseline. `GIT OK` confirms a work tree, not access
+to the remote. If `npm ci` reports a disagreement between the manifest
+and the lockfile, confirm that the two files came from the same revision
+before asking the instructor to review the release.
 
 `npm test` does not mean “test npm.” npm reads `package.json` and runs this
 project's named `test` script. The checks cover links, foundation pages, and
@@ -990,6 +1131,12 @@ prompt returns. Reload the browser: it should now report that the site cannot be
 reached. This controlled failure proves that the page depended on the server
 process rather than on a previously opened local file.
 
+If a fresh request still succeeds, check the port in Network. You might
+have stopped a different server. Use **Disable cache** in Network while
+the developer tools are open to make this comparison less ambiguous.
+This setting helps you observe requests, but your application must not
+depend on readers enabling it.
+
 ### 10.6 Optional troubleshooting: npm cannot find `package.json`
 
 Skip this subsection when the server starts and the terminal prints the
@@ -1028,6 +1175,69 @@ Windows PowerShell, use `Get-NetTCPConnection -LocalPort 8000`. On macOS, use
 `lsof -i :8000`. On Linux, use `ss -ltnp | grep 8000`. Do not terminate an unknown
 institutional process. Ask for help with the recorded process information.
 
+### 10.7 Guided laboratory - follow a saved file to the browser
+
+This laboratory uses port **8079** and the `labs/orientation/` folder.
+Keep it separate from the Week 1 server on port 8000 and the Foundations
+Clinic on port 8078. You can run it offline once you have the repository
+and Node.js. The exercise itself does not require `npm ci`.
+
+**Start the server.** Open the project root in your editor. In the SERVER
+terminal, run this command and leave the terminal open.
+
+```text
+npm run serve:orientation
+```
+
+Look for `labs/orientation` at the end of the `Serving` line and port
+`8079` on the `Open` line. The absolute path varies by computer. Open
+`http://127.0.0.1:8079/` in the address bar. The address `127.0.0.1`
+refers to the current computer. The browser requests the root path `/`,
+which this server resolves to `index.html` in the folder it serves.
+Figure 0.10 shows the real page and labels the source file, server
+command, and browser address.
+
+<!-- media:orientation-check -->
+
+**Check what the server returned.** In the COMMAND terminal, run the
+Node.js diagnostic from the project root.
+
+```text
+node scripts/check-workstation.mjs --http
+```
+
+The following three lines are the HTTP portion of a successful run.
+`GET` asks for a resource representation. The number after the arrow
+is the response status.
+
+```text
+HTTP OK | GET / -> 200 text/html; charset=utf-8
+HTTP OK | GET /tr.html -> 200 text/html; charset=utf-8
+HTTP OK | GET /missing-orientation.html -> 404 text/plain; charset=utf-8
+```
+
+The last line is an expected `404` because the path is deliberately
+absent. Here `HTTP OK` means the observed response matches the test's
+expectation. It does not mean `404` is a success status for the data
+request. The check looks for the lab's marker in the two HTML responses.
+A wrong lab can return `200` on the right port without serving this page.
+
+**Change one visible character.** In the editor, open
+`labs/orientation/index.html`. Find `Campus Hub / Checkpoint A` in the
+paragraph with `id="setup-marker"`. Change the visible `A` to `B`,
+leaving the HTML tag and attributes alone. If your editor does not
+auto-save, reload once before saving and again after saving. The visible
+marker becomes `Campus Hub / Checkpoint B` when the saved source reaches
+the browser. In Network, select the latest document row and read
+**Response** to find those same bytes. Undo only your one-character
+practice edit, save, and use Ctrl+C to stop the server.
+
+**If the screen stays white**, check the `Serving` line, address, and
+document response. A `200` with the wrong marker suggests a different
+file or project copy. A `404` means you reached a server but the path
+did not identify an available file. No status before a connection error
+points to the listener or port. Each diagnosis starts from different evidence.
+
 ## 11. Prepare accessibility inspection tools
 
 No paid accessibility product is required. Prepare the following:
@@ -1047,6 +1257,11 @@ Do not upload private coursework or personal data to an online checker unless th
 course and data policy permit it. Browser inspection, keyboard testing, validation,
 automated accessibility checks, assistive technology, and representative-user
 feedback provide different evidence. No single installation proves accessibility.
+
+On the orientation page, use Tab to reach the language link and Enter to
+follow it. Repeat after zooming. The link has a visible focus indicator,
+and text describes the path in addition to the illustration. This checks
+one keyboard flow and one reading order, not all accessibility requirements.
 
 ## 12. Create and push a personal proof-of-work commit
 
@@ -1079,6 +1294,12 @@ reviewed commit needed for the project,” not “upload caches, passwords, gene
 dependencies, or unrelated files.” `.gitignore` defines files that should remain
 outside version history.
 
+Before pushing, verify the remote and current branch with `git remote -v`
+and `git branch --show-current`. Afterward, compare the identifier from
+`git log -1 --oneline` with the latest commit on that same branch in the
+browser. Two different commits can have equal messages, so use the
+identifier rather than the message alone.
+
 ## 13. Troubleshoot from evidence
 
 Table 0.5 maps common symptoms to productive checks. Reinstalling every tool is
@@ -1097,12 +1318,19 @@ rarely the best first response.
 | Git refuses to commit | Read the message; configure author name/email, stage the intended file, and confirm the repository and branch |
 | Git shows many unexpected line changes | Confirm `.editorconfig`, LF endings, and the repository-local `core.autocrlf` setting before committing |
 | A managed computer rejects installation | Record the product, version, installer source, and error; use the university software center or request administrator support |
+| `ROOT OK` together with `RUNTIME CHECK` | Inspect the selected Node executable and choose the supported project version |
+| `HTTP FAIL` with an actual `200` | Read the response and confirm the listener serves the orientation directory rather than another lab |
 
 When asking for help, provide the command as text, the complete error as text, the
 current directory, operating system, relevant version output, and what changed
 immediately before the failure. A screenshot can supplement that evidence but
 should not replace searchable error text. Remove usernames, private repository
 addresses, tokens, and personal information when they are not needed.
+
+Give the instructor the earliest failed observation, then one control that
+already passed. For example, say that the repository root check passed but
+the document request returned a different page. This is more useful than
+saying only that the browser did not work.
 
 ## 14. Readiness record
 
@@ -1195,6 +1423,29 @@ classify each facility as language-level, browser-provided, or Node.js-provided:
 an array, `document.querySelector`, `fetch`, `process.argv`, and a function.
 
 ---
+
+## Exercise 9 - Trace the selected runtime
+
+The installer says Node.js 26 was installed, but a terminal reports
+`v24.`. Which single observation tells you which executable ran?
+
+## Exercise 10 - Diagnose the wrong page
+
+Both terminals work and the browser receives a `200` on port 8079,
+but the marker is absent. Compare two pieces of evidence before
+editing or reinstalling anything.
+
+## Exercise 11 - Explain two kinds of failure
+
+Run the orientation check, note the deliberate `404`, stop the server,
+and try the browser again. In which observation did a server actually
+reply, and how do you know?
+
+## Exercise 12 - Compare Git's evidence
+
+A new commit appears in `git log` but does not appear on the expected
+GitHub page. Does this mean the commit disappeared? Identify the next
+two things to verify.
 
 # Orientation worked answers
 
@@ -1290,6 +1541,36 @@ name is built into JavaScript itself.
 
 ---
 
+## Answer 9
+
+Run `node -p "process.execPath"` in the terminal that reported v24.
+The command identifies the selected executable. The installer may have
+installed a second copy without changing which one this shell resolves.
+Use a new terminal and confirm its version and path after selecting 26.x.
+
+## Answer 10
+
+Compare the directory on the server's `Serving` line with the response
+body for the document request in Network. `200` means an HTTP response
+arrived successfully, not that this is the intended project. If the
+server is reading another project directory, start the documented
+orientation command from the correct root and reload.
+
+## Answer 11
+
+The `404` is an HTTP response from a reachable server. That server could
+not resolve the requested path. With the listener stopped, a fresh
+request cannot reach it, so there is no HTTP response status from that
+server. Refresh with Network open to distinguish a fresh request from
+the page that was already on screen.
+
+## Answer 12
+
+The commit still exists locally. Confirm that both the configured remote
+and current branch match the GitHub page you are viewing. Then read the
+push result and compare the commit identifier after a successful push.
+Do not re-create the commit or force a push to make a history appear.
+
 # Orientation retrieval quiz
 
 1. Why is opening an installer not proof that a tool is ready?
@@ -1377,10 +1658,25 @@ name is built into JavaScript itself.
 12. GitHub Docs, [Configuring two-factor authentication](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication).
 13. W3C, [Nu HTML Checker](https://validator.w3.org/nu/).
 14. W3C Web Accessibility Initiative, [Evaluating Web Accessibility](https://www.w3.org/WAI/test-evaluate/).
+15. MDN, [Environment Setup](https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup), for separating the editor, command line, browser and project files.
+16. Harvard CS50 Web, [Git lecture](https://cs50.harvard.edu/web/notes/1/), for the working-tree, commit, and collaboration model.
+17. npm, [Clean Install](https://docs.npmjs.com/cli/v11/commands/npm-ci/), for lockfile behavior.
+
+## Instructor checkpoint
+
+After installation, allow ten minutes for students to locate the root and
+name the two terminals by their jobs. In pairs, have one student predict
+the response to the marker edit and the other collect Network evidence.
+Before the end of the session, ask each student to show one distinction:
+`404` versus no HTTP response, a local commit versus a pushed commit,
+or a known lockfile versus an incompatible runtime. A written response or
+exported diagnostic transcript can replace a screenshot containing
+private paths. Grade the reasoning and the evidence, not the terminal
+theme or the student's choice of shell.
 
 ## What changes often?
 
 Installer screens, package versions, operating-system permission prompts, and
 browser panel layouts change frequently. The responsibility of each tool and the
-evidence-led workflow are more stable. Technical review date: **18 November
+evidence-led workflow are more stable. Technical review date: **9 December
 2026**.

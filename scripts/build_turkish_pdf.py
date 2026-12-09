@@ -24,6 +24,7 @@ CHAPTERS = [
     ("chapter6-tr", ROOT / "translations" / "tr" / "chapter-06-asynchronous-javascript-and-web-apis.md"),
     ("chapter7-tr", ROOT / "translations" / "tr" / "chapter-07-modules-tooling-and-typescript.md"),
     ("clinic-tr", ROOT / "translations" / "tr" / "foundations-clinic.md"),
+    ("orientation-tr", ROOT / "translations" / "tr" / "orientation-workstation.md"),
 ]
 TEMP_DIR = ROOT / "tmp" / "pdfs"
 CHAPTER_PDF = TEMP_DIR / "chapters-05-07-tr-source-build.pdf"
@@ -49,6 +50,12 @@ def draw_turkish_body_page(canvas, doc) -> None:
 def continuation_page(styles) -> list:
     return [
         Paragraph("İçindekiler - devam", styles["h1"]),
+        Spacer(1, 4 * mm),
+        Paragraph(
+            '<a href="#orientation-tr"><b>Ek D - Oturum 0 için güncel çalışma ortamı rehberi</b></a>'
+            ' — Bu depo Node.js 26 LTS gerektirir.',
+            styles["body"],
+        ),
         Spacer(1, 7 * mm),
         Paragraph(
             '<a href="#chapter5-tr"><b>Oturum 5 - Belge Nesne Modeli, Olaylar ve Formlar</b></a>'

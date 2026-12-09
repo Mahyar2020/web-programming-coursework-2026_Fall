@@ -56,6 +56,9 @@ preserves pages 1-214 of the existing Turkish PDF as a legacy base, then rebuild
 Chapters 5-7 from `translations/tr/`. English edits to Chapters 0-4 do not flow
 through to those legacy Turkish pages. The new Chapters 0-4 clinic material
 lives in the editable Turkish Appendix C and its continuation contents entry.
+The corrected and extended Turkish workstation procedure is in editable
+Appendix D, linked prominently from the continuation contents. Follow that
+guide instead of the Node.js 24 reference in the legacy orientation summary.
 Keep the existing Turkish PDF present
 when building and migrate the early chapters to editable Turkish source before
 claiming full bilingual source parity.

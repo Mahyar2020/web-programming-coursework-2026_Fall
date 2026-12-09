@@ -343,6 +343,20 @@ and [University of Helsinki Full Stack Open TypeScript unit](https://fullstackop
 provide the reference points for comparing JavaScript module delivery with
 runtime validation at a typed boundary. Sources checked 9 December 2026.
 
+### Orientation follow-up
+
+The published Chapter 0 now separates package-free local delivery from
+the locked dependencies needed by the full test suite. Its revision uses
+[MDN's Environment Setup](https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup)
+for beginner sequencing and [Harvard CS50 Web's Git lecture](https://cs50.harvard.edu/web/notes/1/)
+for the evidence boundary between editing, committing and pushing.
+[Node.js release status](https://nodejs.org/en/about/previous-releases) and
+[npm clean-install documentation](https://docs.npmjs.com/cli/v11/commands/npm-ci/)
+were checked on 9 December 2026. The supported course range is Node 26,
+not Node 24. A localhost listener serving the wrong lab can still return
+a 200 response, so the orientation test checks both response metadata
+and a lesson-specific content marker.
+
 ### December 2026 audit findings
 
 The [MDN Curriculum](https://developer.mozilla.org/en-US/curriculum/) is an
