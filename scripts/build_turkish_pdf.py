@@ -27,6 +27,7 @@ CHAPTERS = [
     ("orientation-tr", ROOT / "translations" / "tr" / "orientation-workstation.md"),
     ("journey-tr", ROOT / "translations" / "tr" / "http-request-journey.md"),
     ("form-receipt-tr", ROOT / "translations" / "tr" / "accessible-form-receipt.md"),
+    ("layout-context-tr", ROOT / "translations" / "tr" / "responsive-layout-workshop.md"),
 ]
 TEMP_DIR = ROOT / "tmp" / "pdfs"
 CHAPTER_PDF = TEMP_DIR / "chapters-05-07-tr-source-build.pdf"
@@ -66,6 +67,11 @@ def continuation_page(styles) -> list:
         Spacer(1, 3 * mm),
         Paragraph(
             '<a href="#form-receipt-tr"><b>Ek F - Oturum 2 için erişilebilir form ve sunucu alındısı</b></a>',
+            styles["body"],
+        ),
+        Spacer(1, 3 * mm),
+        Paragraph(
+            '<a href="#layout-context-tr"><b>Ek G - Oturum 3 için duyarlı yerleşim atölyesi</b></a>',
             styles["body"],
         ),
         Spacer(1, 7 * mm),

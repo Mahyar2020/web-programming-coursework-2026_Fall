@@ -942,6 +942,25 @@ create rows or columns in the **implicit grid** when more items exist. Use
 policy. Items can be placed by line numbers or named areas, but auto-placement is
 often more resilient for collections whose item count changes.
 
+Now suppose the first column holds a registration reference and the second
+holds a short status. A bare `1fr` has an automatic minimum. In this lab's
+single-track item, the long, unbreakable reference can supply a content-based
+minimum, so the track grows and pushes the status out of view. With
+`minmax(0, 1fr)` the track may become smaller than that contribution. The
+reference is still the same string. If line breaking is forbidden, it can
+paint outside its now smaller cell. Track sizing and line breaking answer
+different questions.
+
+For the reference in this example, permit breaking with
+`overflow-wrap: anywhere` and leave white space wrapping enabled. This
+property allows an emergency break when an otherwise unbreakable run will
+not fit. Its break opportunities also count when calculating the min-content
+size. New lines change the presentation, not the identifier students copy.
+Use Figure 3.14 and the layout workshop below to see the combined result,
+then switch the two policies independently. Other content may need a different
+repair. A code listing whose indentation matters might belong in an explicitly
+scrollable region rather than being broken arbitrarily.
+
 `subgrid` allows a nested grid to use track sizing from its parent along a chosen
 axis. It is useful when internal labels or actions across several cards must align,
 but it should solve a real shared-track relationship rather than compensate for
@@ -1057,6 +1076,23 @@ environment changes and user preferences; use container queries when a component
 own allocated space should govern its internal arrangement. Container query units
 such as `cqi` are relative to a query container, but ordinary `rem`, percentages,
 and intrinsic sizing often remain easier to reason about.
+
+Draw two boxes before writing either rule. The outer box in Figure 3.14 is
+the page layout. It makes room for a sidebar at a viewport width of `54rem`.
+The inner boxes are the card frames. Each frame provides its own content-box
+inline size, the width available inside its padding and border in this
+left-to-right example. The card inside that frame uses two columns when
+the measured size reaches `26rem`. The frame does not switch itself to
+two columns. By measuring the frame and restyling its descendant, the browser
+can calculate the input to the query before laying out the card.
+
+With the browser's initial text size and this page's root text size both at
+16 CSS pixels, the two thresholds are 864 and 416 CSS pixels, respectively.
+These are calculated thresholds, not names for device types. In a viewport
+700 CSS pixels wide, the shell is a single column, yet each frame can still
+exceed 416 pixels. A single-column page can therefore contain two-column
+cards. Where the browser does not apply the query, the one-column card is
+still a usable default.
 
 ### 6.4 Images and embedded media
 
@@ -1317,6 +1353,12 @@ Do not keep a global diagnostic outline in the production stylesheet. Do not
 declare success because the scrollbar disappeared after clipping; confirm that
 all content and focus indicators remain reachable.
 
+In the grid overlay, first compare the track boundary with the edge of the grid
+container. Next compare the contents with the edge of their own cell. A track
+can fit while the text still extends beyond it. The two measurements led to
+different fixes in the workshop. Test a second language and a long real value
+before adopting the repair across the site.
+
 ---
 
 # Guided laboratory - Build the responsive Campus Hub shell
@@ -1514,6 +1556,145 @@ Predict what happens if you temporarily replace the track minimum with `16rem` a
 
 Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic). Figures C.1 and C.2 in the clinic appendix show the relevant browser evidence.
 
+## Layout workshop - Measure the box before moving the breakpoint
+
+Two students can open the same web page on the same computer and still disagree
+about whether a card needs two columns. One is looking at the card in a sidebar.
+The other is looking at its identical copy in the main area. In this workshop,
+keep the content fixed and change only the space it receives. Then trace a long
+registration reference through two different overflow failures.
+
+### Step 1 - Start the workshop server
+
+In Visual Studio Code, select **File > Open Folder** and open the
+`web-programming-coursework-2026_Fall` folder itself. In the Explorer, look for
+`package.json` and `labs` at the same level. Select **Terminal > New Terminal**.
+The terminal is the panel where you type commands. Use these commands from
+that folder on Windows Command Prompt or PowerShell:
+
+```text
+dir package.json
+npm run serve:layout-context
+```
+
+The first command only lists a file. If it does not list `package.json`, use
+the folder picker again. If the file exists but the script is missing, check
+that this is the current checkout of the course repository. The second command
+starts the server. A successful run includes the following output. Your
+absolute directory name will differ.
+
+```text
+Serving <your course folder>\labs\week-03-layout
+Open http://localhost:8083/
+Press Ctrl+C to stop.
+```
+
+Leave that terminal running. Type `http://localhost:8083/` in the browser
+address bar, not in the terminal. The **Türkçe** link opens the same lab in
+Turkish. If the server reports that 8083 is already in use, check whether you
+already have this workshop open. If another service owns the port, run
+`node scripts/serve-static.mjs labs/week-03-layout 8183` and use port 8183
+in the browser instead. Do not stop a process you cannot identify.
+
+### Step 2 - Hold the viewport fixed and compare the frames
+
+Open `labs/week-03-layout/index.html` and `styles.css` in the editor. Locate
+the two `article` elements. Their markup, illustration, title, and class
+are identical. With the browser at 100 percent zoom, open Developer Tools
+using **F12** or **Ctrl+Shift+I**. In Chrome or Edge, select the device-toolbar
+icon beside the element picker, choose **Responsive**, and set a viewport
+wide enough for both frames, such as 1140 CSS pixels. Save the two frame
+widths before resizing.
+
+Figure 3.14 records the wide inspection. The left card stacks the illustration
+and text. The right card puts them side by side. The code controlling these
+two decisions is in one stylesheet:
+
+```css
+.frame { container: event-frame / inline-size; }
+
+@media (min-width: 54rem) {
+  .contexts { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
+}
+
+@container event-frame (inline-size >= 26rem) {
+  .event-card { grid-template-columns: 7rem minmax(0, 1fr); }
+}
+```
+
+<!-- media:layout-context-wide -->
+
+The first rule gives the frame a name and makes its inline size queryable.
+The media condition changes the outer grid of frames. The container condition
+changes the grid *inside* each card independently. With the element picker,
+select `.frame` and read the inner width in the computed box model. Next
+select `.event-card` and look for `grid-template-columns` under **Computed**.
+Two pixel values mean two explicit columns. In the reference run at 1140
+CSS pixels, the sidebar frame had 258.8 CSS pixels of content width and
+the main frame had 693.2. Only the main frame met the 416-pixel condition.
+
+Reduce the viewport to 700 CSS pixels and repeat. Both frames should stack,
+but the cards inside both frames should still be horizontal with the default
+font settings. The reference run measured 613.8 pixels inside each frame.
+At 320 CSS pixels, the frames and their cards all stack, as
+Figure 3.15 shows. These three observations distinguish a page change from
+a component change. At your own settings, use the computed size rather than
+assuming the same threshold will occur at the same measured width.
+
+<!-- media:layout-context-narrow -->
+
+### Step 3 - Change one sizing decision at a time
+
+In the probe beneath the cards, select **Automatic minimum**. The first
+column uses `1fr` and the identifier cannot wrap. In the inspector, select
+`.probe-grid` and turn on its Grid overlay. Compare the grid's content width
+with the two tracks shown by the overlay. The deliberately isolated
+`.probe-window` scrolls so the experiment does not make the entire page
+scroll sideways.
+
+Select **Zero track minimum**. The first column now uses `minmax(0, 1fr)`
+but the identifier has the same no-wrap constraint. The computed tracks now
+fit their container. The identifier does not fit its cell. Finally, select
+**Zero minimum + wrapping** to see the repaired result in Figure 3.14.
+The browser may break the reference between characters and the status stays
+inside the grid. No letter of the identifier was removed.
+
+```css
+.probe-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.probe-token { overflow-wrap: anywhere; }
+```
+
+The two lines are the relevant base declarations, not a full stylesheet.
+The probe's `:has()` selectors switch to the two deliberately failing
+styles if their radio input is checked. The HTML supplies the radio group and
+the browser tracks the selected input. The demonstration does not need
+JavaScript.
+
+### Step 4 - Explain and test your repair
+
+Restore the last option. At 320 CSS pixels, read the full identifier and make
+sure the status remains visible. Tab to the radio group and use an arrow key
+to select a neighboring rule. Check for a visible focus outline and restore
+the last option again. Run a separate zoom check in a normal browser window
+without device emulation. The 320-pixel run supplies evidence for the width
+case used in the Web Content Accessibility Guidelines (WCAG) reflow guidance
+for vertically scrolling content. It does not establish that other pages,
+settings, or assistive technologies meet the guideline.
+
+Submit the viewport width, the two frame widths, the number of columns in
+each card, and a sentence distinguishing a wide track from text that paints
+outside a fitting track. For a second check, open another terminal in the
+same project folder and run `npm run test:layout-context`. It checks both
+documents, required rules and assets. It is not a browser layout test. The
+complete [layout workshop](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-03-layout)
+includes the completed files and a separate repeatable Chrome check.
+
+**Teaching checkpoint.** Ask students to predict what will happen at 700 pixels
+before showing them. A student who sees one page column and predicts two
+horizontal cards has distinguished the two layout contexts. For the probe,
+use the inspected track sizes as the grading evidence, not the presence or
+absence of a scrollbar alone.
+
 # Exercises
 
 ## Foundation
@@ -1629,6 +1810,28 @@ Explain the maintenance costs and propose a layered, low-specificity alternative
 that still allows a featured card to vary its title color.
 
 ---
+
+### Exercise 17 - Two thresholds, three observations
+
+Assume the initial and root font sizes are both 16 CSS pixels. Convert the
+workshop's media and container thresholds to pixels. At 700 CSS pixels,
+assume a frame's content box is 613.8 pixels wide. Predict the number of
+columns in the outer grid and within one card. What changes if the same
+card moves to a frame with a 415-pixel content box?
+
+### Exercise 18 - Find what actually overflows
+
+The probe's grid is 488 pixels wide. The inspector reports that the first
+track is 422 pixels wide and the status still lies inside the grid. The
+token element's `scrollWidth` is larger than its `clientWidth`. Explain
+what each measurement tells you. Propose one change to preserve a readable,
+copyable token. Explain why hiding overflow would not be an equivalent repair.
+
+### Exercise 19 - Test a breakpoint without guessing
+
+A teammate tests at viewport widths 400 and 800 and says that the card
+breakpoint is correct. Design a more precise test for the `26rem` condition.
+Then describe one keyboard check a screenshot cannot establish.
 
 # Worked answers
 
@@ -1857,6 +2060,41 @@ safer when it names more ancestors. It actually becomes more coupled.
 
 ---
 
+## Answer 17
+
+`54 × 16 = 864` and `26 × 16 = 416`. The viewport is below 864, so
+the shell remains one column. The frame is at least 416 pixels wide inside
+its border and padding, so the card has two columns. The 415-pixel frame
+is just below the second condition, so it gets the one-column card. The
+window did not have to change. The case at exactly 416 matches because
+the query says “greater than or equal to,” not “greater than.”
+
+## Answer 18
+
+The first track is smaller than the grid as a whole, and the status is
+inside it, so there is no evidence that the track pushed the status out.
+The element's `clientWidth` measures its inner width including padding
+but excluding any vertical scrollbar and its border. Its `scrollWidth`
+is the corresponding width needed for the scrollable content. The larger
+second value means that the content extends past the visible width of the
+cell. Keep the zero track minimum and enable line wrapping, including
+`overflow-wrap: anywhere` for the long run. If a no-wrap declaration still
+wins, remove or override it. Clipping would hide information students may
+need to read or verify. The copyable text does not change when soft wrapping
+changes where it appears on screen.
+
+## Answer 19
+
+Use the computed width of the frame's **content box**, not the viewport
+or its border box. With a 16-pixel root font, set the frame to 415 CSS
+pixels for one test and 416 for the other. In Developer Tools, temporarily
+set `box-sizing: content-box` on `.frame` before assigning the two inline
+sizes. Expect one column just below the threshold and two at the threshold.
+Undo the temporary rules and repeat in the real sidebar. Use Tab to reach
+the checked radio and the arrow keys to change it, observing both focus and
+the new checked state. A static screenshot cannot reveal whether selection
+was reachable by keyboard or whether the focus remains on the group.
+
 # Debugging clinic
 
 At 400% zoom, an event card overlaps the footer. The card has `height: 18rem` and
@@ -2038,7 +2276,7 @@ decisions during review.
 6. W3C, [Selectors Level 4](https://www.w3.org/TR/selectors-4/). Use it to verify selector grammar and modern functional pseudo-classes.
 7. W3C, [CSS Flexible Box Layout](https://www.w3.org/TR/css-flexbox-1/). Use it to resolve precise flex sizing and alignment questions.
 8. W3C, [CSS Grid Layout Level 2](https://www.w3.org/TR/css-grid-2/). Use it for track sizing, placement, auto-placement, and subgrid behavior.
-9. W3C, [CSS Containment Level 3](https://www.w3.org/TR/css-contain-3/). Use it for normative container-query and containment behavior.
+9. W3C, [CSS Conditional Rules Level 5](https://www.w3.org/TR/css-conditional-5/#container-queries) and MDN, [CSS container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries). Use them to verify query names, eligible ancestors, and the distinction between viewport and allocated size.
 10. W3C Web Accessibility Initiative, [Understanding WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/). Use it to evaluate contrast, reflow, focus, target size, and preference-sensitive presentation as outcomes rather than isolated declarations.
 11. Harvard University, [CS50 Web Week 0: HTML and CSS](https://cs50.harvard.edu/web/weeks/0/). Compare its concise lecture-and-project progression with this chapter's slower novice reference path.
 12. Stanford University, [CS142 CSS lecture notes](https://web.stanford.edu/class/cs142/lectures/CSS.pdf). Use the rule-anatomy, selector, color, box, positioning, display, and layout outline as a compact university-level review.
@@ -2046,6 +2284,8 @@ decisions during review.
 14. Keith J. Grant, *CSS in Depth*, 2nd edition (Manning). Use its treatment of the cascade, relative units, flow, boxes, layout, and maintainable component systems for instructor enrichment.
 15. W3C, [CSS Values and Units Module Level 4](https://www.w3.org/TR/css-values/). Use its definitions of root-relative and local font-relative length units to verify `rem` and `em` calculations.
 16. W3C Web Accessibility Initiative, [Understanding Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html). Use it to connect relative sizing decisions with the required rendered outcome: enlarged text without loss of content or functionality.
+17. W3C, [CSS Grid Layout Level 2 on automatic minimum sizes](https://www.w3.org/TR/css-grid-2/#min-size-auto) and [CSS Text Level 4 on overflow wrapping](https://www.w3.org/TR/css-text-4/#overflow-wrap-property). Read these together to distinguish a track's minimum from the break opportunities in a line of text.
+18. W3C Web Accessibility Initiative, [Understanding Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Use the 320 CSS-pixel width case to plan a reflow observation, while separately checking zoom, keyboard access, and permitted two-dimensional content.
 
 ## What changes often?
 

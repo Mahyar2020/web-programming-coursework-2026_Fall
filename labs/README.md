@@ -70,6 +70,10 @@ Run `npm run serve:form-receipt` on port 8082.
 
 ## Week 3
 
+The [bilingual layout workshop](week-03-layout/README.md) compares viewport
+and container queries and isolates two causes of Grid overflow. Run
+`npm run serve:layout-context` on port 8083.
+
 - [Starter HTML](starters/week-03/index.html) and [starter CSS](starters/week-03/styles.css)
 - [Reference HTML](solutions/week-03/index.html) and [reference CSS](solutions/week-03/styles.css)
 - Focus: cascade layers, resilient sizing, Flexbox, Grid, responsive reflow,

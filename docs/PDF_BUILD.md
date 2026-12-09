@@ -63,6 +63,8 @@ Editable Turkish Appendix E contains the Chapter 1 HTTP journey revisions
 and is linked from the continuation contents.
 Editable Turkish Appendix F contains the Chapter 2 native form receipt
 and correction lab and is linked from the continuation contents.
+Editable Turkish Appendix G contains the Chapter 3 layout workshop, worked
+answers, and localized browser evidence. Open it from the continuation contents.
 Keep the existing Turkish PDF present
 when building and migrate the early chapters to editable Turkish source before
 claiming full bilingual source parity.

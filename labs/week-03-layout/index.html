@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layout workshop · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the workshop</a>
+  <main id="main">
+    <header class="masthead">
+      <p class="eyebrow">CAMPUS HUB / WEEK 03</p>
+      <a href="tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Give the card room to breathe</h1>
+      <p>One component, two containers. Resize the window and compare the cards.</p>
+    </header>
+    <div class="contexts">
+      <section class="frame" aria-labelledby="sidebar">
+        <h2 id="sidebar">Sidebar frame</h2>
+        <article class="event-card">
+          <img src="workshop.svg" alt="" width="160" height="104">
+          <div><h3>Design workshop</h3><p>Friday · Studio 4</p></div>
+        </article>
+      </section>
+      <section class="frame" aria-labelledby="primary">
+        <h2 id="primary">Main frame</h2>
+        <article class="event-card">
+          <img src="workshop.svg" alt="" width="160" height="104">
+          <div><h3>Design workshop</h3><p>Friday · Studio 4</p></div>
+        </article>
+      </section>
+    </div>
+    <section class="probe" aria-labelledby="probe-heading">
+      <h2 id="probe-heading">What is too wide?</h2>
+      <p>The same identifier is tested with three different sizing rules. Inspect the columns before choosing a repair.</p>
+      <fieldset>
+        <legend>Choose a layout rule</legend>
+        <label><input type="radio" name="rule" id="automatic"> Automatic minimum</label>
+        <label><input type="radio" name="rule" id="shrink"> Zero track minimum</label>
+        <label><input type="radio" name="rule" id="wrap" checked> Zero minimum + wrapping</label>
+      </fieldset>
+      <div class="probe-window" tabindex="0" role="region" aria-label="Identifier and status experiment">
+        <div class="probe-grid">
+          <code class="probe-token">CampusHubWorkshopRegistrationReferenceABCDEFGHIJKLMN0123456789</code>
+          <span class="probe-status">Open</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yerleşim atölyesi · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Atölyeye geç</a>
+  <main id="main">
+    <header class="masthead">
+      <p class="eyebrow">CAMPUS HUB / 03. HAFTA</p>
+      <a href="index.html" lang="en" hreflang="en">English</a>
+      <h1>Kartı yerleştirirken alanı hesaba katın</h1>
+      <p>Aynı bileşen iki kapsayıcıda yer alıyor. Pencerenin genişliğini değiştirip kartları karşılaştırın.</p>
+    </header>
+    <div class="contexts">
+      <section class="frame" aria-labelledby="sidebar">
+        <h2 id="sidebar">Yan sütun</h2>
+        <article class="event-card">
+          <img src="workshop.svg" alt="" width="160" height="104">
+          <div><h3>Tasarım atölyesi</h3><p>Cuma · Stüdyo 4</p></div>
+        </article>
+      </section>
+      <section class="frame" aria-labelledby="primary">
+        <h2 id="primary">Ana sütun</h2>
+        <article class="event-card">
+          <img src="workshop.svg" alt="" width="160" height="104">
+          <div><h3>Tasarım atölyesi</h3><p>Cuma · Stüdyo 4</p></div>
+        </article>
+      </section>
+    </div>
+    <section class="probe" aria-labelledby="probe-heading">
+      <h2 id="probe-heading">Hangisi taşıyor?</h2>
+      <p>Aynı kayıt koduna üç boyutlandırma kuralı uygulayacağız. Çözümü seçmeden önce sütunları inceleyin.</p>
+      <fieldset>
+        <legend>Bir yerleşim kuralı seçin</legend>
+        <label><input type="radio" name="rule" id="automatic"> Otomatik alt sınır</label>
+        <label><input type="radio" name="rule" id="shrink"> Sütunun alt sınırı sıfır</label>
+        <label><input type="radio" name="rule" id="wrap" checked> Sıfır alt sınır + satır bölme</label>
+      </fieldset>
+      <div class="probe-window" tabindex="0" role="region" aria-label="Kayıt kodu ve durum sütunları deneyi">
+        <div class="probe-grid">
+          <code class="probe-token">CampusHubWorkshopRegistrationReferenceABCDEFGHIJKLMN0123456789</code>
+          <span class="probe-status">Açık</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

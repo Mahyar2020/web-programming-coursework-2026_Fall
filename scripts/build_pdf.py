@@ -157,6 +157,14 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-02-form-correction-en.png",
         "Figure 2.10. The POST response returns a linked error summary and preserves the submitted choices.",
     ),
+    "layout-context-wide": (
+        ROOT / "assets" / "images" / "week-03-layout-wide-en.png",
+        "Figure 3.14. At 1140 CSS pixels the sidebar card stacks and the main card spreads across two columns. The repaired probe wraps the full registration reference.",
+    ),
+    "layout-context-narrow": (
+        ROOT / "assets" / "images" / "week-03-layout-narrow-en.png",
+        "Figure 3.15. The two card frames at a viewport width of 320 CSS pixels. Both frames and their card contents now stack.",
+    ),
     "http-journey": (
         ROOT / "assets" / "images" / "week-01-http-journey-en.png",
         "Figure 1.19. The running HTTP lab contrasts the browser address with a data request target and displays its 200, 304, and 404 responses.",
@@ -185,6 +193,8 @@ MEDIA_FIGURES = {
 MEDIA_MAX_HEIGHT_MM = {
     "form-receipt": 96,
     "form-correction": 102,
+    "layout-context-wide": 94,
+    "layout-context-narrow": 106,
     "http-journey": 90,
     "orientation-check": 88,
     "clinic-ready": 90,
@@ -208,6 +218,8 @@ MEDIA_MAX_HEIGHT_MM = {
 TURKISH_MEDIA_CAPTIONS = {
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
     "form-correction": "Şekil 2.10. POST yanıtında hata özeti alana bağlanır ve gönderilen seçimler korunur.",
+    "layout-context-wide": "Şekil 3.14. Görüntü alanı 1140 CSS pikseli genişliğinde. Yan kartın içi tek, ana kartın içi iki sütunlu. Onarılan örnekte kayıt kodu alt satıra geçer.",
+    "layout-context-narrow": "Şekil 3.15. Görüntü alanı 320 CSS pikseli genişliğinde. Çerçeveler ve kartların içindeki öğeler alt alta yerleşir.",
     "http-journey": "Şekil 1.19. HTTP laboratuvarı, tarayıcıdaki adresi veri isteğinin hedefiyle karşılaştırır ve 200, 304, 404 yanıtlarını gösterir.",
     "orientation-check": "Şekil 0.10. Tarayıcı kontrol noktasını, kaynak dosyayı, yerel sunucu komutunu ve sayfanın adresini gösterir.",
     "clinic-ready": "Şekil C.1. Campus Hub en az iki boş yeri olan iki etkinliği de gösterir.",
@@ -224,6 +236,8 @@ TURKISH_MEDIA_CAPTIONS = {
 TURKISH_MEDIA_FILES = {
     "form-receipt": ROOT / "assets" / "images" / "week-02-form-receipt-tr.png",
     "form-correction": ROOT / "assets" / "images" / "week-02-form-correction-tr.png",
+    "layout-context-wide": ROOT / "assets" / "images" / "week-03-layout-wide-tr.png",
+    "layout-context-narrow": ROOT / "assets" / "images" / "week-03-layout-narrow-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
     "orientation-check": ROOT / "assets" / "images" / "orientation-check-tr.png",
     "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",

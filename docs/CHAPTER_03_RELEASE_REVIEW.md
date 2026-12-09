@@ -5,6 +5,14 @@ Decision: **PASS - ready to support Chapter 4**
 
 ## Release judgment
 
+The 10 December 2026 follow-up expanded the Grid and container-query treatment
+and added a bilingual workshop with worked exercises. Its runnable reference
+separates shell width from component width, and track minimum from line
+breaking. Chrome observed both locales at 1140, 700 and 320 CSS pixels,
+tested 415 and 416 CSS pixels at the container boundary, and verified radio
+selection by keyboard. See Figures 3.14 and 3.15 in Chapter 3 and the editable
+Turkish Appendix G. This evidence is scoped to the tested workshop.
+
 The November 2026 cross-chapter audit rechecked the layout, responsive design,
 accessibility, and debugging knowledge needed before JavaScript. No essential CSS
 dependency was missing; JavaScript-driven class and state changes remain in
