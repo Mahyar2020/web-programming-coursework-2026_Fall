@@ -20,6 +20,12 @@ evidence for this session.
 | Main artifact | An accessible event-submission page for Campus Hub |
 | Assessment | Validator evidence, keyboard test, semantic rationale, exercises, and quiz |
 
+The first laboratory builds the document and controls. The extended
+laboratory then observes the request and the returned page. Keep these
+two assessments separate. A well-structured page can send the wrong
+fields, and a correct request can still be difficult to submit with a
+keyboard.
+
 ## Learning outcomes
 
 After this session, you should be able to:
@@ -413,6 +419,12 @@ The structure remains meaningful in a text-only view, a browser reader mode, a
 search index, and assistive navigation. Do not choose levels merely to avoid a
 large default heading.
 
+Try reading only the heading text, in order. If two headings sound identical
+without nearby paragraphs, make their wording more specific. In the extended
+lab, “Workshop form” and “Server receipt” let a reader distinguish where to
+enter data from where to inspect the result, even when the cards are stacked
+on a narrow display.
+
 ### 2.4 Landmarks divide the page into navigable regions
 
 Common structural elements are summarized in Table 2.2.
@@ -463,6 +475,13 @@ not make it focusable, activate it from the keyboard, submit a form, or supply a
 disabled state. If native HTML can express the control, native HTML is normally
 the more reliable starting point. ARIA is powerful when a real semantic gap
 remains, but incorrect ARIA can override accurate native information.
+
+Verify both the target and the effect of a skip link. It must reference
+an existing identifier, become visible on keyboard focus, and let the
+reader continue from the content. In the lab the main landmark has
+`tabindex="-1"` as a focus target. It does not add another ordinary
+Tab stop. Test with the keyboard rather than judging the link from a
+screenshot alone.
 
 ## 3. Text content, links, and media
 
@@ -670,6 +689,14 @@ event-creation form should use `post`. Later server chapters add Cross-Site
 Request Forgery protection and show how the application handles the submitted
 data.
 
+In the extended lab the two buttons intentionally submit the same
+form using different methods. The form's default `method="get"`
+previews the choices. The button with `formmethod="post"` asks the
+server to check the request. The local exercise does not create or
+save a reservation. The override demonstrates how a **submitter**, the
+control that started submission, can select an operation without
+duplicating the other fields.
+
 ### 4.2 Labels and descriptions remain available
 
 A placeholder is an example or hint, not a replacement for a label. It disappears
@@ -689,6 +716,13 @@ control. `aria-describedby` contributes an **accessible description**: additiona
 instructions, format guidance, or context. A description does not replace a
 name. Keep important instructions visible so people who do not use assistive
 technology receive the same information.
+
+Read the seat input in the lab's accessibility inspector. Its name
+comes from the visible label “Number of seats (required)”. The nearby
+four-seat instruction is the description. The submitted field is
+named `party`. Changing `name` does not change the visible label or
+the accessible name. Changing `label` does not change what key the
+server receives.
 
 ### 4.3 Select the narrowest appropriate native control
 
@@ -748,6 +782,12 @@ Pressing Enter may submit some forms through the browser's implicit-submission
 behavior, so every form must remain coherent without depending only on a pointer
 click.
 
+The lab also places the POST button after the form element and connects
+it with `form="workshop"`. This attribute refers to the form's `id`
+and is unrelated to the field's `name`. Try keyboard activation of
+both buttons separately. Do not assume Enter inside the number field
+always expresses the second action.
+
 ### 4.4 Predict which controls will be submitted
 
 The browser does not submit every element inside `form`. Table 2.4 summarizes
@@ -764,11 +804,18 @@ the rules students most often need when debugging missing or surprising data.
 | Unchecked checkbox or radio button | No | No name-value pair is contributed for that control. |
 | Checked checkbox or radio button | Yes | Its explicit `value` is submitted; without one, a browser-defined default such as `on` can surprise the server. |
 | Submit button that initiated submission | Yes | Its name and value can identify which submit action was chosen. Other submit buttons are omitted. |
-| File input with no selected file | Browser-dependent empty file entry under multipart rules | The server must handle the no-file case explicitly rather than infer a usable upload. |
+| Enabled, named file input with no selected file | Empty file entry | The HTML entry list contains an empty-named file with no content. Server parsers may represent this as missing or empty. |
 
 Submission rules explain transport, not trust. Hidden and read-only values can be
 modified by a client. The server must derive security-sensitive facts, such as
 the current user or an authorized price, from trusted server-side state.
+
+The browser constructs an ordered list, not a dictionary with one entry
+per key. With Web and Design checked, the lab submits
+`interest=web&interest=design`. Collapsing that list into a map that
+holds only one value per key discards a choice. The lab renders both
+rows in order. An unchecked checkbox contributes no entry. That is
+different from an included text field with a zero-length value.
 
 ### 4.5 Choose the encoding, especially for files
 
@@ -777,6 +824,11 @@ encoded into the URL query. With an ordinary POST form, the default encoding is
 `application/x-www-form-urlencoded`, which represents fields in a query-like
 name-value form inside the request body. Spaces and reserved characters require
 percent-encoding; the server framework later decodes them.
+
+In this encoding, a space is serialized as `+` and a literal plus sign
+is percent-encoded as `%2B`. The visualization in a browser's Payload
+panel may already show decoded fields. Use the raw URL or body view
+when you want to explain the actual transmitted representation.
 
 A file upload normally requires POST and `multipart/form-data`:
 
@@ -839,6 +891,15 @@ An asterisk without an explanation is ambiguous. Native `required` already
 exposes the required state; adding `aria-required="true"` to the same native
 control is normally redundant.
 
+The lab deliberately separates two boundaries. The number input allows
+whole values from 1 to 8. The workshop rule allows at most four seats
+per request. A zero fails a browser constraint, so the normal submission
+does not navigate. Six is a valid whole number within the input bounds.
+The browser submits it, but the server rejects it under the workshop
+rule. Changing `aria-invalid` by itself neither blocks native
+submission nor changes server policy. It communicates the result of a
+check that the application has already made.
+
 ### 4.8 Design error recovery before adding JavaScript
 
 A server-rendered response can return the form with an error summary and
@@ -871,6 +932,14 @@ allows a script or server-navigation enhancement to move focus to the summary
 without adding it to the ordinary Tab sequence. A static server response is
 already announced as a new page; `role="alert"` becomes especially relevant when
 errors are inserted dynamically, which later JavaScript chapters treat carefully.
+
+After a full-page server response, do not depend on an alert role alone
+to announce errors. Give the returned page a meaningful title, put the
+summary in reading order, and link the message to the relevant field.
+The lab uses that link without a script because the target is already a
+focusable input. After correction the server removes the error-specific
+description and `aria-invalid`, so the old message does not follow a
+valid edit into the next response.
 
 ### Predict before running
 
@@ -937,6 +1006,12 @@ help rather than replacing good visible text.
 
 Do not place important visible text in CSS-generated content and assume it will
 be exposed consistently. Put meaningful content in HTML.
+
+Keep the layers of evidence distinct. A browser accessibility inspector
+can verify the computed name, description, and role. It does not show
+every utterance a particular screen reader will speak. Use it alongside
+keyboard operation, zoom, and assistive-technology testing, not as a
+substitute for them.
 
 ### 5.2 Keyboard operation is an engineering test
 
@@ -1140,6 +1215,87 @@ Clear the input and press **Filter events**. The browser can prevent an invalid 
 
 Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic). Figures C.1 and C.2 in the clinic appendix show the relevant browser evidence.
 
+## Extended laboratory - trace a native form submission
+
+The local server displays a receipt for a synthetic workshop request.
+It does not collect contact information or save a booking. Observe
+both the browser's native behavior and the server's independent decision.
+
+### Start and predict
+
+From the repository root, start the lab. It needs Node.js but no
+additional packages and is separate from the Week 2 static lab.
+
+```text
+npm run serve:form-receipt
+```
+
+Visit `http://127.0.0.1:8082/en` or `http://127.0.0.1:8082/tr`. Open
+Network and set **Preserve log**. At the default selections, predict
+which controls contribute to the request. Name one visible control
+that does not contribute and one control that cannot be edited but
+does contribute.
+
+### Observe the preview
+
+Use the keyboard to activate **Preview (GET)**. The receipt's
+`party` entry holds the seat count. The read-only workshop contributes
+`event=studio`. The two checked boxes create two `interest` entries.
+The unchecked topic, disabled internal field, and practice note
+without a `name` are absent. The activated button contributes
+`intent=preview`.
+
+```text
+party=2&event=studio&interest=web&interest=design&intent=preview
+```
+
+Find the query in the address bar and the decoded entries in the
+receipt. Figure 2.9 shows both the controls and the actual server
+result. The illustration follows the direction of submission. The
+table on the right shows the order and repetition of the entries.
+
+<!-- media:form-receipt -->
+
+### Distinguish browser validation from server rejection
+
+Set the count to `0` and activate **Preview (GET)**. The native
+minimum constraint blocks the submission. Confirm that Network does not
+gain a new receipt document. Now set it to `6` and activate **Check
+request (POST)**. The browser accepts the field under its basic
+constraint, and the server receives a POST with the entries in the
+body. In Network inspect the request method and **Payload**. The
+submitter now sends `intent=check`.
+
+The server returns Hypertext Transfer Protocol (HTTP) status `422`.
+Figure 2.10 shows the new document with an error summary, a link to
+the seat field, the preserved count and selected choices, and a
+specific correction. The document has no client-side script. The
+message is visible and attached to the relevant input, so the problem
+is not communicated by color alone.
+
+<!-- media:form-correction -->
+
+Follow the summary link with Enter and confirm that focus reaches the
+number input. Replace `6` with `4` and resubmit using the POST
+button. Expect `200` and no error summary. Inspect the seat control
+in the accessibility tree once before and once after the correction.
+Its name remains the same, but the error description and invalid
+state do not remain once the value is accepted.
+
+In a second terminal, run `npm run test:form-receipt`. It checks
+the server's response in both languages, including repeated entries
+and preservation of the fields in a rejected request. The browser
+observation supplies different evidence: which controls the browser
+actually includes and whether the document is operable with a
+keyboard. End the lab with Ctrl+C in the server terminal.
+
+### Evidence to submit
+
+Save a prediction, one GET request observation, one failed POST
+observation, and an explanation of the correction. Include the
+observed order of the repeated field. Use synthetic values only;
+do not submit captured account details.
+
 # Exercises
 
 ## Foundation
@@ -1259,6 +1415,24 @@ relationships using `caption`, `thead`, `tbody`, `colgroup`, and appropriate
 tables or use explicit `id` and `headers` associations.
 
 ---
+
+### Exercise 15 - Trace a repeated field
+
+If two boxes share the name `interest`, and each has a different
+value, which entries reach the server when both are checked? What
+information would a single-valued object lose?
+
+### Exercise 16 - Explain two failed submissions
+
+Why does `0` produce no new document request while `6` can produce
+a `422`? Which component rejects each number?
+
+### Exercise 17 - Connect a correction to the control
+
+After a failed request, identify the name of the seat control, the
+message that describes the correction, and how the user can return
+to the field without a mouse. Explain which one of those changes
+when the server accepts the corrected value.
 
 # Worked answers
 
@@ -1447,6 +1621,31 @@ unique IDs to header cells and list all applicable IDs in each data cell's
 
 ---
 
+## Answer 15
+
+There are two ordered `interest` entries with their own values.
+The checked controls use a shared field name but express independent
+choices. Converting that list into a single-valued object preserves
+at most one of the choices. Keep the values as a list where the field
+is allowed to repeat.
+
+## Answer 16
+
+The browser checks the authored numeric minimum before normal
+submission and blocks `0`. Six meets the browser range and reaches
+the server. The server applies the separate four-seat workshop rule
+and responds with `422` and a correction. Browser constraints do
+not implement the full business rule.
+
+## Answer 17
+
+The visible label provides the accessible name. The field's
+description connects the specific correction using
+`aria-describedby`. The summary link uses the field's identifier as
+a fragment, so Enter takes the user back to the input. After a valid
+POST, the name and ordinary help text stay. The invalid state and
+error-specific description disappear.
+
 # Debugging clinic
 
 A student reports, “The Email text is immediately above the field, so the field
@@ -1628,12 +1827,26 @@ and that students can revisit while explaining their laboratory evidence.
 10. Jennifer Niederst Robbins, *Learning Web Design*, 6th edition, O'Reilly Media, 2025.
 11. Adam Silver, *Form Design Patterns*, Smashing Media.
 12. Heydon Pickering, *Inclusive Components*.
+13. WHATWG, [Constructing the form entry list](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#constructing-the-entry-list).
+    Use this section to resolve questions about omitted and repeated entries.
+14. W3C WAI, [Form notifications](https://www.w3.org/WAI/tutorials/forms/notifications/).
+    Compare the lab's linked summary and field-level correction with this guidance.
+
+## Instructor checkpoint
+
+Before demonstrating the receipt, have students predict the five
+entries on paper. Let one student submit through the keyboard and
+another read the new request. Compare the missing browser request
+for `0` with the rejected server request for `6`. Grade the
+explanation of where each decision occurred and the ability to
+recover, not visual polish alone. A transcript of the pairs and the
+keyboard steps is acceptable evidence when a screenshot is impractical.
 
 ## What changes often?
 
 HTML's central semantics and WCAG 2.2 requirements are stable. Browser validation
 messages, accessibility-tree inspection panels, and assistive-technology details
-vary by platform and version. Technical review date: **18 November 2026**.
+vary by platform and version. Technical review date: **9 December 2026**.
 
 ## Session reflection
 

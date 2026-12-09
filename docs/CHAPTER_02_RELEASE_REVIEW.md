@@ -1,9 +1,23 @@
 # Chapter 2 Release Review
 
-Review date: **18 November 2026**  
+Review date: **9 December 2026**
+
 Decision: **PASS - ready to support Chapter 3**
 
 ## Release judgment
+
+The December revision distinguishes what the user sees, which controls are
+included in the submission, and which rule is applied by the server. A native
+browser exercise now tests ordered repeated fields, disabled and read-only
+controls, an external submitter, a blocked navigation for an invalid numeric
+range, and server-rendered recovery with a linked field error. The formative
+examples are served in both languages without client JavaScript. The English
+chapter and Turkish Appendix F include the verified browser captures.
+Primary references were the WHATWG
+[form entry-list algorithm](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#constructing-the-entry-list),
+the W3C WAI [Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/)
+and [Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html).
+This evidence does not replace testing with a screen reader or representative users.
 
 The November 2026 cross-chapter audit rechecked the HTML, form, and accessibility
 dependencies used by Chapters 3 and 4. The semantic document and browser parsing

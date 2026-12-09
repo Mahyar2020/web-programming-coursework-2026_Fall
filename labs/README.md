@@ -57,6 +57,10 @@ static Week 1 exercise. Start it with `npm run serve:http-journey` on port
 
 ## Week 2
 
+The [bilingual native form receipt lab](week-02-forms/README.md) traces
+the controls included in a GET or POST and a server-rendered correction.
+Run `npm run serve:form-receipt` on port 8082.
+
 - [Starter](starters/week-02/index.html)
 - [Reference solution](solutions/week-02/index.html)
 - Focus: semantic landmarks, accessible forms, native validation, and keyboard
