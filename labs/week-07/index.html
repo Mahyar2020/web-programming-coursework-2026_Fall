@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus Hub - Typed Modules</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <p class="eyebrow">WEB PROGRAMMING · WEEK 7</p>
+      <h1>Campus Hub</h1>
+      <p>Typed modules turn uncertain network data into a dependable interface.</p>
+    </header>
+    <main>
+      <section class="control-panel" aria-labelledby="explorer-title">
+        <div>
+          <p class="section-label">TYPE-SAFE EVENT EXPLORER</p>
+          <h2 id="explorer-title">Upcoming campus events</h2>
+        </div>
+        <label>
+          Category
+          <select id="category-filter">
+            <option value="all">All categories</option>
+            <option value="academic">Academic</option>
+            <option value="community">Community</option>
+            <option value="career">Career</option>
+          </select>
+        </label>
+        <button id="reload-button" type="button">Reload events</button>
+      </section>
+      <p id="status" class="status" role="status" aria-live="polite">Loading events…</p>
+      <section id="event-list" class="event-grid" aria-label="Campus events"></section>
+    </main>
+    <template id="event-template">
+      <article class="event-card">
+        <p class="event-card__category"></p>
+        <h3></h3>
+        <dl>
+          <div><dt>Date</dt><dd class="event-card__date"></dd></div>
+          <div><dt>Seats</dt><dd class="event-card__seats"></dd></div>
+        </dl>
+        <p class="event-card__description"></p>
+      </article>
+    </template>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

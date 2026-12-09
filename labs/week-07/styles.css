@@ -1,0 +1,31 @@
+:root {
+  color: #172033;
+  background: #eef4f7;
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.site-header { padding: 2.8rem max(1.25rem, calc((100% - 70rem) / 2)); color: white; background: linear-gradient(120deg, #12355b, #146c94 65%, #168c8c); }
+.site-header h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 4.4rem); line-height: 1; }
+.site-header p:last-child { max-width: 42rem; font-size: 1.1rem; }
+.eyebrow, .section-label, .event-card__category { margin: 0 0 .45rem; font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+main { width: min(70rem, calc(100% - 2rem)); margin: -1.2rem auto 4rem; }
+.control-panel { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; align-items: end; padding: 1.4rem; border-radius: 1rem; background: white; box-shadow: 0 .8rem 2.5rem #12355b22; }
+.control-panel h2 { margin: 0; }
+label { display: grid; gap: .35rem; font-weight: 700; }
+select, button { min-height: 2.75rem; padding: .6rem .85rem; border: 1px solid #9db1c0; border-radius: .55rem; font: inherit; }
+button { color: white; background: #146c94; border-color: #146c94; font-weight: 800; cursor: pointer; }
+button:hover { background: #12355b; }
+.status { padding: 1rem .2rem; font-weight: 700; }
+.status[data-kind="error"] { color: #9b2c2c; }
+.event-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.event-card { padding: 1.2rem; border-top: .35rem solid #168c8c; border-radius: .75rem; background: white; box-shadow: 0 .3rem 1.2rem #12355b15; }
+.event-card h3 { margin: .2rem 0 .8rem; }
+.event-card__category { color: #146c94; }
+.event-card dl { display: flex; gap: 1.25rem; margin: .7rem 0; }
+.event-card dl div { display: grid; }
+.event-card dt { color: #5d6678; font-size: .75rem; font-weight: 800; text-transform: uppercase; }
+.event-card dd { margin: 0; font-weight: 700; }
+@media (max-width: 44rem) { .control-panel { grid-template-columns: 1fr; } main { margin-top: 1rem; } }

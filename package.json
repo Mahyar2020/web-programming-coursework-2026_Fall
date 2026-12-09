@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "npm run test:links && npm run test:week01 && npm run test:week04 && npm run test:week05 && npm run test:week06 && npm run test:foundations",
+    "test": "npm run test:links && npm run test:week01 && npm run test:week04 && npm run test:week05 && npm run test:week06 && npm run test:week07 && npm run test:foundations",
     "test:links": "node scripts/check-local-links.mjs",
     "test:week01": "node scripts/check-week01.mjs",
     "test:week04": "node scripts/check-week04.mjs",
     "test:week05": "node scripts/check-week05.mjs",
     "test:week06": "node scripts/check-week06.mjs",
+    "test:week07": "node scripts/check-week07.mjs",
     "test:foundations": "node scripts/check-foundations.mjs",
     "pdf": "python scripts/build_pdf.py",
     "pdf:verify": "python scripts/verify_pdf.py",
@@ -32,7 +33,26 @@
     "serve:week05:solution": "node scripts/serve-static.mjs labs/solutions/week-05 8000",
     "serve:week06": "node scripts/serve-static.mjs labs/week-06 8000",
     "serve:week06:starter": "node scripts/serve-static.mjs labs/starters/week-06 8000",
-    "serve:week06:solution": "node scripts/serve-static.mjs labs/solutions/week-06 8000"
+    "serve:week06:solution": "node scripts/serve-static.mjs labs/solutions/week-06 8000",
+    "serve:week07": "vite labs/week-07 --host 127.0.0.1 --port 8000",
+    "serve:week07:starter": "vite labs/starters/week-07 --host 127.0.0.1 --port 8000",
+    "serve:week07:solution": "vite labs/solutions/week-07 --host 127.0.0.1 --port 8000",
+    "typecheck:week07": "tsc -p labs/solutions/week-07/tsconfig.json",
+    "lint:week07": "eslint labs/solutions/week-07 --max-warnings 0",
+    "format:week07": "prettier --write labs/solutions/week-07",
+    "format:week07:check": "prettier --check labs/solutions/week-07",
+    "build:week07": "vite build labs/solutions/week-07",
+    "test:week07:unit": "tsx --test labs/solutions/week-07/*.test.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.2",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2"
   },
   "engines": {
     "node": ">=26 <27"

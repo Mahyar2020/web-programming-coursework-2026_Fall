@@ -1,0 +1,10 @@
+:root { color: #14283b; background: #eaf4f3; font-family: "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+main { width: min(70rem, calc(100% - 2rem)); margin: auto; padding: 2rem 0; }
+header { color: white; padding: 2rem; border-radius: 1.25rem; background: linear-gradient(120deg, #103f4c, #146c72); }
+header p { color: #ffd889; font-weight: 800; text-transform: uppercase; }
+section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+article { min-height: 9rem; padding: 1.25rem; border: 1px solid #bdd5d3; border-radius: 1rem; background: white; }
+article p { color: #315264; font-family: Consolas, monospace; line-height: 1.5; }
+a { color: #0b666b; font-weight: 700; }
+@media (max-width: 700px) { section { grid-template-columns: 1fr; } }

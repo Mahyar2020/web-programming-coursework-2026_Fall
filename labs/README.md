@@ -5,7 +5,7 @@ reference solutions. Students work instead in the personal private repository
 they create from the
 [Fall 2026 coursework template](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall).
 The directly discoverable student activities use `labs/week-01` through
-`labs/week-05`. The separate `labs/starters/` and `labs/solutions/` trees are
+`labs/week-07`. The separate `labs/starters/` and `labs/solutions/` trees are
 maintainer resources; instructors should tell students to work in the
 corresponding direct `labs/week-NN` folder.
 
@@ -23,6 +23,8 @@ npm run serve:week02
 npm run serve:week03
 npm run serve:week04
 npm run serve:week05
+npm run serve:week06
+npm run serve:week07
 ```
 
 Run only one server command at a time. Use `Ctrl+C` to stop it before serving a
@@ -112,3 +114,23 @@ The commands below work only in the course-book source repository because its
 - Maintainer preview: run `npm run serve:week06:starter` or
   `npm run serve:week06:solution`.
 - Automated reference checks: run `npm run test:week06`.
+
+## Week 7
+
+- [Student laboratory guide](week-07/README.md)
+- [Student application](week-07/index.html)
+- [Student concept-evidence page](week-07/concepts.html)
+- [English extension laboratory](week-07/EXTENSION-LAB.md)
+- [Turkish extension laboratory](week-07/EXTENSION-LAB-tr.md)
+- [Maintainer starter](starters/week-07/index.html)
+- [Reference solution](solutions/week-07/index.html)
+- [Instructor extension answer guide](solutions/week-07/EXTENSION-LAB-ANSWER.md)
+- Focus: native ECMAScript module graphs, package metadata and lockfiles,
+  dependency trust, Vite development and production paths, formatting, linting,
+  strict TypeScript, narrowing, discriminated unions, generics, typed DOM
+  boundaries, runtime validation of unknown JSON, tests, and build evidence.
+- Student preview: run `npm run serve:week07`, then visit
+  `http://127.0.0.1:8000/`.
+- Maintainer preview: run `npm run serve:week07:starter` or
+  `npm run serve:week07:solution`.
+- Complete reference gate: run `npm run test:week07`.

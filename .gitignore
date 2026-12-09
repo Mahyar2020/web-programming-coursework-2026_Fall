@@ -17,3 +17,7 @@ reports/
 # Disposable browser profiles, rendered QA pages, and other local scratch files.
 # Browser profiles may contain cookies, history, and local session data.
 tmp/
+
+# Generated JavaScript dependency and build trees
+node_modules/
+**/dist/

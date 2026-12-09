@@ -1,0 +1,5 @@
+[
+  {"id":"evt-101","title":"Accessible Web Studio","category":"academic","date":"2026-12-12T10:00:00Z","capacity":36,"registered":28,"description":"Audit a page with keyboard, zoom, and accessibility-tree evidence."},
+  {"id":"evt-102","title":"Community Coding Night","category":"community","date":"2026-12-15T15:30:00Z","capacity":48,"registered":31,"description":"Pair with students from different programs on small civic web tools."},
+  {"id":"evt-103","title":"Engineering Career Forum","category":"career","date":"2026-12-18T12:00:00Z","capacity":80,"registered":65,"description":"Meet engineering teams and compare entry-level development roles."}
+]
