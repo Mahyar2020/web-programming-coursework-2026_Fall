@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { once } from "node:events";
+import { readdir } from "node:fs/promises";
+import { createStaticServer } from "./serve-static.mjs";
 
 const root = new URL("../", import.meta.url);
 const rootPath = fileURLToPath(root);
@@ -55,4 +58,37 @@ run("npm", ["run", "format:week07:check"]);
 run("npm", ["run", "test:week07:unit"]);
 run("npm", ["run", "build:week07"]);
 
-console.log("Week 7 checks passed: structure, types, lint, format, unit tests, and build.");
+// Test the production artifact with no Vite development server to fall back on.
+const dist = new URL("dist/", solution);
+const server = createStaticServer(fileURLToPath(dist));
+server.listen(0, "127.0.0.1");
+await once(server, "listening");
+const origin = `http://127.0.0.1:${server.address().port}`;
+try {
+  for (const entry of ["index.html", "concepts.html", "concepts-tr.html"]) {
+    const page = await fetch(`${origin}/${entry}`);
+    assert.equal(page.status, 200, entry);
+    const script = (await page.text()).match(/<script[^>]+src="([^"]+)"/)?.[1];
+    assert.ok(script, `Missing bundled script in ${entry}`);
+    const response = await fetch(new URL(script, page.url));
+    assert.equal(response.status, 200, script);
+    if (entry === "index.html") {
+      const assets = await readdir(new URL("assets/", dist));
+      const json = assets.find((name) => /^events-.+\.json$/.test(name));
+      assert.ok(json, "Campus Hub JSON missing from production assets");
+      assert.ok((await response.text()).includes(json), "Entry does not reference the JSON");
+      const data = await fetch(`${origin}/assets/${json}`);
+      assert.equal(data.status, 200);
+      assert.match(data.headers.get("content-type") ?? "", /^application\/json/);
+      assert.deepEqual(await data.json(), JSON.parse(read("data/events.json")));
+    } else {
+      await response.text();
+    }
+  }
+} finally {
+  await new Promise((resolve, reject) =>
+    server.close((error) => (error ? reject(error) : resolve())),
+  );
+}
+
+console.log("Week 7 checks passed: structure, types, lint, format, unit tests, build, and static artifact delivery.");

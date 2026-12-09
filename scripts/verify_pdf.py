@@ -131,6 +131,14 @@ def main() -> None:
         "One language, two environments",
         "Appendix A - Tested laboratory reference solutions",
         "Appendix B - Quick commands",
+        "Modules, Tooling, and TypeScript",
+        "Table 7.6 - Tools, questions and evidence",
+        "Figure 7.1. The browser entry imports boundary and domain modules",
+        "Figure 7.10. The tested TypeScript Campus Hub displays validated events",
+        "Figure 7.11. The tested concept-evidence page makes live bindings",
+        "Figure 7.13. Static TypeScript checking and runtime data validation",
+        "Runtime data must earn its type",
+        "Answer 50",
     ]
     for text in required_text:
         if text not in combined:

@@ -1,4 +1,4 @@
-"""Append source-driven Turkish Chapters 5 and 6 to the translated checkpoint PDF.
+"""Append source-driven Turkish Chapters 5-7 to the translated checkpoint PDF.
 
 The first 214 Turkish pages predate the editable translation-source workflow.
 They remain the legacy base. This builder renders the new chapter from Markdown,
@@ -22,9 +22,10 @@ OUTPUT = ROOT / "output" / "pdf" / "web-programming-from-platform-to-production-
 CHAPTERS = [
     ("chapter5-tr", ROOT / "translations" / "tr" / "chapter-05-dom-events-and-forms.md"),
     ("chapter6-tr", ROOT / "translations" / "tr" / "chapter-06-asynchronous-javascript-and-web-apis.md"),
+    ("chapter7-tr", ROOT / "translations" / "tr" / "chapter-07-modules-tooling-and-typescript.md"),
 ]
 TEMP_DIR = ROOT / "tmp" / "pdfs"
-CHAPTER_PDF = TEMP_DIR / "chapters-05-06-tr-source-build.pdf"
+CHAPTER_PDF = TEMP_DIR / "chapters-05-07-tr-source-build.pdf"
 ASSEMBLED = TEMP_DIR / "web-programming-v21-tr-assembled.pdf"
 LEGACY_BASE_PAGES = 214
 
@@ -56,6 +57,19 @@ def continuation_page(styles) -> list:
         Spacer(1, 7 * mm),
         Paragraph(
             '<a href="#chapter6-tr"><b>Oturum 6 - Eşzamansız JavaScript ve Web API\'leri</b></a>',
+            styles["body"],
+        ),
+        Spacer(1, 7 * mm),
+        Paragraph(
+            '<a href="#chapter7-tr"><b>Oturum 7 - Modüller, Geliştirme Araçları ve TypeScript</b></a>',
+            styles["body"],
+        ),
+        Spacer(1, 4 * mm),
+        Paragraph(
+            "ECMAScript modülleri; paket üst verisi ve kilit dosyası; bağımlılık "
+            "güveni; Vite geliştirme ve üretim yolları; lint, biçim ve kaynak "
+            "haritaları; katı TypeScript; narrowing, interface, generic ve çalışma "
+            "zamanı veri sınırları; laboratuvar ve gerekçeli yanıtlar.",
             styles["body"],
         ),
         Spacer(1, 4 * mm),

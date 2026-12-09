@@ -1,4 +1,4 @@
-"""Verify the source-driven Turkish Chapters 5 and 6 publication assembly."""
+"""Verify the source-driven Turkish Chapters 5-7 publication assembly."""
 
 from __future__ import annotations
 
@@ -48,6 +48,15 @@ def verify() -> None:
         "Yanıt 40",
         "Şekil 6.12",
         "Tablo 6.8",
+        "Oturum 7 - Modüller, Geliştirme Araçları ve TypeScript",
+        "package-lock.json",
+        "discriminated union",
+        "Yanıt 50",
+        "Şekil 7.10",
+        "Şekil 7.11",
+        "Şekil 7.13",
+        "Şekil 7.14",
+        "Tablo 7.8",
     ]
     missing = [value for value in required if value not in chapter_text]
     if missing:
@@ -60,6 +69,9 @@ def verify() -> None:
     chapter6_outlines = [title for title in outline_titles if "Oturum 6" in title]
     if len(chapter6_outlines) != 1:
         raise AssertionError(f"Expected one Turkish Chapter 6 bookmark, found {len(chapter6_outlines)}")
+    chapter7_outlines = [title for title in outline_titles if "Oturum 7" in title]
+    if len(chapter7_outlines) != 1:
+        raise AssertionError(f"Expected one Turkish Chapter 7 bookmark, found {len(chapter7_outlines)}")
 
     annotations = sum(len(page.get("/Annots", [])) for page in reader.pages)
     if annotations < 1:

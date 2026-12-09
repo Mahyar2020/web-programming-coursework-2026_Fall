@@ -283,7 +283,65 @@ Network-panel, test, and Git evidence. Server implementation remains deferred
 until the Node.js and HTTP server chapters so that client and server
 responsibilities remain explicit.
 
+### 8.4 December audit: modules, tooling, and strict TypeScript
+
+The Chapter 7 audit compared the planned transition with ECMAScript and WHATWG
+module semantics, current npm, Vite, TypeScript, ESLint and Prettier documentation,
+and the typed-software emphasis found in MIT Software Construction, Stanford web
+courses and Full Stack Open. The resulting chapter teaches the native module
+graph before bundling; separates manifest, lockfile and installed tree; treats
+dependencies as executable trust decisions; and assigns formatting, linting,
+type checking, testing, building and browser inspection different evidential
+roles. TypeScript is taught as an erased static system, so Fetch data remains
+`unknown` until runtime validation. The Week 7 laboratory verifies types, lint,
+formatting, unit behavior, production build and real browser output independently.
+
+### 8.5 December follow-up: module hosts, declarations and inspectable build evidence
+
+The follow-up audit used the current WHATWG HTML module-processing model, MDN's
+module guide, Node.js package documentation, npm dependency and SBOM guidance,
+Vite's transformation model, and the TypeScript 6.0 handbook and release notes.
+It also checked sequencing against MIT Software Construction and University of
+Helsinki Full Stack Open. The comparison exposed four gaps: the earlier chapter
+did not name the fetch/parse/link/evaluate failure phases, dependency fields and
+package entry points were underexplained, build optimization terms were too easy
+to collapse into “compile,” and declaration files plus host-specific module
+resolution were missing from the beginner-to-professional path.
+
+The revision closes those gaps without moving Node server implementation ahead
+of Chapter 8. It adds import maps, module preloading, package dependency roles,
+exports and CommonJS boundaries, dependency inventory and Software Bill of
+Materials evidence, Vite pre-bundling and separate type checking, build chunks,
+cache hashes and source-map policy. The TypeScript material now covers literal
+widening, `satisfies`, strict null reasoning, top and bottom types, callback and
+overload contracts, derived types, declarations, `@types`, TypeScript 6 global
+type configuration and runtime-host resolution. A tested two-entry Vite lab and
+authentic browser capture make live bindings, static constraints, generic
+relationships, exhaustive state and positive/negative runtime validation visible.
+
 ## 9. Editorial conclusion
+
+### December 2026 release audit
+
+The [MDN Curriculum](https://developer.mozilla.org/en-US/curriculum/) is an
+appropriate entry-level comparator for Chapters 0-4. [Harvard CS50 Web](https://cs50.harvard.edu/web/)
+and [Stanford CS 142](https://bulletin.stanford.edu/courses/cs-142) assume prior
+programming, so their broader server, data, testing and deployment coverage
+belongs in the latter parts of this book. [Full Stack Open's TypeScript module](https://fullstackopen.com/en/part9/)
+provides a useful comparator for Chapters 5-7 and the transition to trusted
+server-side data handling. Its framework setting is not a prerequisite here.
+
+| Published range | Audit focus | Result or follow-up |
+|---|---|---|
+| 0-1 | From clean clone to a visible local page | The English readiness test now installs the lockfile before the full test suite. Carry this correction into editable Turkish orientation when the legacy pages are migrated. |
+| 2-4 | Browser-visible evidence and beginner progression | The HTML, CSS and JavaScript chapter sources are present. A snippet-by-snippet output and translated-figure audit remains open. |
+| 5-6 | Browser-side logic and asynchronous data | Editable chapters and tested reference labs are present. An executable-example parity walk remains open. |
+| 7 | Development versus production | The build omitted a fetched fixture. A module-relative asset URL, static delivery check and genuine rendered capture now cover that failure. |
+| 8-27 | Server, data, applications and production | Outlined, not yet published. Do not treat the architecture document as manuscript coverage. |
+
+Technical references for this change, reviewed 9 December 2026, are the
+[npm clean-install documentation](https://docs.npmjs.com/cli/v11/commands/npm-ci/)
+and [Vite static asset guidance](https://vite.dev/guide/assets.html).
 
 The promise should not be “complete forever,” because web standards, runtimes,
 security threats, and teaching practice continue to change. The defensible promise

@@ -822,15 +822,21 @@ one at a time:
 node --version
 npm --version
 git --version
+npm ci
 npm test
 ```
 
+`npm ci` installs the development tools recorded in the committed lockfile.
+Run it after a fresh clone and when the lockfile changes. It replaces the local
+`node_modules` directory and does not rewrite the lockfile. These tools are
+needed for the full test suite even though the first static page does not need
+Vite. If installation fails, resolve that failure before running the tests.
+
 `npm test` does not mean “test npm.” npm reads `package.json` and runs this
-project's named `test` script. In the student coursework repository, the script
-checks the required project files, the starter HTML documents, the Node.js major
-version, and an HTTP response from each Week 1-3 server. A passing result
-demonstrates that the runtime can read the project and execute the supplied setup
-checks. It does not prove that every future program is correct.
+project's named `test` script. The checks cover links, foundation pages, and
+selected reference labs, including the Week 7 toolchain and production artifact.
+A pass shows that those checks ran successfully. It does not grade the code in
+your own Week 7 student folder or prove that every future program is correct.
 
 Record the complete first failure, not only its final line. Common distinctions
 include:

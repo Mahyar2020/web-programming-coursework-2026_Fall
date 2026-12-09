@@ -133,6 +133,26 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-06-browser-output.png",
         "Figure 6.12. The completed asynchronous Campus Hub shows an explicit ready state, fetched event cards, availability, saved state, and a reload control.",
     ),
+    "week-07-browser-output": (
+        ROOT / "assets" / "images" / "week-07-browser-output.png",
+        "Figure 7.10. The tested TypeScript Campus Hub displays validated events, typed category filtering, remaining-seat calculations, and an explicit ready state.",
+    ),
+    "week-07-concepts-output": (
+        ROOT / "assets" / "images" / "week-07-concepts-output.png",
+        "Figure 7.11. The tested concept-evidence page makes live bindings, literal configuration, generic relationships, exhaustive states, and both accepted and rejected runtime data visible.",
+    ),
+    "chapter-07-module-workshop": (
+        ROOT / "assets" / "images" / "chapter-07-module-workshop-illustration-v1.png",
+        "Figure 7.12. A modular web project moves through cooperating workstations: browser loading, static checking, runtime validation, automated tests, package review, and production building.",
+    ),
+    "chapter-07-two-safety-gates": (
+        ROOT / "assets" / "images" / "chapter-07-two-safety-gates-illustration-v1.png",
+        "Figure 7.13. Static TypeScript checking and runtime data validation are consecutive safety gates that catch different classes of defect.",
+    ),
+    "week-07-production-output": (
+        ROOT / "assets" / "images" / "week-07-production-output.png",
+        "Figure 7.14. Campus Hub running from the production directory. The three event cards show that the built application fetched, validated, and rendered its JSON fixture.",
+    ),
 }
 MEDIA_MAX_HEIGHT_MM = {
     "development-workstation-evidence-loop": 100,
@@ -144,11 +164,23 @@ MEDIA_MAX_HEIGHT_MM = {
     "week-03-output-desktop": 90,
     "week-03-output-narrow": 105,
     "week-04-language-evidence": 105,
+    "week-07-concepts-output": 112,
+    "chapter-07-module-workshop": 92,
+    "chapter-07-two-safety-gates": 92,
+    "week-07-production-output": 105,
 }
 
 TURKISH_MEDIA_CAPTIONS = {
+    "week-07-production-output": "Şekil 7.14. Üretim dizininden sunulan Campus Hub. Üç kart, derlenen uygulamanın JSON verisini aldığını, doğruladığını ve ekrana çizdiğini gösterir.",
     "week-05-browser-output": "Şekil 5.8. Tamamlanmış Campus Hub etkinlik gezgini etiketli filtreleri, nazik sonuç durumunu, çizilmiş etkinlik kartlarını, uygunluk bilgisini ve kaydetme denetimlerini gösterir.",
     "week-06-browser-output": "Şekil 6.12. Tamamlanmış eşzamansız Campus Hub; açık bir hazır durumu, ağdan alınan etkinlik kartlarını, uygunluk bilgisini, kalıcı kaydetme durumunu ve yeniden yükleme denetimini gösterir.",
+    "week-07-browser-output": "Şekil 7.10. Test edilmiş TypeScript Campus Hub; doğrulanmış etkinlikleri, tür güvenli kategori süzmesini, kalan yer hesaplarını ve açık bir hazır durumunu gösterir.",
+    "week-07-concepts-output": "Şekil 7.11. Test edilmiş kavram kanıtı sayfası; canlı bağları, literal yapılandırmayı, generic ilişkileri, eksiksiz durum işlemeyi ve kabul edilen ya da reddedilen çalışma zamanı verilerini görünür kılar.",
+    "chapter-07-module-workshop": "Şekil 7.12. Modüler bir web projesi; tarayıcı yüklemesi, statik denetim, çalışma zamanı doğrulaması, otomatik testler, paket incelemesi ve üretim derlemesinden oluşan iş birliği içindeki istasyonlardan geçer.",
+    "chapter-07-two-safety-gates": "Şekil 7.13. Statik TypeScript denetimi ile çalışma zamanı veri doğrulaması, farklı hata sınıflarını yakalayan ardışık iki güvenlik kapısıdır.",
+}
+TURKISH_MEDIA_FILES = {
+    "week-07-concepts-output": ROOT / "assets" / "images" / "week-07-concepts-output-tr.png",
 }
 AUTHOR = "Dr. Mahyar Teymournezhad"
 
@@ -591,6 +623,15 @@ class ConceptFigure(Flowable):
         "fetch-body-lifecycle": "Figure 6.9. A response body is consumed once; clone must branch the stream before either consumer reads it.",
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
+        "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
+        "module-specifier-resolution": "Figure 7.2. Relative, root-relative, absolute, and bare specifiers need different resolution evidence.",
+        "package-lock-install": "Figure 7.3. The manifest declares requirements, the lockfile records exact resolution, and npm generates the installed dependency tree.",
+        "dependency-trust-gate": "Figure 7.4. A dependency should pass need, maintenance, ownership, license, advisory, and lockfile review before entering the project.",
+        "toolchain-evidence-lanes": "Figure 7.5. Formatting, linting, type checking, tests, build, and browser inspection provide complementary evidence rather than one universal proof.",
+        "vite-dev-build": "Figure 7.6. Vite serves transformed modules for fast development and separately emits optimized static assets for production.",
+        "typescript-erasure": "Figure 7.7. TypeScript analyzes source, type-only syntax is erased, and the browser executes generated JavaScript.",
+        "discriminated-union": "Figure 7.8. A discriminant narrows one legal loading state and makes an omitted state visible to exhaustive checking.",
+        "unknown-validation-boundary": "Figure 7.9. External JSON remains unknown until runtime validation establishes the application contract.",
     }
 
     turkish_captions = {
@@ -615,6 +656,15 @@ class ConceptFigure(Flowable):
         "fetch-body-lifecycle": "Şekil 6.9. Response gövdesi bir kez tüketilir; clone iki tüketiciden biri okumadan önce stream'i dallandırmalıdır.",
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
+        "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
+        "module-specifier-resolution": "Şekil 7.2. Göreli, köke göreli, mutlak ve yalın belirticiler farklı çözümleme kanıtları gerektirir.",
+        "package-lock-install": "Şekil 7.3. Bildirim gereksinimleri açıklar, kilit dosyası tam çözümlemeyi kaydeder ve npm kurulu bağımlılık ağacını üretir.",
+        "dependency-trust-gate": "Şekil 7.4. Bir bağımlılık projeye girmeden önce gereklilik, bakım, sahiplik, lisans, güvenlik bildirimi ve kilit dosyası incelemesinden geçmelidir.",
+        "toolchain-evidence-lanes": "Şekil 7.5. Biçimleme, lint, tür denetimi, test, derleme ve tarayıcı incelemesi tek bir evrensel kanıt değil, birbirini tamamlayan kanıtlar sağlar.",
+        "vite-dev-build": "Şekil 7.6. Vite geliştirmede hızlı geri bildirim için dönüştürülmüş modülleri sunar; üretim için ayrıca eniyilenmiş statik varlıklar üretir.",
+        "typescript-erasure": "Şekil 7.7. TypeScript kaynağı çözümler, yalnız tür olan sözdizimi silinir ve tarayıcı üretilen JavaScript'i çalıştırır.",
+        "discriminated-union": "Şekil 7.8. Ayırt edici alan tek bir yasal yükleme durumuna daraltır ve eksik durumları kapsamlı denetimde görünür kılar.",
+        "unknown-validation-boundary": "Şekil 7.9. Dış JSON, çalışma zamanı doğrulaması uygulama sözleşmesini kanıtlayana kadar unknown olarak kalır.",
     }
 
     turkish_labels = {
@@ -646,6 +696,15 @@ class ConceptFigure(Flowable):
         "Response body stream": "Response gövde stream'i", "clone before reading": "okumadan önce clone", "Consumer A: json()": "Tüketici A: json()", "Consumer B: text()": "Tüketici B: text()", "bodyUsed = true": "bodyUsed = true",
         "Start request": "İsteği başlat", "busy + status": "busy + status", "success": "başarı", "empty": "boş", "error": "hata", "FOCUS": "ODAK",
         "SCOPE": "KAPSAM", "who can see it?": "kim görebilir?", "QUOTA": "KOTA", "how much fits?": "ne kadar sığar?", "RETENTION": "SAKLAMA", "may it be evicted?": "silinebilir mi?", "AUTHORITY": "YETKİ", "may it be trusted?": "güvenilebilir mi?",
+        "Browser entry": "Tarayıcı girişi", "Runtime validator": "Çalışma zamanı doğrulayıcısı", "Domain operations": "Alan işlemleri", "Shared types": "Paylaşılan türler",
+        "relative URL": "göreli URL", "root-relative URL": "köke göreli URL", "absolute URL": "mutlak URL", "bare name": "yalın ad", "Browser URL resolver": "Tarayıcı URL çözümleyicisi", "import map / tool": "import map / araç",
+        "package.json": "package.json", "declared ranges + scripts": "tanımlı aralıklar + komutlar", "package-lock.json": "package-lock.json", "exact graph + integrity": "tam grafik + bütünlük", "node_modules": "node_modules", "generated install tree": "üretilmiş kurulum ağacı",
+        "Need": "Gereklilik", "Maintenance": "Bakım", "Ownership": "Sahiplik", "License": "Lisans", "Advisories": "Güvenlik bildirimleri", "Lockfile diff": "Kilit dosyası farkı", "ADMIT / REJECT": "KABUL / RED",
+        "Format": "Biçim", "Lint": "Lint", "Types": "Türler", "Tests": "Testler", "Build": "Derleme", "Browser": "Tarayıcı", "different claims": "farklı iddialar",
+        "Source modules": "Kaynak modüller", "Vite dev server": "Vite geliştirme sunucusu", "HMR + source maps": "HMR + kaynak haritaları", "Production build": "Üretim derlemesi", "optimized dist assets": "eniyilenmiş dist varlıkları",
+        "TypeScript source": "TypeScript kaynağı", "Static checker": "Statik denetleyici", "Erase types / transform": "Türleri sil / dönüştür", "JavaScript": "JavaScript", "Browser runtime": "Tarayıcı çalışma zamanı",
+        "loading": "yükleniyor", "ready + events": "hazır + etkinlikler", "empty": "boş", "error + message": "hata + ileti", "switch on kind": "kind alanına göre switch", "never check": "never denetimi",
+        "HTTP bytes": "HTTP baytları", "JSON parse": "JSON ayrıştır", "unknown value": "unknown değer", "runtime guard": "çalışma zamanı koruyucusu", "EventRecord[]": "EventRecord[]", "domain + view": "alan + görünüm",
     }
 
     def __init__(self, kind: str, width: float, language: str = "en"):
@@ -703,6 +762,15 @@ class ConceptFigure(Flowable):
             "fetch-body-lifecycle": 76,
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
+            "module-graph-resolution": 78,
+            "module-specifier-resolution": 80,
+            "package-lock-install": 78,
+            "dependency-trust-gate": 84,
+            "toolchain-evidence-lanes": 78,
+            "vite-dev-build": 80,
+            "typescript-erasure": 78,
+            "discriminated-union": 82,
+            "unknown-validation-boundary": 78,
         }
         self.height = heights_mm.get(kind, 62) * mm
 
@@ -773,6 +841,69 @@ class ConceptFigure(Flowable):
             c.setFillColor(HexColor("#B9F4E8") if line.startswith(">") else WHITE)
             c.drawString(x + 3 * mm, line_y, line)
             line_y -= 4.2 * mm
+
+    def _flow_boxes(self, c, labels, y=34, widths=None, note=None):
+        if widths is None:
+            widths = [max(20, 142 / len(labels))] * len(labels)
+        positions, box_widths = self._horizontal_layout(widths)
+        for index, (x, width, label) in enumerate(zip(positions, box_widths, labels)):
+            self._box(c, x, y * mm, width, 18 * mm, label, fill=PALE_TEAL if index % 2 else PALE_BLUE, size=6.4)
+            if index < len(labels) - 1:
+                self._arrow(c, x + width + 1 * mm, (y + 9) * mm, positions[index + 1] - 1 * mm, (y + 9) * mm)
+        if note:
+            c.setFillColor(MUTED); c.setFont("BookSans", 6.2)
+            c.drawCentredString(self.width / 2, (y - 7) * mm, self._t(note))
+
+    def _draw_module_graph_resolution(self, c):
+        top_w = 38 * mm; top_x = (self.width - top_w) / 2
+        self._box(c, top_x, 52 * mm, top_w, 16 * mm, "Browser entry")
+        positions, widths = self._horizontal_layout([40, 40, 40])
+        for x, w, label in zip(positions, widths, ["Runtime validator", "Domain operations", "Shared types"]):
+            self._box(c, x, 24 * mm, w, 16 * mm, label, fill=PALE_TEAL, size=6.2)
+            self._arrow(c, top_x + top_w / 2, 51 * mm, x + w / 2, 41 * mm)
+
+    def _draw_module_specifier_resolution(self, c):
+        self._flow_boxes(c, ["relative URL", "root-relative URL", "absolute URL", "bare name"], y=45, widths=[32, 34, 32, 28])
+        self._box(c, 16 * mm, 20 * mm, 54 * mm, 15 * mm, "Browser URL resolver", fill=PALE_GOLD, size=6.2)
+        self._box(c, self.width - 70 * mm, 20 * mm, 54 * mm, 15 * mm, "import map / tool", fill=PALE_GOLD, size=6.2)
+
+    def _draw_package_lock_install(self, c):
+        self._flow_boxes(c, ["package.json", "package-lock.json", "node_modules"], y=38, widths=[40, 44, 42])
+        for x, label in [(25, "declared ranges + scripts"), (78, "exact graph + integrity"), (132, "generated install tree")]:
+            c.setFillColor(MUTED); c.setFont("BookSans", 5.6); c.drawCentredString(x * mm, 27 * mm, self._t(label))
+
+    def _draw_dependency_trust_gate(self, c):
+        labels = ["Need", "Maintenance", "Ownership", "License", "Advisories", "Lockfile diff"]
+        positions, widths = self._horizontal_layout([21] * 6)
+        for x, w, label in zip(positions, widths, labels): self._box(c, x, 45 * mm, w, 15 * mm, label, size=5.7)
+        self._box(c, (self.width - 50 * mm) / 2, 20 * mm, 50 * mm, 16 * mm, "ADMIT / REJECT", fill=PALE_GOLD)
+        for x, w in zip(positions, widths): self._arrow(c, x + w / 2, 44 * mm, self.width / 2, 37 * mm)
+
+    def _draw_toolchain_evidence_lanes(self, c):
+        self._flow_boxes(c, ["Format", "Lint", "Types", "Tests", "Build", "Browser"], y=41, widths=[20] * 6, note="different claims")
+
+    def _draw_vite_dev_build(self, c):
+        self._box(c, 7 * mm, 48 * mm, 38 * mm, 16 * mm, "Source modules")
+        self._box(c, 62 * mm, 48 * mm, 45 * mm, 16 * mm, "Vite dev server", fill=PALE_TEAL)
+        self._box(c, 124 * mm, 48 * mm, 38 * mm, 16 * mm, "Browser runtime")
+        self._arrow(c, 46 * mm, 56 * mm, 61 * mm, 56 * mm); self._arrow(c, 108 * mm, 56 * mm, 123 * mm, 56 * mm)
+        self._box(c, 62 * mm, 20 * mm, 45 * mm, 16 * mm, "Production build", fill=PALE_GOLD)
+        self._box(c, 124 * mm, 20 * mm, 38 * mm, 16 * mm, "optimized dist assets", fill=PALE_GOLD, size=5.7)
+        self._arrow(c, 45 * mm, 50 * mm, 61 * mm, 28 * mm); self._arrow(c, 108 * mm, 28 * mm, 123 * mm, 28 * mm)
+
+    def _draw_typescript_erasure(self, c):
+        self._flow_boxes(c, ["TypeScript source", "Static checker", "Erase types / transform", "JavaScript", "Browser runtime"], y=36, widths=[29, 29, 36, 24, 30])
+
+    def _draw_discriminated_union(self, c):
+        self._box(c, 7 * mm, 52 * mm, 40 * mm, 16 * mm, "switch on kind")
+        positions, widths = self._horizontal_layout([30, 34, 28, 34])
+        for x, w, label in zip(positions, widths, ["loading", "ready + events", "empty", "error + message"]):
+            self._box(c, x, 28 * mm, w, 15 * mm, label, fill=PALE_TEAL, size=5.9)
+            self._arrow(c, 27 * mm, 51 * mm, x + w / 2, 44 * mm)
+        self._box(c, self.width - 42 * mm, 52 * mm, 35 * mm, 16 * mm, "never check", fill=PALE_GOLD)
+
+    def _draw_unknown_validation_boundary(self, c):
+        self._flow_boxes(c, ["HTTP bytes", "JSON parse", "unknown value", "runtime guard", "EventRecord[]", "domain + view"], y=39, widths=[20, 20, 23, 25, 24, 25])
 
     def draw(self) -> None:
         canvas = self.canv
@@ -2065,6 +2196,7 @@ def markdown_to_flowables(markdown: str, styles: dict[str, ParagraphStyle], lang
                 raise ValueError(f"Unknown media figure: {key}")
             media_path, media_caption = MEDIA_FIGURES[key]
             if language == "tr":
+                media_path = TURKISH_MEDIA_FILES.get(key, media_path)
                 media_caption = TURKISH_MEDIA_CAPTIONS.get(key, media_caption)
             if not media_path.exists():
                 raise FileNotFoundError(f"Figure artwork not found: {media_path}")

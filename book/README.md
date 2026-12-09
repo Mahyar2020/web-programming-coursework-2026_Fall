@@ -28,7 +28,7 @@ reinstalling software.
 4. [x] [JavaScript from First Principles](part-2-browser-programming/04-javascript-from-first-principles.md)
 5. [x] [The Document Object Model, Events, and Forms](part-2-browser-programming/05-dom-events-and-forms.md)
 6. [x] [Asynchronous JavaScript and Web APIs](part-2-browser-programming/06-asynchronous-javascript-and-web-apis.md)
-7. [ ] Modules, Tooling, and TypeScript
+7. [x] [Modules, Tooling, and TypeScript](part-2-browser-programming/07-modules-tooling-and-typescript.md)
 
 ## Part III - Programming on the Server and with Data
 

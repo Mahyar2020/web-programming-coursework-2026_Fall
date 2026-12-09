@@ -73,7 +73,8 @@ async function loadEvents(): Promise<void> {
   state = { kind: "loading" };
   render(state);
   try {
-    const response = await fetch("./data/events.json");
+    // A module-relative asset URL works in development and in the Vite build.
+    const response = await fetch(new URL("./data/events.json", import.meta.url));
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const raw: unknown = await response.json();
     allEvents = parseEvents(raw);
