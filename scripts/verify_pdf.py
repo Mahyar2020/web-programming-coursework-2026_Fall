@@ -141,6 +141,8 @@ def main() -> None:
         "Figure 7.11. The tested concept-evidence page makes live bindings",
         "Figure 7.13. Static TypeScript checking and runtime data validation",
         "Appendix C - Campus Hub foundations clinic evidence",
+        "Figure 1.19. The running HTTP lab",
+        "npm run serve:http-journey",
         "Figure C.3.",
         "Runtime data must earn its type",
         "Answer 50",

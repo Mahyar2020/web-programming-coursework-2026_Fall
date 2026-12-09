@@ -44,6 +44,10 @@ terminals for the local server and the diagnostic.
 
 ## Week 1
 
+The [bilingual HTTP journey lab](week-01-http/README.md) supplements the
+static Week 1 exercise. Start it with `npm run serve:http-journey` on port
+8081 to see redirects and conditional responses.
+
 - [Starter](starters/week-01/index.html)
 - [Reference solution](solutions/week-01/index.html)
 - Verification: run `npm test` from the course-book repository root with Node.js

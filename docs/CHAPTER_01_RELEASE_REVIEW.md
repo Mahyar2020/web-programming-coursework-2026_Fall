@@ -1,9 +1,22 @@
 # Chapter 1 Release Review
 
-Review date: **18 November 2026**
+Review date: **9 December 2026**
 Decision: **PASS — ready as the prerequisite for Chapter 2**
 
 ## Release judgment
+
+The December extension makes abstract HTTP examples observable on a local
+server. English Chapter 1 and Turkish Appendix E explain the redirect,
+resource discovery, fragment boundary, and the distinction between freshness,
+validation, and cache storage. The protocol test asserts an actual bodyless
+304 and a changed representation's 200. The Chrome check records the
+document redirect and both data requests from the bilingual browser lab.
+The technical references for these behaviors are
+[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html),
+[RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html), and the
+[Fetch Standard](https://fetch.spec.whatwg.org/). The introductory path is
+consistent with [MDN's Internet mechanics guide](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work)
+and the layered application scope of the [Stanford CS 142 archive](https://web.stanford.edu/class/cs142/).
 
 The November 2026 cross-chapter audit rechecked this chapter against the current
 course architecture and the expanded JavaScript prerequisite chain. No missing

@@ -6,7 +6,8 @@
   "scripts": {
     "test": "npm run test:links && npm run test:week01 && npm run test:week04 && npm run test:week05 && npm run test:week06 && npm run test:week07 && npm run test:foundations",
     "test:links": "node scripts/check-local-links.mjs",
-    "test:week01": "node scripts/check-week01.mjs",
+    "test:week01": "node scripts/check-week01.mjs && npm run test:http-journey",
+    "test:http-journey": "node scripts/check-http-journey.mjs",
     "test:week04": "node scripts/check-week04.mjs",
     "test:week05": "node scripts/check-week05.mjs",
     "test:week06": "node scripts/check-week06.mjs",
@@ -21,6 +22,7 @@
     "pdf:tr": "python scripts/build_turkish_pdf.py",
     "pdf:tr:verify": "python scripts/verify_turkish_pdf.py",
     "serve:week01": "node scripts/serve-static.mjs labs/week-01 8000",
+    "serve:http-journey": "node labs/week-01-http/server.mjs",
     "serve:week01:starter": "node scripts/serve-static.mjs labs/starters/week-01 8000",
     "serve:week01:solution": "node scripts/serve-static.mjs labs/solutions/week-01 8000",
     "serve:week02": "node scripts/serve-static.mjs labs/week-02 8000",

@@ -57,7 +57,7 @@ Open a familiar website. Before reading further, write a short prediction:
 - Is the page already stored on your computer?
 - How does the browser find the correct machine?
 - Does one page require one request?
-- Which computer executes the HTML?
+- Which program interprets the HyperText Markup Language (HTML) document?
 - Can the server see the `#fragment` portion of a URL?
 
 Do not correct the prediction yet. At the end of the session, annotate it with
@@ -68,6 +68,12 @@ Network panel shows status 404” is an observation. “The server has no matchi
 route for this path” is an interpretation that the evidence may support. This
 habit prevents a plausible explanation from being mistaken for a measured fact.
 
+Add a third column, **next check**, when the first observation has several
+possible explanations. A blank screen could follow an unreachable server, an
+empty document, or a script error after a successful response. Reading the
+document row in Network gives you a way to separate those cases before you
+change any code.
+
 ## 2. Internet is not the Web
 
 The **Internet** is a network of networks that uses a family of protocols to move
@@ -76,7 +82,8 @@ network. Email, voice calls, online games, and the Web can all use the Internet,
 but they are not all the Web.
 
 This distinction matters because a web developer works with several layers at
-once. A failure in the network layer is different from a failure in HTTP, and
+once. A network failure is different from a failure in Hypertext Transfer
+Protocol (HTTP), and
 both are different from an error in an HTML document. When every failure is
 called “the website is down,” diagnosis becomes guesswork. Professional practice
 begins by naming the layer in which the evidence points. Figure 1.1 separates the
@@ -91,6 +98,12 @@ that cooperate. The dotted return path represents response data travelling back
 to the browser; the browser must still interpret that data before a page appears.
 
 <!-- illustration:web-request-journey -->
+
+Follow the direction of the arrows before reading the device labels. The
+browser asks for a resource. The network provides a path, and a process on
+the other end produces a response. The Web concerns what those messages mean.
+For a local loopback address, the request and response still have that meaning
+even though they never cross the router shown in the figure.
 
 ### 2.1 What is a network?
 
@@ -117,6 +130,14 @@ data a path can carry per unit of time; **latency** describes how long data take
 to travel and receive a response. A high-bandwidth connection can still feel
 slow when latency is high, and a low-bandwidth link can transfer a tiny message
 quickly while struggling with a large video.
+
+Picture a round trip of 100 milliseconds followed by transmitting a small
+response that needs only 2 milliseconds on the link. Making the link twice
+as fast saves about 1 millisecond of transmission time in that simplified
+example. It does not cut the round-trip delay in half. Now imagine a large
+image that takes a second to transfer. The link rate matters much more.
+Network measurements should tell you which part dominates before you choose
+between changing a resource and reducing the number of sequential requests.
 
 An **Internet Protocol (IP) address** identifies a network interface for Internet
 Protocol delivery. Internet Protocol version 4 (IPv4) addresses are commonly
@@ -148,8 +169,7 @@ to the intended process.
 
 The word *server* is used in two related senses:
 
-- a server **program**, such as a process listening for Hypertext Transfer
-  Protocol (HTTP) requests; and
+- a server **program**, such as a process listening for HTTP requests; and
 - a server **machine**, meaning a computer that runs one or more server programs.
 
 Keep the two meanings separate. “The server returned `404`” describes program
@@ -373,6 +393,13 @@ student 42 from a database and generate a response. The client cannot determine
 from the URL alone whether a file, database query, cache entry, function, or
 another service produced the representation.
 
+A server can use different paths for the same file, or the same path for
+different representations. Try `/start` and the final `/lab/` in the
+HTTP journey lab later in this chapter. The first location is a redirect
+implemented as a route, not a folder named `start`. The second is a route
+that serves the lab document even though the source file is named
+`index.html`.
+
 ### 3.2 Query data and fragments
 
 A query begins with `?`. Multiple name-value pairs are commonly separated with
@@ -389,6 +416,13 @@ the HTTP request target. In a traditional document it can identify an element
 whose `id` matches the fragment. Client-side applications can assign other local
 meanings to fragments. A fragment is still not a secure storage location: browser
 history, screenshots, extensions, and client-side scripts may expose it.
+
+For a concrete comparison, load the lab later in this chapter. The final
+document address displays `/lab/?topic=web#network`. In its Network row,
+the server-bound target contains `/lab/?topic=web`. Clicking a link to a
+section of the same loaded document often changes only the fragment and
+scroll position. Do not look for a second HTTP response to the anchor
+merely because the address bar changed.
 
 ### 3.3 Origin and same-origin reasoning
 
@@ -565,6 +599,12 @@ concatenation. A relative reference depends on a base URL. In an HTML document,
 that base is normally the document URL unless a `base` element explicitly changes
 it. The same text, such as `../clubs`, can therefore identify different targets
 when it appears in documents at different locations.
+
+Directory punctuation changes the base. In `/labs/week01`, the last
+segment has no trailing slash and is replaced when resolving `notes.html`.
+The result is `/labs/notes.html`. With `/labs/week01/`, the result is
+`/labs/week01/notes.html`. The two document paths can be similar on screen
+while resolving the same relative reference differently.
 
 ## 4. From navigation to pixels
 
@@ -1010,6 +1050,12 @@ data. The returned service can still be unreachable, refuse a connection, fail a
 TLS handshake, return `503`, or produce incorrect content. Conversely, a DNS
 failure prevents normal name-based access even if a server process is healthy.
 
+One hostname may return an IPv4 answer and an IPv6 answer. Obtaining both does
+not prove both paths work. A client can try available addresses with staggered
+attempts to reduce delay from a broken or slow path. A successful page load
+does not tell you which address family won. Look at the remote address, if
+available, and do not infer it from the presence of an `AAAA` record alone.
+
 ### 4.2 Connection and TLS
 
 The client needs a transport path to the server. Different HTTP versions use
@@ -1039,6 +1085,13 @@ Encryption also does not make endpoints invisible. Network observers can still
 learn some metadata, such as addresses, timing, and traffic volume. Privacy is a
 system property, not a padlock icon.
 
+There need not be a new handshake for every picture or script. A browser can
+reuse an eligible established connection, and a cached response can remove
+the need to contact the server at all. If the Network timing breakdown for
+one resource contains no new connection or TLS time, that is not evidence
+that the page switched to plaintext. Inspect the scheme, connection reuse,
+and how the response was obtained.
+
 ### 4.3 HTTP exchange
 
 HTTP is an application-level, stateless protocol.
@@ -1046,8 +1099,8 @@ HTTP is an application-level, stateless protocol.
 “Stateless” means that the protocol does not require the server to remember prior
 requests in order to interpret the current one. Applications still create state
 using databases, cookies, sessions, caches, and other mechanisms. Application
-state is built on top of HTTP rather than supplied automatically by HTTP. Figure
-12 separates the request travelling from client to server from the response
+state is built on top of HTTP rather than supplied automatically by HTTP.
+Figure 1.12 separates the request travelling from client to server from the response
 travelling back to the client.
 
 <!-- figure:http-exchange -->
@@ -1087,7 +1140,7 @@ five status-code families.
 |---|---|---|
 | 1xx | Informational | `103 Early Hints` |
 | 2xx | Successful | `200 OK`, `201 Created`, `204 No Content` |
-| 3xx | Redirection | `301 Moved Permanently`, `304 Not Modified` |
+| 3xx | Redirection class, including cache validation | `301 Moved Permanently`, `304 Not Modified` |
 | 4xx | The request cannot be fulfilled as submitted | `400 Bad Request`, `403 Forbidden`, `404 Not Found` |
 | 5xx | The server failed while handling an apparently valid request | `500 Internal Server Error`, `503 Service Unavailable` |
 
@@ -1142,10 +1195,37 @@ A redirect is a response, not an invisible jump. The browser receives a 3xx
 status plus information such as a `Location` field and may issue a new request.
 The Network panel therefore often shows both the original and follow-up exchange.
 
-Caching allows a stored response to satisfy later requests under defined rules.
-A client can make a conditional request using a validator such as an entity tag
-(`ETag`). A `304 Not Modified` response tells the client to reuse its stored
-representation; it does not mean that the server failed to respond.
+Imagine that the browser already has this week's event list. It can sometimes
+reuse a **fresh** response without asking the server. For example,
+`Cache-Control: max-age=60` sets a freshness lifetime of 60 seconds subject
+to other applicable cache rules. Once validation is needed, the client can
+ask whether its stored response is still usable. If the first response
+supplied an entity tag (`ETag`), the next request can send it in
+`If-None-Match`. That tag identifies a representation, not a time limit.
+
+If the selected representation matches, the server can reply with
+`304 Not Modified`: a real response with fields but without response
+content. A cache combines that validation with its previously stored
+response. If the representation differs, a normal retrieval can return
+`200 OK` with new content. `304` belongs to the 3xx class, but it is
+**not** a request to navigate to another address. A redirect such as
+`302 Found` with a `Location` field, by contrast, names another request
+target. The lab makes both exchanges observable.
+
+The name `no-cache` is easy to misread. In a response it requires
+validation before ordinary reuse, not a blanket ban on storage.
+`no-store` tells a cache not to store the response. Browsers can present
+an automatically revalidated response to script as a usable cached
+representation rather than exposing the wire's `304` directly. That is
+why the lab explicitly sends a validator while bypassing its automatic
+HTTP cache.
+
+If the server chooses different content according to a request field such as
+`Accept-Language`, a shared cache must know that boundary. A suitable
+`Vary` field identifies which request headers influenced the choice.
+The lab uses different language paths instead of negotiating a language,
+so you will see `/lab/` and `/tr/lab/` without needing to change
+browser language settings.
 
 ### 4.4 Browser processing
 
@@ -1185,6 +1265,13 @@ Latency, request count, critical resources, server response time, cache policy,
 image dimensions, font strategy, JavaScript execution, and rendering cost all
 contribute.
 
+Inspect the document and stylesheet as separate transfers in the lab.
+The document can be present even when the stylesheet is absent. If the
+same labels are there but their arrangement and typography disappear,
+check the stylesheet's request and media type before rewriting the
+HTML. If the labels appear but the three measurements never fill in,
+check the script and its later data requests.
+
 ## 5. Local file, local server, public server
 
 These addresses describe different environments:
@@ -1205,6 +1292,12 @@ https://student.campus.example/index.html
 Traffic sent to loopback remains on the current host. The port still matters:
 `http://localhost:8000/` and `http://localhost:3000/` can reach different server
 processes.
+
+The address `http://127.0.0.1:8081/` names the Chapter 1 HTTP lab precisely.
+Using the numeric loopback host avoids depending on public Domain Name
+System (DNS) lookup. It also matches that lab's IPv4 listener. The same
+browser can have another tab open on port 8000, but that tab may be visiting
+the original Week 1 static server rather than the HTTP lab.
 
 The IPv4 address `127.0.0.1` and the IPv6 address `::1` both identify loopback,
 but they belong to different Internet Protocol versions. By contrast, a server
@@ -1279,6 +1372,13 @@ No panel is an all-seeing truth machine. A Network recording begins only when it
 capture is active; the Elements panel shows the live tree rather than necessarily
 the original source; and Console output can be filtered or produced by extensions.
 Good debugging records the tool, time, scope, and conditions of an observation.
+
+In Network, look at **Initiator** before concluding that one click caused
+only one request. A stylesheet may be discovered by the parser, a document
+can initiate a redirect, and an application script may initiate a later
+data request. When comparing two traces, note whether **Disable cache** was
+enabled. Changing that setting can change the evidence even though you
+have not changed the code.
 
 ### A disciplined debugging loop
 
@@ -1661,6 +1761,88 @@ Select **Try a missing file**. The interface remains visible because the documen
 
 Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic). Figures C.1 and C.3 in the clinic appendix show the relevant browser evidence.
 
+## Extended laboratory - trace a redirect and a cache validator
+
+In this experiment you will follow a redirect, compare a URL fragment with
+an actual request target, and explain how `200`, `304` and `404` describe
+different outcomes. You do not need to know how to write the server yet.
+Treat it as an instrument whose responses you will measure. Chapter 8
+introduces server implementation.
+
+### Set up a clean observation
+
+From the repository root, start the server and leave the terminal open.
+No additional dependencies or Internet connection are required once
+you have the repository and Node.js.
+
+```text
+npm run serve:http-journey
+```
+
+Open a browser tab, open developer tools, choose **Network**, and turn on
+**Preserve log**. Clear any old rows. Now navigate to
+`http://127.0.0.1:8081/start`. Starting with Network open is important:
+reloading at the final address does not repeat the initial `/start`
+redirect. The Turkish version begins at `http://127.0.0.1:8081/tr/start`.
+
+### Follow the document and its dependencies
+
+Find `/start`. Select **Headers** and read its `302` status and
+`Location` response field. The field names the follow-up address
+`/lab/?topic=web#network`. The next document request loads the page.
+The address bar retains `#network`, which names a heading on the page.
+The fragment does not travel in the server-bound request target.
+
+Figure 1.19 shows the browser after that navigation. The left address
+display describes the document in the browser. The right display is
+the request target reported by the server for a **different request**,
+the data fetch. Both carry a query. The data fetch was initiated with
+its own fragment, `#client-only`, which did not travel either. The same
+document separately references `styles.css` and `app.js`. In Network,
+trace which of those files caused the later data requests.
+
+<!-- media:http-journey -->
+
+### Read the conditional request
+
+The first data response is `200`. Read its `ETag` under **Response
+Headers**, then find `If-None-Match` under **Request Headers** for the
+second data request. The text of the two tags matches. The lab
+explicitly sends that validator and bypasses its ordinary HTTP cache to
+make the server's response visible to the script. The response is
+`304` and its content is empty. The earlier data is still valid.
+Do not confuse a status line and headers with a message body.
+
+The final `404` is a deliberate request for an absent resource. The
+browser can still display the document and the first two results.
+In a real incident this distinction prevents an engineer from
+debugging a working document request instead of the failed dependency.
+
+Here are the relevant browser-observed requests in the English path.
+The two asset requests are omitted from this excerpt, not from the lab.
+
+```text
+GET /start -> 302
+GET /lab/?topic=web -> 200
+GET /api/events?topic=web -> 200
+GET /api/events?topic=web -> 304
+GET /missing-event -> 404
+```
+
+### Explain and verify your observations
+
+Run `npm run test:http-journey` in a second terminal. This independent
+check also sends the first validator with a changed query and expects
+`200` and a different tag. It compares a `HEAD` response and a
+`GET` response. `HEAD` reports status and fields without content, so
+a bodyless success does not automatically mean that caching was involved.
+
+Record one Network row and its interpretation for each of the three
+status cards. Explain why two of the requests target the same address
+but receive different statuses. Submit only local exercise data, not
+headers or activity from an authenticated account. Stop the local
+server with Ctrl+C.
+
 # Exercises
 
 Attempt all exercises before opening the answers.
@@ -1798,6 +1980,25 @@ Answer all parts and explain each transformation.
    address is using Transmission Control Protocol (TCP) port 64?
 
 ---
+
+### Exercise 14 - Separate redirect from validation
+
+A document request to `/start` returns `302`; a later data request
+returns `304`. In each case, explain what may happen next and why
+the browser address does not change a second time for the `304`.
+
+### Exercise 15 - Compare a representation and its validator
+
+The first result for `?topic=web` carries an entity tag. The lab sends
+the same tag while asking for a different query. Predict the status,
+and state one observation that can establish whether its representation
+was different.
+
+### Exercise 16 - Match the symptom to the missing dependency
+
+The page heading appears but the status cards stay blank. In a second
+attempt the labels and values appear, but all formatting disappears.
+Name the first request to inspect for each of these two symptoms.
 
 # Worked answers
 
@@ -1983,6 +2184,31 @@ the search and avoids changing unrelated systems.
 
 ---
 
+## Answer 14
+
+The `302` points to a distinct location. For this navigation the browser
+then requests that location and displays the final document. The `304`
+validates the representation requested by the conditional fetch. It
+contains no new representation body and does not point to a new
+location. It is not a second navigation.
+
+## Answer 15
+
+The lab returns `200` because the new query selects different content.
+Compare the returned tag and JSON body with the earlier response.
+The tag is a representation identifier, not a timestamp or a guarantee
+about all queries on the same path. In this lab the changed query
+returns an empty event array.
+
+## Answer 16
+
+When the document is visible but no status is filled in, inspect
+`app.js` and then its data requests. If the script was delivered but
+a data request failed, the two rows locate different causes. When the
+values are present but the page is unstyled, start with `styles.css`,
+read its status and media type, and check whether the browser applied
+it. The document response alone cannot settle either case.
+
 # Debugging clinic
 
 A student starts the server in `C:\course` but stores the file at
@@ -2163,13 +2389,30 @@ classroom retrieval practice.
     should not be treated as dependable web services.
 18. IETF, [RFC 2606: Reserved Top Level DNS Names](https://www.rfc-editor.org/rfc/rfc2606.html).
     This standard reserves `.example` for documentation and illustrative examples.
+19. IETF, [RFC 9111: HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.html).
+    Use the freshness and validation sections to compare reuse with and
+    without an additional request.
+20. IETF, [RFC 8305: Happy Eyeballs Version 2](https://www.rfc-editor.org/rfc/rfc8305.html).
+    This explains why a dual-stack lookup and the connection that actually
+    succeeds are different decisions.
+21. Chrome for Developers, [Inspect network activity](https://developer.chrome.com/docs/devtools/network/).
+    Use the current interface guide when locating Initiator and response fields.
+
+## Instructor checkpoint
+
+Ask students to predict the trace before opening the lab. Allow ten minutes for
+the redirect and fragment exercise, then compare the two validator headers
+as a class. Grade three explanations separately: why `302` may cause another
+request, why `304` has no body, and why the `404` does not erase the document.
+The command transcript and HTML status cards are alternative evidence for
+students who cannot enlarge the developer-tools pane enough to read it.
 
 ## What changes often?
 
 The conceptual roles and HTTP semantics in this chapter are stable. Browser
 developer-tool labels, exact timing panels, installation screens, and command
 output change more often. The technical review date for this chapter is
-**18 November 2026**.
+**9 December 2026**.
 
 ## Session reflection
 

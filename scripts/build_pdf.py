@@ -149,6 +149,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "chapter-07-two-safety-gates-illustration-v1.png",
         "Figure 7.13. Static TypeScript checking and runtime data validation are consecutive safety gates that catch different classes of defect.",
     ),
+    "http-journey": (
+        ROOT / "assets" / "images" / "week-01-http-journey-en.png",
+        "Figure 1.19. The running HTTP lab contrasts the browser address with a data request target and displays its 200, 304, and 404 responses.",
+    ),
     "orientation-check": (
         ROOT / "assets" / "images" / "orientation-check-en.png",
         "Figure 0.10. The browser displays the orientation marker and the three labeled stages from source file to local server to page.",
@@ -171,6 +175,7 @@ MEDIA_FIGURES = {
     ),
 }
 MEDIA_MAX_HEIGHT_MM = {
+    "http-journey": 90,
     "orientation-check": 88,
     "clinic-ready": 90,
     "clinic-narrow": 118,
@@ -191,6 +196,7 @@ MEDIA_MAX_HEIGHT_MM = {
 }
 
 TURKISH_MEDIA_CAPTIONS = {
+    "http-journey": "Şekil 1.19. HTTP laboratuvarı, tarayıcıdaki adresi veri isteğinin hedefiyle karşılaştırır ve 200, 304, 404 yanıtlarını gösterir.",
     "orientation-check": "Şekil 0.10. Tarayıcı kontrol noktasını, kaynak dosyayı, yerel sunucu komutunu ve sayfanın adresini gösterir.",
     "clinic-ready": "Şekil C.1. Campus Hub en az iki boş yeri olan iki etkinliği de gösterir.",
     "clinic-narrow": "Şekil C.2. Dar görüntü alanında kartlar okuma sırasını koruyarak alt alta yerleşir.",
@@ -204,6 +210,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "chapter-07-two-safety-gates": "Şekil 7.13. Statik TypeScript denetimi ile çalışma zamanı veri doğrulaması, farklı hata sınıflarını yakalayan ardışık iki güvenlik kapısıdır.",
 }
 TURKISH_MEDIA_FILES = {
+    "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
     "orientation-check": ROOT / "assets" / "images" / "orientation-check-tr.png",
     "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",
     "clinic-narrow": ROOT / "assets" / "images" / "clinic-narrow-tr.png",

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus Hub | HTTP journey</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Language / Dil"><a href="/start">English</a> <a href="/tr/start" lang="tr">Türkçe</a></nav>
+      <header>
+        <div>
+          <p class="kicker">CAMPUS HUB / 01</p>
+          <h1 data-tr="Bir sayfa, birden çok HTTP isteği">One page, several HTTP requests</h1>
+          <p data-tr="Adres çubuğundaki metni gerçek sunucu yanıtlarıyla karşılaştırın.">Compare the address in the browser with the server's actual responses.</p>
+        </div>
+        <svg viewBox="0 0 214 90" width="214" height="90" aria-hidden="true" focusable="false">
+          <rect x="4" y="12" width="59" height="48" rx="7" fill="#e9faff"/>
+          <path d="M5 26h57m-47 12h32m-32 9h25" stroke="#087971" stroke-width="3"/>
+          <path d="M72 30h64m-7-6 7 6-7 6M136 49H72m7-6-7 6 7 6" fill="none" stroke="#ffd584" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="147" y="9" width="62" height="54" rx="7" fill="#e9faff"/>
+          <path d="M155 23h46m-46 13h46m-46 13h46" stroke="#087971" stroke-width="5" stroke-linecap="round"/>
+          <text x="34" y="82" text-anchor="middle" fill="#fff" font-size="12" data-tr="Tarayıcı">Browser</text>
+          <text x="178" y="82" text-anchor="middle" fill="#fff" font-size="12" data-tr="Sunucu">Server</text>
+        </svg>
+      </header>
+      <section class="addresses" aria-labelledby="network">
+        <h2 id="network" data-tr="Tarayıcı adresi ve veri isteği">Browser address and data request</h2>
+        <dl>
+          <div><dt data-tr="Gezinme sonrasında tarayıcı">Browser after navigation</dt><dd><code id="address">–</code></dd></div>
+          <div><dt data-tr="Sunucunun bildirdiği veri isteği hedefi">Data request target reported by the server</dt><dd><code id="request">–</code></dd></div>
+        </dl>
+      </section>
+      <ol id="results" class="cards" aria-label="HTTP evidence">
+        <li><h2 data-tr="İlk veri isteği">First data request</h2><p class="status" id="first">–</p><p data-tr="Yanıt gövdesi ve bir ETag değeri geldi.">The response carries content and an ETag.</p></li>
+        <li><h2 data-tr="Koşullu istek">Conditional request</h2><p class="status" id="conditional">–</p><p data-tr="Aynı ETag ile yeniden sorduk. Yanıt gövdesi yok.">We asked again with the same ETag. No response content.</p></li>
+        <li><h2 data-tr="Eksik kaynak">Missing resource</h2><p class="status" id="missing">–</p><p data-tr="Sunucuya ulaştık, ancak kaynak bulunamadı.">The server was reached, but the resource was not found.</p></li>
+      </ol>
+      <div class="action"><button id="run" type="button" data-tr="İstekleri yeniden çalıştır">Run the requests again</button><output id="summary" aria-live="polite"></output></div>
+      <noscript>Enable JavaScript to run the request demonstration. / İstek deneyini çalıştırmak için JavaScript'i etkinleştirin.</noscript>
+    </main>
+  </body>
+</html>
