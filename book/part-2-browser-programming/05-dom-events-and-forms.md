@@ -599,11 +599,14 @@ filterForm.addEventListener("submit", (event) => {
 });
 ```
 
-Listening for the button's click would miss some submissions. The form's
-`submit` event expresses the actual operation. Calling `form.requestSubmit()`
-behaves like a user submission, including validation and the submit event.
-Calling `form.submit()` directly bypasses those steps and is rarely the desired
-choice.
+Listening for one button's click would miss some submissions. A listener on
+the form receives `submit` whether the browser started the attempt with the
+keyboard, a button, or `requestSubmit()`, provided validation allows it to
+continue. Calling `form.requestSubmit(button)` starts the submission algorithm
+with a given submit button but does not click it. With no button argument,
+`event.submitter` is null. The method does not pick the first button for you.
+Direct `form.submit()` skips native constraint validation and the `submit`
+event. Section 10.6 lets you observe each difference.
 
 Inside a form, a `<button>` defaults to submit behavior unless its type is
 specified. Write `type="submit"` for the form's main action and
@@ -645,6 +648,13 @@ if (!form.checkValidity()) {
 browser to present its native feedback. Each control has `validity` flags such
 as `valueMissing`, `typeMismatch`, `patternMismatch`, `tooShort`, and
 `rangeOverflow`, plus a localized `validationMessage`.
+
+An invalid control can fire `invalid` even though the form never fires
+`submit`. Unlike `submit`, `invalid` does not bubble. Observe it on the
+control itself, or register a capture listener on an ancestor on its event
+path. In Figure 5.12 the input is inside the form, so a capture listener on
+the form sees the input's event. An external control's `form` attribute
+assigns ownership, not a new place in the document tree.
 
 ## 7.1 Custom rules
 
@@ -1090,6 +1100,139 @@ later server chapters will validate and store received data.
 
 ---
 
+## 10.6 Submission trace workshop - Follow one attempt at a time
+
+The Campus Hub seat form has two actions. **Preview** and **Check availability**
+both take a seat count, but they tell the receiving code what to do with it.
+Predict what happens if the field is blank. Then try the same operation with
+two seats. You will collect three kinds of evidence. The event trace shows
+what ran. The entry list shows what the handler assembled. The Network
+panel shows whether a document request was made. The experiment does not book
+a seat or check live inventory.
+
+### Step 1 - Open the workshop and identify its files
+
+In Visual Studio Code, open the course folder using **File > Open Folder**.
+Check that `package.json` and `labs` appear at the same level in Explorer.
+Select **Terminal > New Terminal** and run the following.
+
+```text
+dir package.json
+npm run serve:submit-trace
+```
+
+The first line checks your current directory. The second starts a local
+static server and prints `Open http://localhost:8085/`. Leave this terminal
+running. Type that address in the browser's address bar. **Türkçe** opens
+the Turkish version. If 8085 is already in use and this lab is not running,
+use `node scripts/serve-static.mjs labs/week-05-submit-trace 8185` and open
+`http://localhost:8185/`.
+
+Read `index.html` and `trace.js` inside `labs/week-05-submit-trace`.
+The `party` input requires a whole number from one through eight. The
+two submit buttons share the name `intent` but have different values.
+**Check availability** is outside the form in the markup. Its
+`form="seat-form"` assigns it to the same form. In the browser's Console,
+compare `document.querySelector("#check").form.id` with
+`document.querySelector("#check").closest("form")`. The first reports
+`"seat-form"` and the second is `null`. The button has an owner without a
+form ancestor.
+
+### Step 2 - Watch the browser block a blank field
+
+Open Developer Tools with **F12** or **Ctrl+Shift+I**. Select **Network**,
+turn on **Preserve log**, and choose the **Doc** or **Document** filter.
+Make sure recording is active. Clear older requests so the next navigation
+would be easy to spot. Leave **Number of seats** blank and choose **Request
+check** under **Try it from JavaScript**.
+
+The local button calls `form.requestSubmit(check)`. The browser rejects
+the empty required field. The form's capture listener records `invalid`
+from the input and the `valueMissing` flag. Figure 5.12 shows the trace.
+There is no `submit` step and no new document request. Absence of a request
+alone would not tell you why the page stayed put. The trace supplies the cause.
+
+<!-- media:submit-trace-blocked -->
+
+### Step 3 - Compare a handled submission with a click
+
+Enter `2`. Activate **Request check** again. A submit event now arrives
+with `#check` as `event.submitter`. In Figure 5.13 the first row records
+`requestSubmit(check)`, not a click on **Check availability**. The handler
+cancels the default navigation and constructs a snapshot with the same
+button included. Here is the part of the listener responsible for that choice.
+
+```js
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  const data = button ? new FormData(form, button) : new FormData(form);
+  // The workshop displays these entries instead of sending them.
+});
+```
+
+In Figure 5.13, `defaultPrevented = true` explains why
+there is still no new document request. `party=2` is present because the
+input is named and enabled. `intent=check` comes from the named submitter.
+Constructing the entry list in memory does not send it. The listener is
+not passive and cancels the event during dispatch. Calling
+`stopPropagation()` would not cancel the default action.
+
+<!-- media:submit-trace-handled -->
+
+Activate **Check availability** itself. The first row is now a click on
+`#check`, but the form and the entries are the same. Choose **Request
+without a button** next. `requestSubmit()` checks constraints and produces
+a submit event, but its submitter is null. No button contributes `intent`.
+Finally, focus the seat input and press **Enter**. In the reference browser,
+that implicit submission uses **Preview**, the form's first submit button
+in tree order. Do not write a new key listener to replace the browser's
+submission algorithm. Observe the result and handle `submit`.
+
+### Step 4 - Observe navigation without the handler
+
+Clear the seat count and activate **Compare direct submit**. The control
+calls `form.submit()` in this local experiment. It bypasses validation
+and the `submit` listener. The address changes to `/receipt.html?party=`
+in the English lab or `/receipt-tr.html?party=` in the Turkish lab. The
+destination is static, not a confirmation. The Network panel now shows
+a document request with a **200** response. The empty value reached the
+query, and no named submit button contributed an `intent`.
+
+Use the destination's return link to repeat the experiment. Optionally,
+disable JavaScript in Developer Tools for this local page and reload.
+The two real submit buttons still use normal browser validation and
+navigate with valid inputs. The three script-only actions are hidden until
+the module loads. Restore JavaScript after the test. A real server must
+validate every received value regardless of how the browser sent it. A
+static file that returns 200 proves delivery of a document, not acceptance
+of a reservation.
+
+### Step 5 - Explain the evidence
+
+Open a second terminal from the course folder, leaving the server terminal
+running. Execute the following.
+
+```text
+npm run test:submit-trace
+```
+
+Expect the line `Submission trace passed`. This check verifies the
+documents, controls, and destinations. It does not simulate submitting a
+form in a browser.
+
+For your submission, include traces for a blank `requestSubmit(check)`,
+the same action with `2`, and the direct call with a blank input. Record
+the submitter, entries if constructed, and document-request outcome.
+Use “not reached” when the browser never dispatched a submit event.
+The [submission trace workshop](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-05-submit-trace)
+includes a separate browser check for the observed behavior.
+
+**Instructor checkpoint.** Ask why the blocked and handled attempts both
+leave the current document visible. The first never passed native validation.
+The second passed validation and canceled navigation in the listener.
+Students should use the trace, not the final screen alone.
+
 # 11. Debugging clinic
 
 Table 5.5 pairs a visible symptom with the first piece of evidence to inspect.
@@ -1192,6 +1335,17 @@ Figure C.1 in the clinic appendix shows the browser evidence.
     element but owned by it. State when this structure is justified.
 40. Compare URL-encoded and multipart form submission. Explain why `accept` on a
     file input does not validate the uploaded file.
+41. With the seat field blank, compare clicking **Preview** with calling
+    `requestSubmit(check)`. Where does the form hear `invalid`, and
+    why is there no new document request? What changes if the input is
+    moved outside the form but keeps its association through `form`?
+42. With two seats, predict the submitter and entries for **Check
+    availability**, `requestSubmit(check)`, and `requestSubmit()`.
+    Does constructing the entries send a request?
+43. A classmate replaces `event.preventDefault()` with
+    `event.stopPropagation()`. Predict the result of a valid submission.
+    Compare it with `form.submit()` while the field is blank. What does
+    a 200 response tell you?
 
 # 13. Worked answers
 
@@ -1530,6 +1684,36 @@ type, authorization, storage location, and security scanning policy.
 
 ---
 
+## Answer 41
+
+Both attempts run validation in this form. **Preview** starts with a click
+on its button, whereas `requestSubmit(check)` names the other submitter
+without clicking it. The empty required input fires `invalid` and the
+form observes it on the capture path. The event does not bubble. Validation
+stops the attempt before dispatching `submit` or navigating. An external
+input still belongs to the form for validation and submission, but its
+event path does not pass through a form that is not its ancestor. Listen
+on that control or on a containing ancestor such as the document in capture.
+
+## Answer 42
+
+The first two attempts both use `#check` and produce `party=2` and
+`intent=check` when the handler passes the button to `FormData`. Only
+the first has a click on that button. The last attempt has a null submitter
+and contributes just `party=2`. `FormData` constructs an entry list for use
+by code. It does not contact the server, and the demonstration listener also
+cancels normal navigation.
+
+## Answer 43
+
+`stopPropagation()` can keep other nodes from receiving the event, but
+it does not cancel navigation. With a valid value and no other cancellation,
+the browser still follows the form's action. `form.submit()` takes a
+different route. It skips validation and does not fire the submit event,
+so that handler cannot cancel it. In this lab the blank value appears in
+the destination's query. A 200 shows the server returned the static document
+successfully. It says nothing about business validation.
+
 # 14. Retrieval quiz
 
 1. What does DOM stand for? **Document Object Model.**
@@ -1672,6 +1856,10 @@ explanation and practice, not as a replacement for the standard.
   and [*Client-side form validation*](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation).
   Practical examples of native constraints, custom rules, and the server-side
   validation boundary.
+- WHATWG, [*The form element*](https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit)
+  and MDN, [*`SubmitEvent.submitter`*](https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent/submitter).
+  Compare programmatic submission with a particular submitter, submission
+  without a button, and the legacy direct submission method.
 - W3C Web Accessibility Initiative, [*Form validation*](https://www.w3.org/WAI/tutorials/forms/validation/)
   and [*User notifications*](https://www.w3.org/WAI/tutorials/forms/notifications/).
   Guidance for labels, error messages, and outcome announcements.
@@ -1683,6 +1871,6 @@ explanation and practice, not as a replacement for the standard.
   and [*POST, form submission, and validation*](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec15-post-form/index.html).
   Examples of lecture-and-laboratory sequencing across DOM, events, and forms.
 
-Technical review date: 25 November 2026. Standards are living documents;
+Technical review date: 10 December 2026. Standards are living documents;
 recheck browser behavior and accessibility guidance before a new academic-year
 release.

@@ -105,6 +105,10 @@ and the browser. Run `npm run serve:seat-check` on port 8084.
 
 ## Week 5
 
+The [bilingual submission trace workshop](week-05-submit-trace/README.md)
+compares native validation, in-page handling and document navigation.
+Run `npm run serve:submit-trace` on port 8085.
+
 - [Student laboratory](week-05/index.html)
 - [Maintainer starter](starters/week-05/index.html)
 - [Reference solution](solutions/week-05/index.html)

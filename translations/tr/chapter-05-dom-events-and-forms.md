@@ -619,10 +619,14 @@ filterForm.addEventListener("submit", (event) => {
 });
 ```
 
-Yalnızca düğmenin `click` olayını dinlemek bazı gönderimleri kaçırır. Gerçek
-işlem formun `submit` olayıdır. `form.requestSubmit()` kullanıcı gönderimi gibi
-doğrulamayı çalıştırır ve `submit` olayını dağıtır. `form.submit()` doğrudan
-gönderim yapar ve bu adımları atlar; çoğu zaman istenen davranış bu değildir.
+Yalnızca bir düğmenin `click` olayını dinlerseniz bazı gönderimleri
+kaçırırsınız. Doğrulamayı geçen girişim, klavye, düğme veya
+`requestSubmit()` ile başlatılsa da form bir `submit` olayı alır.
+`form.requestSubmit(button)` belirtilen düğmeyle gönderim sürecini
+başlatır, fakat o düğmeyi tıklamaz. Düğme belirtilmezse `event.submitter`
+değeri `null` olur. Yöntem ilk düğmeyi kendiliğinden seçmez.
+`form.submit()` ise tarayıcı doğrulamasını ve `submit` olayını
+atlar. Farkı 10.6'daki atölyede gözlemleyebilirsiniz.
 
 Bir form içindeki `<button>`, türü belirtilmezse gönder düğmesi gibi davranır.
 Ana işlem için `type="submit"`, yerel bir işlem için `type="button"` yazın.
@@ -665,6 +669,14 @@ if (!form.checkValidity()) {
 tarayıcıdan geri bildirim göstermesini ister. Denetimin `validity` nesnesi
 `valueMissing`, `typeMismatch`, `patternMismatch`, `tooShort` ve `rangeOverflow`
 gibi durumlar ile yerelleştirilmiş `validationMessage` içerir.
+
+Geçersiz bir denetim `invalid` olayı üretebilir. Bu durumda form
+`submit` olayı almayabilir. `invalid`, `submit` gibi üst öğelere
+doğru yayılmaz. Olayı denetimde dinleyin veya olay yolundaki bir üst
+öğeye yakalama dinleyicisi ekleyin. Şekil 5.12'de girdi formun içinde
+olduğu için formdaki yakalama dinleyicisi olayı görür. Form dışındaki
+bir denetimin `form` özniteliği sahibini belirler, belge ağacındaki
+yerini değiştirmez.
 
 ## 7.1 Özel kurallar
 
@@ -1102,6 +1114,145 @@ bölümleri alınan veriyi doğrulayıp saklayacaktır.
 
 ---
 
+## 10.6 Gönderim atölyesi - Her denemeyi adım adım izleyin
+
+Campus Hub yer isteği formunda **Önizle** ve **Boş yerleri kontrol et**
+düğmeleri var. İkisi de yer sayısı alır, fakat alıcı koda farklı bir
+işlem bildirir. Alanı boş bırakırsanız ne olacağını tahmin edin. Aynı
+işlemi iki yer isteyerek tekrarlayın. Olay izi hangi kodun çalıştığını,
+girdi listesi hangi değerlerin toplandığını, Ağ paneli ise bir belge
+isteği çıkıp çıkmadığını gösterir. Atölye yer ayırmaz ve güncel
+kontenjanı sorgulamaz.
+
+### Adım 1 - Atölyeyi açın ve kaynak dosyaları bulun
+
+Visual Studio Code'da **File > Open Folder** ile ders klasörünü açın.
+Gezgin panelinde `package.json` ve `labs` aynı düzeyde görünmelidir.
+**Terminal > New Terminal** ile komut panelini açıp şunları çalıştırın:
+
+```text
+dir package.json
+npm run serve:submit-trace
+```
+
+İlk komut bulunduğunuz klasörü denetlemenize yardımcı olur. İkincisi
+yerel dosya sunucusunu çalıştırıp `Open http://localhost:8085/`
+yazar. Terminali açık bırakın. Tarayıcının adres çubuğuna
+`http://localhost:8085/tr.html` yazın. **English** ile İngilizce
+örneğe geçebilirsiniz. 8085 başka bir hizmet tarafından kullanılıyorsa
+`node scripts/serve-static.mjs labs/week-05-submit-trace 8185` komutunu
+çalıştırıp `http://localhost:8185/tr.html` adresini açın.
+
+`labs/week-05-submit-trace` içindeki `tr.html` ve `trace.js` dosyalarını
+okuyun. `party` girdisi bir ile sekiz arasında tam sayı ister.
+İki gönder düğmesinin adı `intent`, değerleri farklıdır.
+**Boş yerleri kontrol et** düğmesi kaynakta formun dışındadır.
+`form="seat-form"` onu aynı forma bağlar. Tarayıcının **Console**
+panelinde `document.querySelector("#check").form.id` ile
+`document.querySelector("#check").closest("form")` sonuçlarını
+karşılaştırın. İlki `"seat-form"`, ikincisi `null` döner. Düğmenin
+bir form sahibi var, ama üst öğeleri arasında form yok.
+
+### Adım 2 - Tarayıcının boş girdiyi nasıl durdurduğunu görün
+
+**F12** veya **Ctrl+Shift+I** ile Geliştirici Araçları'nı açın.
+**Network** (Ağ) panelinde **Preserve log** seçeneğini açıp belge
+isteklerini gösteren **Doc** veya **Document** süzgecini seçin.
+Kaydın açık olduğunu kontrol edip eski istekleri temizleyin.
+**Yer sayısı** alanını boş bırakın. **JavaScript ile deneyin**
+altından **Denetimi koddan başlat** düğmesine basın.
+
+Bu düğme `form.requestSubmit(check)` yöntemini çağırır. Tarayıcı
+zorunlu alan boş olduğu için girişimi durdurur. Formun yakalama
+dinleyicisi, alandaki `invalid` olayını ve `valueMissing` değerini
+kaydeder. Şekil 5.12'de `submit` adımı yoktur. Yeni belge isteği de
+çıkmaz. Yalnızca ağ kaydına bakarak sayfanın neden yerinde kaldığını
+anlayamayız. Olay izi nedeni gösterir.
+
+<!-- media:submit-trace-blocked -->
+
+### Adım 3 - İşleyicinin ele aldığı gönderimi tıklamayla karşılaştırın
+
+Alana `2` yazıp **Denetimi koddan başlat** düğmesine yeniden basın.
+Bu kez form `submit` olayı alır ve `event.submitter` değeri
+`#check` düğmesidir. Şekil 5.13'ün ilk satırı **Boş yerleri kontrol et**
+düğmesinin tıklandığını değil, `requestSubmit(check)` çağrısını
+gösterir. İşleyici gezinmeyi iptal eder ve düğmenin girdisini
+listeye ekler. İlgili kod aşağıdadır.
+
+```js
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  const data = button ? new FormData(form, button) : new FormData(form);
+  // Atölye bu girdileri göndermek yerine gösterir.
+});
+```
+
+Şekil 5.13'teki `defaultPrevented = true`, yeni belge
+isteği çıkmamasının nedenidir. Girdi adlandırılmış ve etkin olduğu
+için `party=2` vardır. `intent=check` ise gönderimi başlatan
+düğmeden gelir. Bellekte girdi listesi oluşturmak onu göndermez.
+Dinleyici pasif değildir ve olay dağıtılırken varsayılan işlemi
+iptal eder. `stopPropagation()` bu işlemi iptal etmez.
+
+<!-- media:submit-trace-handled -->
+
+Bu kez **Boş yerleri kontrol et** düğmesine basın. İlk satırda
+`#check` tıklaması görünür, ancak form ve girdiler değişmez.
+**Düğme belirtmeden gönder** seçeneğini deneyin. `requestSubmit()`
+doğrulamayı çalıştırır ve `submit` olayı üretir. Gönderen düğme
+belirtilmediği için `submitter` değeri `null` olur ve
+`intent` girdisi oluşmaz. Son olarak yer sayısı alanına odaklanıp
+**Enter** tuşuna basın. Deney tarayıcısı bu örtük gönderimde formun
+belge sırasındaki ilk gönder düğmesini, yani **Önizle**'yi kullanır.
+Tarayıcının algoritmasını yeni bir tuş dinleyicisiyle değiştirmeyin.
+Sonucu gözlemleyip `submit` olayını işleyin.
+
+### Adım 4 - İşleyici çalışmadan gerçekleşen gezinmeyi gözlemleyin
+
+Yer sayısını silip **Doğrudan gönderimle karşılaştır** düğmesine basın.
+Bu yerel deneyde düğme `form.submit()` çağırır. Doğrulama ve
+`submit` dinleyicisi çalışmaz. Adres Türkçe sayfada
+`/receipt-tr.html?party=`, İngilizce sayfada `/receipt.html?party=`
+olur. Hedef statik bir sayfadır, rezervasyon onayı değildir. Ağ
+panelinde **200** yanıtlı bir belge isteği görürsünüz. Boş değer
+sorguya girmiştir ve `intent` yoktur.
+
+Dönüş bağlantısıyla deneyi tekrarlayabilirsiniz. İsterseniz bu
+yerel sayfa için Geliştirici Araçları'ndan JavaScript'i kapatıp
+sayfayı yenileyin. İki gerçek gönder düğmesi tarayıcı doğrulamasını
+kullanır ve geçerli girişle hedefe gider. Yalnızca JavaScript'le
+çalışan üç düğme, modül yüklenene kadar görünmez. Deneyden sonra
+JavaScript'i yeniden açın. Gerçek sunucu, tarayıcı nasıl göndermiş
+olursa olsun her girdiyi doğrular. Bir statik sayfanın 200 dönmesi,
+belgenin teslim edildiğini gösterir. Yer ayrıldığını göstermez.
+
+### Adım 5 - Bulgularınızı açıklayın
+
+Sunucu terminalini açık bırakıp ders klasöründe ikinci terminali
+açın. Şu komutu çalıştırın:
+
+```text
+npm run test:submit-trace
+```
+
+`Submission trace passed` satırını görmelisiniz. Bu komut iki
+belgeyi, form denetimlerini ve hedef dosyaları sınar. Tarayıcıda
+form gönderimini taklit etmez.
+
+Teslim için `requestSubmit(check)` ile boş alanı ve `2` girişini,
+ardından boş alanla doğrudan gönderimi karşılaştırın. Gönderen
+düğmeyi, oluşan girdileri ve belge isteğinin sonucunu kaydedin.
+`submit` olayı oluşmadıysa bu adıma ulaşılmadığını yazın.
+[Gönderim atölyesi](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-05-submit-trace)
+ayrı bir yerel tarayıcı denetimi de içerir.
+
+**Öğretim önerisi.** Engellenen ve işlenen iki girişimde sayfa
+niçin yerinde kalıyor? İlkinde tarayıcı doğrulaması girişimi
+durdurur. İkincisinde doğrulama geçilir, gezinmeyi işleyici
+iptal eder. Öğrenciler yanıtlarını olay izine dayandırsınlar.
+
 # 11. Hata ayıklama kliniği
 
 Tablo 5.5, görünen belirtiyi incelenecek ilk kanıtla eşleştirir.
@@ -1204,6 +1355,17 @@ Veri yüklendikten sonra eşiği 6 yapıp formu gönderin. Sonuç sayısı sıf�
     olan bir form oluşturun. Bu yapının ne zaman gerekli olduğunu belirtin.
 40. URL kodlu ve multipart form gönderimini karşılaştırın. Dosya girdisindeki
     `accept` değerinin yüklenen dosyayı neden doğrulamadığını açıklayın.
+41. Alan boşken **Önizle** düğmesine basmayı `requestSubmit(check)`
+    çağrısıyla karşılaştırın. Form `invalid` olayını nerede görür?
+    Niçin belge isteği çıkmaz? Girdi form dışına taşınır ama
+    `form` özniteliğiyle aynı forma bağlı kalırsa ne değişir?
+42. İki yer girildiğinde **Boş yerleri kontrol et**, `requestSubmit(check)`
+    ve `requestSubmit()` için gönderen düğmeyi ve girdileri tahmin edin.
+    Listeyi oluşturmak istek gönderir mi?
+43. Bir arkadaşınız `event.preventDefault()` yerine
+    `event.stopPropagation()` yazıyor. Geçerli gönderimde ne olur?
+    Boş alanla `form.submit()` çağrısı bunu nasıl değiştirir?
+    200 yanıtı neyi gösterir?
 
 ---
 
@@ -1526,6 +1688,37 @@ güvenlik taramasını uygulamalıdır.
 
 ---
 
+## Yanıt 41
+
+İkisi de bu formda doğrulamayı çalıştırır. **Önizle** kendi
+düğmesinin tıklamasıyla, `requestSubmit(check)` ise öteki düğme
+belirtilerek ama tıklanmadan başlar. Boş zorunlu alandaki
+`invalid` olayını form yakalama aşamasında görür. Olay üst öğelere
+doğru yayılmaz. Doğrulama, `submit` olayı ve gezinme gerçekleşmeden
+girişimi durdurur. Dışarı taşınan alan doğrulama ve gönderimde
+yine o forma aittir. Ancak olay yolu, üst öğesi olmayan formdan
+geçmez. Dinleyiciyi girdiye veya belge gibi bir üst öğeye
+yakalama aşamasında bağlayın.
+
+## Yanıt 42
+
+İlk iki girişimde gönderen `#check` olur. Düğme `FormData`
+yapıcısına verilince `party=2` ve `intent=check` toplanır.
+Yalnızca ilk girişimde o düğme tıklanır. Son girişimde gönderen
+`null` olduğu için yalnızca `party=2` kalır. `FormData` girdileri
+bellekte toplar. Sunucuyla bağlantı kurmaz. Atölyenin işleyicisi
+normal gezinmeyi de iptal eder.
+
+## Yanıt 43
+
+`stopPropagation()` olayın başka düğümlere ulaşmasını önler,
+ancak gezinmeyi iptal etmez. Girdi geçerliyse ve başka bir
+dinleyici iptal etmezse tarayıcı formun hedefini açar.
+`form.submit()` ise doğrulamayı ve `submit` olayını atlar.
+İşleyici bu çağrıyı iptal edemez ve sorguda boş değer görülebilir.
+200, sunucunun statik belgeyi teslim ettiğini bildirir. İş
+kurallarının doğrulandığı anlamına gelmez.
+
 # 14. Kısa sınav
 
 1. DOM neyin kısaltmasıdır? **Document Object Model.**
@@ -1638,6 +1831,10 @@ yolunu inceleyin.
   Dinleyici, yayılma ve olay devri açıklamaları.
 - MDN, [HTML form doğrulaması ve Kısıt Doğrulama API'si](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation)
   ve [İstemci tarafı form doğrulaması](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation).
+- WHATWG, [Form öğesi](https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit)
+  ve MDN, [`SubmitEvent.submitter`](https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent/submitter).
+  Düğme belirterek veya belirtmeden başlatılan gönderimi doğrudan
+  gönderimle karşılaştırmak için okuyun.
 - W3C Web Accessibility Initiative, [Form doğrulaması](https://www.w3.org/WAI/tutorials/forms/validation/)
   ve [Kullanıcı bildirimleri](https://www.w3.org/WAI/tutorials/forms/notifications/).
 - Stanford CS142, [DOM ve olay dersleri](https://web.stanford.edu/class/cs142/lectures.html).
@@ -1647,6 +1844,6 @@ yolunu inceleyin.
   ve [Form gönderimi ve doğrulama](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec15-post-form/index.html).
   Ders ve laboratuvar sıralamasına örnekler.
 
-Teknik inceleme tarihi: 25 Kasım 2026. Standartlar sürekli güncellenir; yeni
+Teknik inceleme tarihi: 10 Aralık 2026. Standartlar sürekli güncellenir; yeni
 akademik yıl baskısından önce tarayıcı davranışını ve erişilebilirlik rehberini
 yeniden inceleyin.

@@ -1,6 +1,7 @@
 # Chapter 5 Release Review
 
-Review date: 25 November 2026  
+Initial review: 25 November 2026. Follow-up: 10 December 2026.
+
 Scope: *The Document Object Model, Events, and Forms* and Week 5 laboratory
 
 ## Coverage audit
@@ -17,7 +18,7 @@ left to later chapters, where their prerequisites are taught.
 The teaching path begins with a visible source fragment and builds toward the
 Campus Hub event explorer. Figure references and captions are chapter-local.
 Tables cover browser objects, form serialization, debugging evidence, and the
-  glossary. The chapter includes 40 applied exercises with reasoned answers, a
+  glossary. The chapter includes 43 applied exercises with reasoned answers, a
   40-item retrieval quiz, instructor sequencing, and primary standards and
 university reading.
 
@@ -53,6 +54,14 @@ lifecycle, input-independent event choice, form ownership, reset and `formdata`
 behavior, submission encodings, and file-input trust boundaries. Figures
 5.9-5.11 and Table 5.4 make those relationships explicit. Asynchronous network
 requests remain in Chapter 6.
+
+The December follow-up adds a separate bilingual submission trace to both
+source chapters. Figures 5.12 and 5.13 capture native rejection and
+successful in-page handling. The browser check verifies explicit and
+implicit submitters, the null submitter, cancellation, and a real document
+navigation to the local static destination. Three worked exercises make
+students distinguish the ownership relationship, the event path, and
+the network request. The existing Week 5 model and starter are unchanged.
 
 ## Publication checks
 

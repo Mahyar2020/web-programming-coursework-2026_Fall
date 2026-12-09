@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form gönderim izi · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="trace.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">CAMPUS HUB / 05. HAFTA</p>
+      <a href="index.html" lang="en" hreflang="en">English</a>
+      <h1>Formun gönderim yolunu izleyin</h1>
+      <p>Bir form, iki adlandırılmış işlem. Bu atölye rezervasyon yapmaz.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="request">
+        <h2 id="request">Yer isteği</h2>
+        <form id="seat-form" action="receipt-tr.html" method="get">
+          <label for="party">Yer sayısı</label>
+          <p id="hint">1 ile 8 arasında bir tam sayı girin.</p>
+          <input id="party" name="party" type="number" min="1" max="8" step="1" required aria-describedby="hint">
+          <button type="submit" id="preview" name="intent" value="preview">Önizle</button>
+        </form>
+        <button type="submit" id="check" form="seat-form" name="intent" value="check">Boş yerleri kontrol et</button>
+        <fieldset id="script-controls" hidden>
+          <legend>JavaScript ile deneyin</legend>
+          <button type="button" id="ask" class="secondary">Denetimi koddan başlat</button>
+          <button type="button" id="ask-no-button" class="secondary">Düğme belirtmeden gönder</button>
+          <button type="button" id="direct" class="secondary">Doğrudan gönderimle karşılaştır</button>
+        </fieldset>
+        <noscript><p>JavaScript kapalı. İki gönder düğmesi de deneyin hedef sayfasını açmaya devam eder.</p></noscript>
+      </section>
+      <section class="panel evidence" aria-labelledby="evidence">
+        <h2 id="evidence">Son deneme</h2>
+        <p id="outcome" role="status">Gönderim izini görmek için bir işlem seçin.</p>
+        <ol id="trace" aria-label="Olaylar ve kararlar"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

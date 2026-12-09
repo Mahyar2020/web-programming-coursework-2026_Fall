@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form submission trace · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="trace.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">CAMPUS HUB / WEEK 05</p>
+      <a href="tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Follow a form submission</h1>
+      <p>One form, two named actions. This workshop makes no reservation.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="request">
+        <h2 id="request">Seat request</h2>
+        <form id="seat-form" action="receipt.html" method="get">
+          <label for="party">Number of seats</label>
+          <p id="hint">Enter a whole number from 1 to 8.</p>
+          <input id="party" name="party" type="number" min="1" max="8" step="1" required aria-describedby="hint">
+          <button type="submit" id="preview" name="intent" value="preview">Preview</button>
+        </form>
+        <button type="submit" id="check" form="seat-form" name="intent" value="check">Check availability</button>
+        <fieldset id="script-controls" hidden>
+          <legend>Try it from JavaScript</legend>
+          <button type="button" id="ask" class="secondary">Request check</button>
+          <button type="button" id="ask-no-button" class="secondary">Request without a button</button>
+          <button type="button" id="direct" class="secondary">Compare direct submit</button>
+        </fieldset>
+        <noscript><p>JavaScript is off. The two submit buttons still lead to the demonstration destination.</p></noscript>
+      </section>
+      <section class="panel evidence" aria-labelledby="evidence">
+        <h2 id="evidence">Latest attempt</h2>
+        <p id="outcome" role="status">Activate an action to see the trace.</p>
+        <ol id="trace" aria-label="Events and decisions"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
