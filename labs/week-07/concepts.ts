@@ -13,6 +13,11 @@ increment(); increment();
 requireText("live-binding").textContent = `Imported count after two increments: ${count}`;
 
 // TODO 10: Explain the difference between satisfies and a type assertion.
+// satisfies: Nesnenin belirtilen tipe uygun olup olmadığını kontrol eder.
+// Ancak TypeScript'in nesne için çıkardığı özel tipi korur.
+//
+// Type assertion (as): TypeScript'e bir değeri belirli bir tipte
+// kabul etmesini söyler. Ancak çalışma zamanında veri doğrulaması yapmaz.
 const configuration = { defaultCategory: "academic", pageSize: 3 } as const satisfies {
   defaultCategory: Category;
   pageSize: number;
