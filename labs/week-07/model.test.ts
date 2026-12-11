@@ -27,6 +27,34 @@ test("accepts valid unknown data and rejects invalid data", () => {
   assert.deepEqual(parseEvents([event]), [event]);
   assert.throws(() => parseEvents([{ ...event, capacity: "thirty" }]), TypeError);
   // TODO 12 evidence: reject negative registration and overbooking.
+
+test("accepts valid unknown data and rejects invalid data", () => {
+  assert.deepEqual(parseEvents([event]), [event]);
+
+  assert.throws(
+    () => parseEvents([{ ...event, capacity: "thirty" }]),
+    TypeError
+  );
+
+  // Kesirli kapasite değerinin reddedildiğini kontrol eder.
+  assert.throws(
+    () => parseEvents([{ ...event, capacity: 10.5 }]),
+    TypeError
+  );
+
+  // Negatif kayıt sayısını kontrol eder.
+  assert.throws(
+    () => parseEvents([{ ...event, registered: -1 }]),
+    TypeError
+  );
+
+  // Kapasite aşımını kontrol eder.
+  assert.throws(
+    () => parseEvents([{ ...event, capacity: 10, registered: 11 }]),
+    TypeError
+  );
+});
+
   assert.throws(() => parseEvents([{ ...event, registered: -1 }]), TypeError);
   assert.throws(
     () => parseEvents([{ ...event, capacity: 10, registered: 11 }]),
