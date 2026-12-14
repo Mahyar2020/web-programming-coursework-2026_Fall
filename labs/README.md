@@ -87,6 +87,11 @@ The [bilingual seat-request workshop](week-04-seat-check/README.md) compares
 conversion, validation, and availability through the same module in Node.js
 and the browser. Run `npm run serve:seat-check` on port 8084.
 
+The [bilingual state workshop](week-04-state/index.html) compares nested
+copies, early generator exit, and shared byte views. From the repository
+root, run `npm run test:state-workshop` and `npm run serve:state-workshop`.
+Open the printed address, or add `?lang=tr` for the Turkish view.
+
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),
   [a first browser page](starters/week-04/hello-browser.html), and
   [its external JavaScript](starters/week-04/hello-browser.js).

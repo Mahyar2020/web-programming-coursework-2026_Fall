@@ -713,6 +713,34 @@ yapılan özellik değişikliği çağıran kod tarafından görülebilir.
 
 <!-- figure:value-reference-identity -->
 
+### Değiştireceğiniz yolu kopyalayın
+
+İki öğretim elemanının aynı yayımlanmış etkinlik için ayrı oda önerileri
+hazırladığını düşünün. `{ ...event }` ifadesi yeni bir dış kayıt oluşturur.
+İki taslak da önceki `room` nesnesine başvuruyorsa `draft.room.name`
+ataması ikisinden de okunabilen odayı değiştirir. Kimliği her düzeyde
+`===` ile ayrı sınayın. Dış kayıtlar için sonuç yanlış, oda nesneleri
+için doğru olabilir.
+
+Yalnızca oda adı değişecekse dış kayıttan odaya kadar uzanan yolu
+kopyalayın. `{ ...event, room: { ...event.room, name: "Lab B" } }`
+paylaşmayı amaçladığınız alanları korur ve oda için yeni bir nesne
+oluşturur. Desteklenen verinin bağımsız bir anlık kopyası için
+`structuredClone(event)` kullanılabilir. İşlem yeni bir nesne ağı
+kurarken ağın içindeki ortak başvuruları ve döngüleri korur. Map ve Date
+gibi değerleri destekler. İşlevler ve Belge Nesne Modeli (DOM, Document
+Object Model) düğümleri bu yolla kopyalanamaz. Özellik tanımlayıcıları
+ve özel prototipler de kopyalama sözleşmesinin dışındadır. Tarayıcı ve
+Node.js bu işlemi sağlar. Şekil 4.22, yayımlanan kaydın sığ kopyayla
+paylaştığı oda değiştiğinde üç kopyalama yolunun sonucunu gösterir.
+
+Kopyalama biçimini amaca göre seçin. Yerel bir değişiklikte gereken yolu
+kopyalayıp diğer veriyi paylaşabilirsiniz. Daha sonra bağımsız
+kullanılacak bir anlık kopyada, veri türleri ve ağın boyutu uygunsa
+yapılandırılmış kopyalama kullanabilirsiniz. 14.4. bölümde göreceğiniz
+JSON (JavaScript Object Notation) dönüşümü JSON veri modeline uyar.
+Bunu ancak o temsil uygulamanın veri sınırına uygunsa seçin.
+
 ## 7.2 Özelliğin varlığı, sahipliği, gezilmesi ve silinmesi
 
 Bir özelliği okuyup `undefined` almak, özelliğin hiç bulunmadığını
@@ -723,6 +751,39 @@ dizge anahtarlarını verir. `Reflect.ownKeys` kendi sembol anahtarlarını
 ve sayılabilir olmayan anahtarları da görür. `delete`, silinebilir
 kendi özelliğini kaldırır. Prototipte aynı ad varsa bir sonraki okumada
 o değere ulaşılabilir.
+
+### Özelliğin hangi işlemlere izin verdiğini inceleyin
+
+Bir özelliğin anahtarı ve değerinin yanında davranış kuralları da vardır.
+`Object.getOwnPropertyDescriptor(record, "id")` ile nesnenin kendi
+özelliğine ait bu kuralları inceleyebilirsiniz. Veri özelliğinin
+`writable` alanı, değere atama yapılıp yapılamadığını gösterir.
+Erişimci tanımlayıcısı ise okuma veya yazma sırasında çağrılan
+`get` ya da `set` işlevini tanımlar. Her iki biçim de
+`enumerable` ve `configurable` alanlarına sahip olabilir. İlki
+dizge anahtarları için `Object.keys()` gibi işlemleri, ikincisi
+özelliğin silinmesini ve kurallarının sonradan değiştirilmesini etkiler.
+
+Tarayıcının Console panelinde şu denemeyi yapın. Nesne gösterimi
+olağan, düzenlenebilir bir özellik oluşturur. İkinci özellik
+`Object.defineProperty()` ile daha sıkı varsayılanlarla eklenir.
+
+```js
+const record = { id: "garden" };
+Object.defineProperty(record, "revision", { value: 2 });
+const revision = Object.getOwnPropertyDescriptor(record, "revision");
+console.log(Object.hasOwn(record, "revision"), record.revision);
+console.log(Object.keys(record).join(","));
+console.log(revision.writable, revision.enumerable, revision.configurable);
+```
+
+Üç satır sırasıyla `true 2`, `id` ve `false false false` olur.
+Bir özelliği okumak, listelemek ve değiştirmek ayrı kurallara tabidir.
+Normal bir kayıtta `Object.freeze()`, yeni özellik eklenmesini ve
+mevcut özelliklerin yeniden yapılandırılmasını engeller. Kendi veri
+özelliklerini de yazmaya kapatır. İç içe kayıtlar değişebilir. Tasarım
+gereği içteki veri de değişmeyecekse her düzeyde nasıl üretileceğini
+ve hangi başvuruların paylaşılacağını belirleyin.
 
 # 8. Hatalar araştırılabilir kanıt sağlar
 
@@ -902,6 +963,25 @@ varsayılan dolaşım `[key, value]` çiftleri verir. Bir üreteç işlevi
 Tükenmiş bir yineleyiciye yeniden başlamak için, kaynak izin veriyorsa
 yeni yineleyici alın.
 
+### Üretecin duraklamasını ve erken çıkışı izleyin
+
+Üreteç işlevini çağırmak bir yineleyici oluşturur. Gövde,
+`next()` ile ilk öğe istendiğinde çalışmaya başlar. `yield`
+çağırana bir değer verir ve yürütmeyi duraklatır. Sonraki istek
+kaldığı yerden devam eder. Sonucun iki alanını da gözlemleyin.
+Üretilen değer `undefined` olduğu hâlde `done: false`
+gelebilir. Üreteç tamamlandığında `done: true` bitişi bildirir.
+
+Atölyede ilk etkinlik doludur. İkinci etkinlikte iki, üçüncüde dört
+boş yer vardır. İlk uygun kimliği alınca duran `for...of` döngüsü
+yalnızca ilk iki kaydı denetler. `break` çalıştığında döngü
+üretecin `return()` yöntemiyle kapanmasını sağlar. Üretecin
+`finally` bloğu çalışır ve `closed` yazılır. Tam taramada da üç
+kayıt okunduktan sonra aynı temizleme yapılır. Bu düzen, işin
+ihtiyaç duyuldukça yapılmasını veya tüketici işi bitirince üretecinin
+kullandığı kaynağın serbest bırakılmasını sağlar. 6. oturumda bu modeli
+beklemeli işlemler için genişleteceksiniz.
+
 # 14. Yerleşik araçlar veri sınırlarını tanımlar
 
 Yerleşik türler ve işlevler sayıyı, metni, zamanı, veri değişimini ve
@@ -934,6 +1014,27 @@ sınırın üstünde gelen kimlikleri dizge olarak saklamak uygundur.
 Aritmetik gerekiyorsa biçim denetiminden sonra baştan `BigInt`
 ile okuyun. Kesinliğini önceden yitirmiş bir sayıyı daha sonra
 `BigInt` türüne çevirmek özgün rakamları geri getirmez.
+
+### Baytları açıkça tanımlanmış görünümlerle okuyun
+
+`ArrayBuffer` baytları tutar. Türlendirilmiş dizi, baytları belirli bir
+sayısal türde öğeler olarak okur. Örneğin `Uint8Array` her baytı
+işaretsiz 8 bitlik bir değer olarak görür. `DataView`, yan yana
+iki baytı işaretsiz 16 bitlik bir tamsayı olarak yorumlayabilir.
+Bu işlem bayt konumunu ve bayt sırasını açıkça belirtmenizi sağlar.
+Uygulama yayımlanmış ikili bir biçimi okuyorsa bir alanın kaç bayt
+olduğunu ve hangi sırayla okunduğunu o biçim belirler.
+
+Atölye 258 sayısını, en anlamlı baytı önce gelecek biçimde iki bayta
+yazar. Bu düzene büyük uçlu (big endian) denir.
+`view.setUint16(0, 258, false)` çağrısında `0` bayt konumudur ve
+`false` bu sırayı seçer. Bayt dizisi `[1, 2]` olur çünkü
+`1 × 256 + 2 = 258` eşitliği geçerlidir. `bytes.subarray(0, 1)`
+ile alınan görünüm ilk baytı kaynak tamponla paylaşır. Bu görünüm
+üzerinden sıfır yazınca 16 bitlik sonuç 2'ye düşer. Daha önce
+`bytes.slice()` ile alınan kopya `[1, 2]` değerini korur.
+İlk baytları değiştirmeden önce ters sırayla okunacak değeri
+tahmin edin ve `view.getUint16(0, true)` ile doğrulayın.
 
 ## 14.2 Metin için Unicode modeli
 
@@ -1191,6 +1292,47 @@ sayfanın başlığıyla kaydedilmiş HTML'deki başlığı karşılaştırın.
 
 <!-- media:week-04-hello-browser -->
 
+## Durum atölyesi - Ortak veriyi, yinelemeyi ve baytları izleyin
+
+`package.json` dosyasını içeren depo klasöründe bir terminal açın.
+Aşağıdaki komutları sırayla çalıştırın. İlk komut dört denemenin
+başarılı olduğunu bildirir. İkinci komut sunucuyu başlatır ve
+atölyenin adresini yazar. Terminal açık kalırken o adresi tarayıcıda
+açın. Adresin sonuna `?lang=tr` ekleyerek Türkçe görünümü açabilirsiniz.
+
+```powershell
+npm run test:state-workshop
+npm run serve:state-workshop
+```
+
+Düzenleyicide `labs/week-04-state/state.js` dosyasını açın.
+Yayımlanan kaydın oda adı başlangıçta `Lab A` olur. Sığ kopya oda
+adını `Lab C` yaptığında dört satırda ne göreceğinizi yazın.
+Şekil 4.22, iki satırın neden ortak oda değerini, diğerlerinin neden
+ayrı oda değerlerini gösterdiğini açıklar. Yalnızca yol kopyasına
+atanan odayı değiştirip hangi satırın etkileneceğini tahmin edin.
+Sınamaları yeniden çalıştırmadan önce başlangıç verisini geri yükleyin.
+
+<!-- figure:javascript-state-identity -->
+
+İkinci panelde ilk `yield` işlemine kadar hangi etkinliklerin
+denetlendiğini izleyin. Sonuç alındıktan sonra döngünün hangi kimlikleri
+atlayabildiğini işaretleyin. Her iki izin sonunda da `closed`
+yazıldığını görün. Üçüncü panelde kopyanın neden `[1, 2]`, kaynak
+tamponun neden `[0, 2]` ve okunan değerin neden 2 olduğunu açıklayın.
+Şekil 4.23, üç deneyin sonucunu birlikte gösteren gerçek tarayıcı
+çıktısıdır.
+
+<!-- media:week-04-state-workshop -->
+
+İkinci denemede `render.js` dosyasını açıp ilk iki etkinliğin
+boş yer değerlerini 0 yapın. Sayfayı yenilediğinizde her iki izin de
+`hall` sonucunu üretmeden önce üç kaydı denetlemesi gerekir. Bir
+tüketici sonucu alınca durur, diğeri üretici tamamlanana kadar
+sıradaki öğeyi ister. İki izin de sonunda `closed` görünür.
+Her değişiklikten önce tahmininizi yazın. Sonuç farklıysa ilk
+beklenmeyen değeri kaydedin.
+
 # Alıştırmalar
 
 ## Temeller
@@ -1371,6 +1513,31 @@ Bir etkinlik kaydını dizide yeni nesneyle değiştirdiniz. Önceki Map hangi d
 
 Eşik 2, giriş 3 olan tek sınama `>=` yerine `>` yazıldığında geçmeye devam ediyor. Hangi girdiyi eklemelisiniz?
 
+### Alıştırma 44 - Oda önerisini yayımlanan kayıttan ayırma
+
+İki kişi aynı etkinliği düzenlemeye başlıyor. Biri diğer alanları
+koruyarak oda adını değiştirecek. Hangi nesnelerin yeni olması gerekir?
+Yayımlanan oda adının değişmediğini nasıl sınarsınız?
+
+### Alıştırma 45 - Özellik tanımlayıcısını yorumlama
+
+Denemede önce `true 2`, sonra `id` yazdırılır. `revision` kendi
+özelliği olduğu hâlde listede neden görünmez? `Reflect.ownKeys(record)`
+sonucunu tahmin edin.
+
+### Alıştırma 46 - İsteğe bağlı yürütme ve kapanışı izleme
+
+Üreteç atölyesinde üç etkinliğin de boş yerini sıfırlayın.
+İki taramanın sonucunu ve izini tahmin edin. Ardından ilk değerlere
+dönüp ilk sonuca ait izin neden `hall` kaydını atladığını, buna rağmen
+neden `closed` ile bittiğini açıklayın.
+
+### Alıştırma 47 - Aynı baytları iki sırada okuma
+
+`[1, 2]` baytlarının büyük ve küçük uçlu düzende işaretsiz 16 bitlik
+değerlerini bulun. `bytes.subarray(0, 1)` üzerinden sıfır yazıldığında
+neyin değiştiğini ve önceki kopyanın neden etkilenmediğini açıklayın.
+
 # Gerekçeli yanıtlar
 
 ## Yanıt 1
@@ -1545,6 +1712,39 @@ Map eski nesnenin başvurusunu tutar. Yeni kaydı aynı kimlikle dizine yazın y
 
 Kalan yer tam 2 iken sonucun kabul olması gerekir. 1 için ret ve 3 için kabul ile birlikte 2 için kabulü sınayın. Eşitlik sınaması yanlış işleci yakalar.
 
+## Yanıt 44
+
+Yeni bir dış kayıt ve yeni bir oda nesnesi oluşturun. Dış ifadede
+yayımlanan kaydın diğer alanlarını kopyalayıp oda alanına yeni nesneyi
+verin. Düzenlenen kaydın ve odanın yayımlananlardan ayrı kimliğe sahip
+olduğunu sınayın. Sonra taslak odanın adını yazın ve özgün adı ayrıca
+doğrulayın. Yalnızca taslağı denetleyen sınama, kaynak da değişse geçer.
+
+## Yanıt 45
+
+`revision` varsayılan olarak `enumerable: false` ile tanımlanır.
+Özellik kayda aittir ve doğrudan okunduğunda 2 verir. `Object.keys()`
+nesnenin kendi sayılabilir dizge anahtarlarını döndürür.
+`Reflect.ownKeys(record)`, sayılabilir olmayan kendi anahtarını da
+gösterir. Bu örnekte sonuç `["id", "revision"]` olur.
+
+## Yanıt 46
+
+Tüm etkinlikler doluysa iki tüketici de `studio`, `garden` ve
+`hall` kimliklerini bu sırayla denetler. İkisi de değer almaz.
+Üreteç döngüsünü tamamladığı için iki iz de `closed` ile biter.
+Özgün sayılara döndüğünüzde ilk tüketici `garden` değerini alır ve
+`break` çalıştırır. Döngü yineleyiciyi kapatır ve başka bir etkinlik
+denetlenmeden üretecin `finally` bloğu çalışır.
+
+## Yanıt 47
+
+Büyük uçlu sonuç `1 × 256 + 2 = 258` olur. Küçük uçlu sonuç
+`2 × 256 + 1 = 513` olur. Alt dizi aynı belleğin görünümüdür.
+Sıfır yazınca kaynak baytlar `[0, 2]` olur. Büyük uçlu bir okuma
+artık 2 verir. Daha önce `slice()` ile bağımsız tampona kopyalanan
+ilk bayt ise 1 olarak kalır.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -1609,6 +1809,10 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 42. Dizindeki kaydı ne zaman yenilersiniz?
 43. Etkinlik kimliği ile dizin neden ayrı tutulur?
 44. Tam eşik sınaması neyi yakalar?
+45. Sığ yayma işlemi içteki oda için neyi korur?
+46. Tüketen `for...of` döngüsü kırılınca üreteci hangi işlem kapatır?
+47. Hangi türlendirilmiş dizi işlemi kaynak tamponu paylaşan görünüm üretir?
+48. İkili veri okuyan kodun bayt sırasını bilmesi neden gerekir?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -1656,6 +1860,10 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 42. Kimlik korunurken kaynakta yeni nesneye geçildiğinde dizinin başvurusunu güncelleyin.
 43. Sıra değişse bile kimlik aynı etkinliği tanımlar. Dizin yalnızca o görünümdeki konumu belirtir.
 44. `>=` yanlışlıkla `>` olduğunda tam sınırdaki geçerli durum reddedilir.
+45. Odaya giden başvuruyu korur. Taslağın bağımsız odası olmalıysa o yolu kopyalayın.
+46. Varsa yineleyicinin `return()` yöntemi çağrılır. Atölyedeki üretecin `finally` bloğu çalışır.
+47. `subarray()` bir görünüm verir. `slice()` öğeleri yeni belleğe kopyalar.
+48. Aynı konumdaki baytlar farklı basamak ağırlığı taşıyabilir. Veri biçiminde belirtilen sıra okunan sayıyı belirler.
 
 # Oturum özeti
 
@@ -1706,6 +1914,8 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [University of Helsinki Full Stack Open, JavaScript](https://fullstackopen.com/en/part1/java_script/). İşlevler ve koleksiyonlar için ek alıştırmalar çözün.
 - [Eloquent JavaScript, 4. baskı](https://eloquentjavascript.net/) ve [Exploring JavaScript](https://exploringjs.com/js/). İşlevler, veri yapıları ve prototipler için ek okuma ve alıştırma.
 - [Node.js test çalıştırıcısı](https://nodejs.org/docs/latest-v26.x/api/test.html). Komut satırı sınamalarının sonuçlarını ve yaşam döngüsünü inceleyin.
+- [Yapılandırılmış kopyalama algoritması](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm) ve [Object.defineProperty()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty). Bir anlık kopyanın neyi koruduğunu ve özelliğin hangi kurallara sahip olduğunu denetleyin.
+- [Exploring JavaScript, eşzamanlı yineleme](https://exploringjs.com/js/book/ch_sync-iteration.html) ve [MDN türlendirilmiş diziler rehberi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays). Yineleyiciyi adım adım izleyin ve aynı tamponu okuyan görünümleri karşılaştırın.
 - [The Modern JavaScript Tutorial](https://javascript.info/) ve [GeeksforGeeks JavaScript kılavuzu](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Ek örneklerle pratik yapın. Kesin yürütme kurallarını dil standardından denetleyin.
 
 ## Sık değişen bilgiler

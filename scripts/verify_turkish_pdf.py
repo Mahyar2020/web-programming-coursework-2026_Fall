@@ -40,7 +40,11 @@ def verify() -> None:
         "Şekil 4.19",
         "Şekil 4.20",
         "Şekil 4.21",
+        "Şekil 4.22",
+        "Şekil 4.23",
         "Yanıt 43",
+        "Yanıt 47",
+        "npm run test:state-workshop",
         "i=2 total=7",
         "Tablo 4.15",
         "Oturum 5 - Belge Nesne Modeli, Olaylar ve Formlar",
@@ -102,6 +106,9 @@ def verify() -> None:
         for ann in page.get("/Annots", [])
     ]
     targets = {ann["/Dest"][0].idnum for ann in contents if ann.get("/Dest")}
+    workshop = next((item for item in outline if item.title.startswith("Durum atölyesi -")), None)
+    if workshop is None or reader.pages[reader.get_destination_page_number(workshop)].indirect_reference.idnum not in targets:
+        raise AssertionError("Turkish contents do not link to the JavaScript state workshop")
     opening_links = [ann.get_object() for ann in reader.pages[12].get("/Annots", [])]
     if not any(ann.get("/Dest") and ann["/Dest"][0] == reader.pages[13].indirect_reference
                for ann in opening_links):

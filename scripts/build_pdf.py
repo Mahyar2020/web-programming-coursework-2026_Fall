@@ -125,6 +125,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-hello-browser.png",
         "Figure 4.21. The first browser program ran and replaced the heading in the greeting document.",
     ),
+    "week-04-state-workshop": (
+        ROOT / "assets" / "images" / "week-04-state-en.png",
+        "Figure 4.23. The workshop shows which room is shared, which events a generator visits, and which bytes remain independent.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -236,6 +240,7 @@ MEDIA_MAX_HEIGHT_MM = {
 
 TURKISH_MEDIA_CAPTIONS = {
     "week-04-hello-browser": "Şekil 4.21. İlk tarayıcı programı çalıştı ve selamlama belgesindeki başlığı değiştirdi.",
+    "week-04-state-workshop": "Şekil 4.23. Atölye ortak odayı, üretecin ziyaret ettiği etkinlikleri ve bağımsız kalan baytları gösterir.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -264,6 +269,7 @@ TURKISH_MEDIA_FILES = {
     "layout-context-wide": ROOT / "assets" / "images" / "week-03-layout-wide-tr.png",
     "layout-context-narrow": ROOT / "assets" / "images" / "week-03-layout-narrow-tr.png",
     "seat-check-workshop": ROOT / "assets" / "images" / "week-04-seat-check-tr.png",
+    "week-04-state-workshop": ROOT / "assets" / "images" / "week-04-state-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -695,6 +701,7 @@ class ConceptFigure(Flowable):
         "javascript-module-graph": "Figure 4.16. Browser and test entries import the same domain module.",
         "javascript-loop-trace": "Figure 4.19. Three iterations accumulate 7 seats. At i = 3 the test fails and the loop exits before reading the array.",
         "javascript-index-workflow": "Figure 4.20. Build an index once from event IDs, then reuse it for lookups. A stored zero and an absent key produce different results.",
+        "javascript-state-identity": "Figure 4.22. After the shallow copy writes Lab C, both shared references see it. The path copy retains Lab B and the snapshot retains Lab A.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -747,6 +754,7 @@ class ConceptFigure(Flowable):
         "javascript-module-graph": "Şekil 4.16. Tarayıcı ve sınama girişleri aynı model modülünü içe aktarır.",
         "javascript-loop-trace": "Şekil 4.19. Üç turda toplam 7 olur. i = 3 olduğunda koşul sağlanmaz ve dizi okunmadan döngü biter.",
         "javascript-index-workflow": "Şekil 4.20. Etkinlik kimliklerinden bir kez dizin kurup aramalarda kullanın. Kayıtlı sıfır ile eksik anahtar ayrı sonuç verir.",
+        "javascript-state-identity": "Şekil 4.22. Sığ kopya Lab C yazınca ortak iki başvuru bu değeri görür. Yol kopyası Lab B, anlık kopya Lab A değerini korur.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -914,6 +922,7 @@ class ConceptFigure(Flowable):
             "javascript-module-graph": 72,
             "javascript-loop-trace": 93,
             "javascript-index-workflow": 92,
+            "javascript-state-identity": 71,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2023,6 +2032,30 @@ class ConceptFigure(Flowable):
         c.setFont("BookSans", 6.8)
         detail = "Dizin, kayıtların başvurularını saklar." if turkish else "The index keeps references to the records."
         c.drawCentredString(self.width / 2, 12 * mm, self._t(detail))
+
+    def _draw_javascript_state_identity(self, c):
+        turkish = self.language == "tr"
+        records = ("Yayımlanan kayıt", "Sığ kopya", "Yol kopyası", "Anlık kopya") if turkish else (
+            "Published record", "Shallow copy", "Path copy", "Snapshot"
+        )
+        room_labels = ("Ortak oda", "Düzenlenen oda", "Kopyalanan oda") if turkish else (
+            "Shared room", "Edited room", "Snapshot room"
+        )
+        xs, widths = self._horizontal_layout([35] * 4)
+        centers = [x + width / 2 for x, width in zip(xs, widths)]
+        room_centers = [(centers[0] + centers[1]) / 2, centers[2], centers[3]]
+        room_width = 35 * mm
+        for label, x, width in zip(records, xs, widths):
+            self._box(c, x, 48 * mm, width, 12 * mm, label, size=7.4)
+        for i, (center, label, room) in enumerate(zip(room_centers, room_labels, ("Lab C", "Lab B", "Lab A"))):
+            stroke = HexColor("#B06A2F") if i == 0 else TEAL
+            self._box(c, center - room_width / 2, 17 * mm, room_width, 14 * mm, room,
+                      fill=PALE_GOLD if i == 0 else PALE_TEAL, stroke=stroke, size=8.2)
+            c.setFillColor(INK)
+            c.setFont("BookSans", 6.7)
+            c.drawCentredString(center, 12 * mm, label)
+        for source, target in zip(centers, (room_centers[0], *room_centers)):
+            self._arrow(c, source, 48 * mm, target, 31 * mm)
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

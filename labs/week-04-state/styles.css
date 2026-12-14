@@ -1,0 +1,82 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #16314a;
+  background: #e9f2f2;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.7rem 1.8rem 2rem;
+}
+
+.course {
+  color: #086460;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin: .2rem 0 .45rem;
+  font-size: clamp(1.8rem, 4vw, 2.45rem);
+  line-height: 1.1;
+}
+
+#intro {
+  margin: 0 0 1.4rem;
+}
+
+.results {
+  display: grid;
+  gap: .9rem;
+  grid-template-columns: 1.05fr 1.1fr .9fr;
+}
+
+section {
+  min-width: 0;
+  padding: .9rem 1.05rem;
+  background: #fff;
+  border: 1px solid #b6cfd2;
+  border-top: .3rem solid #08706a;
+  border-radius: .65rem;
+}
+
+section:nth-child(2) {
+  border-top-color: #a95b1f;
+}
+
+section:nth-child(3) {
+  border-top-color: #285e92;
+}
+
+h2 {
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+dl {
+  margin: .55rem 0 0;
+}
+
+dt {
+  font-size: .81rem;
+  font-weight: 650;
+  margin: .65rem 0 .12rem;
+}
+
+dd {
+  margin: 0;
+  font: .81rem/1.45 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+  color: #154b50;
+}
+
+@media (max-width: 44rem) {
+  .results {
+    grid-template-columns: 1fr;
+  }
+}

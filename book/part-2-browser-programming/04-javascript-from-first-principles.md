@@ -1916,6 +1916,33 @@ see the same room object. Copy along the path you intend to change or define
 which values can be shared. Section 15.2 follows those shared references
 when reasoning about lifetime.
 
+### Copy the part you intend to edit
+
+Suppose two instructors prepare different room assignments from the same
+published event. The expression `{ ...event }` makes a new outer record.
+If both drafts contain the original `room` object, an assignment to
+`draft.room.name` changes the room that both drafts can read. Compare the
+two objects at each level with `===`. A false result for the outer records
+can be followed by true for the room objects.
+
+When only the room name changes, copy the path from the outer record to that
+room. The expression `{ ...event, room: { ...event.room, name: "Lab B" } }`
+reuses the fields you intend to share and replaces the room with a new object.
+A separate snapshot of supported data can be made with
+`structuredClone(event)`. It creates a new graph and preserves relationships
+inside it, including repeated references and cycles. It handles supported
+values such as Map and Date. Functions and Document Object Model (DOM) nodes
+cannot be cloned this way. Property descriptors and custom prototypes are
+also outside the snapshot's contract. The browser and Node.js both supply
+this operation. Figure 4.22 traces the three copying choices after the room
+shared by the published record and shallow copy is changed.
+
+The choice follows the purpose. A localized edit can copy one path while
+sharing the unchanged data. A snapshot for independent later use can clone
+the supported data graph when its size and types are suitable. A JavaScript
+Object Notation (JSON) round trip follows the JSON data model, as Section 14.4
+explains, so choose it when that representation is the intended boundary.
+
 ## 7.2 Property existence, ownership, enumeration, and deletion are separate questions
 
 An object may expose a property directly or inherit it through its prototype.
@@ -1962,6 +1989,37 @@ difference between a missing field, a stored `undefined`, and a valid
 empty value.
 
 ---
+
+### Inspect what a property permits
+
+A property has rules in addition to a key and a value.
+`Object.getOwnPropertyDescriptor(record, "id")` lets you inspect those
+rules on the object itself. A data descriptor can report whether assignment
+is permitted through `writable`. An accessor descriptor instead describes
+the getter or setter invoked by a read or a write. Both forms can report
+`enumerable` and `configurable`. The first affects operations such as
+`Object.keys()` for string keys. The second affects deletion and which
+rules you can change later.
+
+Try the following in a scratch browser Console. Here the object literal
+creates an ordinary editable property. The subsequent definition quietly
+adds a second property with stricter defaults.
+
+```js
+const record = { id: "garden" };
+Object.defineProperty(record, "revision", { value: 2 });
+const revision = Object.getOwnPropertyDescriptor(record, "revision");
+console.log(Object.hasOwn(record, "revision"), record.revision);
+console.log(Object.keys(record).join(","));
+console.log(revision.writable, revision.enumerable, revision.configurable);
+```
+
+The three lines read `true 2`, `id`, and `false false false`.
+Reading, enumeration, and editing answer different questions. On an ordinary
+record, `Object.freeze()` prevents adding and reconfiguring properties and
+makes own data properties non-writable. Nested records can still change.
+If immutable nested data is a part of the design, define how it is produced
+and shared at each level.
 
 # 8. Errors are evidence, not verdicts
 
@@ -2365,6 +2423,24 @@ consumer will see. Document that lifetime when returning a sequence.
 
 ---
 
+### Trace suspension and early exit
+
+Calling a generator function creates an iterator. Its body begins to run when
+you request the first item with `next()`. A `yield` hands a value to the
+caller and pauses at that point. The next request resumes it. Observe both
+fields of the result. A yielded value of `undefined` can still arrive with
+`done: false`. When the generator completes, `done: true` marks the end.
+
+Consider the workshop's three records. The first is full, the next has two
+seats, and the third has four. A `for...of` loop that stops after receiving
+the first open ID checks only the first two records. On `break`, the loop
+closes the generator through its `return()` method. Control passes through
+the generator's `finally` block, which records `closed`. A full traversal
+also runs that cleanup, after reading all three records. This is useful when
+work should be performed on demand or a producer owns a resource that should
+be released when its consumer finishes. Chapter 6 extends this model to work
+that must wait.
+
 # 14. Standard built-ins define common data boundaries
 
 The standard library supplies reusable objects and functions. Knowing their
@@ -2415,6 +2491,25 @@ if every character is a digit. A large exact count can use `BigInt`.
 A measured quantity may need a floating-point representation with a
 tolerance derived from its units. Validate the range where each value
 enters the model, and test values at the boundary.
+
+### Read bytes through explicit views
+
+An `ArrayBuffer` holds bytes. A typed array reads them as a sequence of
+elements of a particular numeric type. For example, a `Uint8Array` sees
+one unsigned 8-bit value per byte. A `DataView` can interpret two adjacent
+bytes as a 16-bit unsigned integer and takes a byte offset and an explicit
+byte-order argument. When an application reads a published binary format,
+the format decides how many bytes a field occupies and in which order.
+
+The workshop writes the value 258 as a two-byte, most-significant-byte-first
+integer, often called big endian. In `view.setUint16(0, 258, false)`,
+`0` is the byte offset and `false` selects that order. The byte sequence
+is `[1, 2]`, because `1 × 256 + 2 = 258`. A view produced by
+`bytes.subarray(0, 1)` shares the first byte with the original buffer.
+Writing 0 through that view changes the 16-bit result to 2. The copy
+made earlier with `bytes.slice()` still contains `[1, 2]`. Predict
+the value if you read the original bytes in the opposite order and
+verify it with `view.getUint16(0, true)` before changing them.
 
 ## 14.2 Text requires a Unicode model
 
@@ -2940,6 +3035,43 @@ saved HTML to find the change.
 
 <!-- media:week-04-hello-browser -->
 
+## State workshop - Trace shared data, iteration, and bytes
+
+Open a terminal in the repository folder containing `package.json`. Run
+the following commands one at a time. The test command reports four passing
+cases. The server command prints the address for the workshop. Leave that
+terminal open and use the printed address in your browser.
+
+```powershell
+npm run test:state-workshop
+npm run serve:state-workshop
+```
+
+Open `labs/week-04-state/state.js` in your editor. Start with the published
+record's room name, `Lab A`. Write down what the four rows should print
+after the shallow copy changes its room to `Lab C`. Figure 4.22 draws
+the relationships that produce the two shared values and the two separate
+ones. Change only the room assigned by the path copy and predict which row
+changes. Restore the fixture before rerunning the tests.
+
+<!-- figure:javascript-state-identity -->
+
+In the second panel, trace which event IDs are visited before the first
+`yield`. Cross out the IDs that the loop can skip once it has its result.
+Look for the final `closed` entry in both traces. In the third panel,
+explain why the copied bytes still read `[1, 2]`, the original buffer
+now reads `[0, 2]`, and the decoded value is 2. Figure 4.23 is the actual
+browser output, with the result of each experiment shown beside the others.
+
+<!-- media:week-04-state-workshop -->
+
+For a second experiment, set the first two events' seats to 0 in
+`render.js` and reload. Both traces should visit all three records before
+yielding `hall`. One consumer stops at that result and the other asks
+for the next item until the producer completes. Both traces still include
+`closed`. Write your prediction before each change and record the first
+unexpected value if your result differs.
+
 # Exercises
 
 ## Foundation
@@ -3202,6 +3334,30 @@ Two events have the same remaining seats. What should a numerical comparator ret
 ### Exercise 43 - Repair a weak boundary test
 
 A test supplies 3 available seats and a threshold of 2. It still passes after `>=` is replaced by `>`. Which additional case detects the defect?
+
+### Exercise 44 - Isolate a proposed room change
+
+Two reviewers start from the same event. One plans to change the room name
+while keeping the other fields as they are. Which objects need to be new?
+How would you test that the published room remains unchanged?
+
+### Exercise 45 - Interpret a descriptor
+
+The workshop's scratch example prints `true 2`, then `id`. Why can the
+own property `revision` be read even though it is absent from the list?
+Predict what `Reflect.ownKeys(record)` will return.
+
+### Exercise 46 - Predict demand and cleanup
+
+In the generator workshop, change all three seat counts to zero. Predict
+the result and trace in both panels. Then restore the original counts and
+explain why the first-result trace skips `hall` but still ends with `closed`.
+
+### Exercise 47 - Decode the same bytes in two orders
+
+Predict the unsigned 16-bit values of `[1, 2]` in big-endian and
+little-endian order. Explain what changes after writing zero through
+`bytes.subarray(0, 1)`, and why the earlier slice is unaffected.
 
 # Worked answers
 
@@ -3603,6 +3759,40 @@ A seat-only comparator returns zero. Stable sorting preserves the input order of
 
 Use exactly 2 available seats. The rule admits the equal boundary, so the expected result is acceptance. Also check 1 and 3 to constrain both sides of the boundary.
 
+## Answer 44
+
+Create a new outer record and a new room object. Copy the other fields
+from the published record, then provide the replacement room in the
+outer expression. Test that the edited record and edited room have
+different identities from the published ones. After writing the draft
+room name, assert the original name separately. A test that checks only
+the draft's name would pass even if the source changed too.
+
+## Answer 45
+
+The property was defined with `enumerable: false` by default. It still
+belongs to the record and a direct read gives 2. `Object.keys()` lists the
+record's own enumerable string keys, while `Reflect.ownKeys(record)`
+also returns the non-enumerable own key. Here its result is
+`["id", "revision"]`.
+
+## Answer 46
+
+With no eligible event, both consumers check `studio`, `garden`, and
+`hall` in that order. Neither receives a value and each trace ends in
+`closed`, because the generator reached the end of its loop. With
+the original counts, the first consumer receives `garden` and breaks.
+The loop closes the iterator, executing its `finally` before another
+event can be checked.
+
+## Answer 47
+
+Big endian gives `1 × 256 + 2 = 258`. Little endian gives
+`2 × 256 + 1 = 513`. The subarray is a view of the same memory, so
+writing zero changes the original bytes to `[0, 2]`. A big-endian
+read now gives 2. The earlier slice copied those two bytes into an
+independent buffer, so its first byte stays at 1.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -3677,6 +3867,10 @@ execution order.
 42. When does an index need to be updated after a record replacement?
 43. Why distinguish an event ID from an array index?
 44. Which defect does testing the exact threshold reveal?
+45. What does shallow spread preserve for a nested room?
+46. Which operation closes a generator when its `for...of` consumer breaks?
+47. Which typed-array operation returns a view that shares the source buffer?
+48. Why must a binary reader know the byte order?
 
 ## Quiz answers and misconception notes
 
@@ -3724,6 +3918,10 @@ execution order.
 42. When the same key should now resolve to the new object. The old index continues to hold the old reference.
 43. An ID names the event across views. An index names a position in one particular view.
 44. It detects a rule that accidentally uses `>` when the intended rule is `>=`.
+45. It preserves the reference to the room. Copy that path when a draft must own its room independently.
+46. The loop calls the iterator's `return()` method if provided. In the workshop the generator executes `finally`.
+47. `subarray()` returns a view. `slice()` copies elements into new storage.
+48. The same byte positions can have different significance. The order specified by the data format determines the decoded value.
 
 ---
 
@@ -3816,6 +4014,8 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 20. MDN, [Number.isSafeInteger()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger) and [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse). Use them to distinguish successful conversion from exact representation and an application's own input policy.
 21. MDN, [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal). Use the overview and compatibility notes when choosing date and time facilities beyond this session.
 22. [The Modern JavaScript Tutorial](https://javascript.info/) and [GeeksforGeeks JavaScript tutorial](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Use their examples for further practice and consult the language specification for exact semantics.
+23. [The structured clone algorithm](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm) and [Object.defineProperty()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty). Check what a snapshot preserves and which rules an own property carries.
+24. [Exploring JavaScript, synchronous iteration](https://exploringjs.com/js/book/ch_sync-iteration.html) and [MDN's typed arrays guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays). Follow an iterator one step at a time and compare views over a byte buffer.
 
 ## What changes often?
 
