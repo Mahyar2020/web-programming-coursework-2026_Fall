@@ -32,6 +32,13 @@ toplar.
 | Mühendislik | Daha büyük arayüzler nasıl öngörülebilir ve verimli kalır? | DOM çalışması gruplanır, gözlemlenir ve açık bileşen sınırları içinde tutulur. |
 | Doğrulama | Davranışın çalıştığını nasıl anlarız? | Model testleri geçer ve tarayıcı çıktısı incelenir. |
 
+Bölüm boyunca bir öğrencinin izlediği yolu düşünün. Öğrenci Campus Hub'ı açar, bir seminer
+bulup kaydeder ve ardından bir formla listeyi daraltır. Her adım ayrı bir soru doğurur.
+Öğrencinin ekranda gördüğünü hangi nesne temsil eder? Yaptığı işlemi hangi olay bildirir?
+Hangi değerler uygulamaya aittir, hangileri yalnızca ekranda gösterilir? Laboratuvarda bu
+soruları aklınızda tutun. Örneğin, ekranda değişmeyen bir sayacın nedeni her aşamada farklı
+olabilir.
+
 ## Ön koşullar
 
 2-4. bölümleri tamamlayın veya anlamsal HyperText Markup Language (HTML), temel
@@ -40,6 +47,11 @@ nesnelerini, modüllerini ve testlerini okuyabiliyor olun. Komutları,
 `package.json` dosyasının bulunduğu depo kök klasöründe çalıştırın. Bölüm 0,
 depo klasörünü bulmayı ve sunucu terminalini sıradan komut terminalinden ayırt
 etmeyi açıklar.
+
+Başlamadan önce önceki bölümdeki Campus Hub sayfasını açın ve tarayıcının Elements
+panelinde bir başlık bulun. Ardından düzenleyicideki HTML dosyasından aynı başlığı bulup
+gösterin. Kaynak satırını ve panelde ona karşılık gelen öğeyi bulduğunuzda bu oturumun iki
+başlangıç görünümünü tanımış olursunuz. Düzenleyiciyle tarayıcıyı yan yana açık tutun.
 
 ## Öğrenme çıktıları
 
@@ -80,6 +92,12 @@ Bu bölümün sonunda:
 25. yerel klavye, işaretçi, form ve yardımcı teknoloji davranışını koruyan olayı seçebilecek; ve
 26. form sahipliği, sıfırlama, serileştirme kodlaması ve dosya girdisi sınırlarını açıklayabileceksiniz.
 
+Bölüm sonunda, başarılı bir etkileşimin yanı sıra sonucu değişiklik yaratmayan bir işlemi
+de açıklayabilmelisiniz. Örneğin, geçersiz bir gönderim denemesinde gönderim işleyicisinin
+neden çalışmadığını veya kayıtlı bir etkinlik filtreyle görünümden çıktığında kayıt
+sayacının neden değişmediğini adım adım açıklayın. Her durumda tarayıcı sinyalini,
+uygulamanın durumunu ve kullanıcının gözlemleyebileceği kanıtı belirleyin.
+
 ---
 
 # 1. HTML kaynağından canlı belgeye
@@ -108,6 +126,14 @@ görülen piksellere dönüşür.
 
 <!-- figure:dom-source-live-tree -->
 
+Tarayıcının ilk aldığı şey, açılış etiketindeki açılı ayraçlar da dâhil olmak üzere bir
+karakter dizisidir. HTML ayrıştırıcısı bu karakterleri yorumlar ve bellekte nesneler
+oluşturur. JavaScript daha sonra bu nesneleri değiştirebilir. İndirilen kaynak metin ise
+olduğu gibi kalır. Bu nedenle dosyayı düzenleyicide açmak ve çalışan sayfayı incelemek
+farklı sorulara yanıt verir. Örneğin, bir tabloda doğrudan `table` içinde yazılan satırları
+ayrıştırıcı bir `tbody` içinde toplayabilir. Elements panelinde oluşan üst öğeyi
+görürsünüz. Seçiciler bu ağacı sorgular.
+
 ## 1.1 Tarayıcı nesneleri
 
 Tarayıcı birbiriyle ilişkili, ancak birbirinin yerine kullanılamayan nesneler
@@ -135,6 +161,13 @@ karakterlerinden oluşan metin düğümlerini de içerebilirken `children` yaln�
 
 <!-- figure:dom-interface-map -->
 
+`document`, belge düğümüdür. Bir HTML belgesinde `document.documentElement` kök öğeyi,
+genellikle `<html>` öğesini gösterir. Belge türü bildirimi doğrudan belgeye aittir. `head`
+ve `body` ise kök öğenin altındadır. Bir paragrafın altında metin düğümü bulunabilir. Bu
+yüzden bir öğenin `append()` yöntemiyle alt öğelerinin yanına metin de ekleyebilirsiniz.
+`querySelector("p")` gibi bir seçici ise paragraf öğesinin kendisini döndürür. Bölüm 2.1'de
+girintilerin ve satır sonlarının ağaçta gezinmeyi nasıl etkilediğini göreceksiniz.
+
 ## 1.2 Kaynak, DOM ve ekranda çizilen sayfa
 
 Tarayıcı hatalı iç içe yerleşimleri onarabilir. Eklentiler düğüm ekleyebilir;
@@ -148,6 +181,14 @@ ayırt edin:
 
 Bir hata ayıklarken önce hangi soruyu sorduğunuzu belirleyin. Sonradan JavaScript
 tarafından eklenen bir düğüm, yalnızca kaynak görünümüne bakılarak bulunamaz.
+
+Elements panelinden görünür bir başlık seçin. Styles panelinde bir bildirimin yanındaki
+işareti geçici olarak kaldırın veya öğeye geçici olarak `display: none` ekleyin. Başlığın
+kutusu ekrandan kaybolur ve öğe ağaçta seçilebilir durumda kalır. Değişikliği geri alın.
+Şimdi Elements panelinde başlığın metnini değiştirin. Ekrandaki metin değişir. Sayfayı
+yenileyince indirilen işaretlemedeki metin geri gelir. Üçüncü bir görünüm için
+tarayıcınızda varsa Accessibility panelini açın. Hesaplanan rol ve ad, yardımcı
+teknolojinin başlık hakkında hangi bilgileri alabileceğini gösterir.
 
 ## 1.3 Ayrıştırıcı ne yapar?
 
@@ -164,6 +205,14 @@ ayrıştırma bitince çalışır. Modül dosyaları da varsayılan olarak ertel
 `DOMContentLoaded`, belge ayrıştırıldıktan sonra oluşur. `load` olayı ise resim
 gibi başka kaynakları da beklediğinden daha geç gerçekleşir.
 
+`document.readyState` üç aşamayı gösterir. Değer `loading` iken ayrıştırma sürer.
+`interactive` aşamasında ayrıştırma bitmiştir. Ertelenmiş betikler veya modül betikleri,
+`DOMContentLoaded` olayından önce yapılması gereken işleri hâlâ yürütüyor olabilir. Bir
+stil dosyası, kendisini bekleyen bir betiğin çalışmasını geciktirebilir. Bu gecikme dolaylı
+olarak `DOMContentLoaded` olayını da etkiler. Form denetimlerinin oluşup oluşmadığını
+araştırıyorsanız ayrıştırma veya betik aşamasına bakın. Belirli bir görselin yüklenip
+yüklenmediğini araştırıyorsanız o görselin ağ isteğini ya da yüklenme durumunu inceleyin.
+
 ## 1.4 Kod belgeyi ne zaman seçebilir?
 
 Bu kitap uygulama modüllerini belge başlığında yükler:
@@ -178,6 +227,15 @@ klasik bir dosya, gövdedeki öğeler oluşturulmadan çalışabilir. Dosya fark
 yerlerden yüklenebilecekse `DOMContentLoaded` dinleyicisi başka bir geçerli
 seçenektir. Açık bir yükleme kuralınız varsa aynı amaçla gereksiz yere hem
 ertelemeyi hem hazır olma dinleyicisini kullanmayın.
+
+Gerektiğinde yüklenen bir betik, `DOMContentLoaded` olayından sonra gelebilir. Böyle bir
+betikte iki olasılığı ele alın. `document.readyState === "loading"` ise bir kez çalışacak
+bir `DOMContentLoaded` dinleyicisi kaydedin. Diğer durumlarda başlatma işlevini hemen
+çağırın. Laboratuvardaki ertelenmiş betik çalıştığında belge zaten ayrıştırılmıştır. Bu
+yüzden betik doğrudan başlayabilir. Başlatmanın kaç kez yapılabileceğine ayrıca karar
+verin. Bir görünüm yeniden açılabiliyorsa ya da bir bileşen yeniden bağlanabiliyorsa,
+görünüm kapatılırken önceki dinleyicileri kaldırın veya ikinci kez kayıt yapılmasını
+önleyin.
 
 ---
 
@@ -223,6 +281,14 @@ arasındaki bir sözleşmedir. HTML sınıfını değiştirirseniz seçiciyi de 
 geçirin. Davranışla ilgili kararlı bir `id` veya `data-*` özniteliği, yalnızca
 görsel amaçla adlandırılmış bir sınıftan daha uygun olabilir.
 
+Eşleşme bulunamamasıyla geçersiz bir sorguyu ayırın. Belirtilen kimlik yoksa geçerli
+`querySelector("#missing")` sorgusu `null` döndürür. `"["` gibi geçersiz bir seçici ise
+`SyntaxError` hatası üretir. Uygulama için zorunlu bir öğe eksikse, başlatma sırasında
+hangi öğenin eksik olduğunu bildirin. Veriden gelen bir kimliği seçiciye katacaksanız
+`CSS.escape()` kullanın. Bir diğer yol, bilinen öğelerin `dataset` değerlerini düz metin
+olarak karşılaştırmaktır. Sorguyu üzerinde çalıştığınız kartla veya kapsayıcıyla
+sınırlandırırsanız yinelenen kart yapılarında hangi öğeyle eşleşeceği daha kolay anlaşılır.
+
 ## 2.1 Yakın ilişkilerde gezinme
 
 Seçiciler bir başlangıç noktasından öğe bulur. Gezinme yöntemleri, elinizdeki
@@ -247,12 +313,27 @@ seçiciyi yeniden çalıştırın. Listeyi dolaşırken öğe ekleyip silmek ön
 canlı liste döngü sırasında değişebilir; statik liste ise arama anındaki
 eşleşmeleri korur.
 
+Statik bir `NodeList`, sorgu anında seçilen üyeleri korur. Listedeki öğeler gerçek
+nesnelere ait başvurulardır. Bu nesnelerden birinin metni değişirse önceki liste üzerinden
+de yeni metni görürsünüz. Canlı koleksiyonda ise değişiklikten sonra üyelik yeniden
+hesaplanır. Üç öğeli bir canlı koleksiyonda 0 dizinindeki öğeyi kaldırdığınızda 1
+dizinindeki öğe 0'a kayar. Döngü 1'e ilerlerse bu öğeyi atlar. Silmeden önce
+`Array.from(collection)` ile bir dizi oluşturun veya kalan ilk öğeyi tekrar tekrar
+kaldırın. Boşluk düğümlerini geçmek için `firstElementChild`, her düğümün önemli olduğu
+durumlarda `firstChild` kullanın.
+
 ---
 
 # 3. DOM'u güvenli biçimde okuma ve değiştirme
 
 Bir nesneyi bulmak tek başına ekranda bir şey değiştirmez. Programın doğru
 özelliği okuması veya güncellemesi gerekir.
+
+Her güncellemeye yazacağınız değerin türünü belirleyerek başlayın. Etkinlik başlığı
+metindir. Seçilen kategori bir denetimin durumudur. Kayıt bağlantısının hedefi bir URL'dir.
+Belgenin yapısı şablonda yer alır. Değerin türünü belirlediğinizde hangi işlemi yapacağınız
+da açıklığa kavuşur. Başlığı metin olarak yazın, form özelliğini ayarlayın, hedef adresi
+çözümleyip denetleyin veya şablonu kopyalayın.
 
 ## 3.1 Metin, HTML ve güvenlik
 
@@ -280,6 +361,14 @@ HTML ayrıştırması gerçekten gerekiyorsa yalnızca güvenilir veya gözden g
 bir arındırıcıdan geçirilmiş işaretleme kullanın. Birkaç karakteri elle
 değiştirmek genel amaçlı güvenli arındırma yöntemi değildir.
 
+Bir durum öğesinin `textContent` özelliğine `"<em>Design studio</em>"` dizgesini atayın.
+Açılı ayraçlar ekranda karakter olarak görünür. Dışarıdaki bir kayıt sayfasına bağlantı
+verirken farklı bir denetim gerekir. Aday adresi uygun temel adrese göre çözümleyin, izin
+verilen bir protokol kullandığını doğrulayın ve bağlantıyı atamadan önce bu özellik için
+hangi sunucu adlarının uygun olduğuna karar verin. Öğeyi DOM yöntemleriyle oluşturmak belge
+yapısının nasıl kurulduğunu belirler. Adres politikası ise bağlantının kullanıcıyı nereye
+götürebileceğini belirler.
+
 ## 3.2 Öznitelikler ve özellikler aynı şey değildir
 
 HTML öznitelikleri başlangıçtaki bildirimsel bilgiyi taşır. DOM özellikleri
@@ -300,6 +389,14 @@ uygunsa onları kullanın; özniteliğin kendisiyle çalışırken
 `setAttribute`, `getAttribute`, `hasAttribute` ve `removeAttribute`
 yöntemlerini kullanın.
 
+HTML'de Boole özniteliklerinin bulunması, değerlerinin doğru olduğu anlamına gelir. Bir
+düğmede hem `disabled` hem de `disabled="false"` düğmeyi devre dışı bırakır. Düğmeyi
+JavaScript ile yeniden etkinleştirmek için `button.disabled = false` yazın veya özniteliği
+kaldırın. `"false"` dizgesi, değeri tanımlanmış `aria-pressed` gibi bir Accessible Rich
+Internet Applications (ARIA) durumunda uygundur. Tanımadığınız bir özniteliği değiştirmeden
+önce Boole türünde mi olduğunu, belirli değerler mi kabul ettiğini, yoksa serbest metin mi
+aldığını denetleyin.
+
 ## 3.3 Sınıflar, görünürlük ve veri öznitelikleri
 
 `classList`, bütün sınıf metnini yeniden kurmadan adlandırılmış görünüm
@@ -319,6 +416,15 @@ Gizli bilgi veya sunucu için yetkili fiyat gibi değerleri burada tutmayın.
 Çalışma anında hesaplanan bir değer gerçekten gerekiyorsa `style` atanabilir.
 Adlandırılmış görünüm durumlarında sınıf kullanmak daha uygundur; böylece sunumun
 sorumluluğu CSS'te kalır.
+
+Bir bölgenin görünür olup olmayacağına, kullanıcıların o bölgeyle etkileşime girip
+giremeyeceğine ve yardımcı teknolojinin bölgeyi sunup sunmayacağına ayrı ayrı karar verin.
+`hidden` özniteliğinin olağan durumu bölgeyi sunumdan kaldırır. `aria-hidden="true"`
+erişilebilirlik ağacında sunumu etkiler. Hâlâ odak alabilen denetimler içeren bir alt ağaca
+bu özniteliği uygulamak sorun yaratır. `inert` olan alt ağaç odak almaz, kullanıcı
+etkileşimine kapalıdır ve erişilebilirlik ağacının dışında kalır. Kapatılan bir panel o
+anda odaklanılan denetimi içeriyorsa odağı görünür açma kapama düğmesine döndürün. Ekrana
+bakmanın yanında sonucu Tab tuşuyla da sınayın.
 
 ## 3.4 Düğüm oluşturma, kopyalama, ekleme ve kaldırma
 
@@ -349,6 +455,14 @@ oluşturmaz. Derin kopya için `cloneNode(true)` kullanın. Kopyalanan `id` değ
 belgede yinelenen kimlikler yaratabilir. Şablon kopyasını doldururken beklenen alt
 öğelerin var olduğunu denetleyin.
 
+Bir kopya, işaretlemenin ve alt düğümlerin kopyalarını alır. `addEventListener()` ile
+yapılan kayıtlar özgün nesnelere bağlı kalır. Tek bir liste dinleyicisinin kopyalanmış
+kartlara hizmet edebilmesinin bir nedeni budur. Kimlik içeren bir şablonu kopyalarken
+etiketin `for` özniteliği ve her `aria-describedby` gibi başvuruları denetleyin. Eklemeden
+sonra her başvuru, amaçlanan benzersiz öğeyi göstermelidir. Bir `DocumentFragment`
+eklediğinizde alt düğümleri hedefe taşınır ve parça boş kalır. Sonradan belirli bir düğümü
+inceleyecekseniz ekleme işleminden önce o düğümün başvurusunu saklayın.
+
 ## 3.5 Öznitelik, özellik ve form denetimi durumu
 
 Bir metin alanının `value` özelliği o andaki değerdir; kaynak özniteliği ilk
@@ -359,6 +473,14 @@ döndürebilir. Kullanıcının güncel verisi için özelliği okuyun.
 kullanılamaz ve normalde form gönderimine katılmaz. Salt okunur metin alanı
 klavyeyle odağı alabilir ve değeri gönderilebilir. Görsel görünüşe değil, gereken
 etkileşime uygun duruma karar verin.
+
+Kullanıcı başlangıçta seçili gelen bir kutunun işaretini kaldırdığında, işaretlemede
+`checked` özniteliği bulunmaya devam edebilir. Kullanıcının seçimini öğrenmek için güncel
+`checked` özelliğini okuyun. Olağan form sıfırlamasından sonraki durumu öngörmek için
+`defaultChecked` özelliğine bakın. Bir sayı alanı boşken `valueAsNumber` değeri `NaN` olur.
+Alana geçerli `0` girildiğindeyse sonuç sıfır sayısıdır. Bu iki durumu ayrı ele alın.
+Denetimi değiştirmeden önce ve sonra Console panelinde özelliği, özniteliği ve `new
+FormData(form)` sonucunu karşılaştırın.
 
 ---
 
@@ -410,6 +532,15 @@ yöntemdir. Büyük arayüzlerde yalnızca değişen öğeyi güncellemek; odağ
 ortam durumunu korur. React gibi çerçeveler bu uzlaştırmanın bir bölümünü
 otomatikleştirir, ancak durum ile çizim arasındaki ilişkiyi ortadan kaldırmaz.
 
+Etkinliğin kimliği, hangi etkinliğin kaydedildiğini belirtir. DOM düğümü ise o anda belgede
+bulunan düğme nesnesini gösterir. İkisinin ömrü farklıdır. Liste yeniden oluşturulduğunda
+aynı etkinlik için uygun etiket ve basılı duruma sahip eşdeğer bir düğme üretilebilir. Eski
+düğme belgeden ayrılır. Bu nedenle odağın nereye gideceğini ayrıca düşünmek gerekir. Liste
+değişmeden önce kimliği alın, yeni listede ilgili eylemi arayın ve uygunsa odağı geri
+verin. Eylem görünümden çıktıysa yapılan işleme uygun, görünür kalan bir denetim seçin.
+Odak zaten filtre alanındaysa orada kalsın. Şekil 5.14'te bu sıra iki ayrı düğme nesnesi
+üzerinden gösterilir.
+
 ---
 
 # 5. Olaylar: tarayıcı etkileşimi nasıl bildirir?
@@ -427,6 +558,12 @@ saveButton.addEventListener("click", (event) => {
 Tarayıcı, olay dağıtıldığında bu fonksiyonu çağırır ve olay nesnesini iletir.
 Dinleyiciyi şimdi kaydedersiniz; olay gerçekleştiğinde çağrılır. Bu yaklaşım
 olay güdümlü programlamadır.
+
+Bir olay kaydını cümle gibi okuyun. `addEventListener()` yönteminden önceki nesne nerede
+dinlediğinizi, olay adı neyi dinlediğinizi, geri çağrılan işlev de olay o nesneye
+ulaştığında ne yapılacağını söyler. Bir tıklama sonuç vermiyorsa önce bu üç bilgiden
+hangisinin yanlış olduğunu araştırın. Bir işleyici yanlış öğeye veya yanlış olay türüne
+başarıyla kaydedilmiş olabilir.
 
 ## 5.1 Hedef, geçerli hedef ve yayılma
 
@@ -455,6 +592,14 @@ karşılıklar `focusin` ve `focusout` olaylarıdır. Gölge DOM, olay hedefini 
 eşleştirebilir. İzin verilen yolun sınırlarını `event.composedPath()` ile
 inceleyebilirsiniz.
 
+Kaydet düğmesinin yazısının düğme içindeki bir `span` öğesinde olduğunu düşünün. Tıklama
+span üzerinde başlayabilir, düğmeden geçebilir ve listenin kabarcıklanma dinleyicisine
+ulaşabilir. O dinleyicide `currentTarget` her zaman listeyi gösterir. Başka bir işin
+bitmesini beklemeden önce listeyi veya gereken değerleri bir değişkene alın. Olay iletimi
+bittiğinde `currentTarget` değeri `null` olur. Olay özellikleri ayrı sorulara yanıt verir.
+`bubbles`, olayın üst öğelere doğru olağan ilerleyişini, `composed` ise bir gölge ağaç
+sınırını aşıp aşamayacağını belirtir.
+
 ## 5.2 Dinleyici seçenekleri ve ömrü
 
 `addEventListener` üçüncü parametre olarak seçenek nesnesi kabul eder:
@@ -480,6 +625,14 @@ başvurusunu ve yakalama ayarını verin. Kullanılmayan dinleyicileri kaldırma
 yinelenen davranışları ve artık sayfada bulunmayan öğelerin gereksiz yere bellekte
 tutulmasını önler.
 
+İlk etkinleştirmeyi kaydetmek gibi bir kez yapılacak gözlemlerde `once` seçeneğini
+kullanın. Bir dinleyiciyi elle kaldırırken kayıtta kullandığınız işlev başvurusunu ve
+yakalama ayarını yeniden verin. Gövdesi aynı olsa bile yeniden yazdığınız ok işlevi farklı
+bir başvurudur. Bir görünümün birkaç dinleyicisi varsa görünüm her bağlandığında yeni bir
+`AbortController` oluşturabilirsiniz. Görünüm kapanırken bir kez `abort()` çağırarak bu
+dinleyicilerin tümünü kaldırabilirsiniz. Varsayılan eylemi iptal etmesi gereken
+dinleyicileri pasif olarak kaydetmeyin.
+
 ## 5.3 Birbirinden farklı üç yöntem
 
 `event.preventDefault()`, form gönderimi gibi iptal edilebilir varsayılan tarayıcı
@@ -488,6 +641,14 @@ yayılma yolunda ilerlemesini keser. `event.stopImmediatePropagation()` aynı
 öğedeki sonraki dinleyicileri de engeller. Yayılmayı gereksiz yere durdurmak
 başka bileşenlerin veya analiz kodunun olay almasını engelleyebilir. Yalnızca
 etkileşim sözleşmesi gerektiriyorsa kullanın.
+
+Bir deneyi çalıştırmadan önce iki sonucu tahmin edin. Hangi dinleyiciler yine çalışacak?
+Tarayıcı varsayılan eylemi yapacak mı? İptal edilebilir bir olayda, olayın hâlâ iptal
+edilebildiği sırada çağrılan `preventDefault()` ikinci yanıtı değiştirir.
+`stopPropagation()` olayın başka nesnelere ilerlemesini durdurur. Aynı nesnedeki diğer
+dinleyiciler çalışabilir. `stopImmediatePropagation()` bunlardan henüz çalışmamış olanları
+da durdurur. İptal kararını işleyicinin eşzamanlı kısmında verin. `await` sonrasındaki kod
+çalıştığında tarayıcı ilerlemiş olabilir.
 
 ## 5.4 Olay devri
 
@@ -518,6 +679,14 @@ düğmelerinin tıklamasını seçiciyle tanır.
 
 <!-- figure:event-delegation -->
 
+Olay devrinin sınırından başlayıp içeriye doğru ilerleyin. `closest()` çağırmadan önce
+`event.target` değerinin bir `Element` olduğunu doğrulayın. Sonra eşleşen denetimi bulun ve
+listeye ait olduğunu denetleyin. `closest()`, listenin içindeki öğelerle birlikte listenin
+üstündeki öğeleri de arayabilir. İç içe listeler bulunan bir görünümde eşleşen eylemin
+hangi listeye ait olduğunu da kontrol edin. Campus Hub'da Kaydet düğmesinin yazısına ve
+simgesine tıklamak aynı etkinliği belirlemelidir. Kart başlığına tıklamak, kayıtlı
+etkinlikler kümesini değiştirmemelidir.
+
 ## 5.5 Kullanıcı amacını anlatan olayı seçme
 
 `click`, fare veya klavyeyle etkinleştirilen yerel bir düğmenin amacını anlatır.
@@ -540,6 +709,15 @@ olay oluştururken kabarcıklanıp kabarcıklanmayacağına ve `detail` alanınd
 verinin taşınacağına karar verin. Zaten kullanıcı eylemini anlatan yerel
 `submit` veya `click` olayı varsa onu özel olayla değiştirmeyin. Olay adlarını ve
 yük veri yapısını başka bir arayüz gibi belgeleyin.
+
+Bir arama alanında `input`, yazma ve yapıştırma gibi düzenlemeleri bildirir. `change`,
+denetimin türüne göre farklı bir anda, değer kesinleştiğinde oluşur. Yerleşik bir düğmenin
+`click` olayı klavyeyle etkinleştirmeyi de kapsar. Bazı yazı sistemlerinde karakterler bir
+giriş yöntemi düzenleyicisiyle (IME, Input Method Editor) birkaç adımda oluşturulur. Ara
+metin dikkat dağıtacak sonuçlar üretiyorsa `event.isComposing` özelliğini denetleyin ve
+oluşturma tamamlandığında güncelleyin. JavaScript ile `input.value` özelliğine değer atamak
+kendiliğinden `input` olayı üretmez. Programın yaptığı bir güncellemede düzenlemeler için
+kullandığınız durum güncelleme işlevini çağırın.
 
 ---
 
@@ -570,6 +748,12 @@ Etiket işlevsel bir ilişkidir; görünüşten ibaret değildir. Etikete tıkla
 İlişkili seçenekleri `<fieldset>` ve `<legend>` ile gruplayın. Yer tutucu metin
 görünür etiket yerine geçmez; kullanıcı yazmaya başlayınca kaybolabilir ve
 kontrastı yetersiz olabilir.
+
+Bir alanı dört yönden inceleyin. Etiket, kişiye ne gireceğini söyler. Denetimin `id`
+değeri, etiketin veya betiğin o denetimi belirlemesini sağlar. `name`, form verisine
+eklenecek anahtarı verir. Güncel değer ise anahtara karşılık gelen veriyi oluşturur. Bir
+alan belgenin başka bir yerinde olsa bile `form` özniteliğiyle bir forma bağlanabilir.
+Yardımcı düğmelerde `type="button"`, gönderim düğmelerinde açıkça `type="submit"` kullanın.
 
 ## 6.1 Başarılı denetimleri FormData ile okuma
 
@@ -609,6 +793,14 @@ kopyalanan adreslerde görünebilir.
 Gönderimi başlatan düğmenin adı ve değeri de veriye eklenebilir. Böyle bir ayrım
 gerekiyorsa `new FormData(form, event.submitter)` kullanılabilir.
 
+Aynı alan adıyla üç durumu deneyin. Adı bulunmayan bir girdi için `get()` sonucu `null`
+olur. Adı olan boş bir metin alanı boş dizge döndürebilir. Birkaç ilgi alanının
+işaretlendiği kutularda olduğu gibi ad yinelenirse birden çok girdi oluşur. İlgi alanlarını
+`getAll()` ile okuyun. `Object.fromEntries()`, yinelenen bir anahtar için yalnızca son
+değeri tutar. Dosya denetimleri ad, boyut ve tür bilgileri taşıyan `File` nesneleri
+üretebilir. Değerleri model sınırında düzenlemeden önce hangi alanların metin, hangilerinin
+dosya olduğunu belirleyin.
+
 ## 6.2 Gönderimi form sınırında ele alma
 
 ```js
@@ -640,6 +832,14 @@ değiştirilebildiği veya atlanabildiği için sunucu da doğrulama yapmalıdı
 tarayıcıda denetlenir ve sunucu isteği yeniden doğrular.
 
 <!-- figure:form-submit-validation -->
+
+İki gönderim düğmesi olan bir form, önizleme ve yayımlama gibi iki farklı amacı ifade
+edebilir. Gönderimi bir düğme başlattığında düğmeyi belirlemek için `event.submitter`
+özelliğini okuyun. `formaction`, `formmethod` ve `formnovalidate` gibi düğme ayarları, o
+denemede formun varsayılan davranışını değiştirebilir. Betikten olağan doğrulama ve
+gönderim olayı dizisini başlatmak için `requestSubmit()` kullanın. Düğmenin ayarları ya da
+veriye eklediği ad ve değer önemliyse düğmeyi yönteme verin. Bölüm 10.6'da bu farkı olay
+izinde gözlemleyebilirsiniz.
 
 ---
 
@@ -678,6 +878,13 @@ olduğu için formdaki yakalama dinleyicisi olayı görür. Form dışındaki
 bir denetimin `form` özniteliği sahibini belirler, belge ağacındaki
 yerini değiştirmez.
 
+Doğrulamayı üç noktada planlayın. Zorunlu alan gibi temel kurallar için tarayıcıya
+bildirilen kısıtları kullanın. Bitiş saatinin başlangıçtan sonra olması gibi ilişkiler için
+istemcide bir kural ekleyin. Veri ağ üzerinden gönderildiğinde, kabul etmeden önce sunucuda
+doğrulayın. Tarayıcı denetimlerinden geçen alan kullanıcıya yararlı bir geri bildirim
+sağlar. İsteğin kendi içinde tutarlı olup olmadığına ve uygulama tarafından kabul edilip
+edilemeyeceğine sunucu da karar vermelidir.
+
 ## 7.1 Özel kurallar
 
 Özniteliklerle anlatılamayan bir kural için `setCustomValidity(message)` kullanın.
@@ -709,6 +916,14 @@ oluşmadan önce geçersiz alana odaklanıp yerel uyarı gösterebilir. Yerel il
 değiştirirseniz anlaşılır hata metni ve öngörülebilir odak yönetimi artık
 uygulamanın sorumluluğudur.
 
+Kural sağlandığında özel hatayı `setCustomValidity("")` ile temizleyin. Birbiriyle ilişkili
+alanlardan herhangi biri değişirse kuralı yeniden değerlendirin. Değerleri betikle
+atadığınızda, atamadan sonra doğrulama işlevini çalıştırın. Temizlenmemiş bir özel hata,
+tarayıcıyı kısıt denetimi aşamasında durdurabilir. Bu durumda `submit` dinleyicisine hiç
+sıra gelmez. Denetimin doğrulamaya katılıp katılmadığını ve hangi durumu bildirdiğini
+anlamak için `willValidate`, `validity.customError` ve `validationMessage` özelliklerini
+birlikte inceleyin.
+
 ## 7.2 Erişilebilir hata ve durum bildirimi
 
 Hatayı yalnızca renkle anlatmayın. Ne olduğunu ve nasıl düzeltileceğini belirten
@@ -732,6 +947,14 @@ etkileşimlerdir ve farklı davranış gerektirir.
 İstemci doğrulaması geri bildirimi iyileştirir, ancak güvenlik sınırı değildir.
 Sunucu yetkilendirmeyi, türü, uzunluğu, aralığı, ilişkileri ve iş kurallarını
 kendisine ulaşan verilerle yeniden denetlemelidir.
+
+Her iletiye bir görev verin. Alan açıklaması, kişi alanı doldururken beklenen biçimi
+anlatır. Hata iletisi sorunlu alanı belirtir ve nasıl düzeltileceğini söyler. “3 etkinlik
+bulundu” gibi bir durum iletisi, eylemin sonucunu bildirir ve odak taşınmadan
+duyurulabilir. Yardım ve hata metinlerini alana bağlamak için sabit kimlikler kullanın.
+Başarısız bir denemeden sonra kullanıcı hata iletisini yeniden bulabilmelidir. Klavyeyle
+izlenecek yolu sınayın. Varsa bir ekran okuyucuyla iletinin doğru zamanda ve amaçlanan
+sıklıkta okunup okunmadığını dinleyin.
 
 ---
 
@@ -764,6 +987,14 @@ istediğini açıkça belirtebilir.
 
 Bu sınırları ayrı tutmak, doğru kanıt ve yararlı hata iletisi bulmayı kolaylaştırır.
 
+JavaScript eklemeden önce temel davranışı yazın. Hangi bağlantılar olağan gezinmeyle
+çalışıyor? Hangi form eylemlerinin gerçek bir hedefi var? Dersin statik sunucusu
+alıştırmada kullanılan dosyaları sunabilir. Üretimde kullanılacak temel davranış için
+gönderilen değerleri işleyebilen bir sunucu yolu da gerekir. Bir gönderimi betikle
+durdurduğunuzda ilerlemeyi göstermek ve iptalden sonra oluşan hatayı bildirmek betiğin
+sorumluluğudur. İşlem veri yazıyorsa yeniden denemeyi önermeden önce kullanıcıya işlemin
+sonucu hakkında nelerin bilindiğini söyleyin.
+
 ---
 
 # 9. Uygulamalı laboratuvar: Campus Hub etkinlik gezgini
@@ -776,6 +1007,12 @@ kanıt ekran görüntüsüdür; kavramsal çizim değildir.
 formu, üç etkinliği ve kayıt sayacını gösterir.
 
 <!-- media:week-05-browser-output -->
+
+Laboratuvarı üç küçük aşamada tamamlayın. Önce modelin hangi etkinliklerin görünür,
+hangilerinin kayıtlı olduğunu belirlemesini sağlayın. Ardından tarayıcıya verilen durumu
+ekrana yansıtın. Son olarak denetimleri bu iki parçaya bağlayın. Her aşamada başka bir
+öğrencinin de gözlemleyebileceği bir sonucu yazın. Birleştirilmiş sayfa beklenmedik biçimde
+çalıştığında nereden başlayacağınızı böylece bilirsiniz.
 
 ## 9.1 Doğru klasörden başlayın
 
@@ -795,6 +1032,13 @@ Get-Item package.json
 Komut deponun `package.json` dosyasını göstermelidir. Göstermezse npm komutuna
 geçmeyin; `cd` ile klonlanmış depo klasörüne girin.
 
+Çalışma dizini her terminale özgüdür. İkinci bir terminal açtığınızda başka bir dizinde
+başlayabilirsiniz. Windows Komut İstemi'nde geçerli dizini yazdırmak için parametresiz
+`cd`, proje dosyasının bulunup bulunmadığını görmek için `dir package.json` komutunu
+kullanın. Düzenleyicide doğru klasör açık olsa bile bu denetimi yapın. Laboratuvar
+dosyalarını düzenleyicide açın. Sunucuyu çalıştıran terminali görünür tutun. Böylece adresi
+okuyabilir, işiniz bitince Ctrl+C ile sunucuyu durdurabilirsiniz.
+
 ## 9.2 Başlangıç uygulamasını çalıştırın
 
 İlk terminalde şu komutu çalıştırın:
@@ -808,6 +1052,13 @@ Bu, sunucu terminalinizdir; özel bir uygulama değildir, yalnızca yerel sunucu
 `http://localhost:8000/` adresini açın. Test ve Git komutları için ikinci terminali
 kullanın.
 
+Sunucunun yazdırdığı adresi okuyun ve sekmenin adres çubuğuyla karşılaştırın. Sekme boşsa
+Console panelini açıp ilk hatayı inceleyin. Network paneli açıkken sayfayı yenileyip belge
+ve betik satırlarına bakın. Belge isteği başarılı, betik isteği başarısızsa sayfanın temel
+yapısının neden görünüp etkileşimin çalışmadığını anlayabilirsiniz. İkisi de yükleniyorsa
+kaynak dosyaları değiştirmeden önce istediğiniz başlangıç uygulamasını mı, çözümü mü
+çalıştırdığınızı denetleyin.
+
 ## 9.3 Dört dosyayı inceleyin
 
 - `index.html` formu, durum alanını, sonuç kapsayıcısını ve şablonu tanımlar.
@@ -818,6 +1069,12 @@ kullanın.
 `app.js` içindeki aktarmaları `model.js` dosyasına kadar izleyin. Ardından
 seçilen her `id` değerini `index.html` içinde bulun. Değişiklik yapmadan önce
 sözleşmeyi görünür hale getirmiş olursunuz.
+
+Arama alanı gibi bir denetim seçin. HTML'deki etiketinden ve adından başlayıp tarayıcı
+modülündeki dinleyiciye, oradan da modele verilen düzenlenmiş filtreye kadar izleyin.
+Ardından yalnızca sonucu biçimlendirmek için kullanılan bir sınıf bulun. Bu alıştırma
+değişiklik yapmadan önce dosyaların işlevini anlamanıza yardım eder. Saf seçim kurallarını
+modelde, belge üzerinde yapılan işlemleri tarayıcı modülünde tutun.
 
 ## 9.4 Veri modelini tamamlayın
 
@@ -833,6 +1090,12 @@ Beklenen son satır şöyledir: `Week 5 DOM, events, forms, and model checks pas
 Bir test başarısızsa kodu değiştirmeden önce beklenen ve gerçekleşen değerleri
 okuyun.
 
+Sonucunu tarayıcı olmadan tahmin edebileceğiniz bir girdi seçin. Ayrı kategorilerde iki
+etkinlikle başlayın. Birinin kimliğini kaydedin, sonra diğer kategoriyi seçin. Görünür
+koleksiyonda diğer etkinlik yer almalı ve kayıtlı kimlik korunmalıdır. Başında ve sonunda
+boşluk bulunan bir sorguyu deneyin. Kayıt durumunu değiştiren işlemin beklenen koleksiyonu
+döndürdüğünü ve özgün kümenin önceki durumu temsil etmeye devam ettiğini doğrulayın.
+
 ## 9.5 Tarayıcı çizimini tamamlayın
 
 Gerekli beş öğeyi seçin ve biri eksikse anlaşılır hata verin. Her etkinlik için
@@ -846,12 +1109,25 @@ etkinliği klavyeyle kaydettiğinde aynı etkinliğin yeni Save düğmesine oda�
 verin. Çözüm bu yöntemlerden birini uygular; yalnızca değişen kartı güncellemek de
 geçerli bir tasarımdır.
 
+Elements panelinde çizilmiş bir kartı inceleyin. Başlığın kopyalanan kartın içinde
+olduğunu, `data-event-id` değerinin modeldeki kimliğe karşılık geldiğini ve Kaydet
+düğmesinin uygun `aria-pressed` değerini gösterdiğini doğrulayın. Hiç sonuç vermeyen bir
+filtre uygulayın. Durum iletisine ve listeye bakın. Filtreyi temizlediğinizde kartların
+doğru kayıt durumuyla geri geldiğini denetleyin. Böylece çizimin iki dalını da sınar ve
+güncellenmemiş bir görünümü daha kolay fark edersiniz.
+
 ## 9.6 Olayları bağlayın
 
 Formun `input` olayında `FormData` oluşturun, filtre durumunu güncelleyin ve
 çizim yapın. `submit` olayında gezinmenin varsayılan davranışını önleyip aynı
 durumu güncelleyin. Sonuç kapsayıcısındaki tek `click` dinleyicisinde `closest()`
 ile Save düğmesini ve kartını bulun.
+
+Bir klavye eylemini baştan sona izleyin. Tab ile Kaydet düğmesine gidin ve Boşluk tuşuna
+basın. Liste dinleyicisi düğmeyi tanımalı, model bir kimliğin kayıt durumunu değiştirmeli,
+çizim de kartı ve sayacı güncellemelidir. O etkinliğin yeni düğmesi odaklanmış olmalıdır.
+Şimdi arama alanına yazın. Liste yeniden oluşturulabilir. Arama alanı değiştirilen bölgenin
+dışında kaldığı için odağı korumalıdır.
 
 ## 9.7 Davranış, erişilebilirlik ve kanıtı doğrulayın
 
@@ -874,6 +1150,12 @@ doğrulayın. **Console** panelinde kırmızı hata olmadığını kontrol edin.
 **Network** panelini açıp sayfayı yenileyin; `index.html`, `styles.css`,
 `app.js` ve `model.js` başarılı durum kodu döndürmelidir.
 
+Bir fare ve bir klavye eylemi için önceki ve sonraki durumu kaydedin. Console panelinde
+`document.activeElement` güncel odağı gösterir. Elements panelinde basılı durumu ve görünür
+etiketi karşılaştırın. Durum bölgesinde sayıyı ve kullanıcının sonra ne yapabileceğini
+denetleyin. Bir sınama başarısız olursa girdileri değiştirmeden tekrarlayın. Böylece
+sürekli oluşan bir hatayı önceki bir denemeden kalan durumdan ayırabilirsiniz.
+
 ## 9.8 Sınanmış çözümle karşılaştırın
 
 Sunucuyu `Ctrl+C` ile durdurun ve şunu çalıştırın:
@@ -885,6 +1167,12 @@ npm run serve:week05:solution
 Çözümü körü körüne kopyalamayın. Her farkın hangi sözleşmeyi karşıladığını
 açıklayın. Sonunda çalışmalarınızı anlamlı bir Git iletisiyle kaydedip ders
 ödevleri deponuza gönderin.
+
+İlk terminal sayfayı sunarken depo kökündeki ikinci terminalde `npm run test:week05`
+komutunu çalıştırın. Modelin veya atölyenin hangi kurallarının sınandığını anlamak için
+test adlarını okuyun. Ardından kendi sürümünüzde ve örnek çözümde odak denetimini elle
+yapın. Kayıtlı koleksiyonla ilgili test sonucu ve Kaydet düğmesiyle ilgili klavye gözlemi,
+aynı eylemin farklı parçalarına ilişkin kanıt sağlar.
 
 ---
 
@@ -910,6 +1198,13 @@ ne zaman değiştirdiğini zaten bilir; gözlemciyi kalıcı tutmak durum modeli
 gereksiz yere yineleyecektir. Bu deney her arayüzde gözlemci kullanmayı önermek
 için değil, sınırı görünür kılmak için vardır.
 
+Adil bir karşılaştırma için aynı veri ve tarayıcı koşullarında aynı etkileşimi tekrarlayın.
+Kodu değiştirmeden önce Performance kaydında betik yürütmeyi, yerleşimi ve boyamayı
+inceleyin. İyileştirmeden sonra dar pencereyi ve klavyeyle kullanımı yeniden sınayın. Kısa
+bir listeyi tümüyle yenilemenin davranışı kolay anlaşılabilir. Liste büyüdükçe değişmeyen
+öğeleri korumak hem odağın korunmasına hem tarayıcının daha az iş yapmasına katkı
+sağlayabilir. Gözlemlediğiniz sayfada hangi işlemin maliyetli olduğunu ölçün.
+
 ---
 
 # 10. İleri DOM mühendisliği: Modeli kaybetmeden ölçekleme
@@ -918,6 +1213,12 @@ için değil, sınırı görünür kılmak için vardır.
 Daha büyük sayfalarda bir etkileşim daha fazla iş üretebilir ve birbirinden
 bağımsız geliştirilen bileşenler aynı belgeyi paylaşabilir. Çözüm DOM'u terk
 etmek değildir; sahipliği, zamanlamayı ve kanıtı açık hale getirmektir.
+
+Uygulama büyüdükçe davranış kurallarını göz önünde tutun. Okumaları gruplamak tarayıcının
+yerleşimi ne sıklıkta hesaplayacağını etkileyebilir. Gözlemci, başka kodların yaptığı
+değişiklikleri nasıl öğreneceğinizi belirler. Bileşen kullanımı belge ve olay sınırlarının
+yerini değiştirir. Bunlardan birini uygulamadan önce sayfayı kullanan bir kişi için aynı
+kalması gereken bir davranışı tarif edin.
 
 ## 10.1 Önce okuyun, sonra karar verip yazın
 
@@ -962,6 +1263,14 @@ birden çok düğümü bir araya getirebilir. Bu yöntem ara belge değişiklikl
 azaltır ve oluşturma kodunu düzenli tutar. Verimsiz algoritmayı ortadan kaldırmaz;
 gereksiz on bin kart oluşturmak yine gereksiz iştir.
 
+`getBoundingClientRect()` ile alınan dikdörtgen, görüntü alanına göredir. Sayfayı kaydırıp
+aynı öğeyi tekrar ölçün. Öğenin belgedeki konumu sabit kaldığı hâlde dikdörtgenin neden
+değişebildiğini göreceksiniz. Stil veya DOM değişiklikleri yerleşimi geçersiz kıldıysa
+güncel ölçü istemek, tarayıcının değer döndürmeden önce yerleşimi hesaplamasına yol
+açabilir. Ölçümleri birlikte alın, hesaplamaları yapın, sonra güncellemeleri uygulayın.
+`requestAnimationFrame()` geri çağrısı, kare ekrana sunulmadan önce çalışır. Bu geri çağrı
+içinde de yazma işlemlerinden sonra tekrar tekrar ölçüm almak ek yerleşim işi doğurabilir.
+
 ## 10.2 Durum modelinizin dışındaki değişiklikleri gözlemleyin
 
 `MutationObserver`, DOM değişikliklerini gerçekleştikten sonra toplu kayıtlar
@@ -998,6 +1307,14 @@ Eski mutation event'ler kullanımdan kaldırılmıştır. Gerçek gereksinim de�
 gözlemi olduğunda `MutationObserver` kullanın. Değişikliği kendi fonksiyonunuz
 yaptıysa sonraki uygulama adımını doğrudan çağırın; kendi işinizi gözlemciyle
 yeniden keşfetmeyi beklemeyin.
+
+Sorunuzu yanıtlayan en dar gözlem kapsamını seçin. Başka bir kodun yönettiği bölgede
+yalnızca bir öznitelik değiştiğinde tepki vermeniz gerekiyorsa o bölgeyi `attributeFilter`
+ile gözlemleyin. Kayıtları bir mikro görevle gelen bir grup olarak okuyun. Güncel DOM'u
+okuduğunuzda birkaç değişiklik birden gerçekleşmiş olabilir. Geri çağrı, gözlemlediği
+bölgeyi değiştiriyorsa dışarıdan gelen değişiklikleri kendi güncellemelerinden nasıl
+ayıracağını belirleyin. Kapatma sırasında bekleyen kayıtlar hâlâ önemliyse bağlantıyı
+kesmeden önce `takeRecords()` kullanın.
 
 ## 10.3 Light DOM, shadow DOM ve özel öğeler
 
@@ -1042,7 +1359,24 @@ kaynakların temizliği yapılmalıdır. Gelişmiş bileşenler shadow DOM, göz
 vardır. Bunlar, yerel `<button>`, `<input>` veya `<form>` davranışını değiştirmek
 için gerekçe değildir.
 
+Bir öğe taşınırken bağlantısı kesilip yeniden kurulabilir. `connectedCallback()` yöntemini
+yeniden çağrılabilen bir yaşam döngüsü başlangıcı olarak ele alın. Ömrü bağlantıyla eşleşen
+dinleyicileri ve gözlemcileri ekleyin, `disconnectedCallback()` içinde bunları kaldırın.
+Dışarıya açık bir olay için ad, etkinlik kimliği gibi küçük bir `detail` verisi ve olayın
+üst öğelere yayılıp sınırı aşıp aşmayacağı konusunda bir sözleşme kurun. Dışarıdaki
+dinleyici bu sözleşmeyi kullanarak bileşenin içindeki düğmeyi sorgulamadan çalışabilir.
+Gölge ağaç sınırı belge yapısını ve stilleri kapsüllemek içindir. Erişim kararları
+uygulamaya ve sunucuya aittir.
+
 ## 10.4 Olayı anlamına ve girdi bağımsızlığına göre seçin
+
+Önce kullanıcının hangi işi yaptığına karar verin. Seçme veya kaydetme eyleminde yerleşik
+etkinleştirmeyi kullanın ve Tab tuşuyla ve etkinleştirme tuşlarıyla sınayın. Sürükleme
+etkileşiminde işaretçi olayları hareketi ve iptali bildirir. Aynı işi sürüklemeden
+tamamlamanın bir yolunu da sağlayın. Metin filtresinde tuşla yazmanın ve karakter
+oluşturmanın yanı sıra yapıştırmayı da sınayın. Kısayol eklerseniz tarayıcının ve yardımcı
+teknolojilerin yerleşik kısayollarını koruyun. Bir kullanıcı alanı düzenlerken kısayolların
+devreye girmediğini doğrulayın.
 
 Tablo 5.4 yaygın seçimleri karşılaştırır. Görevi anlatan olayı seçin; tarayıcının
 klavye ve erişilebilirlik davranışını sağlaması için anlamsal HTML kullanın.
@@ -1112,6 +1446,15 @@ saklama ve kötü amaçlı yazılım politikasını sunucu uygulamalıdır. Bu b
 sınırında durur. Bölüm 6 istekleri programatik gönderecek; sonraki sunucu
 bölümleri alınan veriyi doğrulayıp saklayacaktır.
 
+Sıfırlama bir sıraya göre gerçekleşir. İptal edilebilir `reset` olayı, denetimler
+sıfırlanmadan önce oluşur. Sıfırlamayı kodunuz başlatıyorsa `form.reset()` yöntemini
+çağırın ve çağrı tamamlanınca modelin durumunu türetin. Sıfırlama düğmesinin eylemini
+gözlemliyorsanız denetimlerin sonuç değerlerini sonraki bir görevde okuyun ve işlemin iptal
+edilebileceğini hesaba katın. Formun gerçek sıfırlama değerlerini okuyun. Form, bir
+varsayılan kategori veya işaretli kutu içerebilir. Çok parçalı bir dosya isteği
+oluştururken parçaları ayıran sınır bilgisini tarayıcının üretmesine izin verin. Veriyi
+alan uygulama, dosyanın içeriğini ve boyutunu kullanım amacına göre doğrulamalıdır.
+
 ---
 
 ## 10.6 Gönderim atölyesi - Her denemeyi adım adım izleyin
@@ -1123,6 +1466,11 @@ işlemi iki yer isteyerek tekrarlayın. Olay izi hangi kodun çalıştığını,
 girdi listesi hangi değerlerin toplandığını, Ağ paneli ise bir belge
 isteği çıkıp çıkmadığını gösterir. Atölye yer ayırmaz ve güncel
 kontenjanı sorgulamaz.
+
+Atölyede üç ayrı kanıta bakın. Olay günlüğü hangi geri çağrıların çalıştığını, adres çubuğu
+açık belgenin URL'sinin değişip değişmediğini, Network paneli de tarayıcının gerçekten
+hangi istekleri yaptığını gösterir. Bir sonucun hangi tarayıcı adımından kaynaklandığına
+karar vermeden önce üçünü de inceleyin.
 
 ### Adım 1 - Atölyeyi açın ve kaynak dosyaları bulun
 
@@ -1153,6 +1501,11 @@ panelinde `document.querySelector("#check").form.id` ile
 karşılaştırın. İlki `"seat-form"`, ikincisi `null` döner. Düğmenin
 bir form sahibi var, ama üst öğeleri arasında form yok.
 
+Atölyeyi ve etkinlik gezginini ayrı sekmelerde tutun. Her denemeden önce sekme başlıklarını
+okuyup adresleri karşılaştırın. Atölye sekmesinin Network panelinde Preserve log seçeneğini
+açarak gezinme sonrasında önceki istekleri koruyun. Kayda alacağınız her denemeden hemen
+önce eski satırları temizleyin.
+
 ### Adım 2 - Tarayıcının boş girdiyi nasıl durdurduğunu görün
 
 **F12** veya **Ctrl+Shift+I** ile Geliştirici Araçları'nı açın.
@@ -1170,6 +1523,11 @@ kaydeder. Şekil 5.12'de `submit` adımı yoktur. Yeni belge isteği de
 anlayamayız. Olay izi nedeni gösterir.
 
 <!-- media:submit-trace-blocked -->
+
+Denetim düğmesini etkinleştirmeden önce geçersizlik olayının nerede başlayacağını tahmin
+edin. Olay form denetiminde başlar. Yakalama yolundan geçtiği için form, yakalama
+aşamasındaki bir dinleyiciyle olayı gözlemleyebilir. Günlük denetimi göstermeli ve belge
+adresi aynı kalmalıdır. Akışın sonraki kısmına geçmeden önce alana geçerli bir değer girin.
 
 ### Adım 3 - İşleyicinin ele aldığı gönderimi tıklamayla karşılaştırın
 
@@ -1209,6 +1567,12 @@ belge sırasındaki ilk gönder düğmesini, yani **Önizle**'yi kullanır.
 Tarayıcının algoritmasını yeni bir tuş dinleyicisiyle değiştirmeyin.
 Sonucu gözlemleyip `submit` olayını işleyin.
 
+İşleyicinin ele aldığı gönderimle yardımcı denetime yapılan sıradan bir tıklamayı
+karşılaştırın. Her iki durumda da belge yerinde kalabilir. Günlükte gönderim kaydını,
+gönderimi başlatan denetimi ve form verisi girdilerini arayın. Bunlar, gezinmesi iptal
+edilen başarılı bir form olayını, düğme türü gönderim davranışı içermeyen bir eylemden
+ayırır.
+
 ### Adım 4 - İşleyici çalışmadan gerçekleşen gezinmeyi gözlemleyin
 
 Yer sayısını silip **Doğrudan gönderimle karşılaştır** düğmesine basın.
@@ -1227,6 +1591,11 @@ kullanır ve geçerli girişle hedefe gider. Yalnızca JavaScript'le
 JavaScript'i yeniden açın. Gerçek sunucu, tarayıcı nasıl göndermiş
 olursa olsun her girdiyi doğrular. Bir statik sayfanın 200 dönmesi,
 belgenin teslim edildiğini gösterir. Yer ayrıldığını göstermez.
+
+Network panelindeki istek ayrıntılarından yöntemi ve hedefi okuyun. Bu atölyede gezinme GET
+yöntemiyle gerçekleşir ve sorgu, gönderilen girdileri taşır. Üretimde bir rezervasyonu
+değiştiren işlemin kendine ait bir sunucu yolu ve eyleme uygun bir yöntemi gerekir. Sonucu
+açıklarken ağ izini atölyede gerçekten kullanılan sunucu yoluyla ilişkilendirin.
 
 ### Adım 5 - Bulgularınızı açıklayın
 
@@ -1252,6 +1621,11 @@ ayrı bir yerel tarayıcı denetimi de içerir.
 niçin yerinde kalıyor? İlkinde tarayıcı doğrulaması girişimi
 durdurur. İkincisinde doğrulama geçilir, gezinmeyi işleyici
 iptal eder. Öğrenciler yanıtlarını olay izine dayandırsınlar.
+
+Her deneme için süreci başlatan denetimle veya yöntemle başlayan bir zincir yazın.
+Doğrulama, olay iletimi, iptal ve ağ isteği kanıtıyla devam edin. Önceki bir aşama
+ilerlemeyi durduruyorsa sonraki aşamaya ulaşılmadığını yazın. Bu yöntem, iki denemede
+farklı sebeplerle aynı sayfa ekranda kaldığında özellikle yararlıdır.
 
 # 11. Hata ayıklama kliniği
 
@@ -1281,6 +1655,21 @@ yığınını, `event.target`, `event.currentTarget`, durumu ve seçili öğeler
 **Elements** panelindeki Event Listeners görünümü kayıtlı dinleyicileri gösterir.
 Amaç belirtiyi gizlemek değil, hangi sözleşmenin bozulduğunu bulmaktır.
 
+Kanıtları ortaya çıkma sırasına göre inceleyin. Önce Console panelinde ilk hatayı arayın.
+Elements panelinde beklenen denetimi bulun ve güncel özelliklerini işaretlemesiyle
+karşılaştırın. Olayı ve hedefini gözlemleyin. Modelin sonucuna, sonra çizim işlevinin
+gerçekten ne yazdığına bakın. Gezinme veya ağ isteği beklediğinizde Network panelini
+inceleyin. Bu sırayla ilerlerseniz sayfada denetim eksikken ya da tarayıcı formu
+durdurmuşken sunucuda hata aramaya başlamazsınız.
+
+Şekil 5.14, yeni eylem denetiminin neden etkinlik kimliğiyle bulunması gerektiğini
+gösterir. Şemayı çalışan etkinlik gezginiyle karşılaştırın. Tamamlanmış laboratuvarda kayıt
+durumu değişen etkinlik genellikle görünür listede kalır. Daha sonra “Yalnızca kayıtlılar”
+görünümü eklerseniz kaydı kaldırmak eylemi de görünümden çıkarabilir. Filtreyi eklemeden
+önce bu durumda odağın nereye gideceğini planlayın.
+
+<!-- figure:dom-focus-restoration -->
+
 ---
 
 ## Temeller laboratuvarı 5 - Girdi, veri ve ekrandaki sonucu ayırın
@@ -1290,6 +1679,13 @@ Veri yüklendikten sonra eşiği 6 yapıp formu gönderin. Sonuç sayısı sıf�
 `app.js` dosyasındaki gönderim işleyicisine bakın. `preventDefault()` olağan form gönderimini engeller. `render()` geçerli kayıtları ve eşiği kullanarak kartları oluşturur. Uygulama, ekrandaki kartları veri kaynağı kabul etmek yerine listeyi kayıtlardan yeniden kurar. Başlıklar `textContent` ile eklenir. Böylece etkinlik adı, işaretleme olarak yorumlanmadan metin biçiminde gösterilir. Her adımda alanın geçerliliği, kayıt dizisi ve ekran çıktısından hangisinin değiştiğini açıklayın.
 
 [Temeller laboratuvarındaki](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic) bu adımın tarayıcı çıktısı için ekteki Şekil C.1 görsellerine bakın.
+
+Eşiğe önce 1, sonra 6 girin ve son denemede alanı boş bırakın. Verilen kayıtlarda eşik 1
+olduğunda iki etkinlik görünür. Eşik 6 olduğunda hiçbir etkinlik görünmez. Boş eşikle
+göndermeyi denediğinizde tarayıcının yerleşik doğrulaması devreye girer. Filtre işleyicisine
+yeni bir gönderim ulaşmadığı için önceki sonuçlar ekranda kalır. Her denemede yüklenen kayıt
+sayısını, denetimin değerini ve geçerliliğini, ayrıca gösterilen kart sayısını kaydedin.
+Gözlemler arasındaki farkları kullanarak her sınırda neyin değiştiğini açıklayın.
 
 # 12. Alıştırmalar
 
@@ -1366,10 +1762,31 @@ Veri yüklendikten sonra eşiği 6 yapıp formu gönderin. Sonuç sayısı sıf�
     `event.stopPropagation()` yazıyor. Geçerli gönderimde ne olur?
     Boş alanla `form.submit()` çağrısı bunu nasıl değiştirir?
     200 yanıtı neyi gösterir?
+44. Sonradan yüklenen bir görünüm betiği, `DOMContentLoaded` olayından sonra gelir.
+    Güvenilir biçimde nasıl başlayacağını ve yinelenen dinleyiciler kaydetmeyi nasıl
+    önleyebileceğini açıklayın.
+45. Bir canlı koleksiyonda üç kart vardır. Dizin sırasıyla ilerleyen bir döngü o anki öğeyi
+    kaldırırsa sonucu tahmin edin. Güvenilir bir kaldırma yöntemini açıklayın.
+46. Odaklanmış Kaydet düğmesi çizim sırasında yenilenir. Eski düğmeye başvuran bir
+    değişkenin neyi göstereceğini ve odağı nasıl geri vereceğinizi açıklayın. Kartın
+    görünümden çıktığı durumu da ele alın.
+47. Tıklama Kaydet düğmesindeki bir span üzerinde başlar. Liste dinleyicisinde `target`,
+    `currentTarget` ve `closest()` sonuçlarını tahmin edin. Başlığa tıklanınca ne
+    olmalıdır?
+48. Formda adı olan boş bir sorgu alanı, adı interest olan iki işaretli kutu ve devre dışı,
+    adı olan bir denetim vardır. `get("query")`, `getAll("interest")` ve devre dışı denetim
+    için `get()` sonuçlarını tahmin edin. `Object.fromEntries()` kullanırsanız sonuç nasıl
+    değişir?
+49. Düzenleme veriyi düzeltir, ancak form önceki özel doğrulamayı hâlâ geçemez. Gönderim
+    işleyicisi neden hiç çalışmayabilir? Hangi özellikleri okuyacağınızı ve kuralı ne zaman
+    güncelleyeceğinizi açıklayın.
+50. Bir bileşen taşınır ve bağlanma geri çağrısı yeniden çalışır. Dinleyicilerin ve
+    gözlemcinin ömrünü bileşenin bağlantı süresine bağlamanın bir yolunu açıklayın.
 
 ---
 
 # 13. Gerekçeli yanıtlar
+
 
 ## Yanıt 1
 
@@ -1719,6 +2136,62 @@ dinleyici iptal etmezse tarayıcı formun hedefini açar.
 200, sunucunun statik belgeyi teslim ettiğini bildirir. İş
 kurallarının doğrulandığı anlamına gelmez.
 
+## Yanıt 44
+
+`document.readyState` değerine bakın. Değer `loading` iken bir kez çalışacak bir hazır olma
+dinleyicisi kaydedin. Daha sonraki iki durumda ayrıştırma tamamlandığı için başlatma
+işlevini doğrudan çağırın. Bir kez çalışan hazır olma dinleyicisi yalnızca kendi kaydını
+sınırlar. Görünüm yeniden bağlanabiliyorsa kaldırılırken eski dinleyicileri temizleyin veya
+ikinci grup dinleyicilerin eklenmesini önleyen bir bayrak ya da denetleyici kullanın.
+
+## Yanıt 45
+
+0 dizini kaldırılınca başlangıçtaki ikinci kart 0 dizinine geçer. Döngü 1'e ilerlediğinde
+başlangıçtaki üçüncü kartı kaldırır. İkinci kart geride kalır. `Array.from(collection)` ile
+koleksiyonun o andaki üyelerinden bir dizi oluşturup bu dizi üzerinde ilerleyin. Belge
+değiştikçe dizinin üyeleri kaymaz. Canlı koleksiyon boşalana kadar her seferinde ilk üyeyi
+kaldırmak da dizin kaymasını önler.
+
+## Yanıt 46
+
+Değişken, liste yenilendikten sonra belgeden ayrılmış olan önceki nesneyi göstermeye devam
+eder. Nesnenin `isConnected` özelliği artık belgeye bağlı olmadığını bildirir. Listeyi
+değiştirmeden önce etkinlik kimliğini kaydedin. Yeni listedeki aynı etkinliğin düğmesini
+bulun. Odak daha önce bu eylemdeyse odağı yeni düğmeye verin. Kart ortadan kalkarsa kayıtlı
+etkinlik filtresinin düğmesi gibi, göreve devam etmeyi sağlayan görünür bir denetimi seçin.
+Odak zaten filtredeyse orada kalsın.
+
+## Yanıt 47
+
+Bu listedeki olağan tıklamada `target` span öğesidir. `currentTarget`, geri çağrının
+kaydedildiği listedir. Span üzerinde çağrılan `closest(".event-card__save")`, düğmeyi
+bulur. Eşleşen düğmenin listeye ait olduğunu doğrulayın. Düğmenin dışındaki bir başlığa
+tıklanınca eşleşen Kaydet düğmesi bulunmaz. Bu nedenle kayıtlı kimlikler olduğu gibi kalır.
+
+## Yanıt 48
+
+Sorgu boş dizge döndürür. Adı olan metin alanı, karakter içermeyen bir değer eklemiştir.
+İşaretli iki kutu iki interest girdisi ekler. `getAll("interest")` iki değeri de girdi
+sırasıyla verir. Devre dışı alan girdi oluşturmaz. Başka bir denetim aynı adla girdi
+eklemediyse o adla yapılan `get()` çağrısı `null` döndürür. `Object.fromEntries()` ile
+nesneye dönüşüm yaparsanız interest anahtarında yalnızca son değer tutulur.
+
+## Yanıt 49
+
+Tarayıcı, `submit` olayını iletmeden önce kısıtları denetler. Önceki denemeden kalan ve boş
+olmayan bir özel hata iletisi bu adımı durdurabilir. Denetimde `willValidate`,
+`validity.customError` ve `validationMessage` özelliklerini inceleyin. Bağlı alanlardan
+biri değiştiğinde ve değerler programla güncellendiğinde ilişkiyi yeniden değerlendirin.
+Değerler kuralı sağladığında özel iletiyi boş dizgeye ayarlayın.
+
+## Yanıt 50
+
+Bileşen bağlandığında yeni bir iptal denetleyicisi oluşturun. Dinleyicileri bu
+denetleyicinin sinyaliyle kaydedin. Aynı hazırlıkta ilgili alt ağaç için bir gözlemci
+başlatın. Bağlantı kesilince dinleyicileri iptal edin ve gözlemcinin bağlantısını kesin.
+Yeniden bağlantıda yeni denetleyici ve gözlemciyle yeni bir yaşam döngüsü başlar. Bileşeni
+taşıyıp tek bir etkinleştirmenin tek bir tepki oluşturduğunu doğrulayın.
+
 # 14. Kısa sınav
 
 1. DOM neyin kısaltmasıdır? **Document Object Model.**
@@ -1761,6 +2234,17 @@ kurallarının doğrulandığı anlamına gelmez.
 38. `event.isTrusted` sunucu yetkilendirmesinin yerini alabilir mi? **Hayır.**
 39. Dışarıdaki denetimi form sahibine hangi öznitelik bağlar? **`form`.**
 40. Dosya yüklemede normalde hangi form kodlaması kullanılır? **`multipart/form-data`.**
+41. Statik bir listeden seçilmiş öğenin metni değişirse liste üzerinden ne görürsünüz?
+    **Güncel metniyle aynı öğeyi görürsünüz. Statik liste, üyeliği sorgu anında sabitler.**
+42. Olay devrinde `currentTarget` değerini beklemeden önce neden saklarsınız? **Bu değer
+    dinleyicinin bağlı olduğu nesneyi olay iletimi sırasında gösterir ve sonra
+    temizlenir.**
+43. Alanlar arası kural sağlandığında özel doğrulama hatasını nasıl temizlersiniz?
+    **Denetimde `setCustomValidity("")` çağırırsınız.**
+44. İptal edilebilir `reset` olayı, alanların sıfırlanmasına göre ne zaman çalışır?
+    **Denetimler sıfırlanmadan önce. İşleyici önceki değerleri görebilir.**
+45. Campus Hub kartı yeniden oluşturulduğunda hangi kimlik korunur? **Uygulamadaki etkinlik
+    kimliği. Önceki ve yeni düğmeler farklı DOM nesneleridir.**
 
 ---
 
@@ -1776,6 +2260,12 @@ ve son güven sınırı olarak sunucu doğrulamasını korur. Daha büyük ölç
 oku-karar ver-yaz gruplaması gereksiz yerleşim tekrarını azaltır; değişiklik
 gözlemcileri uygulamanın kendi durum yolu dışındaki değişimleri izler; shadow DOM
 ve özel öğeler yerel anlamı değiştirmeden açık bileşen sözleşmeleri kurar.
+
+Bu bölüme döndüğünüzde, davranışın tahmininizden ilk ayrıldığı sınıra bakın. Düğümün oluşup
+seçiciyle eşleştiğini, beklenen olayın işleyiciye ulaştığını, modelin değiştiğini, çizimin
+eylemi ve odağı koruduğunu, yerleşik doğrulamanın beklenen gönderime izin verdiğini
+sırasıyla denetleyin. Böylece bölümdeki düşünceleri çalışan bir sayfada görebileceğiniz
+kanıtlarla ilişkilendirirsiniz.
 
 Tablo 5.6, bölüm boyunca kullanılan terimleri bir araya getirir.
 
@@ -1815,35 +2305,51 @@ işleyin: optimizasyonu tartışmadan önce küçük uygulamayı ölçün, tek d
 kaydını gösterin ve herkesten bileşen kütüphanesi istemeden bir shadow root olay
 yolunu inceleyin.
 
+İlk derste hazır olma ve seçim üzerine kısa bir denetim yapın. İkinci derste öğrenciler
+eşli çalışsın ve kart listesini yeniden oluşturmadan önce odaklanacak öğeyi tahmin etsin.
+Üçüncü derste her çifte ekranda aynı sonucu veren iki gönderim izi verin. Hangi aşamaların
+çalıştığını açıklamalarını isteyin. İleri uygulama için yalnızca kayıtlı etkinlikleri
+gösteren bir görünüm, başka kodun yönettiği bir bölgeye bağlı gözlemci veya taşınabilen bir
+özel öğe seçin. Değişiklik boyunca korunacak davranışı tarif etmelerini ve duruma göre
+klavye ya da yaşam döngüsü sınamasıyla iki kez göstermelerini isteyin.
+
 ## Standartlar ve ileri okuma
 
-- WHATWG, [DOM Living Standard](https://dom.spec.whatwg.org/). Belge düğümleri,
-  olay dağıtımı ve ilgili arayüzler için temel standart.
-- WHATWG, [HTML Living Standard: Formlar ve form denetimleri](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html).
-  Gönderim, başarılı denetimler ve kısıt doğrulamasının ayrıntılı kuralları.
-- WHATWG, [HTML Living Standard: Özel öğeler](https://html.spec.whatwg.org/multipage/custom-elements.html)
-  ve [Shadow trees](https://dom.spec.whatwg.org/#shadow-trees). Bileşen yaşam
-  döngüsü, ağaç sınırı, olay yolu ve yeniden hedeflemenin normatif modeli.
-- W3C, [Pointer Events](https://www.w3.org/TR/pointerevents3/). Mouse, kalem ve
-  dokunma için iptal davranışı dahil birleşik işaretçi modeli.
-- MDN, [Document Object Model olayları](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Events)
-  ve [Olay kabarcıklanması](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling).
-  Dinleyici, yayılma ve olay devri açıklamaları.
-- MDN, [HTML form doğrulaması ve Kısıt Doğrulama API'si](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation)
-  ve [İstemci tarafı form doğrulaması](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation).
-- WHATWG, [Form öğesi](https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit)
-  ve MDN, [`SubmitEvent.submitter`](https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent/submitter).
-  Düğme belirterek veya belirtmeden başlatılan gönderimi doğrudan
-  gönderimle karşılaştırmak için okuyun.
-- W3C Web Accessibility Initiative, [Form doğrulaması](https://www.w3.org/WAI/tutorials/forms/validation/)
-  ve [Kullanıcı bildirimleri](https://www.w3.org/WAI/tutorials/forms/notifications/).
-- Stanford CS142, [DOM ve olay dersleri](https://web.stanford.edu/class/cs142/lectures.html).
-  DOM ile olayları ayrı öğretip uygulama geliştirmeye ilerleyen bir üniversite sırası.
-- University of Washington CSE 154, [JavaScript ve DOM](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec06-dom-events/index.html),
-  [Olaylar ve DOM değişikliği](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec07-js-events-styles/index.html)
-  ve [Form gönderimi ve doğrulama](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec15-post-form/index.html).
-  Ders ve laboratuvar sıralamasına örnekler.
+Son teknik inceleme 14 Aralık 2026'da yapıldı.
 
-Teknik inceleme tarihi: 10 Aralık 2026. Standartlar sürekli güncellenir; yeni
-akademik yıl baskısından önce tarayıcı davranışını ve erişilebilirlik rehberini
-yeniden inceleyin.
+- WHATWG, [DOM Living Standard](https://dom.spec.whatwg.org/). Belge düğümleri,
+   olay dağıtımı ve ilgili arayüzler için temel standart.
+- WHATWG, [HTML Living Standard: Formlar ve form denetimleri](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html).
+   Gönderim, başarılı denetimler ve kısıt doğrulamasının ayrıntılı kuralları.
+- WHATWG, [HTML Living Standard: Özel öğeler](https://html.spec.whatwg.org/multipage/custom-elements.html)
+   ve [Shadow trees](https://dom.spec.whatwg.org/#shadow-trees). Bileşen yaşam
+   döngüsü, ağaç sınırı, olay yolu ve yeniden hedeflemenin normatif modeli.
+- W3C, [Pointer Events](https://www.w3.org/TR/pointerevents3/). Mouse, kalem ve
+   dokunma için iptal davranışı dahil birleşik işaretçi modeli.
+- MDN, [Document Object Model olayları](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Events)
+   ve [Olay kabarcıklanması](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling).
+   Dinleyici, yayılma ve olay devri açıklamaları.
+- MDN, [HTML form doğrulaması ve Kısıt Doğrulama API'si](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation)
+   ve [İstemci tarafı form doğrulaması](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation).
+- WHATWG, [Form öğesi](https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit)
+   ve MDN, [`SubmitEvent.submitter`](https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent/submitter).
+   Düğme belirterek veya belirtmeden başlatılan gönderimi doğrudan
+   gönderimle karşılaştırmak için okuyun.
+- W3C Web Accessibility Initiative, [Form doğrulaması](https://www.w3.org/WAI/tutorials/forms/validation/)
+   ve [Kullanıcı bildirimleri](https://www.w3.org/WAI/tutorials/forms/notifications/).
+- Stanford CS142, [DOM ve olay dersleri](https://web.stanford.edu/class/cs142/lectures.html).
+   DOM ile olayları ayrı öğretip uygulama geliştirmeye ilerleyen bir üniversite sırası.
+- University of Washington CSE 154, [JavaScript ve DOM](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec06-dom-events/index.html),
+   [Olaylar ve DOM değişikliği](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec07-js-events-styles/index.html)
+   ve [Form gönderimi ve doğrulama](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec15-post-form/index.html).
+   Ders ve laboratuvar sıralamasına örnekler.
+- Marijn Haverbeke, [Eloquent JavaScript, dördüncü baskı, Belge Nesne Modeli](https://eloquentjavascript.net/14_dom.html) ve [Olayları İşleme](https://eloquentjavascript.net/15_event.html). Ağaç işlemlerini olaya dayalı programlarla birleştiren
+   başka örnekler için 1–5. bölümlerle birlikte okuyun.
+- Helsinki Üniversitesi, [Full Stack Open, Formlar](https://fullstackopen.com/en/part2/forms/). React
+   öğrendikten sonra yerleşik form denetimlerini ve uygulama durumunu, React'teki kontrollü giriş yaklaşımıyla
+   karşılaştırın.
+- MDN, [DOMContentLoaded](https://developer.mozilla.org/en-US/docs/Web/API/Document/DOMContentLoaded_event) ve
+   [requestSubmit()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit).
+   Tahminlerinizi hazır olma örnekleriyle ve gönderim sırasıyla karşılaştırın.
+- W3C Web Accessibility Initiative, [Durum İletilerini Anlamak](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html). Odağı koruyan bildirimlerle
+   kullanıcıdan düzeltme bekleyen doğrulama iletilerini karşılaştırın.

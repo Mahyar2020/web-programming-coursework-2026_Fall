@@ -696,6 +696,7 @@ class ConceptFigure(Flowable):
         "dom-read-decide-write": "Figure 5.9. Grouping DOM reads, decisions, and writes helps the browser combine visual work.",
         "mutation-observer-batch": "Figure 5.10. Events report occurrences; a mutation observer later receives a batch of DOM change records.",
         "shadow-dom-boundary": "Figure 5.11. A shadow host connects light DOM, an encapsulated shadow tree, slots, and a retargeted public event path.",
+        "dom-focus-restoration": "Figure 5.14. Keep the event identifier while replacing the cards. It lets you locate the new button, or choose a stable focus destination if the action disappeared.",
         "async-event-loop": "Figure 6.1. Browser facilities wait outside the JavaScript stack, then schedule tasks or microtasks that run to completion on the stack.",
         "promise-states": "Figure 6.2. A promise is pending until it settles once as fulfilled or rejected; resolution may adopt another promise's eventual state.",
         "async-await-suspension": "Figure 6.3. await suspends only the current async function while its caller and the browser remain able to continue.",
@@ -730,6 +731,7 @@ class ConceptFigure(Flowable):
         "dom-read-decide-write": "Şekil 5.9. DOM okumalarını, kararları ve yazmaları gruplamak tarayıcının görsel işi birleştirmesine yardım eder.",
         "mutation-observer-batch": "Şekil 5.10. Olaylar oluşumları bildirir; değişiklik gözlemcisi DOM değişiklik kayıtlarını daha sonra toplu alır.",
         "shadow-dom-boundary": "Şekil 5.11. Shadow host; light DOM, kapsüllenmiş gölge ağacı, slotlar ve yeniden hedeflenen genel olay yolunu bağlar.",
+        "dom-focus-restoration": "Şekil 5.14. Kartları yenilerken etkinlik kimliğini saklayın. Bu kimlikle yeni düğmeyi bulun. Eylem görünümden çıktıysa odağı görünür kalan uygun bir denetime verin.",
         "async-event-loop": "Şekil 6.1. Tarayıcı olanakları JavaScript yığınının dışında bekler; ardından yığında tamamlanarak çalışan task veya microtask zamanlar.",
         "promise-states": "Şekil 6.2. Promise beklemededir ve yalnız bir kez fulfilled ya da rejected olarak sonuçlanır; çözülme başka bir promise'in sonucunu benimseyebilir.",
         "async-await-suspension": "Şekil 6.3. await yalnızca içinde bulunduğu async işlevi askıya alır; çağıran kod ve tarayıcı çalışmayı sürdürebilir.",
@@ -837,6 +839,7 @@ class ConceptFigure(Flowable):
             "dom-read-decide-write": 72,
             "mutation-observer-batch": 76,
             "shadow-dom-boundary": 82,
+            "dom-focus-restoration": 75,
             "async-event-loop": 80,
             "promise-states": 72,
             "async-await-suspension": 74,
@@ -1971,6 +1974,40 @@ class ConceptFigure(Flowable):
         self._arrow(c, 135 * mm, 56 * mm, 39 * mm, 68 * mm, color=TEAL)
         c.setFillColor(TEAL); c.setFont("BookSans-Bold", 5.0)
         c.drawCentredString(91 * mm, 73 * mm, self._t("composed event crosses; target may be retargeted"))
+
+    def _draw_dom_focus_restoration(self, c):
+        if self.language == "tr":
+            top = ["Odaktaki düğme", "Etkinlik kimliğini al", "Kartları yenile"]
+            branches = ["Eylem duruyor", "Eylem görünümden çıktı"]
+            outcomes = ["Yeni düğmeye odaklan", "Görünür bir denetime odaklan"]
+        else:
+            top = ["Focused button", "Remember event ID", "Replace cards"]
+            branches = ["Action remains", "Action disappeared"]
+            outcomes = ["Focus the new button", "Focus a stable control"]
+
+        xs, widths = self._horizontal_layout([39, 43, 43], left_mm=9, right_mm=9)
+        for i, (x, width, label) in enumerate(zip(xs, widths, top)):
+            self._box(c, x, 54 * mm, width, 13 * mm, label, size=8)
+            if i:
+                self._arrow(c, xs[i - 1] + widths[i - 1], 60.5 * mm, x, 60.5 * mm)
+
+        outcome_xs, outcome_widths = self._horizontal_layout([60, 60], left_mm=14, right_mm=14)
+        start = xs[-1] + widths[-1] / 2
+        fork_y = 41 * mm
+        c.setStrokeColor(TEAL)
+        c.setLineWidth(1.1)
+        c.line(start, 54 * mm, start, fork_y)
+        for x, width, branch, outcome in zip(outcome_xs, outcome_widths, branches, outcomes):
+            center = x + width / 2
+            c.line(start, fork_y, center, fork_y)
+            self._arrow(c, center, fork_y, center, 27 * mm)
+            self._box(c, x, 13 * mm, width, 14 * mm, outcome, fill=PALE_TEAL, stroke=TEAL, size=8)
+            branch_width = pdfmetrics.stringWidth(branch, "BookSans", 7)
+            c.setFillColor(HexColor("#F8FBFC"))
+            c.rect(center - branch_width / 2 - mm, 31 * mm, branch_width + 2 * mm, 4.5 * mm, stroke=0, fill=1)
+            c.setFillColor(INK)
+            c.setFont("BookSans", 7)
+            c.drawCentredString(center, 32.4 * mm, branch)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)

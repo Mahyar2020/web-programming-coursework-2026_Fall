@@ -30,6 +30,12 @@ to state what they expect before using the browser to gather evidence.
 | Engineer | How do larger interfaces remain predictable and efficient? | DOM work is batched, observed, and contained behind explicit component boundaries |
 | Verify | How do we know behavior remains correct? | Pure model tests pass and browser output is inspected |
 
+Follow one student through the chapter. She opens Campus Hub, finds a lecture, saves it,
+and then narrows the list with a form. Each action raises a different question. Which
+object represents what she sees? Which event records her action? Which values belong to the
+application, and which are merely displayed? Keep those questions beside you in the lab. A
+single symptom, such as an unchanged counter, can have a different cause at each stage.
+
 ## Prerequisites
 
 Complete Chapters 2–4 or be able to read semantic HyperText Markup Language
@@ -38,6 +44,11 @@ arrays, objects, modules, and tests. Work from the
 repository root—the folder that contains `package.json`. Chapter 0 explains how
 to find that folder and how to distinguish a server terminal from an ordinary
 command terminal.
+
+Before starting, open the Campus Hub page from the preceding chapter and find one heading
+in the browser's Elements panel. Then find that heading in the HTML file in your editor. If
+you can point to the source line and the corresponding element in the panel, you have the
+two starting views for this session. Keep the editor and browser open side by side.
 
 ## Learning outcomes
 
@@ -69,6 +80,11 @@ After this chapter, you should be able to:
 24. choose events that preserve native keyboard, pointer, form, and assistive-technology behavior; and
 25. explain form ownership, reset, serialization encoding, and file-input boundaries.
 
+By the end, be prepared to explain a no-op as well as a successful interaction. For
+example, trace why an invalid submission never enters a submit handler, or why filtering a
+saved event out of view leaves the saved count unchanged. In each case, identify the
+browser signal, the application state, and the evidence visible to a user.
+
 ---
 
 # 1. From HTML source to a live document
@@ -93,6 +109,14 @@ back to pixels. A DOM change can alter what the user sees, but it does not rewri
 the original HTML file on disk.
 
 <!-- figure:dom-source-live-tree -->
+
+The browser starts with characters, such as the angle brackets in an opening tag. The HTML
+parser interprets those characters and creates objects in memory. JavaScript can then
+change those objects while the downloaded source stays the same. This is why reopening the
+original file in an editor and inspecting the running page answer different questions. In a
+table, for example, a parser can create a `tbody` around rows written directly inside
+`table`. The Elements panel reveals the resulting parent, which is the one selectors
+actually query.
 
 ## 1.1 The important browser objects
 
@@ -121,6 +145,14 @@ specialization rather than suggesting that these are unrelated object types.
 
 <!-- figure:dom-interface-map -->
 
+`document` is the document node. In an HTML document, `document.documentElement` is the
+root element, ordinarily `<html>`. The doctype belongs to the document, and the head and
+body belong to the root element. A text node can be the child of a paragraph. Consequently,
+a method that accepts text and nodes, such as `append()` on an element, can put text beside
+child elements. An element selector such as `querySelector("p")` returns the paragraph
+itself. This difference becomes important when you traverse indentation and line breaks in
+Section 2.1.
+
 ## 1.2 Source, DOM, and rendered page can differ
 
 The parser may repair invalid nesting. Browser extensions may insert nodes.
@@ -133,6 +165,14 @@ JavaScript may change the tree after loading. Therefore:
 When debugging, first decide which of these three kinds of evidence answers your
 question. Looking only at source cannot explain a node created later by
 JavaScript.
+
+Open Elements and select a visible heading. In the Styles panel temporarily clear a
+checkbox next to a declaration, or temporarily add `display: none` to that element. Its box
+disappears from the rendered page, and the element is still selectable in the tree. Undo
+the edit. Now edit the heading's text in Elements. The screen changes, and reloading
+restores the downloaded markup. For a third view, inspect the heading in the Accessibility
+panel when your browser offers one. Its computed role and name describe what assistive
+technology can encounter.
 
 ## 1.3 What the parser does, and when the document is ready
 
@@ -149,6 +189,14 @@ then runs before the `DOMContentLoaded` event. A module script is deferred by
 default. The `load` event waits for more dependent resources, such as images, so
 it is later than needed for ordinary DOM selection.
 
+`document.readyState` gives you three checkpoints. While it reads `loading`, parsing is
+still under way. At `interactive`, the parser has finished and deferred or module scripts
+may still be completing the work that precedes `DOMContentLoaded`. At `complete`, the
+document's load processing has reached its final state. A stylesheet can delay the
+execution of a script that waits for it, indirectly delaying `DOMContentLoaded`. When the
+question is whether the controls exist, check the parse or script checkpoint. When the
+question is whether an individual image loaded, inspect that image's request or load state.
+
 ## 1.4 When can a script safely select the document?
 
 This book loads application modules in the document head with `type="module"`:
@@ -164,6 +212,14 @@ exist. Another valid option is to register a `DOMContentLoaded` listener when a
 script may be loaded at different points. Do not add both a defer strategy and
 a readiness listener without a reason; one clear loading contract is easier to
 understand.
+
+A script loaded on demand can arrive after `DOMContentLoaded`. Give that script two paths.
+If `document.readyState === "loading"`, register a one-time `DOMContentLoaded` listener.
+Otherwise, call the initializer immediately. In the usual deferred script used by the lab,
+the document is already parsed, so the script can initialize directly. Decide separately
+how many times initialization may run. When revisiting a view or mounting a component again
+is possible, remove its earlier listeners as part of teardown or guard against a second
+registration.
 
 ---
 
@@ -210,6 +266,14 @@ class is renamed, the JavaScript selector must be reviewed. Prefer a stable
 identifier or data attribute when it better describes the behavior than a class
 whose name exists only for visual styling.
 
+Distinguish a failed match from a malformed query. A valid `querySelector("#missing")`
+returns `null` if the identifier is absent. A malformed selector such as `"["` throws a
+`SyntaxError`. If a particular element is essential, report the missing element when you
+initialize the page. If matching an identifier that comes from data, use `CSS.escape()`
+before interpolating it into a selector, or compare known elements' `dataset` values as
+plain strings. Scope the query to the card or container you intend to work with so that
+repeated card markup remains predictable.
+
 ## 2.1 Move through a local relationship
 
 Selectors find elements from a root. Traversal moves from an element already in
@@ -236,12 +300,26 @@ query again when you need current matches. This distinction matters when you
 loop over elements while adding or removing them: a live collection can change
 under the loop, while a static list retains the matches it captured.
 
+A static `NodeList` preserves the selection's membership at the time of the query. It holds
+references to the selected objects, so a later text change on one of those objects is
+visible through the earlier list. A live collection recalculates membership after a change.
+If a loop removes the item at index 0 of a three-item live collection, the former item at
+index 1 moves to index 0. Advancing the loop to index 1 now skips it. Create an array with
+`Array.from(collection)` before deleting, or repeatedly remove the first remaining element.
+Use `firstElementChild` to skip whitespace nodes and `firstChild` when every node matters.
+
 ---
 
 # 3. Read and change the DOM safely
 
 Finding an object does nothing visible by itself. A program must read or change
 the appropriate interface.
+
+Start each update by naming the kind of value you are writing. An event title is text. The
+selected category is control state. The destination of a registration link is a URL. The
+template contains the document structure. Once you have named the value, the operation
+follows naturally. Set the title as text, set the form property, resolve and check the
+destination, or clone the template.
 
 ## 3.1 Text, HTML, and security
 
@@ -263,6 +341,13 @@ Use `innerHTML` only when HTML parsing is genuinely required and the markup is
 trusted or correctly sanitized with a reviewed sanitizer. Escaping one or two
 characters by hand is not a general sanitizer.
 
+Try setting a status element's `textContent` to the string `"<em>Design studio</em>"`. The
+angle brackets appear as characters. An external registration link needs a different check.
+Resolve a candidate URL against the appropriate base, confirm its protocol is allowed, and
+decide which hosts make sense for the feature before assigning the link. Constructing the
+element with DOM methods controls how document structure is created. The destination policy
+controls where the link can take a user.
+
 ## 3.2 Attributes and properties are related, not identical
 
 HTML attributes provide initial declarative information. DOM properties expose
@@ -281,6 +366,13 @@ attribute itself is the intended interface. The `aria-pressed` attribute is
 part of Accessible Rich Internet Applications (ARIA), which provides
 accessibility semantics when native HTML alone does not express a control's
 state.
+
+HTML boolean attributes are true when present. For a button, both `disabled` and
+`disabled="false"` mark it as disabled. To enable that button from JavaScript, assign
+`button.disabled = false` or remove the attribute. The string `"false"` is appropriate for
+an Accessible Rich Internet Applications (ARIA) state such as `aria-pressed`, where it is a
+defined value. Before changing an unfamiliar attribute, check whether it is boolean,
+enumerated, or a free-form string.
 
 ## 3.3 Classes, visibility, and data attributes
 
@@ -301,6 +393,14 @@ in them.
 Direct `style` assignments create inline styles and are appropriate for values
 that are truly calculated at runtime. Prefer classes for named visual states so
 CSS retains responsibility for presentation.
+
+Decide separately whether visitors should see a region, whether they should operate it, and
+whether assistive technology should expose it. The usual `hidden` state removes a region
+from presentation. `aria-hidden="true"` affects accessibility exposure and is unsafe on a
+subtree containing controls that can still receive focus. An `inert` subtree is unavailable
+for focus and user interaction and is excluded from the accessibility tree. If a collapsing
+panel contains the active control, return focus to its visible toggle. Check the result
+with Tab in addition to looking at the screen.
 
 ## 3.4 Create, clone, insert, replace, and remove
 
@@ -332,6 +432,14 @@ that copying an `id` can create duplicate identifiers. A `<template>` avoids
 showing its contents before cloning. When populating a clone, check that the
 expected descendants exist just as you would for elements in the main document.
 
+A clone gets copies of markup and descendant nodes. Registrations made with
+`addEventListener()` stay with the original objects. This is one reason a single listener
+on the list can serve cloned cards. When cloning a template with identifiers, check
+references such as a label's `for` and each `aria-describedby`. They must point to the
+intended unique element after insertion. Appending a `DocumentFragment` moves its children
+into the destination, leaving the fragment empty. Keep a reference to a child before
+inserting if you plan to inspect that particular node afterward.
+
 ## 3.5 Attributes, properties, and form-control state in practice
 
 The attribute/property distinction becomes especially visible in controls. A
@@ -344,6 +452,13 @@ cannot be interacted with and is generally omitted from form submission. A
 read-only text control can still receive focus and its value can be submitted.
 Use the state that matches the interaction you intend, not merely the one that
 looks convenient.
+
+An unchecked box can still have a `checked` attribute in the markup if the user cleared a
+default selection. Read its current `checked` property to know what the user chose. Read
+`defaultChecked` to predict the state after a normal form reset. In a number input,
+`valueAsNumber` yields `NaN` for an empty value and the number zero for a valid input of
+`0`. Keep those cases separate. In the Console, compare the property, the attribute, and
+`new FormData(form)` before and after changing the control.
 
 ---
 
@@ -395,6 +510,15 @@ rendering creates the cards and count. Keeping these jobs distinct makes the
 application easier to test and prevents a CSS class from becoming the only
 record of important application data.
 
+An event's identifier answers which event is saved. A DOM node answers which particular
+button is in the document at this instant. They have different lifetimes. Rebuilding the
+list can create an equivalent button for the same event, complete with the correct label
+and pressed state. The old button is detached, so focus must be considered explicitly. Take
+the identifier before replacement, find the corresponding action afterward, and restore it
+when appropriate. If the action disappears, choose a stable control that makes sense for
+the operation. Leave the focus in the filter input when it is already there. Figure 5.14
+follows this sequence through two different button objects.
+
 ---
 
 # 5. Events: how the browser reports activity
@@ -413,6 +537,12 @@ saveButton.addEventListener("click", (event) => {
 The browser calls the listener later and supplies the event object. This is
 event-driven execution: registration happens now; invocation happens when the
 event is dispatched.
+
+Read an event registration as a complete sentence. The object before `addEventListener()`
+says where you listen. The event name says what you are listening for. The callback says
+what work to do when the event reaches that object. If a click seems to do nothing, first
+check which of these three facts is wrong. A handler can be registered successfully for the
+wrong element or event type.
 
 ## 5.1 Target, current target, and propagation
 
@@ -434,6 +564,14 @@ Some events do not bubble in the same way. `focus` and `blur`, for example, have
 bubbling alternatives `focusin` and `focusout`. A shadow tree can also retarget
 events; `event.composedPath()` exposes the propagation path permitted across
 that boundary.
+
+Imagine a text label wrapped in a `span` inside a Save button. The click can start at the
+span, pass through the button, and reach the list's bubble listener. Reading
+`currentTarget` in that listener identifies the list every time. Save a reference to that
+list or the values you need before awaiting other work, because `currentTarget` becomes
+`null` once dispatch has ended. Event properties also answer separate questions. `bubbles`
+controls the ordinary ascent through ancestors, and `composed` concerns crossing a shadow
+boundary.
 
 ## 5.2 Listener options and lifetime
 
@@ -459,6 +597,13 @@ Alternatively, call `removeEventListener` with the same event type, function
 reference, and capture setting. Removing obsolete listeners avoids duplicated
 behavior and prevents detached interface objects from being retained needlessly.
 
+Use `once` for a genuine one-time observation, such as recording the first activation in a
+demonstration. When removing a listener by hand, pass the same callback reference and
+capture setting you used when registering it. A newly written arrow function with the same
+body is a different reference. For a view with several listeners, a fresh `AbortController`
+for each mount lets one call to `abort()` remove the whole group when the view is closed.
+Keep listeners that need to cancel a default action out of passive registrations.
+
 ## 5.3 Three methods that solve different problems
 
 `event.preventDefault()` cancels a cancelable browser default, such as form
@@ -467,6 +612,14 @@ from continuing along the propagation path. `event.stopImmediatePropagation()`
 also prevents later listeners on the same object from running. Broad propagation
 stops can hide events from other components and analytics; use them only when
 the interaction contract requires it.
+
+Predict two outcomes before running an experiment. Which listeners will still run, and will
+the browser still take the default action? For a cancelable event, `preventDefault()`
+changes the second answer while the event can still be canceled. `stopPropagation()`
+prevents travel to further objects. Other listeners on the same object can still run.
+`stopImmediatePropagation()` also prevents those later listeners. Make the cancellation
+decision inside the synchronous part of the handler. A continuation after `await` can
+arrive after the browser has already proceeded.
 
 ## 5.4 Event delegation
 
@@ -494,6 +647,13 @@ The containment check matters when a listener can observe a match nested inside
 another component. Delegation works best for a collection with shared behavior.
 Direct listeners remain simpler for one stable control.
 
+Work inward from the delegation boundary. First establish that `event.target` is an
+`Element` before calling `closest()`. Then find the matching control and check that it
+belongs to the list. `closest()` can search above the list as well as inside it. In a more
+complex view with nested lists, also check which list owns the matching action. In Campus
+Hub, a click on text within a Save button and a click on its icon should identify the same
+event. A click on the card heading should leave the saved set unchanged.
+
 ## 5.5 Choose the event that represents the user's intent
 
 `click` represents activation and works for a native button with pointer and
@@ -518,6 +678,14 @@ native `submit` or `click` when one already describes the user action. When you
 create a custom event, decide whether it should bubble and what data belongs in
 its `detail` field. Document event names and payload shapes as carefully as any
 other interface.
+
+For a search field, `input` reports edits such as typing and pasting. `change` reports a
+committed value, with timing dependent on the control. A native button's `click` also
+represents activation from the keyboard. Some writing systems compose characters over
+several steps using an input method editor (IME). If intermediate text would produce
+distracting results, check `event.isComposing` and update when composition finishes.
+Assigning to `input.value` in JavaScript does not itself fire an `input` event. In a
+program-controlled update, call the same state-update function you use for edits.
 
 ---
 
@@ -549,6 +717,12 @@ focuses its control, and assistive technology can announce the control's name.
 For related choices, use `<fieldset>` with a `<legend>` so the group has a
 programmatic name. A placeholder is not a replacement for a visible label: it
 can disappear while the user types and may have insufficient contrast.
+
+Read a field in four ways. The label tells the person what to enter. The control's `id`
+lets a label or script identify it. Its `name` supplies the key contributed to form data.
+Its current value supplies the corresponding data. A field can be associated with a form by
+its `form` attribute even when located elsewhere in the document. Give auxiliary buttons
+`type="button"` and make the intended submit controls explicit with `type="submit"`.
 
 ## 6.1 Read successful controls with FormData
 
@@ -589,6 +763,13 @@ automatically private or secure; HTTPS and appropriate server controls still
 matter. Do not put passwords, tokens, or private data in a `GET` query string,
 where values can appear in history, logs, and copied URLs.
 
+Try three cases with the same field name. An absent name gives `null` from `get()`. A named
+empty text field can give the empty string. Repeated names, such as checked boxes for
+several campus interests, give several entries. Use `getAll()` for the interests.
+`Object.fromEntries()` retains only the last value for a repeated key. File controls can
+contribute `File` objects with name, size, and type metadata, so decide whether fields are
+text or files before normalizing them at the model boundary.
+
 ## 6.2 Handle submission at the form boundary
 
 ```js
@@ -619,6 +800,14 @@ ordinary submit event. JavaScript may enhance the response, but the server must
 validate again because clients can be modified or bypassed.
 
 <!-- figure:form-submit-validation -->
+
+A form with two submit buttons can express two intentions, such as previewing and
+publishing. Read `event.submitter` to identify the button when an actual button initiated
+the submission. Button settings such as `formaction`, `formmethod`, and `formnovalidate`
+can override the form's default behavior for that attempt. To initiate the normal
+validation and submit-event sequence from your script, use `requestSubmit()`. Pass the
+button when its overrides or contributed name and value matter. Section 10.6 lets you
+verify the difference with an event trace.
 
 ---
 
@@ -656,6 +845,13 @@ path. In Figure 5.12 the input is inside the form, so a capture listener on
 the form sees the input's event. An external control's `form` attribute
 assigns ownership, not a new place in the document tree.
 
+Plan validation at three points. Use declared browser constraints for basic checks such as
+a required field. Add a client rule for relationships such as an ending time after a
+starting time. When data crosses a network boundary, validate on the server before
+accepting it. A field passing the browser checks is useful feedback to the user. The server
+must still decide whether the request is internally consistent and acceptable for that
+application.
+
 ## 7.1 Custom rules
 
 Use `setCustomValidity(message)` when a real rule cannot be represented by
@@ -688,6 +884,13 @@ may focus an invalid field and show native feedback before it dispatches the
 form's `submit` event. If native messages are replaced, the application becomes
 responsible for clear, accessible error text and predictable focus management.
 
+Clear the custom error with `setCustomValidity("")` whenever the rule is satisfied.
+Recompute it when either field in a relationship changes. For a script-driven update, run
+the validation function after assigning the values. A stale custom message can stop the
+browser at the constraint-checking stage, before the `submit` listener could clear it.
+Inspect `willValidate`, `validity.customError`, and `validationMessage` together to find
+out whether the control participates and which condition it reports.
+
 ## 7.2 Accessible error and status feedback
 
 Color alone does not identify an error. Provide text that states what happened
@@ -716,6 +919,14 @@ to submit. These are different moments and deserve different focus behavior.
 Client-side validation improves feedback; it is not a security boundary. The
 server must validate authorization, data types, lengths, ranges, relationships,
 and business rules using data it receives.
+
+Give each message a job. A field description explains the expected format while a person is
+filling it in. An error identifies the field and says how to recover. A status such as “3
+events found” reports the result of an action and can be announced without moving focus.
+Use stable identifiers to associate help and error text with the field. After an
+unsuccessful attempt, place the error where the user can find it again. Verify the keyboard
+route and, when available, listen with a screen reader for whether the message arrives at
+the right time and is read only as often as intended.
 
 ---
 
@@ -750,6 +961,14 @@ Treat the following as separate failure boundaries:
 
 Specific boundaries lead to specific evidence and useful error messages.
 
+Write down the baseline before adding JavaScript. Which links work with ordinary
+navigation, and which form actions have a real destination? A static course server can
+serve the files used in the exercise. A production fallback also needs a route that knows
+how to handle the submitted values. Once you intercept a submission, the script is
+responsible for showing progress and reporting a failure after cancellation. If the
+operation writes data, tell the user what is known about its outcome before offering to
+retry.
+
 ---
 
 # 9. Guided laboratory: Campus Hub event explorer
@@ -759,6 +978,12 @@ accessibility, and pure-model tests. Figure 5.8 shows the completed browser
 output. It is an evidence screenshot, not a conceptual illustration.
 
 <!-- media:week-05-browser-output -->
+
+Treat the laboratory as three small builds. First make the model answer which events are
+visible and which are saved. Then make the browser display a supplied state. Finally
+connect the controls to those two parts. At the end of each build, write an observation
+that another student can reproduce. This gives you a useful starting point when the
+integrated page behaves unexpectedly.
 
 ## 9.1 Start from the correct directory
 
@@ -778,6 +1003,13 @@ Get-Item package.json
 The command must show the repository's `package.json`. If it does not, do not run
 the npm command yet; use `cd` to enter the cloned repository folder.
 
+The working directory belongs to a particular terminal. Opening a second terminal can give
+you a different directory. In Windows Command Prompt, use `cd` with no arguments to print
+the current directory, then `dir package.json` to check for the manifest. This check
+matters even when the editor is displaying the correct folder. Use your editor to open the
+lab files, and keep the terminal that runs the server visible so you can read its address
+and stop it with Ctrl+C when finished.
+
 ## 9.2 Run the starter
 
 In the first terminal—the **server terminal**—run:
@@ -790,6 +1022,12 @@ Leave this terminal running. Open `http://localhost:8000/` in the browser. The
 server terminal is not a special application; it is simply the terminal whose
 current job is the local server. Open a second terminal for tests and Git
 commands.
+
+Read the address printed by the server and inspect the tab's address bar. If the tab is
+blank, open the Console and check the first error. In Network, reload with the panel open
+and check the document and script rows. A working document request and a failed script
+request explain how a page shell can be present while interaction is absent. If both load,
+inspect whether the intended starter or solution is running before you change source files.
 
 ## 9.3 Inspect the four files
 
@@ -804,6 +1042,12 @@ The starter contains:
 Follow imports from `app.js` into `model.js`. Then locate each selected `id` in
 `index.html`. This establishes the contract before editing.
 
+Choose one field, such as the search input. Trace it from its label and name in HTML, to
+the listener in the browser module, to the normalized filter given to the model. Then find
+a class used only to style the result. This exercise gives you a map of the files before
+you change them. Put pure selection rules with the model and locate document operations in
+the browser module.
+
 ## 9.4 Complete the model
 
 Implement `seatsRemaining`, `deriveVisibleEvents`, and `toggleSaved`. Do not
@@ -817,6 +1061,12 @@ npm run test:week05
 Expected evidence ends with `Week 5 DOM, events, forms, and model checks passed.`
 If a test fails, read its expected and actual values before changing code.
 
+Pick one input for which you can predict the answer without a browser. Start with two
+events from different categories. Save one identifier, then filter for the other category.
+The visible collection should contain the other event and the saved identifier should still
+be present. Test a query with surrounding spaces. Check that toggling returns the expected
+collection and keeps the original set useful as the earlier state.
+
 ## 9.5 Complete browser rendering
 
 Select the five required elements and fail clearly if any is missing. Clone the
@@ -828,12 +1078,24 @@ Because rendering replaces card nodes, preserve keyboard focus on the same
 event's replacement Save button after the user activates it. The tested solution
 shows one way to do that; updating only the changed card is another valid design.
 
+Inspect one rendered card in Elements. Confirm that its title is inside the cloned card,
+its `data-event-id` matches the model identifier, and its Save button reports the
+appropriate `aria-pressed` value. Filter to zero results and inspect the status and the
+list. Clear the filter and confirm that the cards return with the right saved state. This
+sequence exercises both branches of rendering and makes a stale display easier to spot.
+
 ## 9.6 Connect events
 
 On the form's `input` event, construct `FormData`, create updated filter state,
 and render. On `submit`, prevent navigation and render the same state. On the
 result container's `click`, use delegation and `closest()` to find a save button
 and its card.
+
+Follow one keyboard action end to end. Tab to a Save button and press Space. The list
+listener should recognize the button, the model should toggle one identifier, and rendering
+should update the card and counter. The replacement button for that event should have
+focus. Now type in the search field. The list may be rebuilt, and the search field should
+retain focus because it lies outside the region being replaced.
 
 ## 9.7 Verify behavior, accessibility, and evidence
 
@@ -856,6 +1118,12 @@ Choose **Console** and confirm there are no red errors. Choose **Network**, relo
 and confirm `index.html`, `styles.css`, `app.js`, and `model.js` returned successful
 status codes.
 
+Record a before and after for one mouse action and one keyboard action. In Console,
+`document.activeElement` identifies the current focus. In Elements, compare the pressed
+state and visible label. In the status region, check the count and what a user can act on
+next. If a test fails, repeat it without changing inputs so you can distinguish a
+consistent failure from an earlier state carried over from a different trial.
+
 ## 9.8 Compare with the tested solution
 
 Stop the server with `Ctrl+C`, then run:
@@ -867,6 +1135,12 @@ npm run serve:week05:solution
 Comparison is for explanation, not blind copying. For every difference, state
 which contract it satisfies. Finally commit your work with a message such as
 `Complete Week 5 DOM event explorer` and push to your coursework repository.
+
+Run `npm run test:week05` in a second terminal at the repository root while the first
+terminal serves the page. Read the test names to identify the model or workshop contracts
+they cover. Then reproduce the focus check manually in your version and the worked
+solution. A test assertion about the saved collection and a keyboard observation about the
+saved button give evidence about different parts of the same action.
 
 ---
 
@@ -892,6 +1166,13 @@ when its own `render()` changes the list, so keeping an observer permanently
 would duplicate its state model. The experiment exists to reveal the boundary,
 not to prescribe an observer for every interface.
 
+For a fair comparison, repeat the same interaction with the same data and browser
+conditions. Inspect scripting, layout, and painting in the Performance recording before
+changing code. Test a narrow viewport and keyboard operation again after an optimization.
+For a short list, a simple replacement can be easy to reason about. As the list grows,
+preserving stable items can improve both focus behavior and the amount of browser work.
+Measure which cost matters for the observed page.
+
 ---
 
 # 10. Advanced DOM engineering: scale without losing the model
@@ -900,6 +1181,12 @@ The APIs introduced so far are enough to build a real interface. Larger pages
 add two pressures: more work can occur in one interaction, and independently
 authored components can share one document. The solution is not to abandon the
 DOM. It is to make ownership, timing, and evidence explicit.
+
+Keep the application contract visible as the implementation grows. Batching reads changes
+how often the browser may have to compute layout. An observer changes how you learn about
+work performed by other code. A component changes where the document and event boundaries
+lie. Before adopting any of them, describe one behavior that must remain identical for a
+person using the page.
 
 ## 10.1 Read, decide, then write
 
@@ -945,6 +1232,14 @@ before one insertion. That reduces intermediate document changes and keeps
 construction code coherent. It does not make inefficient algorithms disappear:
 creating ten thousand unnecessary cards is still unnecessary work.
 
+A rectangle from `getBoundingClientRect()` is relative to the viewport. Scroll the page and
+read the same element again to see why the rectangle can change while the element's
+document position stays fixed. If styles or DOM writes have invalidated layout, asking for
+current geometry can force the browser to calculate it before returning. Gather the
+measurements together, perform the calculations, then apply the updates. A
+`requestAnimationFrame()` callback runs before a frame is presented. Within that callback,
+repeated writes followed by geometry reads can still trigger extra layout work.
+
 ## 10.2 Observe changes made outside your state model
 
 A `MutationObserver` reports batches of DOM changes after they occur. It is
@@ -980,6 +1275,14 @@ The older mutation events are deprecated. Use `MutationObserver` when mutation
 observation is the real requirement. If your own function performed the change,
 call the next application step directly instead of waiting to rediscover your
 own work through an observer.
+
+Choose the smallest observation scope that answers your question. For a third-party region
+that only needs you to react to changes of one attribute, observe that region with an
+`attributeFilter`. Read the records as a batch delivered through a microtask. Several
+changes may have happened by the time you read the current DOM. If your callback writes to
+the region it observes, decide how it will distinguish genuine outside changes from its own
+updates. During teardown, use `takeRecords()` before disconnecting if pending records still
+matter.
 
 ## 10.3 Light DOM, shadow DOM, and custom elements
 
@@ -1026,6 +1329,14 @@ custom elements and form-associated custom elements have additional contracts;
 they are extension material, not a reason to replace native `<button>`,
 `<input>`, or `<form>` behavior.
 
+Moving an element can disconnect and reconnect it. Treat `connectedCallback()` as a
+lifecycle entry point that may be called again. Add listeners and observers whose lifetime
+matches the attachment, and release them in `disconnectedCallback()`. For a public event,
+agree on a name, a small `detail` payload such as an event identifier, and whether it
+should bubble or cross the boundary. An outside listener can work with that contract
+without querying the component's private button. Use the shadow boundary for document and
+styling encapsulation. Access decisions belong in the application and server.
+
 ## 10.4 Choose events by meaning and input independence
 
 Table 5.4 compares common choices. Select the event that represents the task,
@@ -1053,6 +1364,13 @@ over scrolling, or the device can lose contact.
 `isTrusted` distinguishes events dispatched by the user agent from events sent
 by script, but it is not an authorization mechanism. A genuine click still
 comes from an untrusted client. Security decisions remain on the server.
+
+Decide first what action a person is taking. For choosing or saving, use native activation
+and test with Tab and the activation keys. For a dragging interaction, pointer events
+describe movement and cancellation. Provide an alternative that lets someone complete the
+same task without a drag. For filtering text, test a paste as well as typing and
+composition. If you add shortcuts, preserve familiar browser and assistive-technology
+commands, and verify that shortcuts do not fire while the user is editing a field.
 
 ## 10.5 Form ownership, reset, encoding, and files
 
@@ -1098,6 +1416,15 @@ size, type, authorization, storage, and malware-handling policy. This chapter
 stops at the form boundary. Chapter 6 will send requests programmatically, and
 later server chapters will validate and store received data.
 
+A reset is an operation with a beginning and an end. The cancelable `reset` event occurs
+before the controls are reset. If you initiate the reset in code, call `form.reset()` and
+derive any model state after the call returns. If you are observing a reset button's
+action, read the resulting controls in a following task and account for cancellation. Read
+the form's actual reset values, which may include a default category or checked box. When
+building a multipart file request, let the browser generate the matching boundary
+information. The receiving application still needs to verify the file's contents and size
+for the intended use.
+
 ---
 
 ## 10.6 Submission trace workshop - Follow one attempt at a time
@@ -1109,6 +1436,11 @@ two seats. You will collect three kinds of evidence. The event trace shows
 what ran. The entry list shows what the handler assembled. The Network
 panel shows whether a document request was made. The experiment does not book
 a seat or check live inventory.
+
+Use three measures as you work. The event log tells you which callbacks ran. The address
+bar tells you whether the current document's URL changed. The Network panel tells you which
+requests the browser actually made. Read all three before attributing an outcome to a
+particular browser step.
 
 ### Step 1 - Open the workshop and identify its files
 
@@ -1138,6 +1470,11 @@ compare `document.querySelector("#check").form.id` with
 `"seat-form"` and the second is `null`. The button has an owner without a
 form ancestor.
 
+Keep the workshop and the original event explorer in separate tabs. Read the tab titles and
+compare the addresses before each trial. In the workshop tab, enable Preserve log in
+Network to retain earlier request evidence after a navigation. Clear the previous rows just
+before each recorded trial.
+
 ### Step 2 - Watch the browser block a blank field
 
 Open Developer Tools with **F12** or **Ctrl+Shift+I**. Select **Network**,
@@ -1153,6 +1490,12 @@ There is no `submit` step and no new document request. Absence of a request
 alone would not tell you why the page stayed put. The trace supplies the cause.
 
 <!-- media:submit-trace-blocked -->
+
+Before activating the check button, predict where the invalid event starts. It starts at
+the control. The form can observe it with a capture listener because the event travels
+through the capture path. The log should identify the control while the document address
+remains the same. Put the field in a valid state before investigating the next part of the
+sequence.
 
 ### Step 3 - Compare a handled submission with a click
 
@@ -1189,6 +1532,11 @@ that implicit submission uses **Preview**, the form's first submit button
 in tree order. Do not write a new key listener to replace the browser's
 submission algorithm. Observe the result and handle `submit`.
 
+Compare the handled submission with a plain click on an auxiliary control. The document can
+stay in place in both cases. Look for the submit entry, the submitter, and the list of form
+data entries. These observations distinguish a successful form event with canceled
+navigation from an action whose button type has no submission behavior.
+
 ### Step 4 - Observe navigation without the handler
 
 Clear the seat count and activate **Compare direct submit**. The control
@@ -1207,6 +1555,12 @@ the module loads. Restore JavaScript after the test. A real server must
 validate every received value regardless of how the browser sent it. A
 static file that returns 200 proves delivery of a document, not acceptance
 of a reservation.
+
+In Network, read the request's method and destination from the request details. In this
+workshop the navigation uses GET and its query records the request's submitted entries. A
+production operation that changes a reservation would need its own route and a method
+appropriate to that action. Keep the network trace tied to the actual workshop route when
+you describe your result.
 
 ### Step 5 - Explain the evidence
 
@@ -1232,6 +1586,11 @@ includes a separate browser check for the observed behavior.
 leave the current document visible. The first never passed native validation.
 The second passed validation and canceled navigation in the listener.
 Students should use the trace, not the final screen alone.
+
+For each trial, write a chain that begins with the control or method that started the
+attempt. Continue with validation, dispatch, cancellation, and request evidence. Mark a
+stage as unreached when an earlier stage prevents it. This is especially useful when two
+trials leave the same page on screen for different reasons.
 
 # 11. Debugging clinic
 
@@ -1261,6 +1620,21 @@ inspect the call stack, `event.target`, `event.currentTarget`, state, and select
 elements. In **Elements**, the Event Listeners view reveals registered listeners.
 The goal is to identify the violated contract, not merely make the symptom vanish.
 
+Use the order in which evidence becomes available. Check Console for the first exception.
+Locate the expected control in Elements and compare its current properties with its markup.
+Observe the event and its target. Inspect the model result, then check what the renderer
+actually wrote. Look in Network when a navigation or request was expected. This order keeps
+you from debugging the server while the page is still missing a control or the browser has
+blocked the form.
+
+Figure 5.14 diagrams why the replacement action must be located using the event identifier.
+Compare it with the behavior of the actual event explorer. In the completed lab a saved
+event normally remains in the visible list after toggling. If you later add a “Saved only”
+view, removing the saved state can also remove the action. Plan the focus destination for
+that case before you add the filter.
+
+<!-- figure:dom-focus-restoration -->
+
 ---
 
 ## Foundations clinic 5 - Separate control state, data state, and rendered output
@@ -1272,6 +1646,13 @@ In `app.js`, examine the submit listener. `preventDefault()` stops the ordinary 
 Run this checkpoint in the
 [Foundations clinic](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic).
 Figure C.1 in the clinic appendix shows the browser evidence.
+
+Try the threshold sequence 1, 6, and blank. With the supplied records, 1 leaves two events
+visible and 6 leaves none. Submitting a blank threshold then triggers native validation.
+The filter handler has no new submission to render, so the previous results remain. Record
+the number of loaded records, the value and validity of the control, and the count of
+displayed cards for each attempt. Use the differences to explain what changed at each
+boundary.
 
 # 12. Exercises
 
@@ -1346,8 +1727,25 @@ Figure C.1 in the clinic appendix shows the browser evidence.
     `event.stopPropagation()`. Predict the result of a valid submission.
     Compare it with `form.submit()` while the field is blank. What does
     a 200 response tell you?
+44. A dynamically loaded view script arrives after `DOMContentLoaded`. Explain how it can
+    start reliably and how it can avoid installing duplicate listeners.
+45. Three cards are in a live collection. Predict the result of a forward loop that removes
+    its current indexed item. Explain one reliable removal strategy.
+46. A focused Save button is replaced during rendering. Predict what a variable referring
+    to the old button tells you, and explain how to restore focus. Include the case where
+    the card disappears.
+47. A click begins on a span inside a Save button. Predict `target`, `currentTarget`, and
+    `closest()` at the list listener. What should happen for a click on a heading?
+48. A form has an empty named query, two checked boxes named interest, and a disabled named
+    control. Predict `get("query")`, `getAll("interest")`, and `get()` for the disabled
+    control. What changes if you use `Object.fromEntries()`?
+49. An edit fixes the data, but the form still fails the earlier custom rule. Why might the
+    submit callback never run? Explain what to read and when to update the rule.
+50. A component is moved and its connection callback runs again. Explain one way to make
+    its listeners and observer follow the component's lifetime.
 
 # 13. Worked answers
+
 
 ## Answer 1
 
@@ -1714,6 +2112,63 @@ so that handler cannot cancel it. In this lab the blank value appears in
 the destination's query. A 200 shows the server returned the static document
 successfully. It says nothing about business validation.
 
+## Answer 44
+
+Check `document.readyState`. While it is `loading`, register a one-time readiness listener.
+At either later state call the initializer directly, because the parser has finished. A
+one-time readiness listener only guards that registration. If a view can mount again,
+release the previous event listeners when unmounting it, or keep a flag or controller that
+prevents a repeated mount from attaching a second group.
+
+## Answer 45
+
+After removing index 0, the original second card occupies index 0. Advancing to index 1
+removes the original third card, and the original second card remains. Snapshot the
+collection with `Array.from(collection)` and iterate over the array. Its membership does
+not shift as the document changes. Repeatedly removing the first member until the live
+collection is empty also avoids the index shift.
+
+## Answer 46
+
+The variable still refers to the earlier object, which is detached after replacement. Its
+`isConnected` property reports that it is no longer connected to the document. Capture the
+event identifier before replacing the list. Find the newly connected button for that event
+and return focus there if the previous focus was on its action. If the card disappears, use
+a visible control that supports continuing the task, such as the saved filter toggle. When
+the filter already has focus, leave it there.
+
+## Answer 47
+
+For the ordinary click within this list, `target` is the span and `currentTarget` is the
+list where the callback was registered. Calling `closest(".event-card__save")` on the span
+locates the button. Confirm that the matched button belongs to the list. Clicking a heading
+outside the button produces no matching Save button, so the saved identifiers remain as
+they were.
+
+## Answer 48
+
+The query gives an empty string because its named text field contributed a value with no
+characters. The two checked boxes contribute two interest entries, and `getAll("interest")`
+gives both values in entry order. The disabled field contributes no entry, so `get()` for
+that name returns `null` if no other control contributes it. Converting to an object with
+`Object.fromEntries()` stores only the last value under the interest key.
+
+## Answer 49
+
+The browser checks constraints before dispatching `submit`. A nonempty custom validity
+message from a previous attempt can block that step. Inspect `willValidate`,
+`validity.customError`, and `validationMessage` on the control. Reevaluate the relationship
+after changes to either dependent field and after programmatic updates. Set the custom
+message to the empty string once the values pass the rule.
+
+## Answer 50
+
+Make a new abort controller when the component connects, and register its listeners with
+that controller's signal. Start an observer for the intended subtree during the same setup.
+On disconnect, abort the listeners and disconnect the observer. On reconnect, the new
+controller and observer establish a fresh lifetime. Check the result by moving the
+component and verifying that one activation causes one response.
+
 # 14. Retrieval quiz
 
 1. What does DOM stand for? **Document Object Model.**
@@ -1777,6 +2232,17 @@ successfully. It says nothing about business validation.
 39. Which attribute associates an external control with its form owner?
    **`form`.**
 40. Which form encoding normally carries file uploads? **`multipart/form-data`.**
+41. An element was selected in a static list and its text later changes. What does a
+    reference from that list expose? **The same element with its updated text. The static
+    list fixes membership at query time.**
+42. Why save a delegated listener's `currentTarget` before awaiting further work? **It
+    identifies the delivery object during dispatch and is cleared afterward.**
+43. How do you clear a custom validity error once a cross-field rule passes? **Call
+    `setCustomValidity("")` on the control.**
+44. When does the cancelable `reset` event run relative to the reset of the fields?
+    **Before the controls are reset, so the handler can still see the prior values.**
+45. What identity survives recreation of a Campus Hub card? **Its application event
+    identifier. The previous and replacement buttons are distinct DOM objects.**
 
 ---
 
@@ -1819,6 +2285,12 @@ Table 5.6 gathers the terms used throughout this session.
 | custom element | Registered HTML element with a hyphenated name and defined lifecycle |
 | form owner | Form associated with a control by ancestry or the `form` attribute |
 
+When you revisit this chapter, start with the boundary where the behavior first diverges
+from your prediction. Check whether the node existed and matched, whether the intended
+event reached the handler, whether the model changed, whether rendering preserved the
+action and focus, and whether native validation allowed any expected submission. This
+sequence links the ideas in the chapter to the evidence available on a running page.
+
 ## Instructor guide
 
 Allow 12–14 contact hours plus independent laboratory time. Use the first meeting
@@ -1832,40 +2304,55 @@ profile the small application before discussing optimization, demonstrate one
 mutation batch, and inspect a shadow-root event path without requiring every
 student to build a component library.
 
+Use a short readiness and selection check in the first meeting. During the second, let
+pairs predict the next active element before they rebuild the card list. In the third, hand
+each pair two submission traces with the same visible outcome and ask them to explain which
+stages ran. For the advanced extension, choose a case such as a saved-only view, an
+observer connected to an independently managed region, or a movable custom element. Ask
+students to state the behavior that must survive the change and demonstrate it twice,
+including a keyboard or lifecycle test as appropriate.
+
 ## Standards and further study
 
-Standards and current browser documentation define behavior. University notes
-offer useful sequences for explanation and practice. This session was last
-technically reviewed on 10 December 2026.
+Standards define browser behavior. The readings below offer worked examples and practice. The technical review was completed on 14 December 2026.
 
-- WHATWG, [*DOM Living Standard*](https://dom.spec.whatwg.org/). The authoritative
-  model for document nodes, event dispatch, and related interfaces.
-- WHATWG, [*HTML Living Standard: Forms and form-control infrastructure*](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html).
-  The detailed rules for form submission, successful controls, and constraint
-  validation.
-- WHATWG, [*HTML Living Standard: Custom elements*](https://html.spec.whatwg.org/multipage/custom-elements.html)
-  and [*Shadow trees*](https://dom.spec.whatwg.org/#shadow-trees). The normative
-  component lifecycle, tree boundary, event-path, and retargeting models.
-- W3C, [*Pointer Events*](https://www.w3.org/TR/pointerevents3/). The unified
-  pointer model for mouse, pen, and touch input, including cancellation.
-- MDN, [*Document Object Model events*](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Events)
-  and [*Event bubbling*](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling).
-  Accessible explanations of registration, propagation, and delegation.
-- MDN, [*Using HTML form validation and the Constraint Validation API*](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation)
-  and [*Client-side form validation*](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation).
-  Practical examples of native constraints, custom rules, and the server-side
-  validation boundary.
-- WHATWG, [*The form element*](https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit)
-  and MDN, [*`SubmitEvent.submitter`*](https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent/submitter).
-  Compare programmatic submission with a particular submitter, submission
-  without a button, and the legacy direct submission method.
-- W3C Web Accessibility Initiative, [*Form validation*](https://www.w3.org/WAI/tutorials/forms/validation/)
-  and [*User notifications*](https://www.w3.org/WAI/tutorials/forms/notifications/).
-  Guidance for labels, error messages, and outcome announcements.
-- Stanford CS142, [*DOM and Events lecture collection*](https://web.stanford.edu/class/cs142/lectures.html).
-  A university sequence that separates the DOM model from event behavior before
-  students build browser applications.
-- University of Washington CSE 154, [*JavaScript and the DOM*](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec06-dom-events/index.html),
-  [*More events and DOM manipulation*](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec07-js-events-styles/index.html),
-  and [*POST, form submission, and validation*](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec15-post-form/index.html).
-  Examples of lecture-and-laboratory sequencing across DOM, events, and forms.
+- WHATWG, [DOM Living Standard](https://dom.spec.whatwg.org/). The authoritative
+   model for document nodes, event dispatch, and related interfaces.
+- WHATWG, [HTML Living Standard: Forms and form-control infrastructure](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html).
+   The detailed rules for form submission, successful controls, and constraint
+   validation.
+- WHATWG, [HTML Living Standard: Custom elements](https://html.spec.whatwg.org/multipage/custom-elements.html)
+   and [Shadow trees](https://dom.spec.whatwg.org/#shadow-trees). The normative
+   component lifecycle, tree boundary, event-path, and retargeting models.
+- W3C, [Pointer Events](https://www.w3.org/TR/pointerevents3/). The unified
+   pointer model for mouse, pen, and touch input, including cancellation.
+- MDN, [Document Object Model events](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Events)
+   and [Event bubbling](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling).
+   Accessible explanations of registration, propagation, and delegation.
+- MDN, [Using HTML form validation and the Constraint Validation API](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation)
+   and [Client-side form validation](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation).
+   Practical examples of native constraints, custom rules, and the server-side
+   validation boundary.
+- WHATWG, [The form element](https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit)
+   and MDN, [`SubmitEvent.submitter`](https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent/submitter).
+   Compare programmatic submission with a particular submitter, submission
+   without a button, and the legacy direct submission method.
+- W3C Web Accessibility Initiative, [Form validation](https://www.w3.org/WAI/tutorials/forms/validation/)
+   and [User notifications](https://www.w3.org/WAI/tutorials/forms/notifications/).
+   Guidance for labels, error messages, and outcome announcements.
+- Stanford CS142, [DOM and Events lecture collection](https://web.stanford.edu/class/cs142/lectures.html).
+   A university sequence that separates the DOM model from event behavior before
+   students build browser applications.
+- University of Washington CSE 154, [JavaScript and the DOM](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec06-dom-events/index.html),
+   [More events and DOM manipulation](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec07-js-events-styles/index.html),
+   and [POST, form submission, and validation](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec15-post-form/index.html).
+   Examples of lecture-and-laboratory sequencing across DOM, events, and forms.
+- Marijn Haverbeke, [Eloquent JavaScript, fourth edition, The Document Object Model](https://eloquentjavascript.net/14_dom.html) and [Handling Events](https://eloquentjavascript.net/15_event.html). Read alongside Sections 1–5 for further examples that
+   connect tree operations with event-driven programs.
+- University of Helsinki, [Full Stack Open, Forms](https://fullstackopen.com/en/part2/forms/). Revisit after
+   learning React to compare native form controls and application state with the controlled-input approach.
+- MDN, [DOMContentLoaded](https://developer.mozilla.org/en-US/docs/Web/API/Document/DOMContentLoaded_event) and
+   [requestSubmit()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit). Use the
+   readiness examples and submission sequence to check your predictions.
+- W3C Web Accessibility Initiative, [Understanding Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html). Compare focus-preserving
+   notifications with validation messages that require follow-up.
