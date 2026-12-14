@@ -121,6 +121,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-browser-output.png",
         "Figure 4.17. The tested JavaScript module transforms three event objects into visible availability summaries in the browser.",
     ),
+    "week-04-hello-browser": (
+        ROOT / "assets" / "images" / "week-04-hello-browser.png",
+        "Figure 4.21. The first browser program ran and replaced the heading in the greeting document.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -231,6 +235,9 @@ MEDIA_MAX_HEIGHT_MM = {
 }
 
 TURKISH_MEDIA_CAPTIONS = {
+    "week-04-hello-browser": "Şekil 4.21. İlk tarayıcı programı çalıştı ve selamlama belgesindeki başlığı değiştirdi.",
+    "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
+    "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
     "form-correction": "Şekil 2.10. POST yanıtında hata özeti alana bağlanır ve gönderilen seçimler korunur.",
     "layout-context-wide": "Şekil 3.14. Görüntü alanı 1140 CSS pikseli genişliğinde. Yan kartın içi tek, ana kartın içi iki sütunlu. Onarılan örnekte kayıt kodu alt satıra geçer.",
@@ -686,6 +693,8 @@ class ConceptFigure(Flowable):
         "javascript-call-stack-closure": "Figure 4.14. Calls form a stack; a closure retains its defining lexical binding.",
         "javascript-prototype-chain": "Figure 4.15. Property lookup follows prototype links until a match or null.",
         "javascript-module-graph": "Figure 4.16. Browser and test entries import the same domain module.",
+        "javascript-loop-trace": "Figure 4.19. Three iterations accumulate 7 seats. At i = 3 the test fails and the loop exits before reading the array.",
+        "javascript-index-workflow": "Figure 4.20. Build an index once from event IDs, then reuse it for lookups. A stored zero and an absent key produce different results.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -721,6 +730,23 @@ class ConceptFigure(Flowable):
     }
 
     turkish_captions = {
+        "javascript-first-run-workflow": "Şekil 4.1. İlk programı düzenleyin, kaydedin, çalıştırın, denetleyin ve gözleminizi kaydedin.",
+        "javascript-source-command-output": "Şekil 4.2. Kaynak dosya, kabuk komutu, çalışma ortamı ve terminal çıktısı farklı görevler üstlenir.",
+        "browser-javascript-load-path": "Şekil 4.3. Tarayıcı HTML'yi ister, betiği bulup yükler ve yürütmenin sonucunu gösterir.",
+        "javascript-four-file-map": "Şekil 4.4. JavaScript'in üç çalışma yolu, dosyaları ilgili ortamlara ve çıktılara bağlar.",
+        "javascript-host-boundary": "Şekil 4.5. ECMAScript kuralları ortaktır. Tarayıcı ve Node.js kendi programlama arayüzlerini sağlar.",
+        "javascript-evaluation": "Şekil 4.6. İfade bir değer üretir. Bildirim bu değeri bir ada bağlar.",
+        "javascript-control-flow": "Şekil 4.7. Dallar ve döngüler sonraki adımı koşul değerlendirerek seçer.",
+        "function-call-boundary": "Şekil 4.8. Çağrı argümanları alır. İşlev yerel hesaplamayı yapar, değer döndürür veya hata atar.",
+        "javascript-array-indexes": "Şekil 4.9. Üç öğeli dizinin uzunluğu 3, ilk dizini 0, son geçerli dizini 2'dir.",
+        "javascript-array-pipeline": "Şekil 4.10. Filtreleme ve eşleme kaynak dizinin yapısını değiştirmeden bir sonuç türetir.",
+        "value-reference-identity": "Şekil 4.12. İki bağlama aynı nesneye başvurabilir. Birinde gözlenen özellik değişikliği diğerinden de okunur.",
+        "javascript-debugging": "Şekil 4.13. Gözlenen hatadan başlayıp ihlal edilen kurala ve sınanmış onarıma ilerleyin.",
+        "javascript-call-stack-closure": "Şekil 4.14. Etkin çağrılar yığını oluşturur. Kapanış tanımlandığı kapsamdaki bağlamaya ulaşır.",
+        "javascript-prototype-chain": "Şekil 4.15. Özellik araması ilk eşleşmeye veya null prototipe kadar sürer.",
+        "javascript-module-graph": "Şekil 4.16. Tarayıcı ve sınama girişleri aynı model modülünü içe aktarır.",
+        "javascript-loop-trace": "Şekil 4.19. Üç turda toplam 7 olur. i = 3 olduğunda koşul sağlanmaz ve dizi okunmadan döngü biter.",
+        "javascript-index-workflow": "Şekil 4.20. Etkinlik kimliklerinden bir kez dizin kurup aramalarda kullanın. Kayıtlı sıfır ile eksik anahtar ayrı sonuç verir.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -756,6 +782,63 @@ class ConceptFigure(Flowable):
     }
 
     turkish_labels = {
+        "1  EDIT": "1  DÜZENLE", "2  SAVE": "2  KAYDET", "3  RUN": "3  ÇALIŞTIR",
+        "4  CHECK": "4  DENETLE", "5  RECORD": "5  BELGELE",
+        "write to disk": "diske yaz", "read output": "çıktıyı oku", "Git commit": "Git kaydı",
+        "One repeatable feedback loop": "Tekrarlanabilir deneme döngüsü",
+        "A changed prediction begins another cycle; saving and observing are separate actions.": "Yeni tahminde yeniden deneyin. Dosyayı kaydetme ve çıktıyı okuma ayrı adımlardır.",
+        "SAVED SOURCE FILE": "KAYDEDİLMİŞ KAYNAK", "SHELL + NODE.JS": "KABUK + NODE.JS",
+        "TERMINAL OUTPUT": "TERMİNAL ÇIKTISI", "Node.js reads the named file": "Node.js dosyayı okur",
+        "and evaluates its statements": "ve deyimleri yürütür",
+        "observable runtime evidence": "çalıştırma kanıtı", "not another source line": "terminaldeki sonuç",
+        "Edit and save the file first; typing a command asks a runtime to read that saved version.": "Kaydedilen dosya, komutla başlatılan ortamda çalışır.",
+        "1  REQUEST": "1  İSTE", "2  PARSE": "2  AYRIŞTIR", "3  REQUEST": "3  İSTE",
+        "4  EXECUTE": "4  YÜRÜT", "5  OBSERVE": "5  GÖZLE",
+        "find <script src>": "<script src> bulunur", "JavaScript engine": "JavaScript motoru",
+        "Console messages": "Console iletileri",
+        "The browser performs two file requests before output exists": "Çıktıdan önce tarayıcı iki dosya ister",
+        "A 404 at step 3 prevents steps 4 and 5; inspect Network before changing JavaScript logic.": "3. adımda 404 oluşursa betik çalışmaz. Network panelinde yolu denetleyin.",
+        "ORIENTATION PATHS": "İLK ÇALIŞTIRMA YOLLARI",
+        "CONTINUING CAMPUS HUB PATH": "CAMPUS HUB UYGULAMASI",
+        "Node.js runtime": "Node.js ortamı", "Terminal output": "Terminal çıktısı", "node command": "node komutu",
+        "Browser Console": "Tarayıcı Console paneli", "script src request": "betik isteği", "executes": "yürütür",
+        "events.js module": "events.js modülü", "Page + tests": "Sayfa ve sınamalar", "exports results": "sonuç üretir",
+        "The similar filenames mark learning stages; each arrow labels the dependency that starts the next step.": "Oklar, her aşamayı başlatan bağımlılığı gösterir.",
+        "ECMAScript language": "ECMAScript dili", "Browser host": "Tarayıcı ortamı", "Node.js host": "Node.js ortamı",
+        "document, events, storage": "belge, olaylar, depolama", "process, files, server APIs": "süreç, dosya, sunucu",
+        "values - operators - control flow - functions - arrays - objects": "değerler, işleçler, kontrol akışı, işlevler, diziler ve nesneler",
+        "Evaluate the expression -> produce 18 -> bind the name remaining": "İfadeyi değerlendir → 18 elde et → remaining adına bağla",
+        "BRANCH: test in order; run one path": "DAL: koşulları sırayla sına ve bir yol seç",
+        "true branch": "doğru dalı", "false branch": "yanlış dalı", "test next condition": "sonraki koşulu sına",
+        "LOOP: choose from the controlling information": "DÖNGÜ: denetim kuralına göre seç",
+        "each value?": "her değer mi?", "need index?": "dizin gerekli mi?", "test first?": "önce sına mı?", "run once?": "en az bir tur mu?",
+        "Every loop still needs progress toward an exit; for...in is for enumerable object keys.": "Her döngü çıkışa doğru ilerler. for...in sayılabilir anahtarları gezer.",
+        "ONE CALL FRAME": "BİR ÇAĞRI ÇERÇEVESİ", "argument: events[0]": "argüman: events[0]",
+        "parameter event + body": "event parametresi ve gövde", "return: 18": "dönüş: 18", "or throw Error": "veya Error hatası",
+        "bind input": "girdiyi bağla", "CALL-SITE FORMS": "ÇAĞRI BİÇİMLERİ", "direct fn(x)": "doğrudan fn(x)",
+        "method obj.fn(x)": "yöntem obj.fn(x)", "callback map(fn)": "geri çağrı map(fn)", "construct new C(x)": "kurucu new C(x)",
+        "first index = 0": "ilk dizin = 0", "last index = length - 1 = 2": "son dizin = length - 1 = 2",
+        "SOURCE ARRAY": "KAYNAK DİZİ", "3 event objects": "3 etkinlik nesnesi",
+        "2 event objects": "2 etkinlik nesnesi", "2 strings": "2 dizge",
+        "Value shape changes at each named stage": "Her aşama farklı biçimde bir değer üretir",
+        "filter may change count; map preserves count and changes each selected value": "filter sayıyı değiştirebilir. map sayıyı koruyup değerleri dönüştürür.",
+        "Both operations return new arrays; neither deeply copies the event objects.": "İki işlem de yeni dizi üretir. İç nesne başvuruları paylaşılabilir.",
+        "Primitive assignment": "İlkel değer ataması", "Object assignment": "Nesne başvurusu ataması",
+        "one event object": "tek etkinlik nesnesi",
+        "Later reassignment does not change the other number.": "Bir adı yeniden atamak diğer sayıyı değiştirmez.",
+        "Mutation through either binding is visible through both.": "Her iki adla da güncel nesne okunabilir.",
+        "Observe": "Gözle", "Read error": "Hatayı oku", "Locate frame": "Çağrıyı bul",
+        "Inspect values": "Değerleri incele", "Repair": "Düzelt", "Retest": "Tekrar sına",
+        "Stop at the first violated contract; a later symptom may be only a consequence.": "İlk bozulan kuralı bulun. Sonraki belirtiler bu hatadan kaynaklanabilir.",
+        "ACTIVE CALL STACK": "ETKİN ÇAĞRI YIĞINI", "RETURNED CLOSURE": "DÖNDÜRÜLEN KAPANIŞ",
+        "module body": "modül gövdesi", "return removes the top frame": "dönüş, üst çağrıyı kaldırır",
+        "returned function": "döndürülen işlev", "count binding": "count bağlaması",
+        "later calls still reach count": "sonraki çağrı count değerini okur",
+        "event object": "etkinlik nesnesi", "own: title, capacity": "kendi: title, capacity",
+        "inherited: describe()": "miras alınan: describe()", "shared base methods": "paylaşılan yöntemler",
+        "lookup ends": "arama biter", "Lookup for event.describe": "event.describe özelliğini arama",
+        "Stop at the first matching property; an own property can shadow an inherited one.": "İlk eşleşmede durun. Nesnenin kendi özelliği prototipteki özelliği gölgeleyebilir.",
+        "imports": "içe aktarır", "domain logic has no interface import": "model arayüzü içe aktarmaz",
         "HTML source": "HTML kaynağı", "characters on disk": "diskteki karakterler",
         "Live DOM tree": "Canlı DOM ağacı", "objects in memory": "bellekteki nesneler",
         "Rendered page": "Çizilmiş sayfa", "pixels and controls": "pikseller ve denetimler",
@@ -829,6 +912,8 @@ class ConceptFigure(Flowable):
             "javascript-call-stack-closure": 78,
             "javascript-prototype-chain": 74,
             "javascript-module-graph": 72,
+            "javascript-loop-trace": 93,
+            "javascript-index-workflow": 92,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -1089,13 +1174,13 @@ class ConceptFigure(Flowable):
             stroke = HexColor("#B06A2F") if index == 2 else (TEAL if index == 4 else BLUE)
             self._box(c, x, y, w, 18 * mm, title, fill=fill, stroke=stroke, size=6.7)
             c.setFillColor(MUTED); c.setFont("BookSans", 5.3)
-            c.drawCentredString(x + w / 2, y + 4.1 * mm, detail)
+            c.drawCentredString(x + w / 2, y + 4.1 * mm, self._t(detail))
             if index < len(labels) - 1:
                 self._arrow(c, x + w + 1 * mm, y + 9 * mm, positions[index + 1] - 1 * mm, y + 9 * mm)
         c.setFillColor(INK); c.setFont("BookSans-Bold", 7)
-        c.drawCentredString(self.width / 2, 58 * mm, "One repeatable feedback loop")
+        c.drawCentredString(self.width / 2, 58 * mm, self._t("One repeatable feedback loop"))
         c.setFillColor(MUTED); c.setFont("BookSans", 5.8)
-        c.drawCentredString(self.width / 2, 20 * mm, "A changed prediction begins another cycle; saving and observing are separate actions.")
+        c.drawCentredString(self.width / 2, 20 * mm, self._t("A changed prediction begins another cycle; saving and observing are separate actions."))
 
     def _draw_javascript_source_command_output(self, c):
         positions, widths = self._horizontal_layout([48, 51, 49], left_mm=6, right_mm=6)
@@ -1111,16 +1196,16 @@ class ConceptFigure(Flowable):
             c.setFillColor(PALE_TEAL if index == 2 else PALE_BLUE)
             c.rect(x, y + 26 * mm, w, 8 * mm, fill=1, stroke=0)
             c.setFillColor(NAVY); c.setFont("BookSans-Bold", 6.2)
-            c.drawCentredString(x + w / 2, y + 29 * mm, title)
+            c.drawCentredString(x + w / 2, y + 29 * mm, self._t(title))
             c.setFillColor(INK); c.setFont("BookMono" if index != 1 or lines[0].startswith(">") else "BookSans", 5.1)
             line_y = y + 19 * mm
             for line in lines:
-                c.drawCentredString(x + w / 2, line_y, line)
+                c.drawCentredString(x + w / 2, line_y, self._t(line))
                 line_y -= 5.5 * mm
             if index < 2:
                 self._arrow(c, x + w + 1 * mm, y + 17 * mm, positions[index + 1] - 1 * mm, y + 17 * mm)
         c.setFillColor(MUTED); c.setFont("BookSans", 5.8)
-        c.drawCentredString(self.width / 2, 15 * mm, "Edit and save the file first; typing a command asks a runtime to read that saved version.")
+        c.drawCentredString(self.width / 2, 15 * mm, self._t("Edit and save the file first; typing a command asks a runtime to read that saved version."))
 
     def _draw_browser_javascript_load_path(self, c):
         labels = [
@@ -1137,18 +1222,18 @@ class ConceptFigure(Flowable):
             stroke = TEAL if index == 4 else (HexColor("#B06A2F") if index == 3 else BLUE)
             self._box(c, x, y, w, 18 * mm, title, fill=fill, stroke=stroke, size=6.2)
             c.setFillColor(MUTED); c.setFont("BookSans", 4.8)
-            c.drawCentredString(x + w / 2, y + 4.1 * mm, detail)
+            c.drawCentredString(x + w / 2, y + 4.1 * mm, self._t(detail))
             if index < len(labels) - 1:
                 self._arrow(c, x + w + 0.7 * mm, y + 9 * mm, positions[index + 1] - 0.7 * mm, y + 9 * mm)
         c.setFillColor(INK); c.setFont("BookSans-Bold", 7)
-        c.drawCentredString(self.width / 2, 58 * mm, "The browser performs two file requests before output exists")
+        c.drawCentredString(self.width / 2, 58 * mm, self._t("The browser performs two file requests before output exists"))
         c.setFillColor(MUTED); c.setFont("BookSans", 5.7)
-        c.drawCentredString(self.width / 2, 19 * mm, "A 404 at step 3 prevents steps 4 and 5; inspect Network before changing JavaScript logic.")
+        c.drawCentredString(self.width / 2, 19 * mm, self._t("A 404 at step 3 prevents steps 4 and 5; inspect Network before changing JavaScript logic."))
 
     def _draw_javascript_four_file_map(self, c):
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.8)
-        c.drawString(7 * mm, 75 * mm, "ORIENTATION PATHS")
-        c.drawString(7 * mm, 38.5 * mm, "CONTINUING CAMPUS HUB PATH")
+        c.drawString(7 * mm, 75 * mm, self._t("ORIENTATION PATHS"))
+        c.drawString(7 * mm, 38.5 * mm, self._t("CONTINUING CAMPUS HUB PATH"))
 
         self._box(c, 8 * mm, 57 * mm, 33 * mm, 12 * mm, "hello.js", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.0)
         self._box(c, 55 * mm, 57 * mm, 43 * mm, 12 * mm, "Node.js runtime", fill=PALE_TEAL, stroke=TEAL, size=5.9)
@@ -1156,7 +1241,7 @@ class ConceptFigure(Flowable):
         self._arrow(c, 41 * mm, 63 * mm, 55 * mm, 63 * mm, color=HexColor("#B06A2F"))
         self._arrow(c, 98 * mm, 63 * mm, 112 * mm, 63 * mm, color=TEAL)
         c.setFillColor(MUTED); c.setFont("BookSans", 4.9)
-        c.drawCentredString(48 * mm, 68.5 * mm, "node command")
+        c.drawCentredString(48 * mm, 68.5 * mm, self._t("node command"))
         c.drawCentredString(105 * mm, 68.5 * mm, "console.log")
 
         self._box(c, 8 * mm, 43 * mm, 42 * mm, 10 * mm, "hello-browser.html", fill=PALE_BLUE, stroke=BLUE, size=5.5)
@@ -1165,8 +1250,8 @@ class ConceptFigure(Flowable):
         self._arrow(c, 50 * mm, 48 * mm, 64 * mm, 48 * mm, color=BLUE)
         self._arrow(c, 106 * mm, 48 * mm, 120 * mm, 48 * mm, color=HexColor("#B06A2F"))
         c.setFillColor(MUTED); c.setFont("BookSans", 4.8)
-        c.drawCentredString(57 * mm, 53 * mm, "script src request")
-        c.drawCentredString(113 * mm, 53 * mm, "executes")
+        c.drawCentredString(57 * mm, 53 * mm, self._t("script src request"))
+        c.drawCentredString(113 * mm, 53 * mm, self._t("executes"))
 
         self._box(c, 8 * mm, 23 * mm, 42 * mm, 12 * mm, "index.html", fill=PALE_BLUE, stroke=BLUE, size=6.0)
         self._box(c, 64 * mm, 23 * mm, 42 * mm, 12 * mm, "events.js module", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=5.7)
@@ -1175,9 +1260,9 @@ class ConceptFigure(Flowable):
         self._arrow(c, 106 * mm, 29 * mm, 120 * mm, 29 * mm, color=HexColor("#B06A2F"))
         c.setFillColor(MUTED); c.setFont("BookSans", 4.8)
         c.drawCentredString(57 * mm, 35 * mm, "type=module")
-        c.drawCentredString(113 * mm, 35 * mm, "exports results")
+        c.drawCentredString(113 * mm, 35 * mm, self._t("exports results"))
         c.setFont("BookSans", 5.5)
-        c.drawCentredString(self.width / 2, 15 * mm, "The similar filenames mark learning stages; each arrow labels the dependency that starts the next step.")
+        c.drawCentredString(self.width / 2, 15 * mm, self._t("The similar filenames mark learning stages; each arrow labels the dependency that starts the next step."))
 
     def _draw_two_terminal_model(self, c):
         panel_w = (self.width - 18 * mm) / 2
@@ -1691,9 +1776,9 @@ class ConceptFigure(Flowable):
         self._arrow(c, 59 * mm, 37 * mm, 50 * mm, 29 * mm, color=BLUE)
         self._arrow(c, 111 * mm, 37 * mm, 120 * mm, 29 * mm, color=TEAL)
         c.setFillColor(MUTED); c.setFont("BookSans", 5.8)
-        c.drawCentredString(29 * mm, 13 * mm, "document, events, storage")
-        c.drawCentredString(141 * mm, 13 * mm, "process, files, server APIs")
-        c.drawCentredString(self.width / 2, 57 * mm, "values - operators - control flow - functions - arrays - objects")
+        c.drawCentredString(29 * mm, 13 * mm, self._t("document, events, storage"))
+        c.drawCentredString(141 * mm, 13 * mm, self._t("process, files, server APIs"))
+        c.drawCentredString(self.width / 2, 57 * mm, self._t("values - operators - control flow - functions - arrays - objects"))
 
     def _draw_javascript_evaluation(self, c):
         labels = ["capacity", "-", "registered", "18", "remaining"]
@@ -1704,22 +1789,22 @@ class ConceptFigure(Flowable):
             self._box(c, x, 31 * mm, w, 12 * mm, label, fill=fill, stroke=BLUE if i < 3 else TEAL, size=6.2)
             if i < len(labels) - 1: self._arrow(c, x + w, 37 * mm, positions[i + 1], 37 * mm)
         c.setFillColor(MUTED); c.setFont("BookSans", 6.0)
-        c.drawCentredString(self.width / 2, 21 * mm, "Evaluate the expression -> produce 18 -> bind the name remaining")
+        c.drawCentredString(self.width / 2, 21 * mm, self._t("Evaluate the expression -> produce 18 -> bind the name remaining"))
 
     def _draw_javascript_control_flow(self, c):
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.3)
-        c.drawString(7 * mm, 81 * mm, "BRANCH: test in order; run one path")
+        c.drawString(7 * mm, 81 * mm, self._t("BRANCH: test in order; run one path"))
         self._box(c, 8 * mm, 63 * mm, 38 * mm, 11 * mm, "remaining === 0?", fill=PALE_BLUE, stroke=BLUE, size=5.5)
-        self._box(c, 61 * mm, 63 * mm, 34 * mm, 11 * mm, '"full"', fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=5.8)
-        self._box(c, 110 * mm, 63 * mm, 49 * mm, 11 * mm, "test next condition", fill=PALE_TEAL, stroke=TEAL, size=5.5)
-        self._arrow(c, 46 * mm, 68.5 * mm, 61 * mm, 68.5 * mm, color=HexColor("#B06A2F"))
-        self._arrow(c, 95 * mm, 68.5 * mm, 110 * mm, 68.5 * mm, color=TEAL)
-        c.setFillColor(MUTED); c.setFont("BookSans", 4.8)
-        c.drawCentredString(53.5 * mm, 72 * mm, "true")
-        c.drawCentredString(102.5 * mm, 72 * mm, "false")
+        self._box(c, 105 * mm, 69 * mm, 53 * mm, 10 * mm, '"full"', fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=5.8)
+        self._box(c, 105 * mm, 57 * mm, 53 * mm, 10 * mm, "test next condition", fill=PALE_TEAL, stroke=TEAL, size=5.5)
+        self._arrow(c, 46 * mm, 70 * mm, 105 * mm, 74 * mm, color=HexColor("#B06A2F"))
+        self._arrow(c, 46 * mm, 67 * mm, 105 * mm, 62 * mm, color=TEAL)
+        c.setFillColor(MUTED); c.setFont("BookSans", 5.5)
+        c.drawCentredString(75 * mm, 75 * mm, self._t("true branch"))
+        c.drawCentredString(75 * mm, 60.5 * mm, self._t("false branch"))
 
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.3)
-        c.drawString(7 * mm, 52 * mm, "LOOP: choose from the controlling information")
+        c.drawString(7 * mm, 52 * mm, self._t("LOOP: choose from the controlling information"))
         self._box(c, 7 * mm, 36 * mm, 36 * mm, 10 * mm, "each value?", fill=PALE_BLUE, stroke=BLUE, size=5.5)
         self._box(c, 48 * mm, 36 * mm, 36 * mm, 10 * mm, "need index?", fill=PALE_BLUE, stroke=BLUE, size=5.5)
         self._box(c, 89 * mm, 36 * mm, 36 * mm, 10 * mm, "test first?", fill=PALE_BLUE, stroke=BLUE, size=5.5)
@@ -1730,11 +1815,11 @@ class ConceptFigure(Flowable):
             self._box(c, x * mm, 19 * mm, width * mm, 9 * mm, label, fill=PALE_TEAL, stroke=TEAL, size=5.5)
             self._arrow(c, (x + width / 2) * mm, 36 * mm, (x + width / 2) * mm, 28 * mm, color=TEAL)
         c.setFillColor(MUTED); c.setFont("BookSans", 5.2)
-        c.drawCentredString(self.width / 2, 12 * mm, "Every loop still needs progress toward an exit; for...in is for enumerable object keys.")
+        c.drawCentredString(self.width / 2, 12 * mm, self._t("Every loop still needs progress toward an exit; for...in is for enumerable object keys."))
 
     def _draw_function_call_boundary(self, c):
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.5)
-        c.drawString(7 * mm, 72 * mm, "ONE CALL FRAME")
+        c.drawString(7 * mm, 72 * mm, self._t("ONE CALL FRAME"))
         self._box(c, 7 * mm, 48 * mm, 42 * mm, 16 * mm, "argument: events[0]", fill=PALE_BLUE, stroke=BLUE, size=5.7)
         self._box(c, 62 * mm, 43 * mm, 50 * mm, 26 * mm, "parameter event + body", fill=PALE_TEAL, stroke=TEAL, size=5.9)
         self._box(c, 126 * mm, 56 * mm, 35 * mm, 12 * mm, "return: 18", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=5.7)
@@ -1743,10 +1828,10 @@ class ConceptFigure(Flowable):
         self._arrow(c, 112 * mm, 58 * mm, 126 * mm, 62 * mm, color=TEAL)
         self._arrow(c, 112 * mm, 52 * mm, 126 * mm, 46 * mm, color=HexColor("#B85C4A"))
         c.setFillColor(MUTED); c.setFont("BookSans", 4.9)
-        c.drawCentredString(55.5 * mm, 61 * mm, "bind input")
+        c.drawCentredString(55.5 * mm, 61 * mm, self._t("bind input"))
 
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.1)
-        c.drawString(7 * mm, 31 * mm, "CALL-SITE FORMS")
+        c.drawString(7 * mm, 31 * mm, self._t("CALL-SITE FORMS"))
         labels = ["direct fn(x)", "method obj.fn(x)", "callback map(fn)", "construct new C(x)"]
         positions, widths = self._horizontal_layout([31, 34, 36, 37], left_mm=7, right_mm=7)
         for label, x, width in zip(labels, positions, widths):
@@ -1762,15 +1847,15 @@ class ConceptFigure(Flowable):
         for position, (value, index) in enumerate(values):
             x = start_x + position * (cell_w + gap)
             c.setFillColor(MUTED); c.setFont("BookSans-Bold", 5.7)
-            c.drawCentredString(x + cell_w / 2, 55 * mm, f"index {index}")
+            c.drawCentredString(x + cell_w / 2, 55 * mm, f"{self._t('index')} {index}")
             self._box(c, x, 36 * mm, cell_w, 14 * mm, f'"{value}"', fill=PALE_BLUE if index != 1 else PALE_TEAL, stroke=BLUE if index != 1 else TEAL, size=5.8)
             c.setFillColor(MUTED); c.setFont("BookMono", 5.0)
             c.drawCentredString(x + cell_w / 2, 29 * mm, f"categories[{index}]")
         self._arrow(c, start_x + cell_w / 2, 23 * mm, start_x + cell_w / 2, 35 * mm, color=BLUE)
         self._arrow(c, start_x + 2 * (cell_w + gap) + cell_w / 2, 23 * mm, start_x + 2 * (cell_w + gap) + cell_w / 2, 35 * mm, color=TEAL)
         c.setFillColor(INK); c.setFont("BookSans-Bold", 5.6)
-        c.drawCentredString(start_x + cell_w / 2, 18 * mm, "first index = 0")
-        c.drawCentredString(start_x + 2 * (cell_w + gap) + cell_w / 2, 18 * mm, "last index = length - 1 = 2")
+        c.drawCentredString(start_x + cell_w / 2, 18 * mm, self._t("first index = 0"))
+        c.drawCentredString(start_x + 2 * (cell_w + gap) + cell_w / 2, 18 * mm, self._t("last index = length - 1 = 2"))
 
     def _draw_javascript_array_pipeline(self, c):
         xs, widths = self._horizontal_layout([48, 42, 46], left_mm=7, right_mm=7)
@@ -1782,19 +1867,19 @@ class ConceptFigure(Flowable):
         for index, ((title, detail, fill, stroke), x, width) in enumerate(zip(panels, xs, widths)):
             self._box(c, x, 38 * mm, width, 18 * mm, title, fill=fill, stroke=stroke, size=5.9)
             c.setFillColor(MUTED); c.setFont("BookSans", 5.2)
-            c.drawCentredString(x + width / 2, 31 * mm, detail)
+            c.drawCentredString(x + width / 2, 31 * mm, self._t(detail))
             if index < 2:
                 self._arrow(c, x + width, 47 * mm, xs[index + 1], 47 * mm, color=stroke)
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.1)
-        c.drawCentredString(self.width / 2, 65 * mm, "Value shape changes at each named stage")
+        c.drawCentredString(self.width / 2, 65 * mm, self._t("Value shape changes at each named stage"))
         c.setFillColor(MUTED); c.setFont("BookSans", 5.7)
-        c.drawCentredString(self.width / 2, 20 * mm, "filter may change count; map preserves count and changes each selected value")
-        c.drawCentredString(self.width / 2, 14 * mm, "Both operations return new arrays; neither deeply copies the event objects.")
+        c.drawCentredString(self.width / 2, 20 * mm, self._t("filter may change count; map preserves count and changes each selected value"))
+        c.drawCentredString(self.width / 2, 14 * mm, self._t("Both operations return new arrays; neither deeply copies the event objects."))
 
     def _draw_value_reference_identity(self, c):
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.6)
-        c.drawString(8 * mm, 61 * mm, "Primitive assignment")
-        c.drawString(91 * mm, 61 * mm, "Object assignment")
+        c.drawString(8 * mm, 61 * mm, self._t("Primitive assignment"))
+        c.drawString(91 * mm, 61 * mm, self._t("Object assignment"))
         self._box(c, 8 * mm, 40 * mm, 27 * mm, 11 * mm, "first = 62", fill=PALE_BLUE, stroke=BLUE, size=5.8)
         self._box(c, 47 * mm, 40 * mm, 27 * mm, 11 * mm, "second = 62", fill=PALE_BLUE, stroke=BLUE, size=5.8)
         self._arrow(c, 35 * mm, 45.5 * mm, 47 * mm, 45.5 * mm, color=BLUE)
@@ -1804,8 +1889,8 @@ class ConceptFigure(Flowable):
         self._arrow(c, 118 * mm, 49 * mm, 135 * mm, 42 * mm, color=TEAL)
         self._arrow(c, 118 * mm, 29 * mm, 135 * mm, 36 * mm, color=TEAL)
         c.setFillColor(MUTED); c.setFont("BookSans", 5.8)
-        c.drawString(8 * mm, 25 * mm, "Later reassignment does not change the other number.")
-        c.drawString(91 * mm, 16 * mm, "Mutation through either binding is visible through both.")
+        c.drawString(8 * mm, 25 * mm, self._t("Later reassignment does not change the other number."))
+        c.drawString(91 * mm, 16 * mm, self._t("Mutation through either binding is visible through both."))
 
     def _draw_javascript_debugging(self, c):
         labels = ["Observe", "Read error", "Locate frame", "Inspect values", "Repair", "Retest"]
@@ -1815,12 +1900,12 @@ class ConceptFigure(Flowable):
             self._box(c, x, 32 * mm, w, 12 * mm, label, fill=PALE_TEAL if i in (0, 5) else WHITE, stroke=TEAL if i in (0, 5) else BLUE, size=5.5)
             if i < len(labels) - 1: self._arrow(c, x + w, 38 * mm, positions[i + 1], 38 * mm, color=BLUE)
         c.setFillColor(MUTED); c.setFont("BookSans", 6.0)
-        c.drawCentredString(self.width / 2, 22 * mm, "Stop at the first violated contract; a later symptom may be only a consequence.")
+        c.drawCentredString(self.width / 2, 22 * mm, self._t("Stop at the first violated contract; a later symptom may be only a consequence."))
 
     def _draw_javascript_call_stack_closure(self, c):
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.8)
-        c.drawString(8 * mm, 65 * mm, "ACTIVE CALL STACK")
-        c.drawString(103 * mm, 65 * mm, "RETURNED CLOSURE")
+        c.drawString(8 * mm, 65 * mm, self._t("ACTIVE CALL STACK"))
+        c.drawString(103 * mm, 65 * mm, self._t("RETURNED CLOSURE"))
 
         stack_x = 12 * mm
         frames = [
@@ -1830,16 +1915,16 @@ class ConceptFigure(Flowable):
         ]
         for label, y, fill, stroke in frames:
             self._box(c, stack_x, y, 66 * mm, 10 * mm, label, fill=fill, stroke=stroke, size=5.8)
-        self._arrow(c, 45 * mm, 29 * mm, 45 * mm, 39 * mm, color=TEAL)
-        self._arrow(c, 45 * mm, 42 * mm, 45 * mm, 52 * mm, color=HexColor("#B06A2F"))
+        self._arrow(c, 45 * mm, 26 * mm, 45 * mm, 29 * mm, color=TEAL)
+        self._arrow(c, 45 * mm, 39 * mm, 45 * mm, 42 * mm, color=HexColor("#B06A2F"))
         c.setFillColor(MUTED); c.setFont("BookSans", 5.2)
-        c.drawCentredString(45 * mm, 11 * mm, "return removes the top frame")
+        c.drawCentredString(45 * mm, 11 * mm, self._t("return removes the top frame"))
 
         self._box(c, 108 * mm, 43 * mm, 41 * mm, 12 * mm, "returned function", fill=PALE_BLUE, stroke=BLUE, size=5.8)
         self._box(c, 108 * mm, 20 * mm, 41 * mm, 12 * mm, "count binding", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.0)
         self._arrow(c, 128 * mm, 43 * mm, 128 * mm, 32 * mm, color=TEAL)
         c.setFillColor(MUTED); c.setFont("BookSans", 5.2)
-        c.drawCentredString(128 * mm, 13 * mm, "later calls still reach count")
+        c.drawCentredString(128 * mm, 13 * mm, self._t("later calls still reach count"))
 
     def _draw_javascript_prototype_chain(self, c):
         labels = [
@@ -1852,13 +1937,13 @@ class ConceptFigure(Flowable):
         for index, ((title, detail, fill, stroke), x, width) in enumerate(zip(labels, positions, widths)):
             self._box(c, x, 35 * mm, width, 15 * mm, title, fill=fill, stroke=stroke, size=5.7)
             c.setFillColor(MUTED); c.setFont("BookSans", 4.7)
-            c.drawCentredString(x + width / 2, 29 * mm, detail)
+            c.drawCentredString(x + width / 2, 29 * mm, self._t(detail))
             if index < len(labels) - 1:
                 self._arrow(c, x + width, 42.5 * mm, positions[index + 1], 42.5 * mm, color=stroke)
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.5)
-        c.drawCentredString(self.width / 2, 59 * mm, "Lookup for event.describe")
+        c.drawCentredString(self.width / 2, 59 * mm, self._t("Lookup for event.describe"))
         c.setFillColor(MUTED); c.setFont("BookSans", 5.7)
-        c.drawCentredString(self.width / 2, 16 * mm, "Stop at the first matching property; an own property can shadow an inherited one.")
+        c.drawCentredString(self.width / 2, 16 * mm, self._t("Stop at the first matching property; an own property can shadow an inherited one."))
 
     def _draw_javascript_module_graph(self, c):
         self._box(c, 10 * mm, 40 * mm, 47 * mm, 15 * mm, "index.js", fill=PALE_BLUE, stroke=BLUE, size=6.4)
@@ -1867,10 +1952,77 @@ class ConceptFigure(Flowable):
         self._arrow(c, 57 * mm, 47 * mm, 104 * mm, 40 * mm, color=BLUE)
         self._arrow(c, 57 * mm, 25 * mm, 104 * mm, 34 * mm, color=TEAL)
         c.setFillColor(MUTED); c.setFont("BookSans", 5.3)
-        c.drawCentredString(80 * mm, 49 * mm, "imports")
-        c.drawCentredString(80 * mm, 23 * mm, "imports")
+        c.drawCentredString(80 * mm, 49 * mm, self._t("imports"))
+        c.drawCentredString(80 * mm, 23 * mm, self._t("imports"))
         c.setFillColor(INK); c.setFont("BookSans-Bold", 6.0)
-        c.drawCentredString(131.5 * mm, 22 * mm, "domain logic has no interface import")
+        c.drawCentredString(131.5 * mm, 22 * mm, self._t("domain logic has no interface import"))
+
+    def _draw_javascript_loop_trace(self, c):
+        turkish = self.language == "tr"
+        headings = ("Dizin", "i < 3", "Okunan", "Önceki → yeni toplam") if turkish else (
+            "Index", "i < 3", "Read", "Prior → new total"
+        )
+        step = "doğru" if turkish else "true"
+        exit_step = "yanlış" if turkish else "false"
+        rows = [
+            ("i = 0", step, "seats[0] = 2", "0 → 2"),
+            ("i = 1", step, "seats[1] = 0", "2 → 2"),
+            ("i = 2", step, "seats[2] = 5", "2 → 7"),
+            ("i = 3", exit_step, "okuma yok" if turkish else "no read", "7"),
+        ]
+        xs, ws = self._horizontal_layout([24, 28, 37, 51], left_mm=8, right_mm=8)
+        c.setFillColor(NAVY)
+        c.setFont("BookSans-Bold", 8)
+        c.drawCentredString(self.width / 2, 81 * mm, "seats = [2, 0, 5]")
+        for heading, x, width in zip(headings, xs, ws):
+            c.drawCentredString(x + width / 2, 71 * mm, heading)
+        for position, row in enumerate(rows):
+            y = (57 - position * 14) * mm
+            for column, (entry, x, width) in enumerate(zip(row, xs, ws)):
+                palette = PALE_GOLD if position == 3 else PALE_TEAL if column == 3 else PALE_BLUE
+                ink = HexColor("#B06A2F") if position == 3 else TEAL if column == 3 else BLUE
+                self._box(c, x, y, width, 10 * mm, entry, fill=palette, stroke=ink, size=7.2)
+                if column < 3 and position < 3:
+                    self._arrow(c, x + width, y + 5 * mm, xs[column + 1], y + 5 * mm, color=ink)
+
+    def _draw_javascript_index_workflow(self, c):
+        turkish = self.language == "tr"
+        headings = ("Kayıt dizisi", "Kimlik dizini", "Arama sonucu") if turkish else (
+            "Event records", "ID index", "Lookup result"
+        )
+        columns = [
+            ["studio · 2", "concert · 0", "garden · 5"],
+            [f'"{key}" → {key}' for key in ("studio", "concert", "garden")],
+            ['get("garden") → 5', 'get("concert") → 0', 'get("missing") → yok' if turkish else 'get("missing") → missing'],
+        ]
+        xs, ws = self._horizontal_layout([43, 43, 49], left_mm=7, right_mm=7)
+        fills, strokes = (PALE_BLUE, PALE_GOLD, PALE_TEAL), (BLUE, HexColor("#B06A2F"), TEAL)
+        for i, (title, rows, x, width) in enumerate(zip(headings, columns, xs, ws)):
+            center = x + width / 2
+            c.setStrokeColor(strokes[i])
+            c.setFillColor(fills[i])
+            c.setLineWidth(1)
+            if i == 0:
+                c.roundRect(center - 6 * mm, 69 * mm, 12 * mm, 9 * mm, 1.5 * mm, fill=1, stroke=1)
+                for gap in (72, 75):
+                    c.line(center - 3.5 * mm, gap * mm, center + 3.5 * mm, gap * mm)
+            elif i == 1:
+                for y in (70, 74, 78):
+                    c.ellipse(center - 5 * mm, (y - 1.5) * mm, center + 5 * mm, (y + 1.5) * mm, fill=1, stroke=1)
+            else:
+                c.circle(center - mm, 75 * mm, 3.5 * mm, fill=1, stroke=1)
+                c.line(center + 1.5 * mm, 72.5 * mm, center + 5.5 * mm, 68.5 * mm)
+            c.setFillColor(NAVY)
+            c.setFont("BookSans-Bold", 7.9)
+            c.drawCentredString(center, 62 * mm, self._t(title))
+            for j, row in enumerate(rows):
+                self._box(c, x, (46 - j * 13) * mm, width, 9.5 * mm, row, fill=fills[i], stroke=strokes[i], size=6.8)
+            if i < 2:
+                self._arrow(c, x + width, 38 * mm, xs[i + 1], 38 * mm, color=strokes[i])
+        c.setFillColor(MUTED)
+        c.setFont("BookSans", 6.8)
+        detail = "Dizin, kayıtların başvurularını saklar." if turkish else "The index keeps references to the records."
+        c.drawCentredString(self.width / 2, 12 * mm, self._t(detail))
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)
@@ -2373,9 +2525,12 @@ def markdown_to_flowables(markdown: str, styles: dict[str, ParagraphStyle], lang
             index += 1
             continue
 
-        table_caption = re.fullmatch(r"\*\*(Table\s+.+)\*\*", line.strip())
+        table_caption = re.fullmatch(r"\*\*((?:Table|Tablo)\s+.+)\*\*", line.strip())
         if table_caption:
-            story.append(paragraph(table_caption.group(1), styles["table-caption"]))
+            caption = paragraph(table_caption.group(1), styles["table-caption"])
+            if language == "tr":
+                caption.keepWithNext = True
+            story.append(caption)
             index += 1
             continue
 
@@ -2596,11 +2751,15 @@ def front_matter(styles: dict[str, ParagraphStyle]) -> list[Flowable]:
     ]
 
 
-def appendix_solution(styles: dict[str, ParagraphStyle]) -> list[Flowable]:
+def appendix_solution(styles: dict[str, ParagraphStyle], language: str = "en") -> list[Flowable]:
+    turkish = language == "tr"
     story: list[Flowable] = [
         PageBreak(),
-        paragraph("Appendix A - Tested laboratory reference solutions", styles["h1"]),
+        paragraph("Ek A - Test edilmiş laboratuvar çözümleri" if turkish else
+                  "Appendix A - Tested laboratory reference solutions", styles["h1"]),
         paragraph(
+            "Bu ek, depoda sınanan çözüm dosyalarını kaynaklarından alır. Laboratuvarı "
+            "tamamladıktan sonra kendi sürümünüzle karşılaştırın." if turkish else
             "These files are generated into the PDF from the same tested sources used by the repository checks. "
             "Compare it with your committed attempt only after completing the laboratory.",
             styles["body"],
@@ -2608,7 +2767,7 @@ def appendix_solution(styles: dict[str, ParagraphStyle]) -> list[Flowable]:
     ]
     previous_week = None
     for solution_file in SOLUTION_FILES:
-        week = solution_file.parent.name.replace("week-", "Week ")
+        week = solution_file.parent.name.replace("week-", "Hafta " if turkish else "Week ")
         if previous_week is not None and week != previous_week:
             story.append(PageBreak())
         story.append(paragraph(f"{week} - {solution_file.name}", styles["h2"]))
@@ -2616,13 +2775,17 @@ def appendix_solution(styles: dict[str, ParagraphStyle]) -> list[Flowable]:
         previous_week = week
     story.extend([
         PageBreak(),
-        paragraph("Appendix B - Quick commands", styles["h1"]),
-        paragraph("In the student coursework repository, verify the supplied setup:", styles["body"]),
+        paragraph("Ek B - Hızlı komutlar" if turkish else "Appendix B - Quick commands", styles["h1"]),
+        paragraph("Ders deposunun kökünde çalışma ortamını sınayın." if turkish else
+                  "In the student coursework repository, verify the supplied setup:", styles["body"]),
         Preformatted("npm test", styles["code"]),
-        paragraph("Serve Week 1 at http://localhost:8000/:", styles["body"]),
+        paragraph("Hafta 1 sunucusunu başlatın. Tarayıcıda terminalin yazdırdığı adresi açın." if turkish else
+                  "Serve Week 1 at http://localhost:8000/:", styles["body"]),
         Preformatted("npm run serve:week01", styles["code"]),
-        paragraph("In the course-book source repository, verify, build, and verify this PDF edition:", styles["body"]),
-        Preformatted("npm test\nnpm run pdf\nnpm run pdf:verify", styles["code"]),
+        paragraph("Kitabın kaynak deposunda Türkçe PDF'yi oluşturup doğrulayın." if turkish else
+                  "In the course-book source repository, verify, build, and verify this PDF edition:", styles["body"]),
+        Preformatted("npm test\nnpm run pdf:tr\nnpm run pdf:tr:verify" if turkish else
+                     "npm test\nnpm run pdf\nnpm run pdf:verify", styles["code"]),
     ])
     return story
 

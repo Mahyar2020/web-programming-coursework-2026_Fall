@@ -1,42 +1,52 @@
-"""Append source-driven Turkish Chapters 5-7 to the translated checkpoint PDF.
+"""Assemble the Turkish book from the legacy opening and editable Chapters 4–7.
 
-The first 214 Turkish pages predate the editable translation-source workflow.
-They remain the legacy base. This builder renders the new chapter from Markdown,
-adds a linked continuation of the contents, and assembles a stable Turkish PDF.
+Pages 1–165 carry the opening and Chapters 0–3. Refresh their contents pages
+for Chapter 4 onward when assembling the source-driven continuation.
 """
 
 from __future__ import annotations
 
+from io import BytesIO
 from pathlib import Path
+import re
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.annotations import Link
+from pypdf.generic import ArrayObject, NameObject
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
-from reportlab.platypus import AnchorFlowable, Frame, PageBreak, PageTemplate, Paragraph, Spacer
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfgen import canvas
+from reportlab.platypus import Frame, PageBreak, PageTemplate
 
 import build_pdf as book
 
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "output" / "pdf" / "web-programming-from-platform-to-production-foundations-edition-revised-v21-tr.pdf"
-CHAPTERS = [
-    ("chapter5-tr", ROOT / "translations" / "tr" / "chapter-05-dom-events-and-forms.md"),
-    ("chapter6-tr", ROOT / "translations" / "tr" / "chapter-06-asynchronous-javascript-and-web-apis.md"),
-    ("chapter7-tr", ROOT / "translations" / "tr" / "chapter-07-modules-tooling-and-typescript.md"),
-    ("clinic-tr", ROOT / "translations" / "tr" / "foundations-clinic.md"),
-    ("orientation-tr", ROOT / "translations" / "tr" / "orientation-workstation.md"),
-    ("journey-tr", ROOT / "translations" / "tr" / "http-request-journey.md"),
-    ("form-receipt-tr", ROOT / "translations" / "tr" / "accessible-form-receipt.md"),
-    ("layout-context-tr", ROOT / "translations" / "tr" / "responsive-layout-workshop.md"),
-    ("seat-check-tr", ROOT / "translations" / "tr" / "seat-request-workshop.md"),
-]
+TRANSLATIONS = ROOT / "translations" / "tr"
+CHAPTERS = [TRANSLATIONS / name for name in (
+    "chapter-04-javascript-from-first-principles.md",
+    "chapter-05-dom-events-and-forms.md",
+    "chapter-06-asynchronous-javascript-and-web-apis.md",
+    "chapter-07-modules-tooling-and-typescript.md",
+)]
+APPENDICES = [TRANSLATIONS / name for name in (
+    "foundations-clinic.md",
+    "orientation-workstation.md",
+    "http-request-journey.md",
+    "accessible-form-receipt.md",
+    "responsive-layout-workshop.md",
+    "seat-request-workshop.md",
+)]
 TEMP_DIR = ROOT / "tmp" / "pdfs"
-CHAPTER_PDF = TEMP_DIR / "chapters-05-07-tr-source-build.pdf"
+CHAPTER_PDF = TEMP_DIR / "chapters-04-07-tr-source-build.pdf"
 ASSEMBLED = TEMP_DIR / "web-programming-v21-tr-assembled.pdf"
-LEGACY_BASE_PAGES = 214
+LEGACY_BASE_PAGES = 165
+CONTENTS_START = 13
 
 
-def draw_turkish_body_page(canvas, doc) -> None:
+def draw_turkish_numbered_page(canvas, page_number) -> None:
     canvas.saveState()
     canvas.setStrokeColor(book.RULE)
     canvas.setLineWidth(0.5)
@@ -47,80 +57,106 @@ def draw_turkish_body_page(canvas, doc) -> None:
     canvas.drawString(book.LEFT_MARGIN, A4[1] - 11.5 * mm, "WEB PROGRAMLAMA - PLATFORMDAN ÜRETİME")
     canvas.drawRightString(A4[0] - book.RIGHT_MARGIN, A4[1] - 11.5 * mm, "TEMELLER BASKISI")
     canvas.drawString(book.LEFT_MARGIN, 9.5 * mm, "Bilgisayar Mühendisliği Programı")
-    canvas.drawRightString(A4[0] - book.RIGHT_MARGIN, 9.5 * mm, str(LEGACY_BASE_PAGES + doc.page))
+    canvas.drawRightString(A4[0] - book.RIGHT_MARGIN, 9.5 * mm, str(page_number))
     canvas.restoreState()
 
+def draw_turkish_body_page(canvas, doc) -> None:
+    draw_turkish_numbered_page(canvas, LEGACY_BASE_PAGES + doc.page)
 
-def continuation_page(styles) -> list:
-    return [
-        Paragraph("İçindekiler - devam", styles["h1"]),
-        Spacer(1, 4 * mm),
-        Paragraph(
-            '<a href="#orientation-tr"><b>Ek D - Oturum 0 için güncel çalışma ortamı rehberi</b></a>'
-            ' — Bu depo Node.js 26 LTS gerektirir.',
-            styles["body"],
-        ),
-        Spacer(1, 3 * mm),
-        Paragraph(
-            '<a href="#journey-tr"><b>Ek E - Oturum 1 için HTTP isteğinin yolculuğu</b></a>',
-            styles["body"],
-        ),
-        Spacer(1, 3 * mm),
-        Paragraph(
-            '<a href="#form-receipt-tr"><b>Ek F - Oturum 2 için erişilebilir form ve sunucu alındısı</b></a>',
-            styles["body"],
-        ),
-        Spacer(1, 3 * mm),
-        Paragraph(
-            '<a href="#layout-context-tr"><b>Ek G - Oturum 3 için duyarlı yerleşim atölyesi</b></a>',
-            styles["body"],
-        ),
-        Spacer(1, 3 * mm),
-        Paragraph(
-            '<a href="#seat-check-tr"><b>Ek H - Oturum 4 için JavaScript yer isteği atölyesi</b></a>',
-            styles["body"],
-        ),
-        Spacer(1, 7 * mm),
-        Paragraph(
-            '<a href="#chapter5-tr"><b>Oturum 5 - Belge Nesne Modeli, Olaylar ve Formlar</b></a>',
-            styles["body"],
-        ),
-        Paragraph(
-            "Canlı belge ağacı, öğe seçimi ve değişiklik, çizim, olay yayılması, "
-            "form verisi ve erişilebilir doğrulama. Laboratuvar ve açıklamalı sorular.",
-            styles["body"],
-        ),
-        Spacer(1, 7 * mm),
-        Paragraph(
-            '<a href="#chapter6-tr"><b>Oturum 6 - Eşzamansız JavaScript ve Web API\'leri</b></a>',
-            styles["body"],
-        ),
-        Paragraph(
-            "Olay döngüsü, görevler ve mikro görevler, promise, async/await, Fetch, "
-            "hata durumları, iptal ve tarayıcı depolaması.",
-            styles["body"],
-        ),
-        Spacer(1, 7 * mm),
-        Paragraph(
-            '<a href="#chapter7-tr"><b>Oturum 7 - Modüller, Geliştirme Araçları ve TypeScript</b></a>',
-            styles["body"],
-        ),
-        Paragraph(
-            "ECMAScript modülleri, paketler ve kilit dosyaları, Vite, kod "
-            "denetimi ve biçimlendirme, katı TypeScript ve veri sınırları.",
-            styles["body"],
-        ),
-        Spacer(1, 8 * mm),
-        Paragraph(
-            '<a href="#clinic-tr"><b>Ek C - Campus Hub temeller laboratuvarı</b></a>',
-            styles["body"],
-        ),
-        PageBreak(),
+
+def add_contents_link(writer, source, target, rect):
+    annotation = writer.add_annotation(page_number=source, annotation=Link(
+        rect=rect, target_page_index=target,
+    ))
+    annotation["/Dest"][0] = writer.pages[target].indirect_reference
+
+
+def outline_destinations(reader):
+    """Yield title and zero-based destination in reading order."""
+    stack = list(reversed(reader.outline))
+    while stack:
+        item = stack.pop()
+        if isinstance(item, list):
+            stack.extend(reversed(item))
+        else:
+            yield item.title, reader.get_destination_page_number(item)
+
+
+def refresh_contents(writer, generated, refresh_opening_link):
+    destinations = list(outline_destinations(generated))
+    session5 = next(i for i, (title, _) in enumerate(destinations) if title.startswith("Oturum 5 -"))
+    chapter = destinations[:session5]
+    chapter_headings = {
+        "Oturumun yol haritası", "Ön koşullar", "Öğrenme çıktıları",
+        "Alıştırmalar", "Gerekçeli yanıtlar", "Hata ayıklama kliniği", "Kısa sınav",
+        "Oturum özeti", "Temel kaynaklar ve ileri okuma", "Öğretim elemanı rehberi",
+    }
+    chapter_main = [
+        (title, dest) for title, dest in chapter
+        if title in chapter_headings or re.match(r"^\d+\. ", title)
+        or title.startswith(("Oturum 4 -", "Yönlendirmeli laboratuvar", "Yer isteği atölyesi"))
     ]
+    chapter_details = [(title, dest) for title, dest in chapter if re.match(r"^\d+\.\d+ ", title)]
+    later = [(title, dest) for title, dest in destinations[session5:]
+             if re.match(r"^(?:Oturum [5-7]|Ek [A-H]) -", title)]
+    labels = ("Oturum 4 - İçindekiler", "Oturum 4 - Alt bölümler", "Oturumlar 5–7 ve ekler")
+    for offset, (label, entries) in enumerate(zip(labels, (chapter_main, chapter_details, later))):
+        index = CONTENTS_START + offset
+        target_page = writer.pages[index]
+        target_page.replace_contents(None)
+        target_page.pop("/Annots", None)
+
+        buffer = BytesIO()
+        overlay = canvas.Canvas(buffer, pagesize=A4)
+        draw_turkish_numbered_page(overlay, index + 1)
+        right = A4[0] - book.RIGHT_MARGIN
+        overlay.setFont("BookSans-Bold", 17)
+        overlay.setFillColor(book.NAVY)
+        overlay.drawString(book.LEFT_MARGIN, 762, label)
+        font_size = 8.2
+        spacing = min(21, 640 / len(entries))
+        links = []
+        for entry, (title, dest) in enumerate(entries):
+            y = 730 - entry * spacing
+            physical_page = LEGACY_BASE_PAGES + dest
+            if pdfmetrics.stringWidth(title, "BookSans", font_size) > book.CONTENT_WIDTH - 35:
+                raise ValueError(f"Contents entry does not fit: {title}")
+            overlay.setFont("BookSans", font_size)
+            overlay.setFillColor(book.BLUE)
+            overlay.drawString(book.LEFT_MARGIN, y, title)
+            overlay.drawRightString(right, y, str(physical_page + 1))
+            links.append((physical_page, (book.LEFT_MARGIN, y - 3, right, y + 10)))
+        overlay.save()
+        buffer.seek(0)
+        target_page.merge_page(PdfReader(buffer).pages[0])
+        for target, rect in links:
+            add_contents_link(writer, index, target, rect)
+
+    index = CONTENTS_START - 1
+    page = writer.pages[index]
+    page[NameObject("/Annots")] = ArrayObject(
+        ref for ref in page.get("/Annots", [])
+        if float(ref.get_object()["/Rect"][3]) > 239.5
+    )
+    if refresh_opening_link:
+        # The final original contents page for Chapters 0–3 also includes
+        # obsolete Chapter 4 rows below y=239. Keep the earlier entries.
+        buffer = BytesIO()
+        overlay = canvas.Canvas(buffer, pagesize=A4)
+        overlay.setFillColorRGB(1, 1, 1)
+        overlay.rect(book.LEFT_MARGIN - 2, 49, book.CONTENT_WIDTH + 4, 190, stroke=0, fill=1)
+        overlay.setFillColor(book.BLUE)
+        overlay.setFont("BookSans-Bold", 10)
+        overlay.drawString(book.LEFT_MARGIN, 220, "Oturum 4–7 ve eklerin güncel içindekileri")
+        overlay.drawRightString(A4[0] - book.RIGHT_MARGIN, 220, str(CONTENTS_START + 1))
+        overlay.save()
+        buffer.seek(0)
+        page.merge_page(PdfReader(buffer).pages[0])
+    add_contents_link(writer, index, CONTENTS_START, (book.LEFT_MARGIN, 214, A4[0] - book.RIGHT_MARGIN, 234))
 
 
 def build_chapter_pdf() -> Path:
-    missing = [str(path) for _, path in CHAPTERS if not path.exists()]
+    missing = [str(path) for path in CHAPTERS + APPENDICES if not path.exists()]
     if missing:
         raise FileNotFoundError(f"Turkish chapter source not found: {missing}")
     TEMP_DIR.mkdir(parents=True, exist_ok=True)
@@ -150,12 +186,15 @@ def build_chapter_pdf() -> Path:
         creator="Reproducible ReportLab Turkish chapter build pipeline",
     )
     doc.addPageTemplates([PageTemplate(id="body", frames=[frame], onPage=draw_turkish_body_page)])
-    story = continuation_page(styles)
-    for index, (anchor, chapter) in enumerate(CHAPTERS):
+    story = []
+    for index, chapter in enumerate(CHAPTERS):
         if index:
             story.append(PageBreak())
-        story.append(AnchorFlowable(anchor))
         story.extend(book.markdown_to_flowables(chapter.read_text(encoding="utf-8"), styles, language="tr"))
+    story.extend(book.appendix_solution(styles, language="tr"))
+    for appendix in APPENDICES:
+        story.append(PageBreak())
+        story.extend(book.markdown_to_flowables(appendix.read_text(encoding="utf-8"), styles, language="tr"))
     doc.multiBuild(story)
     return CHAPTER_PDF
 
@@ -168,13 +207,16 @@ def assemble() -> Path:
 
     writer = PdfWriter()
     writer.append(base, pages=(0, LEGACY_BASE_PAGES), import_outline=True)
-    writer.append(PdfReader(str(chapter_pdf)), import_outline=True)
+    generated = PdfReader(str(chapter_pdf))
+    writer.append(generated, import_outline=True)
+    refresh_contents(writer, generated, base.metadata.get("/TurkishContents") != "4-7")
     writer.add_metadata(
         {
             "/Title": "Web Programlama: Platformdan Üretime - Gözden Geçirilmiş Temeller Baskısı",
             "/Author": book.AUTHOR,
             "/Subject": "Üniversite web programlama ders kitabı - Türkçe baskı",
             "/Creator": "Reproducible ReportLab Turkish assembly pipeline",
+            "/TurkishContents": "4-7",
         }
     )
     with ASSEMBLED.open("wb") as stream:

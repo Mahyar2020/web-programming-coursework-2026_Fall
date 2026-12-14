@@ -1,0 +1,1727 @@
+# Oturum 4 - İlk ilkelerden JavaScript
+
+Campus Hub'da 80 kişilik bir etkinliğe 62 kişi kayıt yaptırmıştır. Kaç yer
+kalmıştır? En az 18 boş yer isteyen biri bu etkinliği görebilmeli mi?
+Hesabı zihninizde yapabilirsiniz. Programın aynı kararları verebilmesi için
+girdileri, işlemi, eşitlik sınırını ve sonucu belirtmek gerekir. Bu oturumda
+önce küçük bir dosyayı çalıştıracak, sonra aynı kararı sınanabilir bir
+uygulama modeline dönüştüreceksiniz.
+
+## Oturumun yol haritası
+
+Tablo 4.1, bilgisayarın hazırlanmasından test edilmiş modele kadar her
+aşamayı ürettiği kanıtla ilişkilendirir.
+
+**Tablo 4.1 - Öğrenme sırası ve gözlenebilir kanıt**
+
+| Aşama | Soru | Kanıt |
+|---|---|---|
+| İlk çalıştırma | Hangi ortam dosyayı yürüttü? | Terminal ve tarayıcı çıktısı |
+| Dil temeli | Girdi hangi değere ve türe sahip? | Değer ve tür tahmini |
+| Karar ve tekrar | Program bir sonraki adımı nasıl seçti? | Dal ve döngü izi |
+| Model | İşlevler ve kayıtlar hangi sözleşmeyi kuruyor? | Sınama ve veri çıktısı |
+| İleri konular | Başvuru, kapanış ve modül sınırı neyi koruyor? | Kimlik, arama ve çağrı izi |
+
+## Ön koşullar
+
+Depoyu açabilmeniz ve bir HTML dosyasını tarayıcıda bulabilmeniz yeterlidir.
+İlk kez kod yazıyorsanız 0. bölümdeki doğrulama adımlarını atlamayın.
+Bir programlama dili biliyorsanız koşul ve döngüler tanıdık gelebilir.
+Dizge dönüşümüne, nesne kimliğine ve işlevlerin çağrı biçimlerine özellikle
+dikkat edin. Bu noktalar başka dillerdekinden farklı olabilir.
+
+## Öğrenme çıktıları
+
+1. Bir betiğin kaynak dosyasını, çalışma ortamını ve ürettiği çıktıyı gösterin.
+2. Değer, tür, bağlama ve kapsamı doğru adlandırın. Bir dönüşümü ve koşulu izleyin.
+3. Bir döngünün başlangıç durumunu, ilerlemesini ve sona erişini açıklayın.
+4. Giriş ve dönüş sözleşmesi açık olan işlevler yazın.
+5. Dizileri, nesneleri, Map ve Set yapılarını gereken işleme göre seçin.
+6. Kapanış, çağrı alıcısı, prototip ve modül aramalarını adım adım izleyin.
+7. Dış verinin biçimini, türünü ve iş kurallarını ayrı ayrı doğrulayın.
+8. Modeli sınayın ve tarayıcıdaki sonucu modelin ürettiği kararla eşleştirin.
+
+# 0. Bilgisayarı hazırlayın ve ilk JavaScript programınızı çalıştırın
+
+Önce kısa bir programı iki yerde çalıştıracağız. İlk denemede Node.js dosyayı açacak
+ve terminale yazacak. İkinci denemede tarayıcı bir HTML belgesi açacak, belgenin
+istediği JavaScript dosyasını çalıştıracak ve sonucu sayfaya yazacak. Her iki
+denemede kaynak dosyayı, çalıştıran ortamı ve sonucu ayrı ayrı gösterin.
+Şekil 4.1'deki sırayı her değişiklikte uygulayın. Dosyayı düzenleyin, kaydedin,
+çalıştırın ve gözlemi yazın.
+
+<!-- figure:javascript-first-run-workflow -->
+
+## 0.1 Kurulumdan önce beş aracı tanıyın
+
+Düzenleyici, diskteki kaynak metni değiştirir. Terminal, komut yazdığınız pencere
+veya paneldir. Bu panelin içinde PowerShell gibi komutları yorumlayan bir kabuk
+çalışır. Node.js, kabuğun başlattığı ve JavaScript dosyasını çalıştıran ortamdır.
+Tarayıcı ise sayfayı açan, JavaScript çalıştıran ve sonucu gösteren başka bir
+ortamdır. Tablo 4.2'de araçları ürettikleri kanıta göre ayırın.
+
+**Tablo 4.2 - Çalışma araçları ve doğrulama kanıtı**
+
+| Araç | Görevi | Kanıt |
+|---|---|---|
+| Visual Studio Code | Kaynak dosyayı düzenler | Dosya adı ve kaydedilmiş içerik |
+| Terminal | Komut ve sonucu gösterir | Komut satırı ve sonraki çıktı |
+| PowerShell veya Komut İstemi | Komutu yorumlar ve süreç başlatır | Çalışma dizini ve istem |
+| Node.js | JavaScript'i terminalden çalıştırır | Sürüm ve program çıktısı |
+| Tarayıcı | Belgeyi açar ve betiği çalıştırır | Görünen sayfa, Console ve Network |
+
+Tarayıcıdaki Console panelinin kabuktan ayrı olduğunu bir denemeyle görün.
+Tarayıcı Console panelinde `typeof document` yazdığınızda normal bir sayfada
+`"object"` sonucu görünür. Node.js'de aynı ifade çoğu olağan çalışma ortamında
+`"undefined"` verir. JavaScript aynı işleci değerlendirir. `document` adını
+hangi ortamın sağladığı değişir.
+
+## 0.2 Windows'ta Node.js kurulumu
+
+Depoyu açtıktan sonra kökteki `.nvmrc` dosyasını okuyun. Bu dosya, örneklerin
+sınandığı Node.js sürümünü gösterir. Bu baskıda sürüm `26.13.0` olarak
+sabitlenmiştir. Sürüm numarasını [Node.js indirme sayfasında](https://nodejs.org/en/download)
+veya [önceki sürümler arşivinde](https://nodejs.org/en/about/previous-releases)
+bulun. Windows için bilgisayarınızın mimarisine uygun yükleyiciyi kullanın.
+Kurulum tamamlanınca eski terminali kapatıp yeni bir terminal açın.
+
+```powershell
+node --version
+npm --version
+Get-Command node
+```
+
+İlk komut sürümü, ikinci komut paket yöneticisinin erişilebilirliğini gösterir.
+Üçüncü komut PowerShell'in hangi `node` çalıştırılabilir dosyasını seçtiğini
+gösterir. Birden çok sürüm yüklüyse doğru dosyayı seçmek için bu yola bakın.
+Komut İstemi'nde aynı amaçla `where node` kullanabilirsiniz. Sürüm farklıysa
+önce sürüm seçimini düzeltin, sonra programı çalıştırın.
+
+## 0.3 Visual Studio Code'u kurun veya doğrulayın
+
+[Visual Studio Code'u](https://code.visualstudio.com/) açın. File menüsünden
+Open Folder seçip depo kökünü açın. Explorer panelinde `package.json` ile
+`labs` klasörünün aynı düzeyde göründüğünü doğrulayın. Bir sunum dosyası gibi
+tek bir dosya açtığınızda çalışma alanınızın tamamı görünmeyebilir.
+
+Terminal menüsünden New Terminal seçin. Explorer dosyaları düzenlemek,
+terminal ise komut çalıştırmak içindir. Yeni dosyanın adını `hello.js`
+olarak doğrulayın. Windows dosya uzantılarını gizliyorsa düzenleyicide üst
+sekmedeki adı veya terminalde `dir hello*` çıktısını okuyun. Kaydetme
+işleminden sonra sekmedeki kaydedilmemiş değişiklik işaretinin kaybolduğunu
+görün.
+
+## 0.4 Terminali açın ve çalışma dizinini doğrulayın
+
+Program başlatılırken göreli dosya adları terminalin çalışma dizinine göre
+çözümlenir. PowerShell'de `Get-Location`, Komut İstemi'nde parametresiz
+`cd` bu dizini gösterir. `dir package.json` ile depo kökünü doğrulayın.
+Aşağıdaki komutlar o kökten başlar.
+
+```powershell
+dir package.json
+cd labs/week-04
+dir hello.js
+node hello.js
+```
+
+`cd` yalnızca komutu yazdığınız terminalin çalışma dizinini değiştirir.
+Birinci terminalde sunucu çalışıyorsa o terminali açık bırakın. İkinci
+terminalde kökü yeniden doğrulayıp sınama komutlarını çalıştırın. Şekil 4.2
+kaynak, komut ve çıktı arasındaki ilişkiyi gösterir.
+
+<!-- figure:javascript-source-command-output -->
+
+## 0.5 İlk Node.js programını oluşturun ve çalıştırın
+
+`labs/week-04/hello.js` dosyasını açın. Bir dizge, tırnak içinde yazılan
+metin değeridir. `console.log` çağrısı değeri terminalde gösterir.
+Bağımsız bir deneme için şu iki satırı bir JavaScript dosyasına yazıp kaydedin.
+
+```js
+const course = "Campus Hub";
+console.log(course);
+```
+
+Bu dosya için beklenen tek satır `Campus Hub` olur. `const` bir ad
+tanımlar. `=` sağdaki değeri bu ada bağlar. `console.log(course)` çağrısı
+adı okumak, değeri işleve vermek ve çıktıyı görmek için ilk küçük örnektir.
+Tablo 4.3'te işaretleri tek tek izleyin.
+
+**Tablo 4.3 - İlk betikteki işaretler**
+
+| İşaret | Bu örnekteki görevi |
+|---|---|
+| `const` | Yeniden atanamayan bağlama bildirir |
+| `=` | Başlangıç değerini bağlar |
+| Tırnak | Dizge değerini sınırlar |
+| Nokta | `console` nesnesindeki `log` özelliğini seçer |
+| Ayraç | İşleve verilen girdiyi çevreler |
+| Noktalı virgül | Deyimin sınırını belirtir |
+
+Bir sözcüğü değiştirin, dosyayı kaydedin ve aynı komutu tekrar çalıştırın.
+İlk satırda bir sözdizimi hatası yaparsanız kabuk hata metnini gösterebilir.
+Dosyanın hatasız sürümünü geri kurup çalıştırmayı tekrar edin.
+
+## 0.6 JavaScript'i tarayıcıda çalıştırın
+
+Depo kökünde `npm run serve:week04:starter` komutunu başlatın. Terminalde
+yazdırılan yerel adresi okuyun. Sunucu açıkken tarayıcıda adresin sonuna
+`/hello-browser.html` yolunu ekleyin. Belge geldiğinde tarayıcı
+`hello-browser.js` dosyasını ister. İstenen kaynakların gerçekten geldiğini
+görmek için Network panelini açıp sayfayı yenileyin. Şekil 4.3, bu iki
+isteğin ve sayfaya yazılan sonucun sırasını gösterir.
+
+HTML (HyperText Markup Language) belgeyi ve görünen yer tutucuyu tanımlar.
+Betiğin `textContent` ataması bu yer tutucunun metnini değiştirir.
+`file:` ile açılan dosya ve `http:` üzerinden sunulan belge, dosyaya aynı
+kaynaktan ulaşma kuralları açısından farklılık gösterebilir. Bu yüzden ders
+örneğini komutun verdiği HTTP (Hypertext Transfer Protocol) adresinden açın.
+
+<!-- figure:browser-javascript-load-path -->
+
+### Dört dosyanın yanıtladığı dört soru
+
+Tablo 4.4 ve Şekil 4.4'te dosyaları giriş noktalarına göre okuyun. Tarayıcı
+adres çubuğunda gördüğünüz HTML, gezindiğiniz belgedir. JavaScript dosyasının
+Network panelinde görünmesi, o belgenin istediği bir kaynak olduğunu gösterir.
+
+**Tablo 4.4 - Dört giriş ve kaynak dosyası**
+
+| Dosya | Hangi soruyu yanıtlar? | Sonucu nerede görürsünüz? |
+|---|---|---|
+| `hello.js` | Node.js diskteki ilk programı çalıştırabiliyor mu? | Terminal |
+| `hello-browser.html` | Tarayıcı ilk betik için hangi belgeyi açıyor? | Selamlama sayfası |
+| `hello-browser.js` | Belgedeki metni hangi davranış değiştiriyor? | Sayfa ve Console |
+| `index.html` | Campus Hub örneği hangi ana belgeyle açılıyor? | Uygulama ana sayfası |
+
+`events.js` ve `model.js` gibi modüller, giriş belgesinden başlayan
+bağımlılık yolunda yüklenebilir. Bir dosyayı düzenlemeden önce hangi giriş
+noktasından o dosyaya ulaşıldığını bulun. Açık sekme başka bir belgeyi
+gösteriyorsa yaptığınız düzenlemenin orada görünmemesi beklenir.
+
+<!-- figure:javascript-four-file-map -->
+
+## 0.7 İlk hatayı okuyup bir sonraki denetimi seçin
+
+İlk hatayı bütünüyle okuyun. Dosya yolu ve satır numarası varsa not alın.
+Tarayıcıda Network ve Console ayrı kanıtlar verir. Terminalde komutun
+paylaştığı hata koduyla programın yazdığı iletileri ayırın. Tablo 4.5'i
+bir deneme sırası olarak kullanın.
+
+**Tablo 4.5 - İlk çalıştırmada belirti ve sonraki denetim**
+
+| Belirti | İlk denetim |
+|---|---|
+| `node` tanınmıyor | Yeni terminalde sürümü ve çalıştırılabilir dosya yolunu denetleyin |
+| Giriş dosyası bulunamadı | Çalışma dizinini ve dosya adını doğrulayın |
+| Tarayıcı adrese ulaşamıyor | Sunucu terminalindeki adresi ve süreci kontrol edin |
+| Belge geliyor, betik 404 | HTML'deki `src` ve istenen adresi karşılaştırın |
+| Betik geliyor, metin değişmiyor | Console'daki ilk hata ve Elements panelindeki hedefi inceleyin |
+
+Bir denemede bir değişkeni değiştirin. Örneğin doğru dosyayı açıp yeniden
+denedikten sonra hâlâ hata varsa hata metnini tekrar okuyun. Böylece hangi
+düzeltmenin sonucu değiştirdiğini bilirsiniz.
+
+# 1. Program, bir işi açık adımlara böler
+
+Campus Hub iki sayıya bakarak boş yer sayısını bulur. Önce kapasiteyi ve kayıt
+sayısını okur, sonra çıkarma yapar ve sonucu bir sonraki adıma verir. Bu adımları
+ayrı yazmak, yanlış sonucun nerede oluştuğunu görmeyi sağlar. Bir algoritma,
+girdiden sonuca ulaşmak için izlenen sonlu işlem tarifidir. Program ise o
+tarifin çalıştırılabilir ifadesidir.
+
+```js
+const capacity = 12;
+const registered = 10;
+const remaining = capacity - registered;
+console.log(remaining); // 2
+```
+
+Bir JavaScript motoru ifadeyi değerlendirir. Terminale ya da tarayıcıya yazmayı
+sağlayan olanakları çalışma ortamı sunar. Şekil 4.5, dilin bu ortak kurallarını
+Node.js ve tarayıcı ortamlarından ayırır.
+
+<!-- figure:javascript-host-boundary -->
+
+## 1.1 ECMAScript ve JavaScript
+
+ECMAScript, dilin sözdizimini ve davranışını tanımlayan standarttır. İşlev
+çağrısı, sayılar, diziler ve modüller gibi konuları belirtir. JavaScript
+motoru bu kuralları uygular. Çalışma ortamı ise belgeye, dosya sistemine veya
+başka olanaklara erişim sağlayan arayüzler ekler. Bir API (Application
+Programming Interface), bu olanakları kullanmak için tanımlanmış programlama
+arayüzüdür. Boş yer hesabını tarayıcı ve Node.js paylaşabilir. Sayfanın metnini
+değiştiren kısım tarayıcının belge arayüzünü kullanır.
+
+## 1.2 İlk dosyayı doğru dizinden çalıştırın
+
+Depo kökündeyken `node labs/week-04/hello.js` komutunu çalıştırabilirsiniz.
+`labs/week-04` klasörüne geçtikten sonra aynı dosyayı `node hello.js` ile
+başlatırsınız. Önce hangi dizinde olduğunuzu yazdırın ve dosyanın o dizine
+göre hangi yolda bulunduğunu doğrulayın. İki komutta da aynı dosyayı
+seçtiğinizde aynı mesajı görmeyi bekleyin.
+
+## 1.3 Yürütme sırası, yorumlar ve büyük küçük harf
+
+Girdi değerleri işlenmeden önce okunur. Yukarıdaki üç bildirimde
+`remaining`, ancak `capacity` ve `registered` değerleri hazırsa
+hesaplanabilir. `remaining` ve `Remaining` iki ayrı addır. Yorum
+işaretinden sonraki açıklama kodun niyetini anlatır. Bir koşulun neden
+`>=` kullandığını belirten yorum, işareti değiştirmek isteyen kişiye
+yardımcı olur.
+
+Bazı satır sonlarında JavaScript kendiliğinden noktalı virgül ekler.
+Özellikle `return` ifadesiyle döndürülecek değeri aynı satırda yazın.
+Satır sonu araya girerse işlev `undefined` döndürebilir. Süslü ayraçlar
+bir kod bloğunu, yuvarlak ayraçlar ise bu örneklerde çağrıyı veya gruplamayı
+gösterir.
+
+# 2. Değerlerin türleri, bağlamaların adları vardır
+
+`12` ve `"12"` iki farklı değerdir. İlki sayı, ikincisi iki karakterli
+dizgedir. Tür, bir değerle hangi işlemlerin yapılabileceğini ve işlemin ne
+anlama geldiğini belirler. Ad ile değeri ayırmak için `const capacity = 12`
+satırını okuyun. `capacity` bir bağlamanın adı, `12` ise değerdir.
+Tablo 4.6'da programın işleyebileceği başlıca değerleri karşılaştırın.
+
+**Tablo 4.6 - JavaScript değerleri**
+
+| Tür veya kategori | Örnek | Campus Hub'daki kullanım |
+|---|---|---|
+| number | `12`, `2.5`, `NaN` | Kapasite ve süre |
+| bigint | `9007199254740993n` | Çok büyük tamsayı |
+| string | `"studio"` | Başlık ve kimlik |
+| boolean | `true`, `false` | Karar sonucu |
+| undefined | `undefined` | Henüz atanmadığı veya verilmediği belirtilen değer |
+| null | `null` | Sözleşmede açıkça seçilen yokluk |
+| symbol | `Symbol("label")` | Benzersiz özellik anahtarı |
+| object | `{ capacity: 12 }` | Kayıt, dizi ve işlev nesneleri |
+
+`typeof null` tarihsel olarak `"object"` döndürür. `null` değerini
+açık eşitlikle denetleyin. `typeof []` sonucu da `"object"` olduğundan
+diziyi belirlemek için `Array.isArray()` kullanın. `NaN` sayısal bir
+hesabın veya dönüşümün sayı sonucu üretemediğini gösteren özel bir
+`number` değeridir.
+
+## 2.1 İfadeler bir değer üretir
+
+Bir ifade bir değer üretir. `capacity - registered` sayıyı üretir,
+`capacity >= registered` doğru veya yanlış değerini üretir. Bir atama,
+ifadenin sonucunu bir bağlamaya yazar. Bir işlev çağrısından dönen değer
+başka bir ifadenin içinde de kullanılabilir. Şekil 4.6'daki akışı izleyin.
+Önce girdilerin değerini okuyun, işlemi çalıştırın ve sonucunu çağrının
+girişine verin. Bu yüzden bir değeri üretmekle o değeri ekrana yazmak ayrı
+adımlardır.
+
+<!-- figure:javascript-evaluation -->
+
+## 2.2 const, let ve yeniden atama
+
+`const` bir adı başlangıç değerine bağlar ve aynı ada yeni bir değer
+atanmasına izin vermez. Bağlandığı değer bir nesneyse nesnenin izin verilen
+özellikleri yine değişebilir. `const event = { registered: 10 }` sonrasında
+`event.registered += 1` geçerlidir. `event = {}` yeniden atama yapar ve
+hata üretir. Bir döngü sayacı veya ilerleyen bir toplam gibi aynı adın
+yeni bir değere işaret etmesi gerekiyorsa `let` kullanın.
+
+`Object.freeze()` bir nesnenin doğrudan özelliklerini dondurur. İç içe
+nesneler için ayrı bir karar gerekir. Bir veri sözleşmesinde hangi kısmın
+değişebildiğini açıkça tanımlayın.
+
+## 2.3 var, işlev kapsamı ve eski kodu okuma
+
+`var`, blok kapsamı sağlayan `let` ve `const` öncesinde yaygın
+olarak kullanılırdı. İşlev içindeki `var` adı, koşul bloğu kapandıktan
+sonra işlevin içinde kalır. Aynı işlevde bir `var` bildirimini tekrar
+yazmak mümkündür. İlk atama gerçekleşene kadar değeri `undefined`
+olabilir. Tablo 4.7'de bildirimin kapsamını ve ilk okunabileceği zamanı
+birlikte karşılaştırın.
+
+**Tablo 4.7 - Bağlama bildirimleri**
+
+| Bildirim | Kapsam | Başlatmadan önce okuma | Yeniden atama |
+|---|---|---|---|
+| `const` | Blok | `ReferenceError` | Yasak |
+| `let` | Blok | `ReferenceError` | Geçerli |
+| `var` | İşlev veya ilgili üst düzey ortam | Genellikle `undefined` | Geçerli |
+
+Döngüde daha sonra çalıştırılacak işlevler aynı `var i` bağlamasını
+okuyabilir. Döngünün sonunda hepsi son `i` değerini görür. `for`
+başlığında `let i` kullanıldığında tur başına farklı bağlamalar oluşur.
+Yeni kodda önce kapsamın sınırını ve yeniden atama ihtiyacını düşünün.
+
+## 2.4 Dizgeler ve şablon dizgeleri
+
+Dizge, metin verisidir. Tek veya çift tırnakla yazılabilir. Ters tırnakla
+yazılan şablon dizgesinde `${...}` arasındaki ifade değerlendirilir.
+
+```js
+const title = "Data Lab";
+const remaining = 2;
+console.log(`${title}: ${remaining} seats`);
+// Data Lab: 2 seats
+```
+
+Dizgeler değişmez değerlerdir. `trim()` ve `toLowerCase()` yeni dizgeler
+üretir. Kullanıcının gördüğü başlıkla aramada kullanılacak düzenlenmiş metni
+ayrı tutabilirsiniz. Metni HTML olarak yorumlatmadan ekrana yazmanın
+yolunu 5. oturumda göreceksiniz.
+
+# 3. İşleçler değerler arasında ilişki kurar
+
+İşleç, bir veya daha fazla değer üzerinde işlem yapar. Çıkarma kapasiteyle
+kayıt sayısından boş yeri hesaplar. `>=` işareti boş yeri gerekli eşikle
+karşılaştırır. Kararın hangi durumda değiştiğini görmek için `remaining`
+değerini önce eşikten bir küçük, sonra eşiğe eşit, sonra eşikten bir büyük
+seçin. `===` tür dönüşümü uygulamadan karşılaştırır. `Object.is()`
+işlevi de özdeşliği karşılaştırır ve işaretli sıfırla `NaN` için farklı
+kurallar kullanır. Diziler ve nesneler için kimlik ile içerik karşılaştırması
+ayrı sorulardır.
+
+## 3.1 Tür dönüşümünü açıkça yapın
+
+`"2" + 3` sonucu `"23"` olur. Toplama işlecinin bir girdisi dizge
+olduğunda birleştirme gerçekleşebilir. Bir formdaki metni sayıya çevirmeden
+önce boşluk, işaret, ondalık gösterim ve aralık için hangi girdilere izin
+verdiğinizi belirleyin. `Number("")` sıfır verir, `parseInt("2x", 10)`
+ise başlangıçtaki rakamları okuyup 2 döndürür. Tam girdinin doğrulanması
+gerekiyorsa yalnızca dönüştürme sonucuna bakmak yeterli olmaz.
+
+`Number.isFinite()` sonsuzluk ve `NaN` değerlerini ayırır.
+`Number.isSafeInteger()`, tamsayı aritmetiğinde güvenli aralık şartını
+da denetler. Yer isteği atölyesinde metni, dönüştürülmüş sayıyı ve
+iş kuralının sonucunu ayrı ayrı göreceksiniz.
+
+## 3.2 Doğruluk değeri ve kısa devre
+
+Koşul değerlendirilirken JavaScript değeri doğru veya yanlış kabul eder.
+Boş dizge, `0`, `0n`, `NaN`, `null`, `undefined` ve `false`
+yanlış kabul edilir. Boş dizi ve boş nesne doğru kabul edilir.
+`&&` ilk yanlış kabul edilen değerde, `||` ilk doğru kabul edilen değerde
+durabilir. Her ikisi de değerlendirilen değerlerden birini döndürür.
+
+`0 || 10` sonucu 10, `0 ?? 10` sonucu 0 olur. Çünkü `??` yalnızca
+`null` veya `undefined` için sağ tarafa geçer. Bir etkinlikte 0 boş yer
+geçerli bir sonuç olduğundan varsayılan değeri seçerken bu ayrım önemlidir.
+`event.details?.room`, `details` bulunmadığında güvenli biçimde
+`undefined` döndürür. Zorunlu verinin eksik olması için ayrıca hata
+bildirimi planlayın.
+
+## 3.3 Öncelik, gruplama, atama ve koşullu işleç
+
+`3 + 2 * 4` sonucu 11, `(3 + 2) * 4` sonucu 20 olur. Ayraçlar
+hesaplanacak alt ifadeyi açıkça gösterir. Bir koşulda `=` yazarsanız
+atama gerçekleşir, `===` ise karşılaştırma yapar. `remaining > 0 ?
+"open" : "full"` ifadesi iki etiketten birini üretir. Üç veya daha fazla
+iş kuralı bir araya geldiğinde `if` bloklarıyla sıralamayı görünür
+kılabilirsiniz. Karmaşık mantıksal ifadeyi önce alt koşullara ayırıp
+her birine amacını gösteren bir ad verin.
+
+# 4. Kontrol akışı işi seçer ve tekrarlar
+
+Bir kararın dallarını sırayla izleyin. Önce girdinin geçerli olup olmadığına
+karar verin. Geçerliyse kapasite ile isteği karşılaştırın. Eşitlik sınırını
+hangi dalın kapsadığını özellikle işaretleyin. Bir döngüde benzer biçimde
+bir sonraki adım koşula ve ilerlemeye bağlıdır. Şekil 4.7, karar ve
+tekrarın neden aynı çizelgeyle izlenebildiğini gösterir.
+
+<!-- figure:javascript-control-flow -->
+
+## 4.1 switch ve koşullu işleç hangi kararlara uygundur?
+
+`switch` bir değeri belirli seçeneklerle karşılaştırır. Örneğin
+`"lab"`, `"talk"` ve `"workshop"` türleri için ayrı etiket
+seçebilirsiniz. `case` karşılaştığı değer için ilk adımı verir.
+`break`, `return` veya başka bir çıkış yoksa sonraki dala yürütme
+sürebilir. Ortak davranış için bu geçişi kasıtlı kullanacaksanız bunu
+belirtin. Eşik aralıkları için `if` daha doğrudan okunur. İki değerden
+birini üretmek için koşullu işleç uygundur.
+
+## 4.2 Döngünün durumu, koşulu, ilerlemesi ve çıkışı
+
+Bir döngüye başlamadan önce işin hangi kısmını tamamladığınızı ifade eden
+bir cümle yazın. Üç kartı sayarken, “`i` dizininden önceki kartlar işlendi”
+cümlesi her turun başında doğru olmalıdır. Bu özelliğe döngü değişmezi
+denir. Sonraki kartı işlediğinizde `i` değerini ilerletirsiniz. `i`
+dizi uzunluğuna ulaştığında sıradaki kart kalmadığı için döngü biter.
+
+**Tablo 4.8 - Uygun döngü seçimi**
+
+| Biçim | Kullanım |
+|---|---|
+| `for...of` | Değerleri sırayla işle |
+| `for` | Dizini, adımı veya yönü yönet |
+| `while` | Her turdan önce bir koşulu sına |
+| `do...while` | İlk turu mutlaka çalıştır |
+| `for...in` | Sayılabilir dizge anahtarları üzerinde dolaş |
+
+Boş dizi, tek öğe ve üç öğeyle döngüyü ayrı ayrı izleyin. İlerlemenin
+`continue` sonrasında da gerçekleşip gerçekleşmediğini denetleyin.
+Şekil 4.19, son geçerli dizinden sonraki ilk başarısız koşula kadar dört
+denemeyi gösterir.
+
+## 4.3 for...of ile yinelenebilir değerleri izleyin
+
+`for (const event of events)` ifadesi her turda sıradaki etkinlik nesnesini
+verir. Dizini kullanmayacaksanız değer üzerinden ilerlemek daha doğrudan
+okunur. Dizin de gerekiyorsa `events.entries()` ile `[index, event]`
+ikililerini alın. Dizi üzerinde ilerlerken asıl diziyi değiştirmek, sonraki
+değerlerin konumunu değiştirebilir. Önce hangi kayıtların kaldırılacağını
+belirleyip ayrı bir koleksiyon oluşturmanız incelemeyi kolaylaştırır.
+
+## 4.4 Sayaçlı for döngüsüyle dizini yönetin
+
+`for (let i = 0; i < events.length; i += 1)` üç parça içerir.
+İlk parça bir kez çalışır. Koşul her turdan önce sınanır. Son parça turun
+ardından ilerleme sağlar. Uzunluğu üç olan dizide geçerli dizinler 0, 1
+ve 2'dir. `i = 3` olduğunda koşul yanlış çıkar. `<=` kullanırsanız
+fazladan bir turda `events[3]` okunur ve sonuç `undefined` olur.
+Son öğeden başa ilerlemek için `events.length - 1` değerinden başlayıp
+`i >= 0` koşulunu kullanın ve her turda bir azaltın.
+
+## 4.5 while ve do...while ilk sınamayı farklı yerde yapar
+
+`while` önce koşulu değerlendirir. Koşul baştan yanlışsa gövdeye hiç
+girilmez. `do...while` gövdeyi çalıştırıp koşulu ardından okur. İlk turda
+boş bir kuyruğun değerini okuyacak bir yordamda ön test gerekir. En az
+bir ölçümün mutlaka yapılacağı bir işte son test anlamlı olabilir.
+`while` döngüsünde ilerlemeyi gövde içinde görünür kılın. Koşulu
+etkileyen değerin hangi satırda değiştiğini saptayamıyorsanız sonsuz
+döngü ortaya çıkabilir.
+
+## 4.6 break, continue, iç içe döngüler ve etiketler
+
+`break` içinde bulunduğu döngüyü bitirir. `continue` o turun kalan
+satırlarını atlar. Sayaçlı `for` döngüsünde `continue` sonrasında
+başlıktaki güncelleme çalışır. `while` döngüsünde güncelleme gövdede
+`continue` sonrasına yazıldıysa atlanır. İç içe iki döngüde etiketsiz
+`break` yalnızca iç döngüyü bitirir. Dış döngüyü bitirmek için bir etiket
+kullanılabilir. Bir aramayı ayrı bir işleve alıp eşleştiği anda
+`return` ile dönmek, aramanın giriş ve çıkışını görünür kılar.
+
+## 4.7 for...in sayılabilir özellik anahtarlarını gezer
+
+`for...in`, nesnenin sayılabilir dizge anahtarlarını gezer. Kendi
+anahtarlarının yanında prototipten gelen sayılabilir anahtarları da
+görebilir. Bir kayıt yalnızca kendi girişleriyle işlenecekse
+`Object.entries(record)` ile kendi sayılabilir dizge anahtarlarını
+ve değerlerini okuyun. Sembol anahtarları bu iki biçimde de bulunmaz.
+Dizi değerleri için `for...of` seçin. Bir dizide `for...in` ile
+görülen dizin anahtarı dizge türündedir.
+
+# 5. İşlev hesaplamaya ad verir ve sınır çizer
+
+Kapasiteyle kayıt sayısını okuyan bir işlev, aynı hesabın başka bir
+terminal programında, tarayıcıda ve sınamada kullanılmasını sağlar.
+İşlev bildiriminde hangi girdilere ihtiyaç olduğunu, hangi sonucu
+vereceğini ve geçersiz girdiye ne yapacağını belirleyin. Şekil 4.8
+argümanların çağrıya girmesini, yerel hesaplamayı ve dönüş değerini gösterir.
+
+```js
+function seatsRemaining(capacity, registered) {
+  return Math.max(0, capacity - registered);
+}
+console.log(seatsRemaining(12, 10)); // 2
+```
+
+Bu küçük örnek sayısal ve geçerli girdileri varsayar. Sınırda metin veya
+geçersiz bir kayıt geliyorsa önce kurallarla doğrulayın.
+
+<!-- figure:function-call-boundary -->
+
+## 5.1 Parametreler girdiyi tanımlar, argümanlar değerleri sağlar
+
+Parametre bildirimdeki addır. Argüman ise çağrı sırasında bu ada bağlanan
+değerdir. Bir argüman verilmezse değer genellikle `undefined` olur.
+Varsayılan parametre, argüman atlandığında veya `undefined` verildiğinde
+çalışır. `null` bu varsayılanı devreye sokmaz. `...rest` kalan
+argümanları bir diziye toplar. Nesneyi parametrede parçalayarak
+`{ capacity, registered }` gibi alanları adlarıyla alabilirsiniz.
+Bu biçim alan sırasına bağımlılığı azaltır. Nesnenin kendisi yoksa
+parçalama işleminden önce onu ele alın.
+
+## 5.2 Bir çağrı tek bir JavaScript değeri döndürür
+
+`return` işlevi bitirir ve bir değeri çağırana verir. `return`
+yazılmadığında veya değersiz yazıldığında çağrı `undefined` döndürür.
+`console.log()` ekrana yazdırır. Ekranda bir sayı görmeniz, işlevin o
+sayıyı döndürdüğünü kanıtlamaz. Bir hesaplama hem değer hem de açıklama
+sağlayacaksa bunları tek bir nesnede paketleyebilirsiniz. Örneğin
+`{ kind: "open", remaining: 2 }` hem kararı hem kalan yeri taşır.
+
+### Çağıran kod sonuçları birbirinden ayırabilsin
+
+Yer isteği reddedildiğinde sonucun bir tür alanı taşıması yararlıdır.
+`{ kind: "invalid", reason: "format" }` ile
+`{ kind: "unavailable", remaining: 1 }` farklı tepki gerektirir.
+Birincisinde giriş düzeltilir. İkincisinde geçerli istek için daha küçük
+bir sayı seçilir. Başarı ve hata biçimlerini tasarlarken her dalın
+tüketicinin kullanabileceği bilgi taşımasını sağlayın. 7. oturumda
+TypeScript ile bu tür alanının sonuç biçimini daraltmasını inceleyeceğiz.
+
+## 5.3 İşlev çağrısının farklı biçimleri
+
+Tablo 4.9'daki ifadelerde noktanın ve `new` sözcüğünün yerini izleyin.
+Bir işleve başvurmak, işlevi o anda çağırmaktan farklı bir işlemdir.
+`events.map(titleOf)` işlevi yöntem çağrısına verir.
+`events.map(titleOf())` önce `titleOf` işlevini çağırıp sonucunu
+`map` yöntemine verir.
+
+**Tablo 4.9 - Çağrı biçimleri ve başlıca anlamları**
+
+| Biçim | Görevi |
+|---|---|
+| `f(x)` | Doğrudan çağrı |
+| `obj.f(x)` | Alıcısı olan yöntem çağrısı |
+| `items.map(f)` | Başka işleve geri çağrı olarak verme |
+| `f.call(obj, x)` | Alıcıyı açık vererek çağırma |
+| `f.apply(obj, args)` | Alıcıyı ve dizi benzeri argümanları verme |
+| `f.bind(obj)` | Alıcısı bağlı yeni çağrılabilir değer üretme |
+| `new Model(x)` | Kurucu çağrısı |
+| `f(...args)` | Yinelenebilir argümanları yayma |
+
+## 5.4 İşlev bildirimi, işlev ifadesi ve ok işlevi
+
+`function count() { ... }` bir bildirimdir. `const count = function
+() { ... }` bir işlev ifadesinin değerini ada bağlar. Ok işlevinde
+`event => event.title` bir ifade gövdesidir ve değerini döndürür.
+Süslü ayraçla yazılan blok gövdesinde açık `return` gerekir.
+Nesne ifadesini doğrudan döndürmek için `event => ({ id: event.id })`
+biçiminde ayraç kullanın. Ok işlevi kendi `this` bağlamasını
+oluşturmaz ve `new` ile kurucu olarak çağrılamaz.
+
+## 5.5 Kapsam, bir adın nerede okunabileceğini belirler
+
+Bir işlev, tanımlandığı metinsel çevredeki adlara erişebilir. Bu kurala
+sözcüksel kapsam denir. İçerdeki bir bağlama dışarıdakiyle aynı adı
+kullanırsa o kapsamda içteki ad bulunur. Dıştaki bağlama kendi değerini
+korur. Bir çağrının nereden yapıldığı, işlevin dışarıdaki sözcüksel
+adları nerede aradığını değiştirmez. Bir hata ayıklayıcıda Scope panelini
+açıp önce yerel bağlamaları, ardından dış kapsamı inceleyin.
+
+## 5.6 Yan etkiler, saf hesaplamalar ve komut-sorgu ayrımı
+
+Saf hesaplama aynı girdiler için aynı sonucu üretir ve gözlemlenebilir
+dış durumu değiştirmez. Boş yer sayısı buna örnektir. Ekrana yazmak, bir
+nesneyi değiştirmek ve dosyaya kayıt yapmak yan etkidir. Programın
+görünür davranışı için bu etkiler gereklidir. Bunların nerede oluştuğunu
+açık tutarsanız model sınamalarını tarayıcıdan bağımsız çalıştırabilirsiniz.
+Sonucu okuyan sorguyla durumu değiştiren komutu ayrı adlandırın.
+
+# 6. Diziler sıralı koleksiyonları modeller
+
+Dizinin sırası önemlidir. İlk kayıt 0 dizininde yer alır. Üç kayıtlı bir
+dizide uzunluk 3, son geçerli dizin 2'dir. Son öğe için
+`events.at(-1)` de kullanılabilir. Dizi boşsa son öğe de
+`undefined` olur. Şekil 4.9'da dizin ile uzunluğun farklı sorulara
+yanıt verdiğine dikkat edin. Bir etkinliği kimliğiyle bulmakla dizideki
+konumuyla seçmek ayrı işlemlerdir. Sıralama veya filtreleme konumu
+değiştirebilir, etkinlik kimliği aynı kalır.
+
+<!-- figure:javascript-array-indexes -->
+
+## 6.1 Yoğun diziler, boş dizinler ve açık yokluk
+
+`[undefined]` dizisinde 0 dizinine bir değer atanmıştır. `Array(1)`
+ise uzunluğu 1 olan bir dizi oluşturur ve 0 dizininde kendi özelliği
+bulunmaz. Her ikisini de `[0]` ile okuyunca `undefined` görebilirsiniz.
+`Object.hasOwn(array, 0)` ayrımı gösterir. `map` seyrek dizide
+boş dizinlerde geri çağrıyı atlayabilir. `for...of` sırayla okurken
+o konumda `undefined` verir. Veride bilinen bir yokluğu açık bir
+iş değerine bağlayın. Çoğu ders örneğinde yoğun diziler işlenir.
+
+## 6.2 Yerinde değişiklik ve kopyalama sözleşmeleri
+
+Tablo 4.10'daki yöntemleri kullanmadan önce şu soruyu sorun. Çağıran,
+verdiği diziyi daha sonra aynı sırada görmek istiyor mu? `sort()`
+diziyi yerinde sıralar. `toSorted()` sıralı yeni bir dizi verir.
+`slice()` bir aralık kopyalar. Kopya sığdır, yani iki dizideki
+aynı nesneye erişilebilir. Nesneye de bağımsız bir değer gerekiyorsa
+hangi iç alanların kopyalanacağını ayrıca planlayın.
+
+**Tablo 4.10 - Yaygın dizi işlemleri**
+
+| İşlem | Sonuç | Kaynak diziye etkisi |
+|---|---|---|
+| `push`, `pop` | Sona ekleme, sondan çıkarma | Yerinde değiştirir |
+| `unshift`, `shift` | Başa ekleme, baştan çıkarma | Yerinde değiştirir |
+| `splice` | Konumdan ekleme veya çıkarma | Yerinde değiştirir |
+| `slice` | Aralığın sığ kopyası | Yapısını korur |
+| `sort`, `reverse` | Sıralama veya ters çevirme | Yerinde değiştirir |
+| `toSorted`, `toReversed` | Yeni sırada sığ kopya | Yapısını korur |
+| `toSpliced`, `with` | Değiştirilmiş yeni dizi | Yapısını korur |
+
+## 6.3 Parçalama ve yayma konumları görünür kılar
+
+`const [first, second] = events` dizinin ilk iki konumundaki değerleri
+bağlar. Eksik bir konumda `undefined` elde edilir. Parçalamadaki varsayılan
+değer yalnızca `undefined` için kullanılır. `const [first, ...rest] =
+events` baştaki değeri ve kalan öğelerin yeni dizisini verir. Yayma
+işlemi `[...events, next]` biçiminde yeni bir dizi oluşturur.
+`rest` girdileri toplar, yayma ifadesi ise bir kaynağın değerlerini
+başka bir konuma açar.
+
+## 6.4 Dönüşüm yöntemleri niyeti açıklar
+
+`filter` öğeleri koşula göre seçer. `map` seçilen her öğeden yeni bir
+değer türetir. `find` ilk eşleşmeyi, `some` en az bir eşleşme olup
+olmadığını, `every` bütün öğelerin koşulu sağlayıp sağlamadığını
+bildirir. Boş dizide `some` sonucu yanlış, `every` sonucu doğrudur.
+`reduce` bir birikim değeri taşır. Boş koleksiyon için başlangıç
+değeri verin. Şekil 4.10, önce uygun etkinliklerin seçilmesini, sonra
+başlıklarının türetilmesini gösterir.
+
+<!-- figure:javascript-array-pipeline -->
+
+## 6.5 Dizi işlemlerini Campus Hub üzerinde izleyin
+
+Üç etkinliği birer kimlik ve boş yer değeriyle düşünün. Uygunluğu filtre,
+görünür etiketi dönüşüm, alfabetik veya sayısal düzeni sıralama belirler.
+Sayısal sıralamada `(a, b) => a.remaining - b.remaining` kullanırsanız
+sonucun işaretine göre hangi öğenin önce geleceği belirlenir. İki sayı
+eşitse yöntem girdideki sıralarını korur. Eşitlik için iş kuralınızda
+başka ölçüt varsa onu karşılaştırıcıya ekleyin.
+
+Şekil 4.11'de gerçek tarayıcı çıktısında döngü izleri, işlev dönüşleri ve
+dizi işlemleri yan yana görülür. Şekil üzerindeki İngilizce etiketlerden
+`original` kaynak listeyi, `copied` kopyalanan listeyi, `index`
+ise dizini belirtir. Kaynak listeyle değiştirilmiş sonucu karşılaştırın.
+
+<!-- media:week-04-language-evidence -->
+
+# 7. Nesneler adlandırılmış bilgileri modeller
+
+Dizi sıralı üyeler, nesne ise adları olan bilgiler taşır. Bir etkinlikte
+`{ id: "data", capacity: 12, registered: 10 }` yazdığınızda hangi
+sayının kapasite olduğu doğrudan görülür. `event.capacity` bilinen
+anahtarı okur. `event[field]` ise `field` değişkeninden gelen anahtarı
+kullanır. İsteğe bağlı bir iç alan için `event.room?.name` yazılabilir.
+Zorunlu alanı her seferinde varsayılan bir değerle kapatmak yerine
+veri girişinde kuralı doğrulamak, hatanın kaynağını görünür kılar.
+
+## 7.1 İlkel değer kopyalama ve nesne kimliği
+
+Bir sayı başka bir ada atandığında sayı değeri aktarılır. Nesne başka
+bir ada atandığında her iki ad aynı nesneye başvurabilir. Şekil 4.12'de
+iki adın aynı karta ulaşmasını izleyin. Bir ad üzerinden
+`event.registered += 1` yapıldığında diğer ad üzerinden okunan kayıt
+sayısı da değişir. `{ ...event }` yeni bir dış nesne verir. İçindeki
+başka bir nesne ayrı kopyalanmadıkça iki dış nesne onu paylaşır.
+İşlevlere de değer geçirilir. Geçirilen bir nesne başvurusu üzerinden
+yapılan özellik değişikliği çağıran kod tarafından görülebilir.
+
+<!-- figure:value-reference-identity -->
+
+## 7.2 Özelliğin varlığı, sahipliği, gezilmesi ve silinmesi
+
+Bir özelliği okuyup `undefined` almak, özelliğin hiç bulunmadığını
+kanıtlamaz. Kendisine `undefined` atanmış olabilir. `Object.hasOwn`
+nesnenin kendisinde olup olmadığını, `in` işleci ise prototip zinciri
+dâhil bulunup bulunmadığını gösterir. `Object.keys` kendi sayılabilir
+dizge anahtarlarını verir. `Reflect.ownKeys` kendi sembol anahtarlarını
+ve sayılabilir olmayan anahtarları da görür. `delete`, silinebilir
+kendi özelliğini kaldırır. Prototipte aynı ad varsa bir sonraki okumada
+o değere ulaşılabilir.
+
+# 8. Hatalar araştırılabilir kanıt sağlar
+
+`SyntaxError` kaynak metnin ayrıştırılamadığını, `ReferenceError`
+bir ada erişilemediğini, `TypeError` ise değerin istenen işlemi
+desteklemediğini gösterebilir. Hata yığınında kendi kodunuzdaki ilk ilgili
+satırı bulun. Kesme noktası koyup girdiyi, türünü ve çağrı yığınını okuyun.
+Şekil 4.13'te gözlemden nedene, düzeltmeden yeniden sınamaya geçişi izleyin.
+
+`try` içinde hata çekebilecek işlemi sınırlayın. `catch` ile hatayı
+sınıflandırın. Beklenen bir kullanıcı giriş hatasını anlaşılır sonuçla
+bildirin. Bilinmeyen bir program hatasını sessizce yutmak, sonraki
+hesaplamada yanlış verinin kullanılmasına yol açabilir. `finally`
+kaynakları serbest bırakmak için yararlıdır. Bu bloktan yeni bir dönüş
+veya hata çıkarmak önceki sonucu geçersiz kılabileceğinden dikkat edin.
+
+<!-- figure:javascript-debugging -->
+
+# 9. Küçük sınamalar davranışı tekrarlanabilir kılar
+
+Bir sınamayı üç adımda okuyun. Önce girdiyi hazırlayın. Hesabı çağırın.
+Sonucu beklenen değerle karşılaştırın. 0 boş yer ve eşik değerine eşit
+boş yer, koşulun sınırını sınar. Bir nesneyi yanlış türde veren deneme
+hata kararını sınar. Kaynak dizinin aynı sırada kaldığını doğrulayan
+deneme ise kimlik ve değişiklik sözleşmesini sınar.
+
+```js
+import test from "node:test";
+import assert from "node:assert/strict";
+
+test("exactly enough seats are eligible", () => {
+  const remaining = 2;
+  const requested = 2;
+  assert.equal(remaining >= requested, true);
+});
+```
+
+Bu örneği `.mjs` dosyası olarak kaydedip `node --test dosya.mjs`
+ile çalıştırın. Çıktıda adlandırılan sınamanın geçtiğini görürsünüz.
+Laboratuvarda karşılaştırmayı doğrudan yinelemek yerine gerçekten
+kullandığınız işlevi içe aktarın. Böylece üretim kodundaki yanlış
+karşılaştırma sınamayı etkiler.
+
+# 10. Yürütme, hazırlık, çağrılar ve dönüşler
+
+Bir işlev çağrıldığında çalışma zamanı o çağrıya ait parametreleri ve yerel
+bağlamaları hazırlar. İşlev başka bir işlevi çağırırsa yeni çağrı
+yığının üstüne gelir. İçteki iş bittiğinde denetim önce çağırana,
+ardından daha dıştaki adıma döner. Şekil 4.14, çağrı çerçeveleriyle
+sözcüksel bağlamaların ilişkisini gösterir.
+
+Özyinelemede bir işlev daha küçük bir sorun için kendini çağırabilir.
+İki şeyi önceden belirtin. Temel durum çağrıyı nasıl durdurur? Her adım
+sorunu o duruma nasıl yaklaştırır? Çok derin bir iş için çağrı yığını
+sınırını zorlamayan döngü ya da açık veri yığını tercih edilebilir.
+
+<!-- figure:javascript-call-stack-closure -->
+
+## 10.1 Bildirim zamanı, hoisting ve geçici ölü bölge
+
+Yürütme bir kapsama girdiğinde bildirimlere ilişkin bağlamalar hazırlanır.
+Bir işlev bildiriminin işlev değeri genellikle gövde yürütülmeden önce
+hazırdır. `var` bağlaması atamadan önce `undefined` verebilir.
+`let`, `const` ve `class` bağlamaları başlatılana kadar okunamaz.
+Kapsamın başından başlatmaya kadar olan aralığa geçici ölü bölge
+(temporal dead zone) denir. Tablo 4.11, aynı “erken okuma” sorusuna
+bildirimlerin verdiği farklı yanıtları gösterir.
+
+**Tablo 4.11 - Bildirimden önce okumaya ilişkin kurallar**
+
+| Bildirim | Erken okuma | Güvenli çalışma kuralı |
+|---|---|---|
+| İşlev bildirimi | İşlev değeri hazır olabilir | İşlevi erişilebilir kapsamda bildirin |
+| `var` | `undefined` olabilir | Atamayı ve ilk okumayı ayrı izleyin |
+| `let`, `const`, `class` | `ReferenceError` | Başlatmayı kullanımdan önce görünür kılın |
+
+Bir iç blokta `const remaining` tanımlarsanız blok başlamışken bu ad
+dıştaki `remaining` değerine geri dönmez. İç bağlama bulunur ve
+başlatılmamışsa hata oluşur.
+
+## 10.2 Kapanışlar sözcüksel erişimi korur
+
+Bir işlev tanımlandığı kapsamdaki adlara bağlı kalabilir. Bu işlev,
+onu oluşturan çağrı döndükten sonra bile o bağlamaları okuyup
+değiştirebilir. Buna kapanış (closure) denir.
+
+```js
+function makeCounter() {
+  let count = 0;
+  return () => ++count;
+}
+const a = makeCounter();
+const b = makeCounter();
+console.log(a(), a(), b()); // 1 2 1
+```
+
+Her `makeCounter()` çağrısı ayrı bir `count` bağlaması oluşturur.
+Dönüşte alınan işlev o çağrının bağlamasına bağlıdır. Bir sayaç nesnesini
+bir değişkenden diğerine atarsanız aynı işlevi paylaşırsınız. Sayaç
+üreticisini yeniden çağırırsanız ayrı durum elde edersiniz.
+
+# 11. İşlevler çağrılabilen değerlerdir
+
+İşlev bir değişkene atanabilir, başka işleve argüman olarak verilebilir
+ve bir çağrıdan döndürülebilir. `events.filter(isOpen)` çağrısında
+`isOpen` koşulu tarif eden bir değer olarak verilir. `filter` onu
+uygun zamanda çağırır. Bir işlevden yeni işlev döndürmek, belirli bir
+eşik gibi yapılandırmayı saklamayı sağlar. Örneğin `atLeast(2)`
+sonucu, eşiği kapatan bir koşul işlevi olabilir.
+
+## 11.1 Yöntem çağrıları ve this
+
+`obj.method()` çağrısında normal işlevin `this` değeri genellikle
+çağrının alıcısı olan `obj` nesnesidir. `const work = obj.method`
+ile işlevi ayırıp `work()` biçiminde çağırırsanız aynı alıcı
+sağlanmaz. Katı kipte doğrudan çağrıda `this` değeri
+`undefined` olur. `obj.method.bind(obj)` ile alıcıya bağlı bir
+işlev oluşturabilirsiniz. Bir başka yol `() => obj.method()`
+gibi yöntemi daha sonra alıcısıyla çağıran bir sarmalayıcıdır.
+
+# 12. Nesneler prototip zinciri üzerinden özellik bulur
+
+Nesne üzerinde doğrudan bir özellik aranır. Bulunamazsa prototipe geçilir.
+Arama eşleşmede veya `null` prototipte biter. Şekil 4.15,
+bir yöntem çağrısında davranışın nasıl paylaşılabildiğini gösterir.
+`Object.getPrototypeOf()` zincirin bir adımını gözlemlemek için kullanılır.
+Bir örneğe aynı adlı kendi özelliğini eklemek, prototipte bulunan
+özelliği o örnek için gölgeler. Bir sınıfta örnek yöntemler çoğunlukla
+prototip üzerinde paylaşılır. Örneğe özel veri, örneğin kendisinde
+tutulur.
+
+<!-- figure:javascript-prototype-chain -->
+
+## 12.1 Sınıflar prototip modeli üzerinde düzen sağlar
+
+`class`, örneğin oluşturulmasını ve paylaşılan davranışı birlikte
+tanımlamaya yarar. `constructor` başlatmayı yapar. Normal örnek yöntemi
+örnek üzerinden, `static` yöntem sınıf üzerinden çağrılır. `#`
+ile bildirilen özel alan yalnızca sınıfın tanımladığı uygun bağlamda
+erişilebilir. Bir alt sınıfın kurucusu `this` değerini kullanmadan önce
+`super(...)` aracılığıyla üst sınıfı başlatır. Yalnızca veri taşıyan
+basit etkinlikler için nesne ve işlev yeterli olabilir. Davranış ve
+değişmezler ortak bir sınır gerektiriyorsa sınıfı değerlendirin.
+
+# 13. Koleksiyonu yanıtlayacağı soruya göre seçin
+
+Bir sırayı dolaşmak için `Array`, alanları adlarıyla okumak için
+nesne, kimlikten kayda ulaşmak için `Map`, bir kimliğin üyeliğini
+sorgulamak için `Set` kullanabilirsiniz. Tablo 4.12'de her yapının
+asıl sorusunu okuyun. `Map` anahtarlara ekleme sırasıyla ulaşmanızı
+sağlar. Aynı anahtarla `set` çağrısı önceki değeri değiştirir.
+Yinelenen kimliğin veri hatası sayıldığı yerde önce `has` denetimi yapın.
+
+**Tablo 4.12 - Koleksiyon seçimi**
+
+| Yapı | Soru | Örnek |
+|---|---|---|
+| Array | Hangi öğeler ve hangi sırada? | Görünür etkinlikler |
+| Object | Bu kaydın hangi alanları var? | Başlık, kapasite, kayıt |
+| Map | Kimlik hangi kayıtla eşleşiyor? | Etkinlik dizini |
+| Set | Bu kimlik koleksiyonda var mı? | Kayıtlı etkinlikler |
+
+Bir dizide `find`, ilk eşleşmeye kadar kayıtları sırayla okur.
+Çok sayıda kimlik sorgusu bekleniyorsa dizini bir kez kurup yeniden
+kullanmayı değerlendirin. Dizin ek bellek kullanır. Kaynak liste
+değiştiğinde dizinin hangi adımda güncelleneceğini belirleyin. Şekil
+4.20, kaynak kayıtlarla dizinin farklı sorulara yanıt verdiğini gösterir.
+
+## 13.1 Yinelenebilir değerler ve yineleyiciler
+
+Yinelenebilir (iterable), `Symbol.iterator` özelliğiyle yineleyici
+sağlayabilen değerdir. Yineleyici `next()` çağrısında `{ value,
+done }` biçiminde bir kayıt döndürür. `for...of` bu protokolü
+kullanır. Dizi, dizge, Map ve Set yinelenebilir. Map üzerinde
+varsayılan dolaşım `[key, value]` çiftleri verir. Bir üreteç işlevi
+`function*` ve `yield` ile değerleri gerektiğinde üretir.
+Tükenmiş bir yineleyiciye yeniden başlamak için, kaynak izin veriyorsa
+yeni yineleyici alın.
+
+# 14. Yerleşik araçlar veri sınırlarını tanımlar
+
+Yerleşik türler ve işlevler sayıyı, metni, zamanı, veri değişimini ve
+desenleri işler. Tablo 4.13'te her aracın yanıtladığı sınır sorusunu
+okuyun. Bir dönüşümün başarılı olması, girdinin iş kurallarını
+sağladığını tek başına göstermez.
+
+**Tablo 4.13 - Yerleşik araçların sınır soruları**
+
+| Araç | Önceki soru |
+|---|---|
+| `Number`, `BigInt`, `Math` | Hassasiyet, aralık ve birim nedir? |
+| `String`, `Intl` | Karakterler ve yerel gösterim nasıl yorumlanır? |
+| `Date`, `Intl.DateTimeFormat` | Aynı an hangi saat diliminde gösterilir? |
+| `JSON` | Metin doğru biçimde mi ve veri beklenen yapıda mı? |
+| `RegExp` | Metin kuralın tamamına uyuyor mu? |
+
+## 14.1 Sayıların kesinliği belirli sınırlar içindedir
+
+`Number` değerleri ikili kayan nokta gösterimi kullanır. Bu yüzden
+ondalık kesirlerin tümü tam temsil edilemez. `0.1 + 0.2`
+çıktısı `0.30000000000000004` olur. Ölçüm değerlerini
+karşılaştırırken uygulama ve ölçü birimine uygun tolerans seçin.
+Kesin para hesabında en küçük para biriminde tamsayı ya da
+uygun bir ondalık aritmetik çözümü değerlendirin.
+
+En büyük güvenli pozitif tamsayı `Number.MAX_SAFE_INTEGER`
+değeridir ve `9007199254740991` sonucunu verir. Dış metinden bu
+sınırın üstünde gelen kimlikleri dizge olarak saklamak uygundur.
+Aritmetik gerekiyorsa biçim denetiminden sonra baştan `BigInt`
+ile okuyun. Kesinliğini önceden yitirmiş bir sayıyı daha sonra
+`BigInt` türüne çevirmek özgün rakamları geri getirmez.
+
+## 14.2 Metin için Unicode modeli
+
+JavaScript dizgelerinin `length` değeri UTF-16 (Unicode Transformation
+Format, 16 bit) kod birimlerini sayar. `"\u{1F39F}".length` sonucu
+2'dir. Buradaki kaçış gösterimi, tek bir Unicode bilet simgesini belirtir.
+`[..."\u{1F39F}"].length` sonucu 1'dir. Bu ikinci işlem Unicode kod noktalarını
+sayar. Bir kişinin tek karakter gördüğü birleşik diziler birkaç kod
+noktası içerebilir. `Intl.Segmenter` ile grafem kümelerini
+ayırabilirsiniz. Eşdeğer yazımları aramada aynı kabul etmek
+istiyorsanız normalleştirme biçimini seçip test edin. Görsel başlığın
+yazımını koruyun.
+
+## 14.3 Zaman anı ve yerel gösterim
+
+`Date` bir zaman değerini tutar. Saat dilimi, o anın ekranda nasıl
+görüntüleneceğini etkiler. `2026-12-14T09:00:00Z` ifadesindeki
+`Z`, UTC (Coordinated Universal Time) zamanını belirtir.
+`Intl.DateTimeFormat` ile yerel ayar ve saat dilimi seçilerek aynı
+an başka bir biçimde gösterilebilir. Bir dersin “her pazartesi 09.00”
+kuralı ise takvim ve saat dilimi bilgisi gerektirir. Bir kez gerçekleşen
+anı ve yinelenen yerel takvim kuralını ayrı modelleyin.
+
+## 14.4 JSON güven sınırındaki metindir
+
+JSON (JavaScript Object Notation), yapılandırılmış veri değişiminde
+kullanılan bir metin biçimidir. `JSON.parse()` metnin sözdizimini
+okur. Geçerli JSON içinde yanlış türde bir kapasite ya da eksik kimlik
+bulunabilir. Veriyi modelde kullanmadan önce nesne biçimini,
+gerekli özellikleri ve aralıkları doğrulayın. `JSON.stringify()`
+her JavaScript değerini kayıpsız taşımaz. `Date` çoğu zaman dizgeye
+dönüşür. Döngüsel başvurular hata oluşturabilir. `BigInt` için
+açık bir aktarım biçimi tasarlayın.
+
+## 14.5 Düzenli ifadeler metin biçimini tanımlar
+
+`/^[0-9]+$/` ifadesi, metnin başından başlayıp bir veya daha fazla
+ASCII rakamını arar. Uçtaki satır sonu gibi durumlarda JavaScript'teki
+`$` davranışını ve kullanılan bayrakları denetleyin. Tam eşleşmenin
+önemli olduğu sınırda girdinin ön işlemlerini ve kabul edilen karakterleri
+açıkça tanımlayın. Deseni doğruladıktan sonra sayısal tür ve aralık
+kurallarını ayrıca uygulayın. `g` veya `y` bayrağı kullanan bir
+desen, sonraki aramaya ilişkin `lastIndex` durumunu tutabilir.
+Aynı `test()` çağrısını iki kez yaptığınızda sonucu etkileyebilir.
+
+# 15. Modüller bağımlılıkları açıkça gösterir
+
+Modül, tanımları bir kapsamda toplar ve `export` ile başkalarının
+kullanabileceği adları açar. `import` bu adları kaynak modülden
+bağlar. Hangi modülün hesapladığını, hangisinin kullanıcı arayüzünü
+çizdiğini ve hangisinin sınadığını Şekil 4.16'da izleyin. Tarayıcı
+HTML'deki `type="module"` girdisinden modül ağını yükler. Node.js
+çalıştırılan dosyanın uzantısına ve paket ayarına göre modül biçimini
+belirler. Göreli içe aktarma yolu, onu içeren modüle göre çözülür.
+
+İçe aktarılan ad, dışa aktarılan bağlamayı canlı izler. İçe aktaran
+modül yeniden atama yapamaz. Karşılıklı içe aktarmada bir ad
+başlatılmadan önce okunabilir. Modelin arayüze bağlı olmaması bu
+gibi döngüleri önlemeye ve model sınamalarını kolaylaştırmaya yardım eder.
+
+<!-- figure:javascript-module-graph -->
+
+## 15.1 Katı kip bazı hata türlerini görünür kılar
+
+ECMAScript modülleri katı kipte çalışır. Klasik bir betik veya işlev
+belirli koşullarda `"use strict"` yönergesiyle bu kipi seçebilir.
+Daha önce bildirilmeyen bir ada atama yapmak katı kipte hata
+üretir. Normal işlevin alıcısız çağrısında `this`
+`undefined` olur. Hata kipleri değiştiği için eski bir klasik betiği
+modüle dönüştürürken yalnızca sözdizimini değiştirip bırakmayın.
+İlk yüklemeyi, yöntem çağrılarını ve paylaşılan varsayımları sınayın.
+
+## 15.2 Belleği çalışma zamanı yönetir, erişilebilirlik önemini korur
+
+Çöp toplama, programın köklerinden artık ulaşılamayan nesnelerin
+belleğini geri kazanabilir. Bir nesneyi diziden çıkarmak, o nesneye
+giden bütün yolları kaldırmış sayılmaz. Bir Map, bir kayıtlı dinleyici
+ya da bir kapanış nesneye erişimi sürdürebilir. Kapanan görünümlerde
+dinleyicileri ve artık işlenmeyecek verileri yaşam döngüsüne göre
+temizleyin. Belleğin hangi anda geri kazanılacağını uygulama
+davranışının parçası yapmayın.
+
+# 16. Dil temeli sonraki tarayıcı katmanlarını hazırlar
+
+Bu bölümde bir metni doğruladınız, sayıya çevirdiniz, kararı hesapladınız,
+kayıt listesini dönüştürdünüz ve sonucu sınadınız. 5. oturumda bu
+sözleşmeleri canlı belge, olaylar ve formlarla bağlayacaksınız.
+6. oturumda işlemin sonucu daha sonra geldiğinde zamanlamayı ve hata
+sınırlarını yöneteceksiniz. 7. oturumda modül bağımlılıkları, araçlar
+ve TypeScript ile veri sözleşmeleri daha açık hâle gelecek.
+
+İlerleme ölçütü olarak bir sonucun kaynağını gösterin. Girdi hangi
+sınırdan geldi? Veri hangi yapıyla tutuldu? Hangi işlev kararı üretti?
+Ekrana kim yazdı? Aynı sonucu yeniden doğrulamak için hangi sınama
+çalıştırılabilir?
+
+# Yönlendirmeli laboratuvar - Campus Hub etkinlik uygunluğunu modelleyin
+
+## Amaç ve kanıt
+
+Bu çalışmada `labs/week-04/events.js` içindeki model işlevleri, etkinlikleri doğrular ve boş yer sayısını, durumu ve başlığı üretir. Tamamlandığında terminaldeki sınamalar, tarayıcıdaki kartlar ve modelin kodu aynı sonucu göstermelidir.
+
+## Adım 1 - Her giriş noktasını çalıştırın ve kanıtını adlandırın
+
+Depo kökünde `node labs/starters/week-04/hello.js` komutunu çalıştırın. İki satırlık selamlama ve toplama sonucunu bekleyin. Kendi `labs/week-04/hello.js` dosyanızda ek kod varsa bu dosyanın çıktısını ayrıca okuyun. Ardından `npm run serve:week04` ile sunucuyu başlatın. Terminali açık tutun. Tarayıcıda yazdırılan adresin kökünü ve ardından `/hello-browser.html` yolunu açın. Network panelinde her belgenin istediği betiği bulun. Console panelindeki iletileri ve ekranda görünen başlığı ayrı ayrı kaydedin.
+
+## Adım 2 - Başlangıç durumunu kaydedin
+
+Depo kökünden `dir package.json` ve `npm test` komutlarını çalıştırın. Sunucu açıkken ikinci terminali sınamalar için kullanabilirsiniz. Gözleme hangi dosyanın ve hangi sürümün yol açtığını yazın.
+
+## Adım 3 - Etkinlik yapısını ve dizinleri okuyun
+
+`labs/week-04/events.js` dosyasında bir etkinliğin başlık, kategori, kapasite, kayıt ve öne çıkarma alanlarını bulun. Kapasite 80 ve kayıt sayısı 62 ise 18 boş yer beklenir. İlk ve son etkinliği `events[0]` ve `events[events.length - 1]` ile bulun. Konumlarının neden 0 ve 2 olduğunu açıklayın.
+
+## Adım 4 - Dil kanıtı sayfasını izleyin
+
+Açık sunucunun adresine `/language-evidence.html` yolunu ekleyin. Şekil 4.11'deki döngü, parametre, dönüş ve dizi bölümlerini `language-examples.js` dosyasındaki satırlarla eşleştirin. Depo kökünde `npm run test:week04` çalıştırıp test adlarına bakın.
+
+## Adım 5 - Her defasında bir işlevi tamamlayın
+
+Önce `seatsRemaining(event)` işlevini ekleyin ve sınayın. Sonra `eventStatus(event)` kararlarını yazın. Boş yer 0 olduğunda `full`, 1 ile 10 arasında `almost full`, daha büyükse `open` sonucunu bekleyin. Sınır değeri 10 için ayrı bir sınama kullanın.
+
+## Adım 6 - Koleksiyonu dönüştürün
+
+`filterEvents(allEvents, category)` seçilen kayıtları döndürür. `summarizeEvents(allEvents)` görünümün ihtiyaç duyduğu özetleri üretir. Kaynağın sırasını ve uzunluğunu çağrıdan önce ve sonra karşılaştırın. İki işlevin hangi türde öğeler döndürdüğünü not edin.
+
+## Adım 7 - Veri sınırını doğrulayın
+
+Eksik veya yanlış türde kapasite ve kayıt değeri için `TypeError` üreten bir deneme yapın. Hata yığınındaki ilk ilgili satırı okuyun. Sonra geçerli girdiyi geri koyup modelin beklenen değeri döndürdüğünü sınayın.
+
+## Adım 8 - Anahtarlı kategori dizini kurun
+
+`groupEventsByCategory(allEvents)`, anahtarları kategoriler, değerleri eşleşen kayıt dizileri olan bir Map döndürsün. Bir grup dizisine yerel bir öğe ekleyin ve kaynak dizinin uzunluğunu tekrar ölçün. Kayıt nesnelerinin paylaşılması ve dizi yapısının ayrı olması birlikte mümkündür.
+
+## Adım 9 - Özel durum taşıyan kapanış kurun
+
+`createEventRegistry(initialEvents)` içinde kayıtları özel bir Map'te tutun. `add(event)`, `findByTitle(title)` ve `list()` işlemlerini döndürün. `list()` yeni bir dış dizi vermelidir. Dönen diziden bir üyeyi kaldırıp kayıt defterinde aynı kaydın kaldığını doğrulayın.
+
+## Adım 10 - Çıktıyı kodla karşılaştırın
+
+Şekil 4.17'de sınanmış çözümün tarayıcı çıktısı görülür. Her başlığı, boş yer sayısını ve karar etiketini modelin döndürdüğü değerle eşleştirin. Tarayıcı ekranındaki İngilizce `open` ve `full` etiketleri açık ve dolu durumlarını gösterir. Console ve sınama çıktısına da bakın.
+
+<!-- media:week-04-browser-output -->
+
+## Adım 11 - Kanıtı depoya kaydedin
+
+`git status` ve `git diff` ile dosyaları inceleyin. Modelin davranışını anlatan bir commit ile yalnızca amaçlanan laboratuvar değişikliklerini kaydedin. Tablo 4.14'teki her satır için bir gözlem notu hazırlayın.
+
+**Tablo 4.14 - Laboratuvarı tamamlama kaydı**
+
+| Denetim | Beklenen kanıt |
+|---|---|
+| Depo kökü ve giriş noktası | `package.json` görülür, terminal ve tarayıcı kanıtı ayrıdır |
+| Model ve sınırlar | Olağan, sınır ve geçersiz veri durumlarında beklenen sonuç |
+| Tarayıcı ve Console | Üç özet görünür, yakalanmamış hata yoktur |
+| Koleksiyon ve kimlik | Kaynak sıra korunur, grup dizileri ayrıdır |
+| Kapanış | İç kayıt defteri yalnızca dönen işlemlerle yönetilir |
+| Git | Amaçlanan değişiklikler izlenebilir bir commit ile kayıtlıdır |
+
+## Temeller laboratuvarı 4 - Eşitlik sınırını elle izleyin
+
+[Temeller laboratuvarını](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/foundations-clinic) açın. Bir etkinlikte iki boş yer varsa 2 eşiğinde etkinlik görünür. Eşiği 3 yaptığınızda aynı etkinlik filtre dışında kalır. İki geçerli deneme arasındaki farkın `>=` karşılaştırmasından kaynaklandığını açıklayın.
+
+## Yer isteği atölyesi - Dönüştürün, doğrulayın ve karar verin
+
+### Adım 1 - Kaynak, komut ve çıktıyı bulun
+
+Depo kökünde aşağıdaki komutları çalıştırın.
+
+```powershell
+npm run test:seat-check
+npm run serve:seat-check
+```
+
+Sunucu çalışırken terminalde yazdırılan adreste `/tr.html` yolunu açın. Tarayıcı ve testler aynı `seat-check.js` işlevini kullanır. Atölyenin [dosyalarını](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-04-seat-check) düzenleyicide açıp `cases.js`, `seat-check.js` ve `render.js` dosyalarının görevlerini ayırın.
+
+### Adım 2 - Tarayıcıdaki kararları okuyun
+
+Şekil 4.18'de sekiz farklı metin girdisi vardır. Orta sütun `Number(raw)` sonucunu, son sütun ise karar işlevinin sonucunu gösterir. Boş metin ile `"0"` sayıya çevrilince sıfır verebilir. Kurallarda hangi nedenle reddedildiklerini karşılaştırın.
+
+<!-- media:seat-check-workshop -->
+
+### Adım 3 - İşlem sırasını tek tek izleyin
+
+Boşlukları kaldırın. Boş metin, izin verilen yazım, güvenli tamsayı, izin verilen aralık ve boş yer denetimlerini sırayla izleyin. `" 003 "` biçimindeki istek üçe çevrilip tam üç yerle kabul edilir. `"4"` geçerli biçimde ve aralıktadır, ancak kalan yer sayısı dört kişilik isteği karşılamaz. `"9007199254740993"` sınırı aşar. Orta sütunda görülen sayının özgün rakamları korumadığını belirtin.
+
+### Adım 4 - Bir girdiyi değiştirin ve sınırı sınayın
+
+`cases.js` dosyasındaki `available` değerini geçici olarak 4 yapın. `"4"` denemesinin kararını tahmin edip sayfayı yenileyin. `"1e0"` için yazım kuralının değişmediğini doğrulayın. Deneyden sonra başlangıç verisini geri koyun ve `npm run test:seat-check` çalıştırın.
+
+## Döngüyü izleyin ve bir arama dizini kurun
+
+Programı çalıştırmadan önce toplamı tahmin edin. Her turun başında toplam, dizini `i` değerinden küçük olan sayıları içerir. Şekil 4.19, son başarısız koşulu da iz üzerinde gösterir. Programı `loop-trace.mjs` adlı ayrı bir dosyaya kaydedin. Dosyanın bulunduğu dizinde `node loop-trace.mjs` komutunu çalıştırın.
+
+```js
+const seats = [2, 0, 5];
+let total = 0;
+for (let i = 0; i < seats.length; i += 1) {
+  total += seats[i];
+  console.log(`i=${i} total=${total}`);
+}
+```
+
+Terminal çıktısı 2 dizininden sonra biter.
+
+```text
+i=0 total=2
+i=1 total=2
+i=2 total=7
+```
+
+<!-- figure:javascript-loop-trace -->
+
+Ardından aynı değerleri sabit etkinlik kimliklerine bağlayın. Şekil 4.20, bir kez kurulan dizinin nasıl tekrar tekrar kullanıldığını gösterir. Örneği ayrı bir `catalog.mjs` dosyasına kaydedip `node catalog.mjs` komutuyla çalıştırın.
+
+```js
+const events = [
+  { id: "studio", seats: 2 },
+  { id: "concert", seats: 0 },
+  { id: "garden", seats: 5 },
+];
+const byId = new Map();
+for (const event of events) {
+  if (byId.has(event.id)) {
+    throw new Error(`Duplicate ID: ${event.id}`);
+  }
+  byId.set(event.id, event);
+}
+console.log(byId.get("garden")?.seats ?? "missing");
+console.log(byId.get("concert")?.seats ?? "missing");
+console.log(byId.get("missing")?.seats ?? "missing");
+```
+
+Çıktıyı sorgu sırasıyla okuyun. Üçüncü satırdaki `missing`, aranan
+anahtarın bulunmadığını bildirir. İkinci satırdaki 0, kaydın bulunduğunu
+ve kullanılabilir boş yer sayısının sıfır olduğunu gösterir.
+
+```text
+5
+0
+missing
+```
+
+<!-- figure:javascript-index-workflow -->
+
+Dizin kayıtların başvurularını tutar. Bir kaydın `seats` değeri değiştiğinde güncel değer her iki yoldan da okunur. Dizideki bir kaydı tümüyle değiştirirseniz dizindeki başvuruyu da güncelleyin. `studio` kimliğini yinelemeyi deneyin. Yinelenen kimlik denetimi herhangi bir arama sonucu yazdırılmadan önce hata vermelidir. Uygulamanızda dizini yeniden kurma, iki yapıyı birlikte güncelleme veya tek bir yetkili koleksiyon kullanma seçeneklerinin hangisinin uygun olduğuna karar verin.
+
+0.6. bölümdeki selamlama sayfasını yeniden açın. Şekil 4.21,
+`hello-browser.js` başlığı değiştirdikten sonra alınmış bir tarayıcı
+görüntüsüdür. Ekrandaki “The first browser program is running” başlığı,
+“İlk tarayıcı programı çalışıyor” anlamına gelir. Yukarıdaki iki terminal
+örneği sonucu `console.log()` ile yazdırır. Bu betik ise belge
+arayüzünden görünür metni değiştirir. Değişikliği görmek için açık
+sayfanın başlığıyla kaydedilmiş HTML'deki başlığı karşılaştırın.
+
+<!-- media:week-04-hello-browser -->
+
+# Alıştırmalar
+
+## Temeller
+
+### Alıştırma 1 - Değerlerin türleri
+
+`typeof 42`, `typeof "42"`, `typeof null`, `Array.isArray([])` ve `typeof (() => 1)` sonuçlarını türleriyle yazın.
+
+### Alıştırma 2 - Bağlama ve özellik
+
+`const event = { capacity: 80 }` sonrasında `event.capacity = 90` ve `event = { capacity: 100 }` işlemlerini karşılaştırın.
+
+### Alıştırma 3 - Karşılaştırma ve varsayılan
+
+`0 === false`, `0 == false`, `"" || "Untitled"` ve `"" ?? "Untitled"` sonuçlarını açıklayın.
+
+### Alıştırma 4 - Bir kararın izini sürme
+
+0, 8 ve 18 boş yerde `eventStatus` sonucunu bulun.
+
+## Uygulama
+
+### Alıştırma 5 - Yüzde işlevi
+
+Geçerli kayıt için yuvarlanmış doluluk yüzdesini döndüren `occupancyPercent(event)` yazın. Kapasite sıfırsa ne olur?
+
+### Alıştırma 6 - Dizi işlem zinciri
+
+15'ten fazla boş yeri olan öne çıkarılmış etkinliklerin başlıklarını kaynak diziyi değiştirmeden üretin.
+
+### Alıştırma 7 - Kapsam hatası
+
+İşlev içindeki `const remaining` dışarıda neden okunamaz?
+
+### Alıştırma 8 - Paylaşılan nesne
+
+İki ad aynı etkinliğe başvuruyor. Bir adla yapılan özelliğin değişimi diğerinden neden görünür?
+
+## İleri düzey
+
+### Alıştırma 9 - Sınır tablosu
+
+Açık, tam 10, bir, sıfır, kapasiteyi aşan kayıt ve geçersiz sayı durumlarını sınayın.
+
+### Alıştırma 10 - İki sayı neden birleşti?
+
+Formdan gelen değerler toplandığında Console `"8062"` gösteriyor. Nasıl düzeltirsiniz?
+
+### Alıştırma 11 - Döngü ile yöntem seçimi
+
+Başlıkları yazdırma, teknoloji etkinliklerini seçme, özetler üretme ve ilk dolu kaydı bulma işlemleri için yöntem seçin.
+
+### Alıştırma 12 - Sınama kapsamı
+
+Tek olağan `seatsRemaining` sınamasını güçlendirin.
+
+### Alıştırma 13 - Çalışma ortamını kanıtlama
+
+Depo kökü dışında `dir package.json` dosya bulamıyor ve npm `ENOENT` veriyor. İlk üç adımınız nedir?
+
+### Alıştırma 14 - Kaynak, komut ve çıktı
+
+`console.log(2 + 3)`, `node labs/week-04/hello.js` ve `5` satırlarını sınıflandırın.
+
+### Alıştırma 15 - Tarayıcı yüklemesi
+
+HTML 200 ile geliyor, `hello-brower.js` ise 404 veriyor. Onarımı kanıtla açıklayın.
+
+### Alıştırma 16 - Kapanış izi
+
+`createRegistrationCounter(5)` iki kez çağrılıp `first` ve `second` elde ediliyor. `first()`, `first()` ve `second()` sonuçları nedir?
+
+### Alıştırma 17 - Geçici ölü bölge
+
+`console.log(category); const category = "arts";` neden hata verir?
+
+### Alıştırma 18 - Yöntem alıcısı
+
+`this.title` kullanan yöntemi değişkene alıp çağırınca hata oluyor. İki onarım verin.
+
+### Alıştırma 19 - Prototip araması
+
+`describe`, yalnızca prototipte varsa ne olur? Sonra nesneye aynı adı ekleyin.
+
+### Alıştırma 20 - Koleksiyon seçimi
+
+Sıralı takvim, tek kayıt, nesne kimliğiyle arama ve benzersiz kategori için yapı seçin.
+
+### Alıştırma 21 - JSON sınırı
+
+`JSON.parse('{"capacity":"80"}')` başarılı. Sonra hangi adımları denetlersiniz?
+
+### Alıştırma 22 - Unicode uzunluğu
+
+Kod birimi sayısı, kod noktası ve grafem kümesi hangi amaçlarla kullanılır?
+
+### Alıştırma 23 - Modül grafiği
+
+`index.js` ve `events.test.js` aynı `events.js` dosyasını içe aktarıyor. Okları çizin.
+
+### Alıştırma 24 - Sıralama sırasında mutasyon
+
+`events.sort(compare)` sonraki sınamada giriş sırasını değiştiriyor. Onarın.
+
+### Alıştırma 25 - Konuyu doğru bölüme yerleştirme
+
+Kapanış, `querySelector`, `fetch`, prototip, `addEventListener`, npm paketi seçimi, promise reddi ve TypeScript daraltmayı 4–7. oturumlara yerleştirin.
+
+### Alıştırma 26 - Dört dosya
+
+`hello.js`, `hello-browser.html`, `hello-browser.js` ve `index.html` için ortamı, başlatıcıyı ve çıktıyı verin.
+
+### Alıştırma 27 - Dizinleri izleme
+
+`[12, 18, 25]` için uzunluk, ilk dizin, son geçerli dizin ve `values[1]`, `values[3]` sonuçlarını verin.
+
+### Alıştırma 28 - Sıralı kopya
+
+Kaynak sıra korunurken başlığa göre görünümü nasıl sıralarsınız?
+
+### Alıştırma 29 - Boş dizin veya undefined
+
+`["a", , "c"]` ve `["a", undefined, "c"]` için 1 dizinini, `1 in array` ve `map` davranışını karşılaştırın.
+
+### Alıştırma 30 - Dizi veri akışı
+
+Üç etkinliğin ikisi öne çıkarılmışsa `filter` ve `map` aşamalarını izleyin.
+
+### Alıştırma 31 - Döngü biçimleri
+
+Değerleri dolaşma, dizinle yazdırma, koşul yanlışken deneme ve ilk denemeyi zorunlu kılma için bir biçim seçin.
+
+### Alıştırma 32 - İki döngü hatası
+
+`for (let index = 0; index <= events.length; index -= 1)` başlığını onarın.
+
+### Alıştırma 33 - var kapsamı ve zamanlama
+
+İşlev içinde bir if bloğunda bildirilen var status adını bloktan önce ve sonra okursanız ne olur?
+
+### Alıştırma 34 - Giriş ve dönüş sözleşmesi
+
+`eventMetrics(event, precision = 0)` bir nesnede boş yeri ve doluluk yüzdesini döndürsün.
+
+### Alıştırma 35 - Çağrı biçimlerini sınıflandırma
+
+`fn(x)`, `obj.fn(x)`, `new Model(x)`, `items.map(fn)`, `fn.call(obj, x)`, `fn.bind(obj)`, kendi içinden çağrılan `walk()` ve `(function () {})()` işlemlerini sınıflandırın.
+
+### Alıştırma 36 - Dizi kimliği ve işlemleri
+
+`["technology", "arts", "community"]` içinde arts değerini yerinde ve kopyada değiştirin. Sona ekleyip çıkarın, community değerini bulun ve sıralı kopya üretin.
+
+### Alıştırma 37 - Yer isteği adımları
+
+Üç yer varken boş metin, 0, boşluklu 003 ve 4 girdilerini dönüştürme ve karar sütunlarında izleyin.
+
+### Alıştırma 38 - Kesinliği kaybolmuş tamsayı
+
+`Number("9007199254740993")` sonrasında BigInt'e çevirmek neden veriyi geri getirmez?
+
+### Alıştırma 39 - Farklı yazım kuralı
+
+003 reddedilecek, 3 kabul edilecek. Hangi denetim ve sınamalar değişir?
+
+### Alıştırma 40 - Döngü değişmezi
+
+`[2, 0, 5]` dizisinde her turun başında toplamın neyi ifade ettiğini ve son başarısız denetimi yazın.
+
+### Alıştırma 41 - Dizin güncellemesi
+
+Bir etkinlik kaydını dizide yeni nesneyle değiştirdiniz. Önceki Map hangi değeri tutar?
+
+### Alıştırma 42 - Karşılaştırıcıda eşitlik
+
+İki etkinliğin kalan yeri eşitse sayısal karşılaştırıcı neden 0 döndürür? Sonucu girdiden bağımsız kılmanın yolu nedir?
+
+### Alıştırma 43 - Sınama onarımı
+
+Eşik 2, giriş 3 olan tek sınama `>=` yerine `>` yazıldığında geçmeye devam ediyor. Hangi girdiyi eklemelisiniz?
+
+# Gerekçeli yanıtlar
+
+## Yanıt 1
+
+Sırayla `"number"`, `"string"`, `"object"`, `true` ve `"function"` elde edilir. `typeof` dizge sonucu verir. `Array.isArray` sonucu bir Boole değeridir. `null` değerindeki tarihsel etiket için açık eşitlik gerekir.
+
+## Yanıt 2
+
+İlk atama aynı nesnenin özelliğini değiştirir. İkincisi `const` bağlamasına başka bir nesne yazmaya çalıştığı için hata oluşturur.
+
+## Yanıt 3
+
+Sonuçlar sırasıyla `false`, `true`, `"Untitled"` ve `""` olur. Gevşek eşitlik karşılaştırma sırasında dönüştürür. `||` boş dizgeyi yanlış kabul eder. `??` boş dizgeyi korur.
+
+## Yanıt 4
+
+0 için ilk dal `full` döndürür. 8, 1–10 aralığındadır ve `almost full` döner. 18 için `open` döner.
+
+## Yanıt 5
+
+Nesne ve alan türlerini doğrulayın. Kapasite pozitif tamsayı, kayıt sayısı negatif olmayan tamsayı olmalıdır. Sonuç `Math.round(event.registered / event.capacity * 100)` olur. Kapasitenin 0 olması bu hesap sözleşmesinde geçersiz aralıktır. Yanlış tür için `TypeError`, sayısal aralık ihlali için `RangeError` seçilebilir.
+
+## Yanıt 6
+
+`events.filter(e => e.featured && seatsRemaining(e) > 15).map(e => e.title)` önce kayıtları seçer, sonra başlıkları döndürür. Deneme verisinde Robotics night ve Sustainable gardens kalır. Kaynak dizinin sırası ve üyeliği değişmez.
+
+## Yanıt 7
+
+Ad yerel kapsamdadır. İşlevden `return remaining` ile değeri döndürüp çağrının sonucunu dışarıda ayrı bir ada bağlayın.
+
+## Yanıt 8
+
+Her iki bağlama aynı nesneyi gösterir. `const updated = { ...event, capacity: 90 }` yeni bir dış nesne üretir. İçteki nesneler ayrıca kopyalanmadığı sürece paylaşılır.
+
+## Yanıt 9
+
+18 açık, 10 ve 1 dolmak üzere, 0 dolu olur. Kapasiteyi aşan geçerli sayılar için kalan sayı 0'a sınırlandırılır. Geçersiz bir sayısal değer hata üretmelidir.
+
+## Yanıt 10
+
+`"80"` ve `"62"` dizgedir. `+` bu değerleri birleştirmiştir. Metinlerin boş veya hatalı olup olmadığını denetleyip sayıya çevirin. Kalanı hesaplayacaksanız doğrulanan sayılardan kayıt sayısını çıkarın. 18 beklenir.
+
+## Yanıt 11
+
+Sırayla `for...of`, `filter`, `map`, `find` uygundur. Yazdırma yan etki, filtre bir alt koleksiyon, dönüşüm her öğeye karşılık gelen yeni değer, arama ise ilk eşleşme ister.
+
+## Yanıt 12
+
+Olağan bir kayıtla birlikte tam kapasite, kapasiteyi aşma, eksik alan ve geçersiz sayı verin. Sonuçları ve hata türlerini ayrı beklentilerle denetleyin.
+
+## Yanıt 13
+
+Doğru depo klasörünü bulun. Terminalde `cd` ile o klasöre gidip `dir package.json` çalıştırın. Sonra `npm run serve:week04` komutunu yeniden verin. İlk kanıt npm'in bildirime ulaşamadığını gösterir.
+
+## Yanıt 14
+
+İlk satır JavaScript kaynağı, ikinci satır kabuk komutu, üçüncü satır hesap çıktısıdır. Kabukta tek başına `5` yazmak önceki programı yeniden çalıştırmaz.
+
+## Yanıt 15
+
+Network panelindeki betik adında yazım hatası vardır. Belgenin `src` yolunu `hello-browser.js` ile eşleştirin. Yenilemeden sonra betik isteğinin başarılı olduğunu, Console iletisinin ve görünür sonucun oluştuğunu doğrulayın.
+
+## Yanıt 16
+
+6, 7 ve 6. İlk iki çağrı ilk üreticinin aynı bağlamasını artırır. İkinci işlev kendi ayrı başlangıç değeri olan 5'i saklar.
+
+## Yanıt 17
+
+Bağlama o kapsamda bulunur ama henüz başlatılmamıştır. Okuma `ReferenceError` oluşturur. `var` bağlaması erken aşamada `undefined` ile hazırlanabilir.
+
+## Yanıt 18
+
+Doğrudan çağrı eski alıcıyı taşımaz. `const read = event.read.bind(event)` alıcıyı korur. Alternatif olarak `readTitle(event)` işlevine kaydı açıkça verin.
+
+## Yanıt 19
+
+Doğrudan anahtar bulunmayınca prototipte aranır. Nesneye bir `describe` özelliği eklediğinizde ilk eşleşme bu özellik olur. Nesnenin kendi özelliği prototipteki aynı adı gölgeler.
+
+## Yanıt 20
+
+Sırayla Array, Object, Map, Set. Array sırayı, nesne alan adlarını, Map nesne anahtarıyla eşleştirmeyi, Set üyelik ve tekilliği sağlar.
+
+## Yanıt 21
+
+Metnin sözdizimi geçerlidir. `capacity` dizgedir. Beklenen nesnenin ve kendi alanlarının bulunduğunu, kapasitenin uygun sayısal tür ve aralıkta olduğunu denetleyin. Sözleşme izin veriyorsa dönüştürmeyi açık yapın.
+
+## Yanıt 22
+
+`.length` JavaScript'in UTF-16 birimlerini sayar. Dizgeyi yinelemek kod noktalarını verir. Kullanıcının tek karakter olarak gördüğü birleşimleri ayırmak için grafem bölümleme kullanılır.
+
+## Yanıt 23
+
+Her girişten `events.js` dosyasına bir bağımlılık oku çıkar. Böylece saf model hem arayüzden hem sınama dosyasından bağımsız kalır ve ikisi aynı kuralları kullanır.
+
+## Yanıt 24
+
+`const ordered = events.toSorted(compare)` yeni dış dizi verir. `sort` kaynak diziyi sıralar ve aynı diziyi döndürür. `toSorted` kaynak yapıyı korur, öğe nesnelerini paylaşabilir.
+
+## Yanıt 25
+
+Kapanış ve prototip 4. oturumda. Seçici ve dinleyici 5. oturumda. `fetch` ve promise reddi 6. oturumda. Paket seçimi ve tür daraltma 7. oturumda işlenir. Dil kuralları bu üst katmanların önkoşuludur.
+
+## Yanıt 26
+
+`hello.js` Node.js komutuyla terminalde çalışır. `hello-browser.html` gezinmeyle açılır ve tarayıcı betiğini yükler. `hello-browser.js` selamlama metnini değiştirir. `index.html` Campus Hub girişidir ve etkinlik modelini kullanan akışı gösterir.
+
+## Yanıt 27
+
+Uzunluk 3, ilk dizin 0, son dizin 2. Sonuçlar 18 ve `undefined`. `i < values.length` koşuluyla tam üç öğeye ulaşırsınız. `<=` ile geçersiz bir dördüncü okuma oluşur.
+
+## Yanıt 28
+
+`events.toSorted((a, b) => a.title.localeCompare(b.title))` ile yeni dizi üretin. Gözlemciler kaynak diziyi önceki sırada görür. Olay nesneleri ayrı ayrı kopyalanmamıştır.
+
+## Yanıt 29
+
+Her iki okuma da `undefined` verebilir. Olağan dizilerde ilkinde üyelik yanlış, ikincisinde doğrudur. `map` boşluğu atlar, açık değer için geri çağrıyı yürütür.
+
+## Yanıt 30
+
+`filter` en çok üç kayıt döndürebilir ve bu girdide iki kayıt verir. `map` iki başlık dizgesi verir. İki yöntem kaynak dizinin yapısını korur. `map` aynı nesneleri döndürürse onların başvuruları paylaşılır.
+
+## Yanıt 31
+
+Sırasıyla `for...of`, sayaçlı `for`, `while` ve `do...while`. Her tur değer, dizin ya da deneme durumunu ilerletir. Tekrarlanan denemeler için başarıya veya deneme sınırına ulaşınca çıkın.
+
+## Yanıt 32
+
+`index < events.length` ve `index += 1` kullanın. Ters yöndeki ilerleme koşulu sona erdirmeyebilir. Yalnızca ilerleme düzeltilseydi `events[events.length]` ilk geçersiz okuma olurdu.
+
+## Yanıt 33
+
+Başlatma atamasından önce `undefined` elde edilebilir. İşlev içinde blok bittikten sonra ad hâlâ erişilebilir. `let` ve `const` blok kapsamlıdır ve aynı kapsamda başlatmadan önce hata verir. Kod satırının taşındığını varsaymak yerine bağlamanın hazırlanmasını ve atamanın gerçekleştiği anı ayrı izleyin.
+
+## Yanıt 34
+
+Etkinliği, pozitif kapasiteyi ve desteklenen ondalık basamak aralığını doğrulayın. `remaining` değerini ve yuvarlanan `percentFull` değerini tek nesneyle döndürün. `const { remaining, percentFull } = eventMetrics(event, 1)` ile alın. Bir çağrıda ilk `return` yürütmeyi bitirir.
+
+## Yanıt 35
+
+Sırayla doğrudan, yöntem, kurucu, geri çağrılı, dolaylı, bağlı işlev oluşturma, özyinelemeli ve hemen çağrılan işlev. Yöntem alıcıyı noktadan önceki nesneden alır. `call` alıcıyı açık verir. `bind` yeni bir işlev üretir.
+
+## Yanıt 36
+
+`categories[1] = "culture"` kaynak nesneyi değiştirir. `categories.with(1, "culture")` yeni dizi döndürür. `push` yeni uzunluğu, `pop` çıkarılan değeri verir. `find` eşleşen değeri verir. `toSorted` yeni sıralı dizi döndürür.
+
+## Yanıt 37
+
+Dönüşüm 0, 0, 3 ve 4 verir. Boş metin ilk denetimde, 0 aralıkta reddedilir. 3 kabul edilir. 4 için boş yer yetmez. Çağıran önce `kind` alanından `not-enough` kararını okur, ardından `shortBy` alanının 1 olduğunu görür.
+
+## Yanıt 38
+
+İlk dönüşüm yuvarlanmış değeri üretmiştir. Sonraki dönüşüm o değeri kullanır. Kimliği hem programda hem JSON metninde dizge olarak taşıyın. Aritmetik gerekiyorsa doğrulanan dizgeden doğrudan BigInt oluşturun.
+
+## Yanıt 39
+
+Biçim denetiminde baştaki sıfır kuralını değiştirin. 003'ün artık biçim hatası verdiğini, 3'ün kabul edildiğini, geçerli 4 isteğinin hâlâ yer yetersizliğine ulaştığını sınayın. Boş yer hesabı aynı anlama gelir.
+
+## Yanıt 40
+
+Toplam, `i` değerinden önceki öğeleri içerir. İlk başta 0'dır. Tur sonlarında 2, 2 ve 7 olur. `i === 3` iken koşul yanlıştır, bu yüzden dördüncü öğe okunmaz.
+
+## Yanıt 41
+
+Map eski nesnenin başvurusunu tutar. Yeni kaydı aynı kimlikle dizine yazın ya da dizini yeniden kurun. Aynı kimliğin iki farklı kayda verilmesini hata olarak ele alın.
+
+## Yanıt 42
+
+0 karşılaştırıcının değerleri eşdeğer gördüğünü belirtir. Kararlı sıralama girdi sırasını korur. Girdiden bağımsız düzen için kimlik gibi sabit bir ikinci ölçüt ekleyip sınayın.
+
+## Yanıt 43
+
+Kalan yer tam 2 iken sonucun kabul olması gerekir. 1 için ret ve 3 için kabul ile birlikte 2 için kabulü sınayın. Eşitlik sınaması yanlış işleci yakalar.
+
+# Hata ayıklama kliniği
+
+## Belirti 1 - remaining adı tanımlı değil
+
+`ReferenceError` çıktısında ilk ilgili kaynak satırını bulun. İşlev içinde oluşturulan adı dışarıdan okuyorsanız değeri döndürün. Bir modülden gelmesi gereken adı kullanıyorsanız dışa aktarımın adıyla içe aktarımı eşleştirin.
+
+## Belirti 2 - undefined değerinden özellik okunuyor
+
+Önce dizinin uzunluğunu ve seçilen dizini kontrol edin. `find()` bir eşleşme bulamazsa `undefined` döndürür. Bu durum olağansa kullanıcıya anlamlı bir boş sonuç verin. Zorunlu bir kayıt eksikse hatayı ilk veri sınırında bulun.
+
+## Belirti 3 - Hesap rakamları birleştiriyor
+
+Console panelinde iki değerin türünü tek tek okuyun. Tam girdi denetiminden sonra sayıya dönüştürün ve aralığı doğrulayın. Aynı metin girdisini içeren sınamayı yeniden çalıştırın.
+
+## Belirti 4 - Bir sınama diğerinin verisini değiştirdi
+
+Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belirleyin. Yerinde sıralama yapıldıysa kopyalayan bir işlem kullanın. İç nesneler değişmişse yeni deneme verisi oluşturun veya değiştirdiğiniz iç yolu da kopyalayın.
+
+# Kısa sınav
+
+1. ECMAScript ile tarayıcı arayüzü arasındaki fark nedir?
+2. İfade ne üretir?
+3. Ne zaman let seçersiniz?
+4. const nesnenin özelliği neden değişebilir?
+5. typeof null neden tek başına yeterli değildir?
+6. === ve == arasındaki fark nedir?
+7. ?? hangi durumda uygundur?
+8. Döngünün bitmesi için ne değişmelidir?
+9. Dönüş yazılmayan bir çağrı ne verir?
+10. Parametre hangi kapsamda bulunur?
+11. map neden derin kopya sağlamaz?
+12. Nokta ve köşeli ayraç nasıl ayrılır?
+13. İki ad aynı değişikliği nasıl görür?
+14. İşlev ne zaman hata atmalıdır?
+15. Olağan, sınır ve geçersiz girdi sınamaları ne sağlar?
+16. Node.js'nin terminalden kullanılabildiğini nasıl kanıtlarsınız?
+17. npm komutundan önce package.json neden bulunmalıdır?
+18. Kaydetmek ve çalıştırmak nasıl ayrılır?
+19. Betik yüklenmezken HTML neden görünebilir?
+20. Betik isteğinin 200 ya da 404 sonucunu hangi panel verir?
+21. Çağrı yığını neyi kaydeder?
+22. Kapanış nedir?
+23. Ok işlevi her normal işlevin görevini üstlenebilir mi?
+24. Prototip araması nerede biter?
+25. Map ne zaman daha açık bir seçimdir?
+26. sort ve toSorted arasındaki fark nedir?
+27. JSON.parse başarısı neyi kanıtlar?
+28. .length görünen karakterleri neden farklı sayabilir?
+29. import modül grafiğine ne ekler?
+30. Belge, eşzamansızlık ve araç zinciri hangi sırada gelir?
+31. İki hello betiği neden vardır?
+32. Dört öğeli dizinin ilk ve son dizini nedir?
+33. Eşleşme yoksa find ve filter ne verir?
+34. Kopyalanmış dizi neden iç bir etkinlik değişikliğini görebilir?
+35. Boş dizinle undefined öğesi nasıl ayrılır?
+36. var neden if bloğunun dışında okunabilir?
+37. Hangi döngü gövdeyi en az bir kez çalıştırır?
+38. Az veya çok argüman verildiğinde ne olur?
+39. Bir çağrı birden çok adlı sonucu nasıl verir?
+40. Hangi dizi işlemleri kaynak diziyi korur?
+41. Sayı geçerli olduğunda istek her zaman kabul edilir mi?
+42. Dizindeki kaydı ne zaman yenilersiniz?
+43. Etkinlik kimliği ile dizin neden ayrı tutulur?
+44. Tam eşik sınaması neyi yakalar?
+
+## Yanıtlar ve gerekçeleri
+
+1. ECMAScript dilin davranışını belirtir. Tarayıcı kendi belge ve ağ arayüzlerini sağlar.
+2. Bir değer üretir. Hesaplanan değer bir çağrıya verilebilir veya bir ada bağlanabilir.
+3. Aynı adı kasıtlı olarak yeni bir değere bağlayacaksanız.
+4. Bağlamanın yeniden atanması engellenir. Nesne üzerindeki mutasyon ayrıca yönetilir.
+5. Tarihsel olarak `"object"` sonucu verir. `value === null` ile sınayın.
+6. Katı eşitlik farklı türleri dönüşümle eşitlemez. Gevşek eşitlik bazı türleri dönüştürür.
+7. Yalnızca `null` ve `undefined` için varsayılan değer isteniyorsa, örneğin 0 geçerli bir değerse.
+8. Koşulu etkileyen durum sona doğru ilerlemelidir.
+9. `undefined` döndürür.
+10. İlgili işlev çağrısının yerel kapsamındadır.
+11. Dış diziyi yeniden kurar. Geri çağrının döndürdüğü nesne başvuruları ortaktır.
+12. Nokta kaynakta yazılan adı kullanır. Köşeli ayraç anahtar ifadesini değerlendirir.
+13. Aynı nesne kimliğini gösteriyor olabilirler.
+14. Girdi belgelenen sözleşmeyi ihlal ediyorsa ve çağırana anlamlı sonuç verilemiyorsa.
+15. Beklenen davranışı, kararın değiştiği eşiği ve geçersiz girdiye verilen tepkiyi ayrı ayrı denetler.
+16. `node --version` beklenen sürümü o terminalde yazdırmalıdır.
+17. npm adlandırılmış betikleri ve proje ayarını bu dosyadan okur.
+18. Biri içeriği diske yazar, diğeri çalışma ortamına kaynağı yürüttürür.
+19. Belge ve betik ayrı isteklerdir.
+20. Network paneli HTTP durumunu ve istek adresini gösterir.
+21. Etkin çağrıları ve yürütmenin hangi çağrı yolundan geldiğini gösterir.
+22. Bir işlev ve tanımlandığı sözcüksel çevredeki bağlamalara süren erişimidir.
+23. Ok işlevi çevredeki `this` değerini kullanır. Kurucu olarak çağrılamaz.
+24. İlk eşleşmede veya `null` prototipte biter.
+25. Dinamik eşleştirme, dizge dışı anahtarlar veya sık üyelik denetimi gerektiğinde.
+26. `sort` kaynak diziyi değiştirir. `toSorted` yeni sıralı dizi oluşturur.
+27. Metnin JSON sözdizimine uygunluğunu gösterir. Alanların türü ve aralığı ayrıca doğrulanır.
+28. UTF-16 kod birimlerini sayar. Görünen karakter birkaç birimden oluşabilir.
+29. İçe aktaran modülden dışa aktaran modüle yönlü bağımlılık ekler.
+30. Dil sözleşmeleri kurulduktan sonra belge davranışı, daha sonra gelen sonuçlar ve proje araçları öğretilir.
+31. Biri Node.js ve terminal çalıştırmasını, diğeri HTML isteğinden sonraki tarayıcı çalıştırmasını gösterir.
+32. 0 ve 3. Son geçerli dizin `length - 1` olur.
+33. `find` sonuç olarak `undefined`, `filter` boş bir dizi verir.
+34. Dış dizi farklı, iç nesneye giden başvuru ortak olabilir.
+35. Birinde o dizinde özellik yoktur. Diğerinde özellik vardır ve değeri `undefined` olur.
+36. Olağan blok yerine onu kapsayan işlev veya betik düzeyindeki kapsama bağlıdır.
+37. `do...while`, çünkü ilk koşul denetimi gövdenin ardından gelir.
+38. Eksik parametre varsayılana veya `undefined` değerine erişir. Ek argümanlar kalan parametreyle veya uygun işlevde `arguments` ile okunabilir.
+39. Bir nesneyle sonuçları gruplar ve o nesneyi döndürür. Çağıran alanları ayrı adlara parçalayabilir.
+40. `with`, `toSorted`, `slice`, yayma ve diğer kopyalama işlemleri yeni dış dizi verir.
+41. Hayır. Sayı dönüşümden geçse bile güvenli tamsayı, izin verilen aralık ve boş yer kuralı denetlenir.
+42. Kimlik korunurken kaynakta yeni nesneye geçildiğinde dizinin başvurusunu güncelleyin.
+43. Sıra değişse bile kimlik aynı etkinliği tanımlar. Dizin yalnızca o görünümdeki konumu belirtir.
+44. `>=` yanlışlıkla `>` olduğunda tam sınırdaki geçerli durum reddedilir.
+
+# Oturum özeti
+
+JavaScript'te değerler işlemlere girer, ifadeler sonuç üretir, bağlamalar bu değerleri adlandırır. Kontrol akışı karar ve tekrarları, işlevler hesaplamanın giriş ve çıkışını görünür kılar. Bir dizinin konumu ile kaydın kimliği farklı bilgilerdir. Bir model, geçersiz girdiyi erken tanır ve kullanıcı arayüzünün kullanabileceği açık sonuçlar üretir. Sınamalar ve tarayıcı gözlemleri model ile görünümün birbirine nasıl bağlandığını denetlemeyi sağlar.
+
+## Sözlük
+
+Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama adı, bir model değeri, bir dizi dizini ve bir geri çağrı bulun.
+
+**Tablo 4.15 - Oturum 4 sözlüğü**
+
+| Terim | Anlamı |
+|---|---|
+| Çalışma ortamı | JavaScript motoruna belge veya dosya sistemi gibi olanaklar sağlayan ortam |
+| ECMAScript | JavaScript'in dil kurallarını tanımlayan standart |
+| İfade | Değere dönüşen kod |
+| Deyim | Yürütmede bir iş veya kontrol adımı belirten yapı |
+| Bağlama | Bir adın bir değere erişmesini sağlayan ilişki |
+| Kapsam | Adın çözümlenebildiği metinsel bölge |
+| Parametre | İşlevin bildirdiği girdi adı |
+| Argüman | Çağrının verdiği girdi değeri |
+| Dönüş değeri | Çağırana verilen değer |
+| Geri çağrı | Başka bir koda sonradan çağrılmak üzere verilen işlev |
+| Kapanış | İşlevin tanımlandığı sözcüksel çevreye erişiminin sürmesi |
+| Çağrı yığını | Etkin işlev çağrılarının sıralı çerçeveleri |
+| Döngü değişmezi | Her turun başında geçerliliği süren ilişki |
+| Dizin | Sıralı koleksiyonda konum |
+| Nesne kimliği | İki başvurunun aynı nesneyi gösterip göstermediği |
+| Mutasyon | Mevcut bir nesne veya koleksiyondaki değişiklik |
+| Sığ kopya | Dış yapısı yeni, iç nesneleri paylaşabilen kopya |
+| Prototip | Özellik aramasının sürdüğü ilişkili nesne |
+| Yinelenebilir | Bir yineleyici sağlayan değer |
+| Geçici ölü bölge | Bir bağlamanın bulunduğu ama henüz başlatılmadığı aralık |
+| Kod birimi | JavaScript dizgesinin uzunluğunda sayılan UTF-16 birimi |
+| Grafem kümesi | Kullanıcının bir karakter olarak algılayabileceği metin parçası |
+| Modül | Açık içe ve dışa aktarım sınırı olan kaynak birimi |
+| Veri sınırı | Dışarıdan gelen değerlerin çevrilip doğrulandığı yer |
+| Değişmez | Veri üzerinde korunması gereken kural |
+
+## Temel kaynaklar ve ileri okuma
+
+- [ECMAScript dili belirtimi](https://tc39.es/ecma262/). Dilin kesin kurallarını, özellikle karşılaştırma, modül ve koleksiyon davranışını denetlemek için kullanın.
+- [MDN JavaScript Rehberi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide). Bildirimleri, kontrol akışını, işlevleri, dizileri ve nesneleri kısa örneklerle tekrar edin.
+- [MDN diziler](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array) ve [MDN işlevleri](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions). Bir yöntemin sonucu, değişiklik davranışı ve çağrı kuralları için başvurun.
+- [Stanford CS142 JavaScript Basics](https://web.stanford.edu/class/cs142/lectures/JavaScriptBasics.pdf). İşleç, işlev ve nesne sıralamasını hızlıca gözden geçirin. Güncel sözdizimi için ECMAScript ve MDN'yi kullanın.
+- [University of Washington CSE 154 JavaScript'e giriş](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec05-intro-js/index.html). Tarayıcıda ilk betiğin çalışma sırasını karşılaştırın.
+- [Harvard CS50, HTML, CSS, JavaScript](https://cs50.harvard.edu/college/2026/fall/weeks/html/). Dil örneklerinin tarayıcı olaylarına bağlanışını gözlemleyin.
+- [University of Helsinki Full Stack Open, JavaScript](https://fullstackopen.com/en/part1/java_script/). İşlevler ve koleksiyonlar için ek alıştırmalar çözün.
+- [Eloquent JavaScript, 4. baskı](https://eloquentjavascript.net/) ve [Exploring JavaScript](https://exploringjs.com/js/). İşlevler, veri yapıları ve prototipler için ek okuma ve alıştırma.
+- [Node.js test çalıştırıcısı](https://nodejs.org/docs/latest-v26.x/api/test.html). Komut satırı sınamalarının sonuçlarını ve yaşam döngüsünü inceleyin.
+- [The Modern JavaScript Tutorial](https://javascript.info/) ve [GeeksforGeeks JavaScript kılavuzu](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Ek örneklerle pratik yapın. Kesin yürütme kurallarını dil standardından denetleyin.
+
+## Sık değişen bilgiler
+
+Teknik gözden geçirme 14 Aralık 2026'da yapıldı. Kurulum, Node.js sürümü, tarayıcı desteği ve yeni yerleşik yöntemler sürüme bağlıdır. Kursun sabitlediği sürüm için depo kökündeki `.nvmrc` değerini kullanın. Yerel saat işlemleri için yeni arayüzler gerektiğinde güncel uyumluluğu kontrol edin.
+
+## Öğretim elemanı rehberi
+
+### Önerilen on iki ile on dört saatlik sıra
+
+İlk iki saatte çalışma ortamı, dosyalar, Node.js ve tarayıcı çıktısını ele alın. Sonraki üç saatte değerler, bağlamalar, kararlar ve döngü izleri üzerinde çalışın. Ardından işlev çağrıları, diziler, nesne kimliği ve dönüşümlere üç saat ayırın. Hatalar, sınamalar, kapanışlar, prototipler ve veri sınırlarını iki ile üç saatte uygulayın. Kalan sürede Campus Hub modelini tamamlatın ve öğrencilerden kanıtlarını açıklamalarını isteyin.
+
+### Yanılgıları görünür kılan gösterimler
+
+Öğrencilerden tam eşik sonucunu çalıştırmadan önce tahmin etmelerini isteyin. Dizin uzunluğa ulaştığında döngünün hangi satırda durduğunu birlikte izleyin. Sonra bir nesneyi yerinde değiştirip iki bağlamadan okuyun. En sonda aynı kimliği taşıyan yeni bir nesnenin eski arama dizinini kendiliğinden değiştirmediğini gösterin.
+
+### Değerlendirme ve erişilebilirlik
+
+Çalıştırma kanıtı, veri izi ve sözleşme açıklamasını birlikte değerlendirin. Görmeyen veya düşük görüşle çalışan öğrenciler için şeklin altındaki metinsel izi ve terminal çıktısını erişilebilir kaynak dosyasıyla paylaşın. Bir çift öğrenciden aynı durumu farklı diziler ve seçimlerle yeniden üretmesini isteyin. Başarı yalnızca görünen kartlara bağlı değildir. Uç durumlar ve beklenmedik girdiler model testlerinde de gösterilmelidir.

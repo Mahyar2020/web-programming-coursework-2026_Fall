@@ -86,6 +86,12 @@ the program behaves as intended.
 
 <!-- figure:javascript-first-run-workflow -->
 
+Keep a three-column record during the first run. Write down the file you saved,
+the program that ran it, and what you observed. A stale tab after an edit and a
+terminal pointed at another directory can otherwise look like faults in the
+JavaScript. This record gives you a way to locate the mismatch before changing
+the source.
+
 ## 0.1 Understand the five tools before installing them
 
 The tools have different responsibilities.
@@ -126,6 +132,12 @@ patch offered by the official Node.js download page; do not search for an old
 patch number copied from a screenshot. The repository records the expected major
 version in both `.nvmrc` and the `engines.node` field of `package.json`.
 
+Check which prompt you are looking at before entering a command. A shell prompt
+runs programs. The Node interactive prompt and the browser Console evaluate
+JavaScript. Try `typeof document` in the browser Console and in an ordinary
+Node session. The operator has the same language rules in both places. The
+browser supplies a document for the page, so the available names differ.
+
 ## 0.2 Install Node.js on Windows, step by step
 
 If `node --version` already reports `v26.x.x`, continue to Section 0.4. Otherwise,
@@ -159,6 +171,11 @@ Do not use an online playground as a substitute for this setup. Playgrounds are
 useful for experiments, but they do not teach the local folders, module files,
 tests, server process, and Git workflow used throughout the course.
 
+If the version differs from `.nvmrc`, run `Get-Command node` in PowerShell
+or `where node` in Command Prompt. These commands identify the installation
+the current shell can find. Open a fresh terminal after changing a version or
+installation path and verify the version there before running chapter tests.
+
 ## 0.3 Install or verify Visual Studio Code
 
 Visit the official download page at `https://code.visualstudio.com/Download`.
@@ -177,6 +194,12 @@ equivalent: npm commands depend on the project root that contains
 If VS Code displays **Workspace Trust**, trust the folder only if it is your own
 coursework clone or the authorized course repository. Restricted Mode is the
 appropriate place to inspect unfamiliar code before allowing it to run.
+
+Use the Explorer and terminal as two independent checks. The editor tab tells
+you which file is open and whether the buffer has been saved. The terminal
+shows the directory and files on disk. If a beginner sees `hello.js` in the
+Explorer and Node reports it missing, check both views and look for names such
+as `hello.js.txt` before editing the program.
 
 ## 0.4 Open the correct terminal and prove its current directory
 
@@ -214,6 +237,12 @@ saved on disk, the command typed into a shell, and the output produced by the
 runtime. Editing the file does nothing until the updated file is saved and run.
 
 <!-- figure:javascript-source-command-output -->
+
+A path is relative to the process that resolves it. `node hello.js` resolves
+the entry filename from the shell's working directory. An import such as
+`./events.js` in a JavaScript module resolves from the importing module.
+These two bases can differ. Keep both in mind when you later run a chapter
+example from the repository root.
 
 ## 0.5 Create and run the first Node.js program
 
@@ -254,7 +283,7 @@ and explains the job it performs in this first program.
 From the repository root, run the file with Node.js.
 
 ```text
-node labs/week-04/hello.js
+node labs/starters/week-04/hello.js
 ```
 
 Expected terminal output follows. Do not type these two output lines as commands.
@@ -269,6 +298,12 @@ again. If the output still says `5`, the file was probably not saved or a
 different file was executed. This small experiment establishes an essential
 cycle: edit, save, predict, run, observe, and explain.
 
+Change a character in the message, save, and run the same command again. The
+changed output proves you ran the edited file. Then run the original command
+after returning to the repository root and compare the result with the full
+relative path. This gives you separate evidence for the file contents and the
+shell's starting location.
+
 ## 0.6 Run JavaScript in a browser
 
 Node.js and a browser both implement JavaScript, but they are different host
@@ -282,6 +317,12 @@ following element asks the browser to obtain and execute another file.
 The `src` attribute is a relative Uniform Resource Locator (URL). From
 `hello-browser.html`, it identifies the neighboring `hello-browser.js` file. The
 closing `</script>` tag is required even when the code lives in a separate file.
+
+Separate request success from program success. In the Network panel, reload
+and inspect the document and script rows. A successful script response shows
+that the browser received its bytes. If the target text stays unchanged, look
+in Console for an exception and in Elements for the node the script attempted
+to update. Follow the first missing piece of evidence.
 
 ### Four files that answer four different questions
 
@@ -387,6 +428,12 @@ The Console is a developer evidence panel, not part of the visible web page.
 Changing page content uses the DOM and begins in Chapter 5. For now, logging is a
 controlled way to observe values without adding another new concept.
 
+Open the starter's index page and greeting page in separate tabs. Observe the
+address bar and script requests after each reload. You can then identify the
+entry point from both the document requested and the script it loads. This
+routine becomes especially useful when the repository later contains several
+programs that look similar on screen.
+
 ## 0.7 Read the first failures instead of starting over
 
 An error message is a report about an attempted operation. Read it before
@@ -409,6 +456,11 @@ changing anything. Table 4.5 maps common observations to the first useful check.
 Do not respond to every failure by reinstalling software. Installation repairs a
 missing tool; it does not repair a misspelled filename, unsaved source, wrong
 directory, or syntax error. Diagnose the boundary named by the evidence.
+
+Keep the first failure in your notes even after fixing it. Record the command
+or address, the evidence panel, the first reported error, and the single
+change you tried. If the next run reaches a different error, your correction
+may have moved the program past the earlier boundary.
 
 ---
 
@@ -440,6 +492,11 @@ browser additionally supplies `document`, while Node.js supplies objects such as
 
 <!-- figure:javascript-host-boundary -->
 
+Trace a calculation on paper before running it. Record the inputs, each changed
+binding, and what was printed. Then vary a single input and predict the new
+result. The trace makes it possible to tell whether a value was computed
+incorrectly or the correct value reached the wrong output.
+
 ## 1.1 ECMAScript and JavaScript
 
 ECMAScript is the standardized language specification. JavaScript is the name
@@ -447,6 +504,12 @@ used for implementations of that language together with the surrounding
 platform in which code runs. The standard defines values, operators, statements,
 functions, objects, and built-in facilities. HTML, the DOM, browser storage, and
 Node.js file access come from hosts and are studied at the appropriate boundary.
+
+When researching a feature, ask two questions. Which standard specifies the
+behavior, and which environment supplies the capability? The ECMAScript
+specification describes array methods and modules. Browser documentation
+describes the DOM and how a document requests its scripts. This distinction
+helps you find the right explanation for each symptom.
 
 ## 1.2 Your first file, from an exact directory
 
@@ -465,6 +528,11 @@ starter prints a table of three event objects. If the page does not load, first
 inspect the server terminal. If the page loads but the table is absent, inspect
 the Console and Network panels for a failed `events.js` request or a JavaScript
 error.
+
+Write both invocations in your notes, including the starting directory. Type
+the command without copying the terminal prompt or the printed output. If the
+two invocations produce different messages, inspect the resolved entry file
+and the working directory before comparing the language behavior.
 
 ## 1.3 Execution order, comments, and case sensitivity
 
@@ -493,6 +561,12 @@ const remaining = Math.max(0, capacity - registered);
 The engine ignores comments, but a comment is not a place to preserve obsolete
 code. Git already records history. Prefer a meaningful name and a clear function
 over a comment that merely translates syntax into English.
+
+A line break can change program meaning. Write the value immediately after
+`return` because the language may end a return statement at the line break.
+If a multiline expression is clearer, open parentheses on the `return` line.
+Compare that case with a comment that explains why exactly two seats should be
+accepted. The comment records the policy and the condition implements it.
 
 ---
 
@@ -554,6 +628,12 @@ Use `Array.isArray(value)` to distinguish arrays from other objects. Test for
 `null` directly with `value === null`; do not infer that `null` is an ordinary
 object from the historical `typeof` result.
 
+A value can pass a type check and still be unusable for the domain. Both
+`-1` and `NaN` have type `number`, and a capacity should be a nonnegative
+safe integer. Say the rule in words before writing checks. For a record-shaped
+value, establish that it exists and has the right fields before using those
+fields. This separates language type from the application contract.
+
 ## 2.1 Expressions produce values
 
 An expression can be evaluated to produce a value. `capacity - registered`,
@@ -569,6 +649,12 @@ applies subtraction. Parentheses make grouping explicit. Prefer
 `(registered / capacity) * 100` to relying on a reader to remember every
 precedence rule. Parentheses do not turn a value into a function call unless they
 follow a callable expression.
+
+For a nested expression, read the inner result before the outer operation.
+In `formatSeats(capacity - registered)`, the subtraction produces the argument
+and the call can produce a string. If the final string is wrong, log the
+intermediate number during diagnosis and remove the diagnostic when the test
+captures the behavior.
 
 ## 2.2 `const`, `let`, and the meaning of reassignment
 
@@ -604,6 +690,11 @@ event.registered = 63; // mutation is allowed
 
 The binding remains connected to the same object; a property inside that object
 changed. Figure 4.12 later makes this distinction visible.
+
+When reading a change, identify its target. `event = nextEvent` writes to a
+binding. `event.registered += 1` writes to a property on the referenced
+object. For a read-only snapshot, decide which nested values must also be
+protected. A shallow freeze only affects the immediate object.
 
 ## 2.3 Why `var` exists, how it behaves, and why modern code is cautious
 
@@ -663,6 +754,12 @@ maintaining legacy code.
 | `let` | Block | `ReferenceError` in temporal dead zone | Rejected | Counters and other deliberate reassignment |
 | `var` | Function or script | `undefined` before initializer | Permitted in many cases | Understand legacy code; avoid in new modules |
 
+When modernizing legacy code, check whether a `var` declared inside a branch
+is read after the branch. Moving directly to a block-scoped declaration can
+remove that name from the later block. Choose a scope that contains all the
+needed reads, initialize it on every intended path, and run the existing tests
+before migrating the next declaration.
+
 ## 2.4 Strings and template literals
 
 Single and double quotes create strings. Backticks create a template literal,
@@ -706,6 +803,11 @@ The original `rawCategory` still contains its spaces and uppercase letters.
 This matters when normalizing user input: keep the received value if it is
 needed for display or auditing, and use the normalized value for comparison.
 
+Keep display text and a comparison key as separate values when the policy
+calls for normalization. A search key may trim spaces and apply an explicit
+case rule, while a displayed title keeps its spelling. Section 14.2 extends
+this idea to Unicode and locale-aware text.
+
 ---
 
 # 3. Operators create relationships
@@ -730,6 +832,12 @@ Loose equality is governed by defined coercion rules, not randomness, but those
 rules add reasoning that most application comparisons do not need. This course
 uses strict equality unless a specific algorithm deliberately requires another
 sameness relation.
+
+Read a comparison as a rule you can test. `remaining >= minimum` admits the
+exact threshold. `remaining > minimum` excludes it. Give each rule the same
+three inputs just below, at, and above the threshold. For arrays or objects,
+state whether equality means the same object or matching content before you
+choose the comparison.
 
 ## 3.1 Conversion must be visible
 
@@ -765,6 +873,12 @@ three seats left. How the number was written and whether the group fits are
 different questions. The seat-request workshop, pictured in Figure 4.18, puts
 the raw text, conversion result, and final decision alongside each other.
 
+Conversion answers what value a language operation produced. Parsing policy
+answers which input spellings the application accepts. A range check answers
+whether the resulting value fits the feature. Make all three decisions
+explicit. If an optional field can be blank, handle that case before
+converting, so a blank value does not silently become zero.
+
 ## 3.2 Truthiness and short-circuiting
 
 Conditions convert their expression to a boolean. `false`, `0`, `-0`, `0n`, an
@@ -780,6 +894,12 @@ const label = suppliedLabel ?? "Untitled event";
 
 Use `??` when `0`, `false`, or an empty string may be valid data. Using `||` in
 that situation can replace a meaningful value accidentally.
+
+Short-circuiting controls whether code on the right runs at all. If
+`isReady && buildSummary()` stops at the left operand, the builder never
+runs. Use `??` to preserve a valid zero or empty string when absence means
+only `null` or `undefined`. If the right side has a side effect, write
+an explicit conditional while teaching or debugging the rule.
 
 ## 3.3 Precedence, grouping, assignment, and the conditional operator
 
@@ -804,6 +924,11 @@ different expression values; use a standalone `index += 1` when the produced
 value is irrelevant. Bitwise operators convert numbers to fixed-width integer
 representations and are valuable for masks and low-level protocols, but they are
 not substitutes for ordinary boolean operators in Campus Hub application logic.
+
+When a condition combines `&&` and `||`, group the parts to express
+the business rule. For example, separate the validity of the request from the
+availability decision. Parentheses document the intended grouping, and a
+descriptive intermediate binding gives you a value to inspect in the debugger.
 
 ---
 
@@ -833,6 +958,11 @@ alone.
 
 <!-- figure:javascript-control-flow -->
 
+Check the ordering of guards before tracing a successful request. If an
+earlier condition matches too broadly, a later branch can become unreachable.
+Write one input for each intended path, including the boundary where a request
+exactly uses the remaining seats.
+
 ## 4.1 `switch` and the conditional operator serve narrower choices
 
 A `switch` compares one expression against `case` values using strict comparison.
@@ -857,6 +987,11 @@ Deliberate fall-through should be rare and documented. An object or `Map` lookup
 may communicate a stable value-to-value mapping more directly. Use the ternary
 operator from Section 3.3 for one small two-way value choice, not for a deeply
 nested decision tree.
+
+Give `switch` one input that matches a known case and one that reaches
+`default`. If two cases intentionally share code, test both. If each case
+has a block-scoped declaration with the same name, wrap the separate case
+bodies in braces to give each declaration its own scope.
 
 ## 4.2 A loop needs state, a condition, progress, and an exit
 
@@ -925,6 +1060,12 @@ both errors before a long program is involved.
 | `for...in` | “What enumerable property keys does this object expose?” | Property enumeration | No | Do not use it as an array-value loop |
 | Array method | “Am I transforming, selecting, finding, testing, or accumulating values?” | Method controls visitation | Often | Callback result and source mutation contract must be understood |
 
+State an invariant at the top of the loop. In a counted scan, every element
+before `i` has already been processed, and `i` is the next candidate.
+After the last update, `i` equals the length. Trace an empty input as well
+as three elements. Figure 4.19 follows the test and shows why reaching an
+index value never used for a read is a normal exit.
+
 ## 4.3 `for...of` visits values from an iterable
 
 Use `for...of` when you need each value from an array, string, `Map`, `Set`, or
@@ -962,6 +1103,11 @@ Each `entries()` item is a two-element array containing the index followed by
 the value. The iteration protocol asks the array iterator for the next pair;
 `for...of` does not inspect arbitrary properties. This is why it is safe for
 ordinary value traversal and why `for...in` has a different purpose.
+
+Use `entries()` when position is part of the evidence, such as reporting
+which record failed validation. For a search that ends on the first eligible
+event, use `break` or `find()`. In both cases decide what the caller
+receives when no event qualifies.
 
 ## 4.4 A counted `for` loop exposes index control
 
@@ -1008,6 +1154,11 @@ The three header fields are optional, so `for (;;) { ... }` is syntactically an
 infinite loop. Omission should be deliberate and accompanied by an evident exit;
 ordinary course code writes the controlling state explicitly.
 
+A backwards scan can be reasonable when positions must remain valid while
+removing selected items. If the goal is to produce a new collection, a
+forward `filter()` avoids the shifting-index problem entirely. Pick the
+form by the required result and make the empty-input behavior explicit.
+
 ## 4.5 `while` and `do...while` place the first test differently
 
 Use `while` when the body may not need to run at all:
@@ -1039,6 +1190,11 @@ do {
 The post-test form is not automatically better for validation. Choose it only
 when “run once before testing” is a true requirement.
 
+Check the first test with a deliberately empty input. A `while` loop
+can perform zero reads. A `do...while` loop performs its first body before
+testing. Validate any prerequisites for that first body before entering it,
+and ensure every continuing path changes something that can end the loop.
+
 ## 4.6 `break`, `continue`, nesting, and labels change the ordinary path
 
 `break` exits the nearest loop. `continue` abandons the remainder of the current
@@ -1059,6 +1215,11 @@ in application code; extracting a function or returning an answer is often
 clearer. State the total work before nesting: two loops of lengths `m` and `n`
 may execute the inner body `m × n` times.
 
+Trace a skip as carefully as a successful iteration. If a skip bypasses a
+counter update in a `while` loop, the next test can see the same value
+forever. If an early exit occurs in a nested search, write down which loop
+or function has actually ended before predicting what the caller receives.
+
 ## 4.7 `for...in` visits property keys, not array values
 
 `for...in` enumerates string property keys. It is appropriate only when that is
@@ -1075,6 +1236,12 @@ Do not use `for...in` as an array-value loop. It yields keys such as `"0"`, can
 include additional enumerable properties, and does not express the intended
 value iteration. Use `for...of` for values, `entries()` when both index and value
 matter, or a named array method when the operation has a result shape.
+
+Use the collection's intended abstraction. An array is usually a sequence
+of elements. A record is a collection of named properties. If you are
+diagnosing an inherited property, compare `key in record` with
+`Object.hasOwn(record, key)` before deciding whether it belongs in an
+exported record.
 
 ---
 
@@ -1106,6 +1273,11 @@ in, parameters name them locally, the body performs work, and either a return
 value or a thrown exception crosses the boundary back to the caller.
 
 <!-- figure:function-call-boundary -->
+
+Read a function call from both sides of its boundary. The caller supplies
+values and decides what to do with the result. The function owns the steps
+needed to compute that result. Record the input assumptions as well as the
+output. Tests can then show what happens at the edge of the contract.
 
 ## 5.1 Parameters describe inputs; arguments supply values
 
@@ -1159,6 +1331,12 @@ parameter pattern selects its `title` property and creates a local name called
 returned string is `"Robotics night [general]"`. Destructuring changes how
 parameters are named; it does not validate the object's full shape or make an
 absent required argument safe.
+
+Choose a parameter form that matches the caller's knowledge. Two positional
+parameters work if the order is obvious. A named options object makes a call
+such as `{ minimum: 2, includeFull: false }` easier to check. Test an omitted
+option, explicit `undefined`, and explicit `null` if callers can send all
+three. Give each a meaning in the contract.
 
 ## 5.2 A call returns one JavaScript value
 
@@ -1232,6 +1410,11 @@ function eventStatus(event) {
 same. A thrown exception is not a second kind of return value: it abruptly exits
 the normal call path and searches outward for a matching `catch`.
 
+Assign the call result to a name before printing it. If the helper prints
+`2` internally but the assigned result is `undefined`, the caller has
+received no result it can calculate with. Move presentation to the caller
+and return the computed value. A test can then assert the value directly.
+
 ### Give callers a way to tell results apart
 
 Consider three possible replies to “Can this group fit?” The input may be
@@ -1251,6 +1434,11 @@ The workshop throws a `RangeError` for that mistake rather than blaming the
 person who typed a request. Other applications may choose another error
 contract, but every caller needs to know which failures are returned and
 which interrupt the call.
+
+Distinguish an expected negative result from a violated programming contract.
+A valid request that does not fit can return a documented outcome. Unexpected
+internal inconsistency may justify throwing an error. The caller now has a
+clear way to choose between ordinary feedback and exceptional handling.
 
 ## 5.3 Function calls take several important forms
 
@@ -1276,6 +1464,12 @@ method that depends on `this` unless you preserve or replace the receiver. Secti
 11 develops these call-site rules after the call-stack and closure model is in
 place.
 
+Read a callback registration separately from the eventual call. The code
+that invokes the callback supplies its arguments. For example, `map()`
+supplies a value, an index, and the source array. When adapting a helper that
+expects a second configuration argument, use an arrow function to pass only
+the intended arguments.
+
 ## 5.4 Declarations, expressions, and arrow functions
 
 JavaScript provides several function forms.
@@ -1296,6 +1490,12 @@ result for the same inputs and does not change external state. Purity is not a
 requirement for every operation, but calculation functions such as
 `seatsRemaining()` are easier to reason about and test when they remain pure.
 
+An arrow body that starts with a brace is read as a block. Wrap an object
+literal in parentheses when you intend an expression result. Use a named
+function when the name helps explain a larger calculation or appears in a
+stack trace, and use a short arrow for a local transformation with a clear
+input and output.
+
 ## 5.5 Scope answers where a name is available
 
 JavaScript uses lexical scope: availability follows the nesting of source blocks
@@ -1315,6 +1515,12 @@ function describeEvent(event) {
 Keep data local and pass needed inputs explicitly. Excessive global state makes
 functions depend on invisible context and makes tests interfere with one another.
 
+Distinguish shadowing from reassignment. An inner `const event` defines a
+new binding for its block. An assignment to `event` with no closer
+declaration reaches the existing outer binding if it is writable. Sketch the
+nested blocks and identify the declaration for each name before predicting
+the values.
+
 ## 5.6 Side effects, pure calculations, and command-query separation
 
 A function has a **side effect** when it changes observable state beyond its
@@ -1328,6 +1534,12 @@ render them. This is sometimes described as separating a **query**, which answer
 a question, from a **command**, which changes state. JavaScript does not enforce
 that design, but the distinction makes inputs, outputs, and failures easier to
 explain.
+
+A helper that sorts a caller's array in place has changed something even
+though it accepts a parameter and returns a value. If the operation is a
+query, consider returning a sorted copy. If mutation is required by the
+design, put it in the function name, contract, and tests so callers know which
+state will change.
 
 ---
 
@@ -1368,6 +1580,11 @@ array. The first item is index `0`, the second is `1`, and the last is
 is easier to validate when one array has one clear element shape, such as “event
 objects.” Use `Array.isArray(value)` at an untrusted boundary because
 `typeof value` reports `"object"` for both arrays and ordinary objects.
+
+Use the index to answer where a value is in this particular view. Use a
+stable identifier to answer which event it is. After filtering or sorting,
+the event at position 0 can change. This distinction prepares you for keeping
+the correct saved action and focus when Chapter 5 renders a new list.
 
 ## 6.1 Dense arrays, missing elements, and intentional absence
 
@@ -1413,6 +1630,12 @@ arrays are therefore a poor representation for “not yet known”; use an expli
 sentinel such as `null` or a separate status field when the application needs to
 represent missing information.
 
+Check membership and value separately when diagnosing a sparse array.
+`delete events[1]` leaves the length and creates a hole in an ordinary
+array. `events.splice(1, 1)` removes the position and shifts later items.
+If missing values carry a meaning, document it and choose methods whose
+iteration behavior matches the representation.
+
 ## 6.2 Mutation and copying are different contracts
 
 Some array methods change the existing array object. Others return a new array.
@@ -1455,6 +1678,12 @@ const revised = events.with(0, {
 });
 ```
 
+Test the promised identity behavior as well as the result. After requesting a
+sorted copy, compare the original ordering and verify that the returned array
+is a different object. Then decide whether corresponding element objects may
+be shared. A copying method preserves the source array's structure while
+retaining references to its element objects.
+
 ## 6.3 Destructuring and spread make positions visible
 
 Array destructuring connects positions to names. The rest element collects all
@@ -1471,6 +1700,11 @@ Spread performs the opposite-looking operation in a new array literal: it
 iterates a value and inserts its elements. `const all = [...core, ...optional]`
 creates a new outer array. Both features are positional; object destructuring
 in Section 7 is keyed by property name instead.
+
+Use destructuring when position carries a known meaning, as in a
+`[index, event]` pair returned by `entries()`. For named event facts,
+object destructuring records the names directly. A rest pattern groups the
+remaining items, whereas spread expands items into the receiving expression.
 
 ## 6.4 Transformations express intent
 
@@ -1524,6 +1758,12 @@ result for an empty array. Omitting it makes the first element the accumulator
 and causes an empty array to throw. A named loop is often clearer when the
 accumulator contains several changing fields or when the body needs branching,
 early exit, or detailed debugging evidence.
+
+Write the shape of each stage before chaining methods. The filter returns
+event records, and the following map may return title strings. Once the
+records become strings, the next step has only the information in those
+strings. Prefer a named intermediate or a loop when the decision needs several
+outputs, early termination, or careful diagnostics.
 
 ## 6.5 A practical array-manipulation walkthrough
 
@@ -1587,6 +1827,12 @@ itself begins in Chapter 5.
 
 <!-- media:week-04-language-evidence -->
 
+Predict how a numerical order handles a tie before sorting. A comparator
+returns a negative value when the first item should come first, a positive
+one when it should come later, and zero for equivalence. A stable sort
+preserves input order among equivalent records. If the order must be
+independent of input order, add and test a secondary comparison.
+
 ---
 
 # 7. Objects model named facts
@@ -1636,6 +1882,12 @@ const { title, capacity } = event;
 const updated = { ...event, registered: 63 };
 ```
 
+Give each field one responsibility and state its units and domain.
+A capacity counts seats, while a title is display text. If both fields came
+from an external record, validate them before constructing the object the
+rest of the chapter uses. Readers can then tell whether a later check is
+enforcing a new policy or repeating a known invariant.
+
 ## 7.1 Primitive copying and object identity
 
 Primitive values are immutable. Object variables hold references to objects.
@@ -1657,6 +1909,12 @@ Optional chaining, as in `event.organizer?.email`, stops and produces `undefined
 when the value before `?.` is `null` or `undefined`. It does not validate that an
 email is correct, and it should not hide a property that the program contract
 requires.
+
+Predict both identity and visible data after a nested edit. If you copy only
+the event object and then change `copy.room.name`, the earlier event can
+see the same room object. Copy along the path you intend to change or define
+which values can be shared. Section 15.2 follows those shared references
+when reasoning about lifetime.
 
 ## 7.2 Property existence, ownership, enumeration, and deletion are separate questions
 
@@ -1696,6 +1954,12 @@ prevents ordinary additions, removals, and assignments on one object, but the
 freeze is shallow: nested objects remain mutable unless they are frozen too.
 These operations are useful when their contracts are intentional; they are not
 substitutes for designing a clear data model.
+
+Choose one question before reaching for an inspection method. Check
+`Object.hasOwn(record, "room")` when the record must explicitly supply
+the field. If present, decide what values are allowed. This preserves the
+difference between a missing field, a stored `undefined`, and a valid
+empty value.
 
 ---
 
@@ -1739,6 +2003,11 @@ Do not catch every error merely to suppress it. Catch an exception only where th
 program can add context, recover, translate it into an appropriate boundary
 response, or perform necessary cleanup. Otherwise allow it to remain visible
 during development.
+
+Use a small `try` block around the operation you can meaningfully recover
+from. Keep the original failure available to diagnostics while returning
+an actionable result for expected invalid input. After the repair,
+reproduce the original failure and add a test that would have detected it.
 
 ---
 
@@ -1784,6 +2053,12 @@ Together they exercise the normal path, boundary, defensive rule, and contract
 failure. Tests are executable examples of the requirement; they do not replace
 the requirement itself.
 
+For each test, write the failure it should catch. A test for the exact
+capacity should fail if you temporarily change `>=` to `>` in a local
+scratch copy. A test that still passes may be exercising a different path.
+Restore the intended code and run the test runner again. This exercise
+connects a test name to the defect it can detect.
+
 ---
 
 # 10. Execution has preparation, calls, and returns
@@ -1806,6 +2081,12 @@ This model explains a stack trace. The frames do not describe several errors;
 they describe the route by which execution reached one reported failure. Start
 with the first frame that belongs to your application, inspect its arguments and
 locals, and then move outward only when the defect originates in a caller.
+
+Trace a nested call by writing one frame per active call. Include the
+arguments and the destination for its return value. Recursion needs a base
+case and progress toward it. JavaScript implementations have practical stack
+limits, so use an iterative solution for an unbounded traversal when the
+depth is outside the application's control.
 
 ## 10.1 Declaration timing, hoisting, and the temporal dead zone
 
@@ -1836,6 +2117,11 @@ Declaring a new binding with the same name inside a nested scope is
 shadowing makes traces harder to read. Prefer distinct domain names when two
 values have different roles.
 
+The phrase “hoisting” describes observable declaration timing. Trace what
+exists at scope entry, which binding a read resolves to, and whether it is
+initialized at that point. This is especially useful when an inner declaration
+temporarily shadows a usable name from the outer scope.
+
 ## 10.2 Closures preserve lexical access
 
 A function value carries access to the lexical environment in which it was
@@ -1862,6 +2148,12 @@ The returned function can update that binding, while code outside the closure
 cannot assign it directly. Closures support private state, callbacks, event
 handlers, and modules. They can also retain large objects longer than intended,
 so long-lived closures should capture only the state they actually need.
+
+Trace a closure from the factory call that created it. Two functions
+returned by different factory calls can carry their own state, and two
+methods returned by a single factory can share one private binding. Draw
+the links between returned functions and the retained bindings before
+predicting the next call.
 
 ---
 
@@ -1898,6 +2190,12 @@ function totalRegistrations(...counts) {
 Spread syntax looks similar but works at the call site: `totalRegistrations(...values)`
 expands an iterable into separate arguments. Rest collects; spread expands.
 
+A higher-order function either receives a function, returns one, or
+does both. Read the calling contract in each direction. A predicate gets
+an event and decides inclusion. A factory can return a predicate that
+captures the threshold. This same separation will reappear when Chapter 5
+registers an event listener for later invocation.
+
 ## 11.1 Method calls and `this`
 
 A function stored in an object property is commonly called a **method**. For an
@@ -1928,6 +2226,12 @@ methods that need the receiving object. `call()`, `apply()`, and `bind()` can
 select or permanently connect a `this` value, but explicit parameters are often
 clearer for ordinary application calculations.
 
+Identify the call site whenever a method loses access to its receiver.
+`model.total()` and `const total = model.total; total()` use the
+same function value with different receiver information. Preserve
+a receiver when handing work to a callback, or redesign the calculation
+to receive the needed object explicitly.
+
 ---
 
 # 12. Objects delegate through prototypes
@@ -1957,6 +2261,11 @@ event.describe();
 `Object.hasOwn(event, "title")` when the distinction between an own and inherited
 property matters. Avoid trusting arbitrary inherited keys from unvalidated
 input.
+
+Separate where a method is found from the receiver it uses. A method
+found on a prototype can still read values from the instance that
+appeared before the dot. If an instance shadows the same name, inspect
+its own property before attributing the behavior to the prototype.
 
 ## 12.1 Classes provide familiar syntax over prototypes
 
@@ -1992,6 +2301,13 @@ Private fields such as `#registrations` are enforced by the language and may be
 useful for internal state. They are different from naming conventions that begin
 with an underscore.
 
+Design a class around invariants and useful operations. If status is
+derived from capacity and registrations, compute it from those facts
+or keep updates inside a controlled method. Storing two independently
+writable representations of the same fact invites disagreement. Use
+composition when a class needs a collaborator without a genuine
+subtype relationship.
+
 ---
 
 # 13. Choose a collection by the question it must answer
@@ -2020,6 +2336,14 @@ categories.has("technology");
 so `for...of` and spread work with them. Objects expose enumerable own entries
 through `Object.keys()`, `Object.values()`, and `Object.entries()`.
 
+Model the workload before choosing a container. A single `find()` can
+read up to all `n` records and requires no extra index. Repeating that
+scan for `q` independent lookups can inspect up to `n × q` records.
+Building a `Map` reads the records once and stores the associations. The
+language standard requires average access time sublinear in the number
+of elements. It leaves implementation details to engines. Figure 4.20
+shows why the index also needs a duplicate-key and update policy.
+
 ## 13.1 Iterables and iterators
 
 An **iterable** can produce an iterator, normally through the well-known
@@ -2032,6 +2356,12 @@ same syntax works across different collections.
 Generators declared with `function*` can pause at `yield` and implement custom
 iterables. They are useful for lazy sequences and advanced control flows, yet
 they are not required for the first Campus Hub features.
+
+Notice the difference between a reusable iterable and an iterator
+already partway through its sequence. Two calls to an array's iterator
+method can create independent traversals. A generator object often
+acts as its own iterator, so consuming it changes what the next
+consumer will see. Document that lifetime when returning a sequence.
 
 ---
 
@@ -2049,6 +2379,11 @@ boundaries matters more than memorizing every method.
 | `Date` and `Intl` | Instants, formatting, locale-aware display | Which time zone and locale are intended? |
 | `JSON` | Exchange text containing objects, arrays, numbers, strings, booleans, and null | Has the parsed structure been validated? |
 | `RegExp` | Pattern-based searching and validation | Is the pattern anchored, readable, and safe for untrusted long input? |
+
+State the boundary before choosing a built-in. The same input can be
+valid text, a successfully converted value, and a rejected domain
+value. For dates or numbers, preserve the original value when the
+spelling or exact representation is part of the policy.
 
 ## 14.1 Numbers are precise within stated limits
 
@@ -2075,6 +2410,12 @@ digits. Do not mix `Number` and `BigInt` in ordinary arithmetic.
 passwords, tokens, or security decisions; secure randomness comes from host
 cryptographic APIs introduced with the relevant security boundary.
 
+Choose the representation before conversion. An identifier may be text even
+if every character is a digit. A large exact count can use `BigInt`.
+A measured quantity may need a floating-point representation with a
+tolerance derived from its units. Validate the range where each value
+enters the model, and test values at the boundary.
+
 ## 14.2 Text requires a Unicode model
 
 JavaScript strings are sequences of UTF-16 code units. A visible character may
@@ -2086,6 +2427,18 @@ segment user-perceived graphemes when the interface requires that meaning.
 Normalize only for a stated purpose. Case conversion and sorting can depend on
 language: use `localeCompare()` or `Intl.Collator` for user-facing order instead
 of assuming code-unit order matches an alphabet.
+
+Decide what the user-facing limit counts. A storage protocol may
+measure bytes, a JavaScript string exposes code units, and a person
+editing a title usually thinks in visible characters. Test combined
+accent marks and emoji sequences in addition to plain Latin letters.
+Avoid slicing a displayed string at a boundary that can split a
+visible character.
+
+The literal `"\u{1F39F}"` represents one ticket symbol. Its `.length`
+is 2 UTF-16 code units, and `[..."\u{1F39F}"].length` is 1 code point.
+An extended grapheme can have multiple code points, so a character limit
+for visible labels can require segmentation as well.
 
 ## 14.3 Dates represent instants; presentation uses context
 
@@ -2105,6 +2458,12 @@ The Temporal application programming interface (API) distinguishes concepts
 such as a calendar date, an instant, and a date-time in a particular time zone.
 It is not required for this laboratory. Check current support in each intended
 runtime before choosing it for a project.
+
+Test one stored instant in two time zones and one local appointment
+near a time-zone transition. Ask whether the contract stores an
+instant, a date without a time, or a scheduled local time. Check
+compatibility for newer date facilities before relying on them across
+the course's supported environments.
 
 ## 14.4 JSON is text at a trust boundary
 
@@ -2129,6 +2488,12 @@ string if there is nothing to calculate. Checking a parsed numeric identifier
 cannot reconstruct digits already lost during conversion. The rounded number
 in Figure 4.18 demonstrates the same representation problem with `Number()`.
 
+Test malformed text and well-formed text with the wrong shape
+separately. If identity depends on an integer that might exceed safe
+precision, transport it as a string and validate the spelling before
+conversion. A parsed object can enter the domain model only after
+its fields have passed the applicable checks.
+
 ## 14.5 Regular expressions describe text patterns
 
 A regular expression can search, split, or validate strings.
@@ -2143,6 +2508,12 @@ courseCodePattern.test("CEN402"); // true
 pattern is not automatically a complete business rule. Keep patterns readable,
 test rejection cases, and avoid nested ambiguous repetition that can consume
 excessive processing time on hostile input.
+
+Write positive and negative examples before choosing a pattern.
+For a short field, test the empty string, the shortest valid spelling,
+and a valid prefix followed by unwanted text. Keep range rules in
+ordinary JavaScript. A pattern for decimal digits cannot establish
+that a converted value remains exact or fits the available seats.
 
 ---
 
@@ -2180,12 +2551,24 @@ ECMAScript module system. Chapter 7 develops module architecture, packages,
 dependency risk, bundling, and TypeScript; this chapter establishes the language
 mechanism needed to understand those tools.
 
+Trace a missing module in dependency order. First prove that the entry
+loaded. Then check the specifier relative to the importing file and the
+export spelling. Finally check whether evaluation reached the exported
+binding before anything tried to read it. Chapter 7 carries this
+reasoning into package resolution and build tools.
+
 ## 15.1 Strict mode rejects several error-prone behaviors
 
 Modules are always strict. Among other effects, an ordinary function call has
 `this === undefined`, assigning an undeclared identifier throws, and some silent
 legacy failures become exceptions. Do not rely on accidental globals. The error
 is evidence that a declaration or dependency is missing.
+
+Migration to modules can expose code that assumed an implicit global
+or a particular top-level receiver. Fix the underlying dependency by
+declaring the binding or importing it explicitly. That change also
+lets another module test or reuse the calculation without the original
+page's environment.
 
 ## 15.2 Memory is managed, but reachability still matters
 
@@ -2195,6 +2578,13 @@ closures, event listeners, timers, and caches can keep objects reachable and
 therefore retain memory. Release references when an owning feature ends and put
 limits on caches. Performance work begins with measurement; do not replace clear
 code with speculative micro-optimizations.
+
+Reason from reachability, not a variable falling out of scope alone.
+An index may retain a record after a view removes it from an array.
+Remove obsolete associations when the data lifecycle requires it.
+A weak collection can help associate metadata without keeping a key
+alive, and it is unsuitable when you need to enumerate all entries
+or rely on deterministic cleanup.
 
 ---
 
@@ -2219,6 +2609,13 @@ use one feature at a time. A real Campus Hub browser application uses language,
 DOM, events, asynchronous APIs, and modules together. Learning each boundary
 first makes failures easier to locate later.
 
+Use the language foundation as a dependency for later behavior. First
+make a decision reproducible with inputs and expected output. Then
+change only the delivery mechanism, using a browser event or an
+asynchronous request. If the decision changes when the delivery
+mechanism changes, test which data reached the model before rewriting
+the rule.
+
 ---
 
 # Guided laboratory - Model Campus Hub event availability
@@ -2235,8 +2632,9 @@ Week 4 changes.
 Before changing the Campus Hub logic, prove that you can distinguish the four
 files introduced in Section 0.6.
 
-1. Run `node labs/week-04/hello.js`. Record the two terminal lines. No browser
-   request should be necessary.
+1. Run `node labs/starters/week-04/hello.js` from the repository root. Record the
+   two terminal lines. Make a separate observation for your editable
+   `labs/week-04/hello.js`, which can include additional calculations.
 2. Start `npm run serve:week04`, leave that server terminal running, and visit
    `http://localhost:8000/hello-browser.html`. Record the visible heading, the
    two Console messages, and successful Network rows for both
@@ -2475,6 +2873,72 @@ for each rejected request. Award credit for separating invalid input,
 insufficient availability, and a programming error. The complete
 [seat-request workshop](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-04-seat-check)
 includes the shared model, two browser pages, a terminal trace and tests.
+
+## Trace a loop and build a lookup index
+
+Predict the count before running the program. At the start of each iteration the total includes the values strictly before `i`. Figure 4.19 shows the final failed test as part of the trace. Save this as `loop-trace.mjs` and run `node loop-trace.mjs` from the directory containing that file.
+
+```js
+const seats = [2, 0, 5];
+let total = 0;
+for (let i = 0; i < seats.length; i += 1) {
+  total += seats[i];
+  console.log(`i=${i} total=${total}`);
+}
+```
+
+The terminal transcript ends after index 2.
+
+```text
+i=0 total=2
+i=1 total=2
+i=2 total=7
+```
+
+<!-- figure:javascript-loop-trace -->
+
+Attach the same values to stable event IDs. Figure 4.20 shows the work of building an index once and reusing it. Save this example separately as `catalog.mjs` and run `node catalog.mjs`.
+
+```js
+const events = [
+  { id: "studio", seats: 2 },
+  { id: "concert", seats: 0 },
+  { id: "garden", seats: 5 },
+];
+const byId = new Map();
+for (const event of events) {
+  if (byId.has(event.id)) {
+    throw new Error(`Duplicate ID: ${event.id}`);
+  }
+  byId.set(event.id, event);
+}
+console.log(byId.get("garden")?.seats ?? "missing");
+console.log(byId.get("concert")?.seats ?? "missing");
+console.log(byId.get("missing")?.seats ?? "missing");
+```
+
+Read the output in lookup order. The third line, `missing`, means
+the key was absent. The zero on the second line means the record was
+present and had zero seats available.
+
+```text
+5
+0
+missing
+```
+
+<!-- figure:javascript-index-workflow -->
+
+The index stores references to the records. An update to a record's `seats` property is visible through either path. Replacing an entire record in the array requires updating the index as well. Repeat the ID `studio`. The duplicate guard should raise an error before printing any lookup result. Decide whether your application needs to rebuild the index, update both structures together, or store one authoritative collection.
+
+Return to the greeting page from Section 0.6. Figure 4.21 is a browser
+capture after `hello-browser.js` changed the heading. The two terminal
+examples above report through `console.log()`. The greeting script uses
+the document interface to write a visible result, so the proof appears
+in the page itself. Compare the loaded page with the title text in the
+saved HTML to find the change.
+
+<!-- media:week-04-hello-browser -->
 
 # Exercises
 
@@ -2722,6 +3186,22 @@ Campus Hub decides that `"003"` should be rejected but `"3"` should
 still be accepted. Where would you enforce the rule? Identify one changed
 test and two tests that should keep their original results. Explain whether
 the meaning of “no seats available” changes.
+
+### Exercise 40 - Trace the invariant
+
+For `[2, 0, 5]`, state what the total means at the start of each iteration and identify the final failed test.
+
+### Exercise 41 - Keep an index current
+
+Replace an event record with a new object in the array. What does a previously built Map contain? Decide how to keep the lookup correct.
+
+### Exercise 42 - Explain a sort tie
+
+Two events have the same remaining seats. What should a numerical comparator return? How would you make the final order independent of the input order?
+
+### Exercise 43 - Repair a weak boundary test
+
+A test supplies 3 available seats and a threshold of 2. It still passes after `>=` is replaced by `>`. Which additional case detects the defect?
 
 # Worked answers
 
@@ -3107,6 +3587,22 @@ Update the leading-zero test to expect `syntax`. Keep the tests that
 `shortBy: 1`. Zero available seats remains a valid snapshot even though a
 request must ask for at least one seat.
 
+## Answer 40
+
+The total contains the values strictly before index `i`. It starts at 0. After each body the totals are 2, 2, and 7. The index advances to 3, making `i < seats.length` false before an additional read.
+
+## Answer 41
+
+The Map keeps the original reference, even though the array now holds a replacement. Write the replacement into the index under the same ID or rebuild the index. Validate uniqueness at insertion so two different records cannot silently share a key.
+
+## Answer 42
+
+A seat-only comparator returns zero. Stable sorting preserves the input order of the tied pair. Use a documented secondary comparison, such as a unique event ID, if the output should have the same order regardless of input order.
+
+## Answer 43
+
+Use exactly 2 available seats. The rule admits the equal boundary, so the expected result is acceptance. Also check 1 and 3 to constrain both sides of the boundary.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -3177,6 +3673,10 @@ execution order.
 38. What happens when a function is called with fewer or more arguments than named parameters?
 39. How can one function call return several logically named results?
 40. Which array operations in the walkthrough preserve the source array identity and contents?
+41. Does a successful number conversion guarantee acceptance?
+42. When does an index need to be updated after a record replacement?
+43. Why distinguish an event ID from an array index?
+44. Which defect does testing the exact threshold reveal?
 
 ## Quiz answers and misconception notes
 
@@ -3220,6 +3720,10 @@ execution order.
 38. Missing parameters receive `undefined` unless defaults apply; extra arguments are evaluated but remain unnamed unless rest parameters or `arguments` read them.
 39. Return one object or array that groups the results, then destructure it at the call site.
 40. `with()`, `toSorted()`, `slice()`, spread, and the other copying methods return new arrays; the source remains unchanged, although nested objects may still be shared.
+41. No. The safe-integer rule, accepted range, and availability still need checking.
+42. When the same key should now resolve to the new object. The old index continues to hold the old reference.
+43. An ID names the event across views. An index names a position in one particular view.
+44. It detects a rule that accidentally uses `>` when the intended rule is `>=`.
 
 ---
 
@@ -3311,6 +3815,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 19. Stanford University, [CS142 JavaScript Basics](https://web.stanford.edu/class/cs142/lectures/JavaScriptBasics.pdf). Use its progression from operators and functions to objects as a compact review. Consult the current language specification rather than relying on the slides for modern declaration guidance.
 20. MDN, [Number.isSafeInteger()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger) and [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse). Use them to distinguish successful conversion from exact representation and an application's own input policy.
 21. MDN, [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal). Use the overview and compatibility notes when choosing date and time facilities beyond this session.
+22. [The Modern JavaScript Tutorial](https://javascript.info/) and [GeeksforGeeks JavaScript tutorial](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Use their examples for further practice and consult the language specification for exact semantics.
 
 ## What changes often?
 
@@ -3318,7 +3823,7 @@ Core value, control-flow, function, array, and object semantics are stable.
 New ECMAScript editions add capabilities, Node.js download versions, diagnostics,
 and test-runner features evolve, and browser or editor interfaces change. Always
 use the latest available Node.js 26 LTS patch compatible with the course engine
-constraint. Technical review date: **10 December 2026**.
+constraint. Technical review date: **14 December 2026**.
 
 ## Instructor teaching guide
 

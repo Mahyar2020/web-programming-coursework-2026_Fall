@@ -1,7 +1,8 @@
-"""Verify the source-driven Turkish Chapters 5-7 publication assembly."""
+"""Verify the source-driven Turkish Chapters 4–7 publication assembly."""
 
 from __future__ import annotations
 
+from itertools import chain
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -9,7 +10,7 @@ from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / "output" / "pdf" / "web-programming-from-platform-to-production-foundations-edition-revised-v21-tr.pdf"
-LEGACY_BASE_PAGES = 214
+LEGACY_BASE_PAGES = 165
 
 
 def flatten_outline(items):
@@ -32,8 +33,16 @@ def verify() -> None:
     if not (594 < page_width < 596 and 841 < page_height < 843):
         raise AssertionError(f"Expected A4 pages, got {page_width} x {page_height}")
 
-    chapter_text = "\n".join((page.extract_text() or "") for page in reader.pages[LEGACY_BASE_PAGES:])
+    evidence_pages = chain(reader.pages[13:16], reader.pages[LEGACY_BASE_PAGES:])
+    chapter_text = " ".join(" ".join(page.extract_text() or "" for page in evidence_pages).split())
     required = [
+        "Oturum 4 - İlk ilkelerden JavaScript",
+        "Şekil 4.19",
+        "Şekil 4.20",
+        "Şekil 4.21",
+        "Yanıt 43",
+        "i=2 total=7",
+        "Tablo 4.15",
         "Oturum 5 - Belge Nesne Modeli, Olaylar ve Formlar",
         "MutationObserver",
         "Shadow DOM",
@@ -86,16 +95,24 @@ def verify() -> None:
     if missing:
         raise AssertionError(f"Turkish source-driven chapter evidence missing: {missing}")
 
-    outline_titles = [getattr(item, "title", str(item)) for item in flatten_outline(reader.outline)]
-    chapter_outlines = [title for title in outline_titles if "Oturum 5" in title]
-    if len(chapter_outlines) != 1:
-        raise AssertionError(f"Expected one Turkish Chapter 5 bookmark, found {len(chapter_outlines)}")
-    chapter6_outlines = [title for title in outline_titles if "Oturum 6" in title]
-    if len(chapter6_outlines) != 1:
-        raise AssertionError(f"Expected one Turkish Chapter 6 bookmark, found {len(chapter6_outlines)}")
-    chapter7_outlines = [title for title in outline_titles if "Oturum 7" in title]
-    if len(chapter7_outlines) != 1:
-        raise AssertionError(f"Expected one Turkish Chapter 7 bookmark, found {len(chapter7_outlines)}")
+    outline = list(flatten_outline(reader.outline))
+    contents = [
+        ann.get_object()
+        for page in reader.pages[13:16]
+        for ann in page.get("/Annots", [])
+    ]
+    targets = {ann["/Dest"][0].idnum for ann in contents if ann.get("/Dest")}
+    opening_links = [ann.get_object() for ann in reader.pages[12].get("/Annots", [])]
+    if not any(ann.get("/Dest") and ann["/Dest"][0] == reader.pages[13].indirect_reference
+               for ann in opening_links):
+        raise AssertionError("Earlier Turkish contents do not link to the refreshed contents")
+    for number in range(4, 8):
+        matches = [item for item in outline if item.title.startswith(f"Oturum {number} -")]
+        if len(matches) != 1:
+            raise AssertionError(f"Expected one Turkish Chapter {number} bookmark, found {len(matches)}")
+        page_number = reader.get_destination_page_number(matches[0])
+        if reader.pages[page_number].indirect_reference.idnum not in targets:
+            raise AssertionError(f"Contents do not link to Turkish Chapter {number}")
 
     annotations = sum(len(page.get("/Annots", [])) for page in reader.pages)
     if annotations < 1:

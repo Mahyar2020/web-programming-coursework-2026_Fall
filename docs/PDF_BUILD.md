@@ -52,10 +52,12 @@ code cannot drift from repository code.
 ## Turkish edition build boundary
 
 Run `npm run pdf:tr` followed by `npm run pdf:tr:verify`. The current builder
-preserves pages 1-214 of the existing Turkish PDF as a legacy base, then rebuilds
-Chapters 5-7 from `translations/tr/`. English edits to Chapters 0-4 do not flow
-through to those legacy Turkish pages. The new Chapters 0-4 clinic material
-lives in the editable Turkish Appendix C and its continuation contents entry.
+uses pages 1-165 of the existing Turkish PDF as the legacy base for the front
+matter and Chapters 0-3. It refreshes the contents from Chapter 4 onward and
+rebuilds Chapters 4-7 and the appendices from editable sources. Edit the Turkish
+Chapter 4 file under `translations/tr/` alongside its English source. English
+edits to Chapters 0-3 do not flow through to the legacy Turkish pages. The
+Chapters 0-4 clinic material lives in the editable Turkish Appendix C.
 The corrected and extended Turkish workstation procedure is in editable
 Appendix D, linked prominently from the continuation contents. Follow that
 guide instead of the Node.js 24 reference in the legacy orientation summary.
@@ -65,8 +67,8 @@ Editable Turkish Appendix F contains the Chapter 2 native form receipt
 and correction lab and is linked from the continuation contents.
 Editable Turkish Appendix G contains the Chapter 3 layout workshop, worked
 answers, and localized browser evidence. Open it from the continuation contents.
-Editable Turkish Appendix H contains the Chapter 4 seat-request workshop,
-including the reasoning, worked answers, and Turkish browser evidence.
+The Turkish Chapter 4 manuscript includes the seat-request workshop and matching
+browser evidence. Editable Appendix H provides its standalone teaching version.
 Keep the existing Turkish PDF present
 when building and migrate the early chapters to editable Turkish source before
 claiming full bilingual source parity.
