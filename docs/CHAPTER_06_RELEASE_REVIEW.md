@@ -1,6 +1,6 @@
 # Chapter 6 Release Review
 
-Review date: 2 December 2026
+Initial review: 2 December 2026. Follow-up: 14 December 2026.
 Scope: *Asynchronous JavaScript and Web APIs* and Week 6 laboratory
 
 ## Coverage audit
@@ -15,9 +15,9 @@ retry policy, same-origin policy, Cross-Origin Resource Sharing (CORS), Web
 Storage, storage events, and IndexedDB. Server implementation remains in
 Chapter 8; workers and advanced performance engineering remain in Chapter 16.
 
-The English and Turkish manuscripts share 99 section and subsection headings,
-Tables 6.1-6.8, Figures 6.1-6.12, two guided laboratories, 50 exercises, 50 reasoned
-answers, a 50-item retrieval quiz, an instructor guide, and annotated standards.
+The English and Turkish manuscripts share Tables 6.1-6.8, Figures 6.1-6.13,
+guided practice, 54 exercises, 54 reasoned answers, a 50-item retrieval quiz,
+an instructor guide, and annotated standards.
 Every figure and table is introduced in the prose. Figures use chapter-local
 numeric captions without alphabetic suffixes.
 
@@ -55,6 +55,12 @@ immutable save toggling, and storage quota failure. Figure 6.12 is an actual
 headless-browser capture of the completed solution showing four fetched Campus
 Hub events. Figures 6.1-6.11 are
 deterministic vector teaching diagrams and are not presented as browser output.
+
+The follow-up response workshop sends headers and an incomplete body before
+students choose to release or abort it. It separates status, media type, decoding,
+schema validation, cancellation and valid emptiness. Four focused tests verify
+those gates using the real local HTTP server. Figure 6.13 is a teaching schematic;
+the terminal trace is based on executable outcomes.
 
 ## Publication checks
 

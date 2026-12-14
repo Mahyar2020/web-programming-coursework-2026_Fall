@@ -50,6 +50,8 @@ def verify() -> None:
         "Kaynak Paylaşımı (Cross-Origin Resource Sharing - CORS)",
         "Yanıt 40",
         "Şekil 6.12",
+        "Şekil 6.13",
+        "npm run test:response-workshop",
         "Tablo 6.8",
         "Oturum 7 - Modüller, Geliştirme Araçları ve TypeScript",
         "package-lock.json",

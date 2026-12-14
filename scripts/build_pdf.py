@@ -705,6 +705,7 @@ class ConceptFigure(Flowable):
         "cors-preflight": "Figure 6.7. A cross-origin non-simple request may require a preflight before the browser permits the actual response to reach JavaScript.",
         "browser-storage-scopes": "Figure 6.8. Memory, session storage, local storage, and IndexedDB differ in lifetime, capacity, and access cost.",
         "fetch-body-lifecycle": "Figure 6.9. A response body is consumed once; clone must branch the stream before either consumer reads it.",
+        "response-workshop-gate": "Figure 6.13. The workshop holds a 200 response open after headers. Release permits decoding and validation. Cancel stops the pending read.",
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
@@ -738,6 +739,7 @@ class ConceptFigure(Flowable):
         "cors-preflight": "Şekil 6.7. Basit olmayan kaynaklar arası istek, gerçek yanıtın JavaScript'e ulaşmasından önce preflight gerektirebilir.",
         "browser-storage-scopes": "Şekil 6.8. Bellek, sessionStorage, localStorage ve IndexedDB yaşam süresi, kapasite ve erişim maliyeti bakımından ayrılır.",
         "fetch-body-lifecycle": "Şekil 6.9. Response gövdesi bir kez tüketilir; clone iki tüketiciden biri okumadan önce stream'i dallandırmalıdır.",
+        "response-workshop-gate": "Şekil 6.13. Atölye 200 yanıtını başlıklardan sonra açık tutar. Gövde tamamlanınca çözümleme ve doğrulama yapılır. İptal bekleyen okumayı durdurur.",
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
@@ -844,6 +846,7 @@ class ConceptFigure(Flowable):
             "cors-preflight": 78,
             "browser-storage-scopes": 78,
             "fetch-body-lifecycle": 76,
+            "response-workshop-gate": 76,
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
@@ -2059,6 +2062,36 @@ class ConceptFigure(Flowable):
         self._arrow(c, 107 * mm, 47 * mm, 122 * mm, 34 * mm, color=TEAL)
         c.setFillColor(INK); c.setFont("BookSans-Bold", 5.5)
         c.drawCentredString(self.width / 2, 18 * mm, self._t("bodyUsed = true"))
+
+    def _draw_response_workshop_gate(self, c):
+        en = self.language == "en"
+        labels = (
+            ("1  GET events", "2  HTTP 200 + headers", "3  Body read waits")
+            if en else ("1  GET isteği", "2  HTTP 200 + başlıklar", "3  Gövde okuması bekler")
+        )
+        xs, widths = self._horizontal_layout([40, 48, 47], left_mm=7, right_mm=7)
+        for i, (label, x, w) in enumerate(zip(labels, xs, widths)):
+            self._box(c, x, 50 * mm, w, 16 * mm, label,
+                      fill=PALE_GOLD if i == 2 else PALE_BLUE,
+                      stroke=HexColor("#A66A33") if i == 2 else BLUE, size=7.0)
+            if i:
+                self._arrow(c, xs[i - 1] + widths[i - 1], 58 * mm, x, 58 * mm, color=BLUE)
+        branches = (
+            ("Release: decode and validate", "Cancel: body read rejects")
+            if en else ("Tamamlat: çözümle ve doğrula", "İptal: gövde okuması reddedilir")
+        )
+        bx, bw = self._horizontal_layout([72, 71], left_mm=7, right_mm=7)
+        branch_start = xs[-1] + widths[-1] / 2
+        for i, label in enumerate(branches):
+            edge = TEAL if i == 0 else HexColor("#A34E3D")
+            self._box(c, bx[i], 19 * mm, bw[i], 16 * mm, label,
+                      fill=PALE_TEAL if i == 0 else HexColor("#F8ECE8"), stroke=edge, size=7.0)
+            self._arrow(c, branch_start, 50 * mm, bx[i] + bw[i] / 2, 35 * mm, color=edge)
+        c.setFillColor(MUTED)
+        c.setFont("BookSans", 6.4)
+        c.drawCentredString(self.width / 2, 12 * mm,
+                            "The status is known before the result is usable." if en
+                            else "Sonuç kullanılabilir olmadan önce durum kodu bilinir.")
 
     def _draw_accessible_async_state(self, c):
         self._box(c, 7 * mm, 48 * mm, 31 * mm, 15 * mm, "Start request", fill=PALE_BLUE, stroke=BLUE, size=5.3)

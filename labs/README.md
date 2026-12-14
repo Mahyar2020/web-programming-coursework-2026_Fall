@@ -122,6 +122,10 @@ Run `npm run serve:submit-trace` on port 8085.
 
 ## Week 6
 
+The [bilingual response workshop](week-06-response/README.md) lets students
+inspect headers while the body is pending, then release or cancel the read.
+Run `npm run serve:response-workshop` on port 8086.
+
 - [Student laboratory guide](week-06/README.md)
 - [Student application](week-06/index.html)
 - [Maintainer starter](starters/week-06/index.html)

@@ -138,6 +138,13 @@ olmamasını sağlar; daha geç çalışabilir. Geçen süre önemliyse hedef za
 `performance.now()` değerinden hesaplayın. Her tick'te sayıyı bir azaltmak gecikme
 birikimine neden olur.
 
+Ağ yanıtının gövdesini beklemek farklıdır. `await`, tarayıcının olay
+döngüsünü değil, içinde bulunduğu işlevi askıya alır. Sürekli “yanıt
+geldi mi?” diye soran bir döngü ise geri çağırma işlevinin de ihtiyaç
+duyduğu çalışma yolunu işgal eder. 8.11'de gövde henüz tamamlanmamışken
+**Gövdeyi tamamlat** veya **İsteği iptal et** düğmesine basabilirsiniz.
+Bekleme sayfayı kilitlememiştir.
+
 ---
 
 # 2. Promise gelecekteki sonucu temsil eder
@@ -196,6 +203,13 @@ Bağımsız işleri önce başlatıp sonra `Promise.all` ile beklemek eşzamanl�
 sağlar. İkinci işlem birincinin kimliğine ihtiyaç duyuyorsa ardışık `await`
 doğrudur.
 
+Birleştiren yöntem işlemleri gözlemler, onları iptal etmez.
+Etkinlik isteği önce başarısız olursa `Promise.all` reddedilir,
+ancak duyuru isteği sürebilir. Artık gerekmiyorsa ona bir iptal
+sinyali verin. Benzer biçimde bir isteği zamanlayıcıyla yarıştırmak
+kaybeden isteği durdurmaz. Hangi sonucu kullanacağınızı ve hangi
+işlemlerin sürmesi gerektiğini ayrı ayrı belirleyin.
+
 ## 2.5 İşlenmemiş rejection bir tanı kanıtıdır, kurtarma yöntemi değildir
 
 Host denetim yaptığı sırada bir promise'e rejection işleyicisi bağlanmamışsa bu
@@ -245,6 +259,13 @@ Bu işlev hatayı anlamlı biçimde giderecek veya çevirecekse `try`/`catch` ku
 her iki yolda gereken temizlik için `finally` kullanın. Geniş bir catch bütün
 programlama hatalarını “ağ hatası” diye göstermemelidir.
 
+Reddedilmeyi hangi blok ele alacaksa `await` o blokta yer almalıdır.
+`try` içinde bir promise döndürmek, onu orada beklemekle aynı değildir.
+Promise daha sonra reddedilirse, o blokta beklenmedikçe `catch` bunu
+işlemez. Bu işlev hatayı başka bir anlama çevirecekse bilinçli olarak
+`return await` kullanın. Hata sorumluluğu çağırana aitse promise'i
+doğrudan döndürebilirsiniz.
+
 ## 3.2 Ardışık ve eşzamanlı başlangıç
 
 700 ms ve 900 ms süren bağımsız iki isteği ardışık beklemek yaklaşık 1600 ms,
@@ -286,12 +307,33 @@ Fetch; çevrimdışı ağ, iptal veya CORS gibi kullanılabilir yanıt üretmeye
 durumlarda reddedilir. `404` ve `503` gibi HTTP yanıtlarında çoğunlukla fulfilled
 olur. `response.ok`, 200-299 aralığını bildirir; her başarı tam olarak 200 değildir.
 
+Başarılı her yanıtın gövdesine `json()` uygulamayın. Uç noktanın
+sözleşmesi 204 ise işlemi gövde çözümlemeden tamamlayın. Boş gövdeyle
+`[]` JSON değeri aynı şey değildir. İlkinde temsil yoktur,
+ikincisinde boş bir koleksiyonun temsili vardır. Atölyede gövdeyi
+tamamlatan denetim isteği 204, ayrı veri isteği boş listeyle 200 dönebilir.
+
 ## 4.2 Başlıklar temsili açıklar
 
 `Content-Type`, gövdenin medya türünü açıklar. JSON beklerken HTML hata sayfası
-gelirse medya türü denetimi sorunu ayrıştırmadan önce tanımlar. Response gövdesi
-bir stream'dir ve normalde bir kez tüketilir. İki gerçek tüketici varsa tüketmeden
-önce clone düşünülür; clone sınırsız gövdeyi bedava yapmaz.
+gelirse medya türü denetimi sorunu ayrıştırmadan önce tanımlar.
+`application/json; charset=utf-8` örneğinde noktalı virgülden öncesi
+medya türüdür, sonrası parametredir. Karşılaştırmadan önce ilk parçayı
+ayırın ve küçük harfe dönüştürün.
+
+```js
+const contentType = response.headers.get("content-type") ?? "";
+const mediaType = contentType.split(";")[0].trim().toLowerCase();
+if (mediaType !== "application/json") {
+  throw new TypeError(`Expected JSON; received ${contentType || "unknown"}.`);
+}
+```
+
+`application/problem+json` gibi bir türü de destekleyecekseniz bunu
+sözleşmede açıkça belirtin. Başlık içinde rastgele bir alt dize aramak
+aynı denetimi sağlamaz. Yanıt gövdesi bir akıştır ve normalde bir kez
+tüketilir. İki tüketici gerçekten gerekiyorsa gövde okunmadan önce
+`clone()` çağrılır. Büyük gövdede yavaş tüketici için veri birikebilir.
 
 ## 4.3 JSON metindir, sonra güvenilmeyen değerdir
 
@@ -300,6 +342,12 @@ JSON; string, number, boolean, `null`, array ve object taşır. `undefined`, iş
 korumaz. `JSON.parse` sözdizimini kanıtlar; alanların iş kurallarına uygunluğunu
 kanıtlamaz. Runtime veri sözleşmesini ayrıca doğrulayın ve JSON'u `eval` ile
 çalıştırmayın.
+
+Atölyedeki `{"events":"not an array"}` geçerli JSON metnidir, fakat
+etkinlik listesi değildir. Sözdizimi bozuk bir gövde bu denetime
+ulaşamaz. Sözleşme bir etkinlik dizisi istiyorsa hem diziyi hem de
+öğelerini doğrulayın. Boş dizi iki denetimden de geçip anlamlı bir
+sonuç verebilir.
 
 ## 4.4 İstek yöntemi, query, başlık ve gövde
 
@@ -351,6 +399,12 @@ gövdelerde gelişigüzel clone yerine tek bir streaming hattı tasarlayın.
 
 <!-- figure:fetch-body-lifecycle -->
 
+Yanıt tek seferde gelse dahi iki ayrı promise vardır. İlki başlıkları
+ve durumu okunabilen yanıtı verir. İkincisi gövdeyi tüketir.
+Bağlantı gövde tamamlanmadan kesilirse ilki çoktan başarıya ulaşmışken
+ikincisi reddedilebilir. Gövde tamamlandığı hâlde geçerli JSON değilse
+çözümleme başka bir nedenle başarısız olur. Bu ayrımı 8.11'de gözlemleyin.
+
 ---
 
 # 5. Hata tek bir sonuç değildir
@@ -385,6 +439,11 @@ açıklanmalıdır.
 eskidiğinde `abort()` çağırın. İptal işbirlikçidir; sunucuda gerçekleşmiş bir
 değişikliği geri almaz.
 
+Aynı sinyal, `fetch()` başarıyla sonuçlandıktan sonra da gövde
+tüketimini durdurabilir. İptal, HTTP 200'ün alınmış olduğu gerçeğini
+değiştirmez. Bekleyen gövde okuması reddedilir. Bu yolu “bozuk JSON”
+diye sınıflandırmayın. Çözümleme tamamlanmamıştır.
+
 ## 5.3 Eski yanıt yarışını önlemek
 
 A isteği başlar, B daha sonra başlayıp önce biter, ardından A gelirse eski A yeni
@@ -392,6 +451,13 @@ B'yi ezebilir. Şekil 6.6 iki savunmayı gösterir: eski isteği iptal etmek ve
 monoton istek numarasını durum yazmadan önce karşılaştırmak.
 
 <!-- figure:async-cancellation-race -->
+
+Sonucun yanı sıra hata ve temizlik yollarında da isteğin hâlâ
+güncel olup olmadığını denetleyin. B başlatıldıktan sonra A'nın
+geciken `catch` bloğu B'nin üstüne hata yazmamalı ve `finally`
+bloğu B'ye ait denetimleri yeniden etkinleştirmemelidir. Her
+isteğin denetleyicisini ve kimliğini ayrı saklayın. Ekranda bir
+değişiklik yapmadan önce, ilgili `await` sonrasında kimliği karşılaştırın.
 
 ## 5.4 Yalnızca politikayla tekrar deneyin
 
@@ -479,6 +545,13 @@ Cross-origin istek varsayılan olarak kimlik bilgisi göndermez.
 `Access-Control-Allow-Credentials: true` döndürmelidir. Cookie ve `SameSite`
 kuralları yine geçerlidir.
 
+Ağ panelinin gördüğü ile sayfadaki kodun okuyabildiği aynı değildir.
+Geliştirici Araçları, betiğe açılmayan bir yanıtı gösterebilir.
+Betikteki genel bir Fetch hatası da sunucunun isteği hiç almadığını
+kanıtlamaz. Yönettiğiniz bir hizmette Ağ satırını, Konsol tanısını
+ve sunucu kayıtlarını karşılaştırın. Konsolda ağ hatası yazıyor
+diye kaynak politikasını genişletmeyin.
+
 ## 6.3 Preflight iş isteği değildir
 
 Preflight, yönteme ve istek başlıklarına izin olup olmadığını sorar. Etkinlik
@@ -525,6 +598,14 @@ Yapılandırılmış değeri `JSON.stringify`, okunan metni `JSON.parse` ile iş
 Depolama engellenebilir, dolabilir, bozulabilir veya kullanıcı tarafından
 değiştirilebilir. Okunan şekli doğrulayın. API eşzamanlıdır; büyük ve sık işlemler
 ana iş parçacığını engeller.
+
+Hata sınırı `getItem()` veya `setItem()` çağrısından önce başlar.
+Tarayıcı bu belgeye depolama izni vermiyorsa `window.localStorage`
+öğesine erişmek bile hata oluşturabilir. Yalnızca `setItem()`
+hatasını yakalayan bir yardımcı, kendisine verilen bağımsız
+değişken hesaplanırken oluşan hatayı yakalayamaz. Depolama nesnesine
+korumalı işlemin içinde erişin. Bellekte çalışan geçici seçeneği
+kullanıcıya açıkça belirtin.
 
 ## 7.2 storage olayı diğer belgeleri eşgüdümler
 
@@ -677,6 +758,132 @@ kanıtınızı koruduktan sonra okuyun.
 
 ---
 
+## 8.11 Yanıt atölyesi - Başlıkları, gövdeyi ve kullanılabilir sonucu ayırın
+
+Campus Hub isteğinin Ağ panelinde HTTP 200 görünüyor, ancak etkinlik
+kartı ekrana gelmedi. Sunucunun kullanılabilir bir etkinlik gönderdiğini
+söylemek için henüz erken. Gövde hâlâ geliyor olabilir. Gelen metin
+JSON olmayabilir veya uç noktanın vaat ettiği veriyi içermeyebilir.
+Şekil 6.13 bu kararları gösterir. Atölyede dış hizmet kullanmadan
+ve ağın hızını tahmin etmeden her aşamayı ayrı ayrı göreceksiniz.
+
+<!-- figure:response-workshop-gate -->
+
+### Adım 1 - Yerel sunucuyu başlatıp iki isteği inceleyin
+
+Visual Studio Code'da **File > Open Folder** ile `package.json`
+ve `labs` içeren ders klasörünü açın. **Terminal > New Terminal**
+ile bir terminal açın ve şu komutları yazın.
+
+```text
+dir package.json
+npm run serve:response-workshop
+```
+
+İlk komut klasörü doğrular. İkincisi
+`labs/week-06-response/server.mjs` dosyasındaki yerel sunucuyu başlatır.
+`Open http://127.0.0.1:8086/` satırını gördüğünüzde terminali açık bırakın.
+Tarayıcının adres çubuğuna `http://127.0.0.1:8086/tr.html` yazın.
+**English** ile İngilizce sayfaya geçebilirsiniz. 8086 başka bir hizmet
+tarafından kullanılıyorsa `node labs/week-06-response/server.mjs 8186`
+komutunu çalıştırıp `http://127.0.0.1:8186/tr.html` adresini açın.
+
+**F12** veya **Ctrl+Shift+I** ile Geliştirici Araçları'nı açın.
+**Network** (Ağ) panelinde kaydı açıp eski girdileri temizleyin ve
+**Fetch/XHR** süzgecini seçin. Bu süzgeç yoksa **All** görünümünde
+`events?run=` satırını arayın. Tarayıcı veriyi almak için
+`GET /api/events` gönderir. **Gövdeyi tamamlat**, aynı çalışma
+kimliğiyle ayrı bir `POST /api/release` isteği gönderir.
+İkinci istek öğretim amaçlıdır. Üretim ortamındaki etkinlik uç
+noktasının bir parçası değildir.
+
+### Adım 2 - Bekleyen gövdeyi gözlemleyip tamamlatın
+
+**Geçerli etkinlik** seçiliyken **İsteği başlat** düğmesine basın.
+Sunucu 200 durumunu, başlıkları ve bitmemiş JSON nesnesinin başlangıç
+baytlarını gönderir. İstemci izinde önce durum görünür, sonra gövde
+okuması başlar. Etkinlik henüz gösterilemez. İsteğin **Headers**
+ve **Timing** panellerine bakın. Aktarım sürerken durum kodunu
+görebilirsiniz. Sunucu, kaynakları boş yere açık tutmamak için
+90 saniye boyunca tamamlatılmayan isteği kapatır.
+
+`lifecycle.js` dosyasında iki ayrı `await` bulun. Bu örnek
+sorumluluklarını ayırır. Çalışan dosyada JSON çözümlemesinden önce
+durum kodu ve medya türü de denetlenir.
+
+```js
+const response = await fetch(url, { signal });
+// Durum kodu ve başlıklarıyla yanıt artık okunabilir.
+const data = await response.json();
+// Ancak bu noktada gövdenin tamamı çözümlenmiştir.
+```
+
+**Gövdeyi tamamlat** düğmesine basın. Denetim isteği gövdesiz
+204 döner. Veri isteği aynı 200 yanıtıdır, ancak şimdi gövdesi
+tamamlanır. İz, çözümlemeden doğrulamaya ilerler. Otomatik
+testte gözlenen aşamaları karşılaştırın.
+
+```text
+Tamamlatmadan önce  headers → waiting
+Tamamlatınca        headers → waiting → decoded
+Doğrulanan kayıt    { id: "wc-01", title: "Web Studio" }
+```
+
+### Adım 3 - Başlıklardan sonra iptal edin, ardından isteği değiştirin
+
+Yeni bir geçerli istek başlatın. Gövde beklerken bu kez
+**Gövdeyi tamamlat** yerine **İsteği iptal et** düğmesine basın.
+İzde alınmış olan HTTP 200 kalır ve ardından iptal görünür.
+Çözümlenmiş etkinlik görünmemelidir. Tarayıcı sürümleri Ağ satırını
+farklı biçimlerde etiketleyebilir. Değişmeyen kanıt, programın yanıtı
+almış olmasına rağmen kullanılabilir bir sonuç göstermemesidir.
+
+Geçerli örneği yeniden başlatın. Gövdeyi beklerken **HTTP 503**
+seçin ve yeni istek başlatın. `app.js` dosyasındaki iki ayrı
+istek kimliğini izleyin. Eski isteğin iptali yeni isteğin izini
+bozmamalı ve ona ait denetimleri etkinleştirmemelidir. Başarı,
+hata ve temizlik yollarındaki kimlik karşılaştırmalarına bakın.
+
+### Adım 4 - İlk başarısız aşamayı bulun
+
+**HTTP 503**, **HTTP 200, HTML gövdesi**, **Geçersiz JSON
+sözdizimi**, **Geçerli JSON, yanlış veri yapısı** ve **Geçerli
+boş liste** örneklerini deneyin. Gövdeyi bekleyen her örnekte
+**Gövdeyi tamamlat** düğmesine basın. Durumu, gövde okumasının
+başlayıp başlamadığını, çözümlemenin bitip bitmediğini ve sayfanın
+sonucunu kaydedin.
+
+- **503**, durum kodu denetiminde durur. Yeniden denemeden
+   önce `Retry-After` başlığını inceleyin.
+- **HTML içeren 200**, durum denetiminden geçer ancak medya
+   türü denetiminde durur. JSON okumayı denemek sorunu gereksiz
+   yere sonraki aşamaya taşır.
+- **Geçersiz sözdizimi** gövdenin okunmasına ulaşır ama
+   çözümleme bitmez. Çizim kodunu değil, yanıt biçimini düzeltin.
+- **Yanlış veri yapısı** çözümlenir, fakat doğrulamadan geçmez.
+   `events` içindeki geçerli bir JSON dizesi dizi sözleşmesini sağlamaz.
+- **Geçerli boş liste** tüm denetimlerden geçer. Yeniden deneme
+   hatası yerine boş sonuç durumunu gösterin.
+
+Ders klasöründe ikinci bir terminal açıp şu komutu çalıştırın.
+
+```text
+npm run test:response-workshop
+```
+
+Dört testin de geçtiğini görmelisiniz. İlk test gövde okumasına
+kadar bekler, sonucun henüz oluşmadığını doğrular, gövdeyi
+tamamlatır ve gelen değeri sınar. Rastgele bir süre beklemez.
+Diğer testler başlıklardan sonra iptali, durum kodunu, temsili,
+sözdizimini, veri yapısını ve boş sonucu sınar.
+[Yanıt atölyesi dosyaları](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+deneyi yeniden yapmanızı sağlar.
+
+**Öğretim önerisi.** Önce sözdizimi bozuk bir gövdede, ardından
+yapısı yanlış ama geçerli bir JSON gövdesinde son tamamlanan
+aşamayı sorun. Öğrenciler hata iletisinden tahmin yürütmek yerine
+bu iki durumu ayıran kanıtı göstersinler.
+
 # 9. İleri eşzamansız mühendislik
 
 ## 9.1 Timeout bir iptal politikasıdır
@@ -685,11 +892,25 @@ Son tarih kimin kararıdır, kullanıcı ne görür ve sonraki tekrar ne zaman b
 Timeout alttaki beklemeyi iptal etmeli, ayrı nedeni korumalı ve çakışan sessiz
 tekrarlar üretmemelidir.
 
+Zaman bütçesini gerçekten beklediğiniz sonuca göre belirleyin.
+Beş saniye içinde kullanılabilir veri sunmayı taahhüt ediyorsanız
+başlıkların gelmesini, gövdenin aktarılmasını ve sonucu göstermeden
+önce yapılan doğrulamayı hesaba katın. İlk `await fetch()` biter
+bitmez zamanlayıcıyı temizlemek politikayı erken sonlandırır. Sinyal,
+JavaScript çalışma yolunu işgal eden eşzamanlı bir döngüyü kesemez.
+Boyut sınırları ve işleme tasarımı önemini korur.
+
 ## 9.2 Stream bütün gövdeyi beklemeyi önler
 
 `Response.body` bir `ReadableStream` nesnesidir. Stream parçaları işler ve
 backpressure ile hızlı üreticiyi sınırlar. Küçük Week 6 JSON'u için `json()`
 uygundur. Ağ chunk sınırları JSON öğesi sınırları değildir.
+
+Bir karakterin baytları da parçalara dağılabilir. Metni
+`TextDecoderStream` gibi bir akış çözücüsüyle çözün. Ardından
+protokolün kayıt sınırlarını uygulayın. Satırla ayrılan kayıtlarda
+bitmemiş satırı bir sonraki parça için saklayın. Her okumanın
+tam satır döndüreceğini varsaymayın.
 
 ## 9.3 Eşzamanlılığı sınırlayın
 
@@ -817,6 +1038,10 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
 48. Geçerli bellek seçimini kaybetmeden ve yanlış “kaydedildi” demeden `QuotaExceededError` işleyin.
 49. `navigator.storage.estimate()` sonucunun neden yaklaşık olduğunu açıklayın.
 50. B isteğini A'dan önce sonuçlandırıp A'nın yeni sonucu ezemediğini kanıtlayan deterministik test tasarlayın.
+51. Atölyede veri isteğinin durumu 200, gövde ise duraklatılmış. Hangi promise başarıyla sonuçlandı? Çizimden önce daha ne gerekir?
+52. Gövdeyi tamamlatma isteğinin 204 yanıtı, geçerli boş etkinlik listesi ve geçersiz JSON taşıyan 200 arasındaki farkı açıklayın.
+53. Başlıklar geldikten sonra, `json()` beklerken kullanıcı iptal ediyor. Sayfa neyi bildirmeli? Neden sözdizimi hatası değildir?
+54. A'yı başlatıp başlıklarını alan, sonra B'ye geçen ve A'nın geç kalan hatasının veya temizliğinin B'yi değiştirmediğini kanıtlayan bir test tasarlayın.
 
 ---
 
@@ -1116,6 +1341,40 @@ birlikte kullanılabilir; son stale-write savunması kimlik denetimidir.
 
 ---
 
+## Yanıt 51
+
+`fetch()` tarafından döndürülen promise başarıyla sonuçlandı.
+`response.json()` promise'i hâlâ bekliyor. HTTP 200, gövdenin
+tamamlandığını, JSON sözdiziminin geçerli olduğunu veya verinin
+etkinlik sözleşmesine uyduğunu söylemez. Sonucu çizmeden önce
+gövdenin okunmasını ve verinin doğrulanmasını bekleyin.
+
+## Yanıt 52
+
+Tamamlatma isteğinin 204 yanıtı, içerik taşımayan başarılı
+bir denetim yanıtıdır. Bu yanıta `json()` çağırmayın. Boş
+etkinlik listesi ise gerçek JSON verisidir ve doğrulamadan
+geçip boş sonuç durumunu oluşturabilir. Geçersiz JSON ile 200
+durum denetiminden geçer ama çözümleme başarısız olur. O durumda
+“etkinlik yok” yazmak geçerli bir sonuç uydurur.
+
+## Yanıt 53
+
+İptali gösterin. Başlıklar alınmış, ancak gövde okuması
+çözümleme tamamlanmadan durmuştu. Durum denetimi zaten
+geçilmişti. Sözdizimi hatası ise geçersiz JSON'u çözümleme
+girişiminden doğar. İptal için sinyali kontrol edin. Farklı
+iptal nedenleri ürün açısından farklı anlam taşıyorsa nedeni koruyun.
+
+## Yanıt 54
+
+A'nın gövdesini bekletin ve başlıklar ile bekleme aşamasını
+gözlemleyin. Ayrı bir denetleyiciyle B'yi başlatın ve sonucunu
+kaydedin. B'den sonra A'yı sonuçlandırın veya iptal edin. A'nın
+hata ya da temizlik kodunun B'nin izini, içeriğini, yüklenme
+göstergesini veya düğmelerini değiştirmediğini doğrulayın.
+Yalnızca ilk biten isteğe bakmak, geciken temizlik yazmasını kaçırabilir.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -1225,36 +1484,37 @@ açıklamasıyla değerlendirin; yalnız ekran görüntüsüyle değerlendirmeyi
 
 ## Standartlar ve ileri okuma
 
-- WHATWG, [*HTML Standard: Web application APIs and event loops*](https://html.spec.whatwg.org/multipage/webappapis.html).
-  Olay döngüsü, task kaynağı ve microtask modelinin normatif kaynağıdır.
-- ECMA International, [*ECMAScript Language Specification*](https://tc39.es/ecma262/).
-  Promise, job, async function ve `await` davranışını tanımlar.
-- WHATWG, [*Fetch Standard*](https://fetch.spec.whatwg.org/). Request, Response,
-  body, CORS ve credentials davranışının normatif kaynağıdır.
+- WHATWG, [HTML Standard: Web application APIs and event loops](https://html.spec.whatwg.org/multipage/webappapis.html).
+   Olay döngüsü, task kaynağı ve microtask modelinin normatif kaynağıdır.
+- ECMA International, [ECMAScript Language Specification](https://tc39.es/ecma262/).
+   Promise, job, async function ve `await` davranışını tanımlar.
+- WHATWG, [Fetch Standard](https://fetch.spec.whatwg.org/). Request, Response,
+   body, CORS ve credentials davranışının normatif kaynağıdır.
 - IETF, [RFC 8259: The JSON Data Interchange Format](https://www.rfc-editor.org/rfc/rfc8259).
-  JSON gramerini ve güvenlik değerlendirmelerini açıklar.
-- MDN, [*JavaScript execution model*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model),
-  [*Using promises*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises)
-  ve [*Using Fetch*](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch).
-  Standartları uygulamalı örneklerle bağlar.
-- MDN, [*Cross-Origin Resource Sharing*](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
-  ve [*Web Storage API*](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API).
-  Güncel tarayıcı izin ve depolama rehberidir.
-- MDN, [*AbortSignal*](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal),
-  [*Promise.withResolvers()*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers)
-  ve [*Storage API*](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API).
-  İptal birleştirme, dışarıdan promise sonuçlandırma, yaklaşık kota, kalıcılık ve
-  eviction için güncel rehberdir.
-- W3C, [*WAI-ARIA: aria-busy*](https://www.w3.org/TR/wai-aria/#aria-busy).
-  Değişen bölgeyi tek tutarlı güncelleme olarak sunma sözleşmesini açıklar.
-- University of Washington CSE 154, [*Async/Await*](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec11-async-await/)
-  ve [*APIs, JSON, Fetch*](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec13-apis-json-fetch/).
-  Promise'den HTTP verisine ilerleyen üniversite öğretim sırasını gösterir.
-- Stanford CS142, [*Web Applications lecture materials*](https://web.stanford.edu/class/cs142/lectures.html).
-  Tarayıcıdaki eşzamansız işi sunucu iletişimine bağlayan tamamlayıcı kaynaktır.
-- Marijn Haverbeke, [*Eloquent JavaScript, 4th edition*](https://eloquentjavascript.net/).
-  Eşzamansız programlama ve tarayıcı uygulamaları için ileri okumadır.
-
-Teknik inceleme tarihi: 2 Aralık 2026. Olay döngüsü, Fetch, CORS, depolama ve
-tarayıcı uyumluluğu yaşayan standartlara bağlıdır; her yeni baskıdan önce yeniden
-incelenmelidir.
+   JSON gramerini ve güvenlik değerlendirmelerini açıklar.
+- MDN, [JavaScript execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model),
+   [Using promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises)
+   ve [Using Fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch).
+   Standartları uygulamalı örneklerle bağlar.
+- MDN, [Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+   ve [Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API).
+   Güncel tarayıcı izin ve depolama rehberidir.
+- MDN, [AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal),
+   [Promise.withResolvers()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers)
+   ve [Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API).
+   İptal birleştirme, dışarıdan promise sonuçlandırma, yaklaşık kota, kalıcılık ve
+   eviction için güncel rehberdir.
+- W3C, [WAI-ARIA: aria-busy](https://www.w3.org/TR/wai-aria/#aria-busy).
+   Değişen bölgeyi tek tutarlı güncelleme olarak sunma sözleşmesini açıklar.
+- University of Washington CSE 154, [Async/Await](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec11-async-await/)
+   ve [APIs, JSON, Fetch](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec13-apis-json-fetch/).
+   Promise'den HTTP verisine ilerleyen üniversite öğretim sırasını gösterir.
+- Stanford CS142, [Web Applications lecture materials](https://web.stanford.edu/class/cs142/lectures.html).
+   Tarayıcıdaki eşzamansız işi sunucu iletişimine bağlayan tamamlayıcı kaynaktır.
+- Helsinki Üniversitesi, [Full Stack Open: Sunucudan veri alma](https://fullstackopen.com/en/part2/getting_data_from_server/).
+   Uygulamayı büyüterek ilerleyen sırayı atölyedeki doğrudan Fetch
+   kullanımıyla karşılaştırın. Ders bir istemci kütüphanesi kullanır.
+   Hata davranışını çağırdığınız arayüzde doğrulayın.
+- Marijn Haverbeke, [Eloquent JavaScript, 4. baskı, Bölüm 11](https://eloquentjavascript.net/11_async.html).
+   Eşzamansız hatalar, hata işleme ve olay döngüsü için ek alıştırmalar
+   sunar. Bu oturumun teknik inceleme tarihi 14 Aralık 2026'dır.

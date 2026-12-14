@@ -162,6 +162,13 @@ setTimeout(() => {
 Do not build an authoritative countdown by subtracting one on every timer tick;
 delays accumulate. Derive the displayed remainder from a target timestamp.
 
+Waiting for a network body is a different kind of wait. An `await` suspends
+that function, not the browser's event loop. By contrast, a loop that keeps
+asking whether the response has arrived occupies the thread the browser
+needs to run your callback. In Section 8.11, the body remains incomplete
+while the learner can still activate Release or Cancel. The wait did not
+lock the page.
+
 ---
 
 # 2. Promises represent future outcomes
@@ -265,6 +272,14 @@ This is appropriate only when the operations are independent. If the second
 request needs an identifier produced by the first, sequential awaits express the
 real dependency.
 
+The combinator observes operations. It does not cancel them.
+If events fails first, `Promise.all` rejects even though the notice
+request can continue. If that work is no longer needed, give it a
+cancellation signal and settle its owner deliberately. Likewise,
+racing a request against a timer's promise does not stop the losing
+request. Ask separately which result you will use and which operations
+should still be allowed to run.
+
 ## 2.5 Unhandled rejection is a diagnostic, not a recovery strategy
 
 A promise rejection becomes *unhandled* when no rejection handler is attached
@@ -339,6 +354,14 @@ A broad catch should not turn programmer mistakes into a misleading “network
 error.” Classify known failure types and preserve unexpected errors for
 diagnosis.
 
+Place the await inside the boundary that must handle its rejection.
+Returning a promise from a `try` block is not the same as awaiting it
+there. If the promise rejects later, the enclosing `catch` does not
+handle that rejection unless the call is awaited in the block. Use
+`return await` deliberately when this function must translate that
+failure. Outside such a boundary, returning the promise can let its
+caller own recovery.
+
 ## 3.2 Sequential and concurrent await
 
 This version is sequential:
@@ -399,6 +422,13 @@ Therefore, check `response.ok` or the specific status contract.
 successful API uses exactly `200`; creation may return `201`, and a successful
 request may intentionally return `204` with no body.
 
+Do not send every successful response straight to `json()`. When the
+endpoint promises 204, finish that action without decoding. An empty
+body and the JSON value `[]` are not interchangeable. The first is no
+representation. The second is a representation of an empty collection.
+The workshop uses both deliberately. The control request returns 204,
+while the data request can return 200 with an empty list.
+
 ## 4.2 Headers describe the representation
 
 The `Content-Type` response header describes the body's media type. A server or
@@ -407,10 +437,16 @@ the media type makes that boundary failure clearer:
 
 ```js
 const contentType = response.headers.get("content-type") ?? "";
-if (!contentType.includes("application/json")) {
+const mediaType = contentType.split(";")[0].trim().toLowerCase();
+if (mediaType !== "application/json") {
   throw new TypeError(`Expected JSON; received ${contentType || "unknown"}.`);
 }
 ```
+
+The first part of `application/json; charset=utf-8` is the media type.
+The semicolon separates parameters. An endpoint may deliberately support
+other JSON-based media types such as `application/problem+json`, but
+decide that in the contract instead of searching for a substring.
 
 The `Response` body is a stream and is normally consumable once. After
 `response.json()`, `response.bodyUsed` is true. Clone before consumption only
@@ -433,6 +469,12 @@ Successful parsing proves syntax, not meaning. `value.capacity` could be
 negative, a string, or absent in a different response. Validate the data contract
 before domain logic or DOM rendering. TypeScript types in Chapter 7 will improve
 development-time checking, but network data still requires runtime validation.
+
+In the workshop, `{"events":"not an array"}` is readable JSON, but it is
+not a list of events. A syntactically invalid body never reaches this test.
+If the contract asks for an array of events, validate the array and its
+members. An empty array can pass both checks and has a useful meaning of
+its own.
 
 Never parse JSON with `eval`. JSON is data, not executable code.
 
@@ -502,6 +544,13 @@ Figure 6.9 shows the branch created by `clone()`. Cloning is not free unlimited
 storage: unread data may be buffered for the slower consumer. For large bodies,
 design one streaming pipeline instead of cloning casually.
 
+Two separate promises are involved even if the server sends the entire
+reply in one burst. The first provides an inspectable response. The second
+consumes the body. If the connection ends while the body is incomplete,
+the first promise can already be fulfilled and the second can still reject.
+If a complete body arrives but is not valid JSON, decoding rejects for
+a different reason. Section 8.11 separates these boundaries.
+
 <!-- figure:fetch-body-lifecycle -->
 
 ---
@@ -563,6 +612,11 @@ Aborting is cooperative. It does not roll back a server-side change that may
 already have occurred. It prevents the client from continuing to wait for or
 consume the operation according to that API's cancellation contract.
 
+The same signal can also stop consumption after `fetch()` has fulfilled.
+An abort does not undo the fact that the client already received HTTP 200.
+Instead, the pending body read rejects. Do not label this “bad JSON.”
+In this case decoding never completed.
+
 ## 5.3 Prevent stale-response races
 
 Suppose request A starts, request B starts later, B finishes first, and then A
@@ -581,6 +635,12 @@ const events = await fetchEvents({ signal: controller.signal });
 if (currentRequest !== requestNumber) return;
 state.events = events;
 ```
+
+Apply the ownership check to error handling and cleanup as well as success.
+If request A is superseded, its late `catch` must not show an error over
+request B, and its late `finally` must not re-enable B's controls. Capture
+the controller and identity for each run. Compare the run with the current
+run after each await before changing visible state.
 
 ## 5.4 Retry only with a policy
 
@@ -690,6 +750,13 @@ the wildcard origin cannot authorize a credentialed response. Cookie policy and
 credentials can expose private data. Authentication and Cross-Site Request
 Forgery protections are developed in Chapter 11.
 
+Network is not identical to what script may read. Developer Tools may
+display a response that the page cannot inspect. Conversely, script
+receiving a generic fetch rejection does not prove the server never got
+the request. Compare the request row and Console diagnosis with the
+server's logs for a service you control. Do not loosen an origin policy
+just because the Console mentions a network error.
+
 ## 6.3 Preflight is not the business request
 
 A preflight asks whether the actual method and request headers are permitted. It
@@ -751,6 +818,13 @@ in the key makes a future migration explicit.
 Web Storage is synchronous. Large reads, writes, or repeated serialization can
 block the main thread. Use it for small values, not as a replacement for a
 server database or an unbounded cache.
+
+The failure boundary starts before `getItem()` or `setItem()`.
+Access to `window.localStorage` itself can throw when the browser's
+policy disallows storage for the document. A helper that catches only
+`setItem()` will not catch an error while its argument is evaluated.
+Acquire the storage object inside the guarded operation, and give
+the in-memory version of the feature a clearly labeled fallback.
 
 ## 7.2 The storage event coordinates other documents
 
@@ -953,6 +1027,126 @@ your own evidence.
 
 ---
 
+## 8.11 Response workshop - Separate headers, body, and a usable result
+
+A Campus Hub request shows HTTP 200 in the Network panel, but the event
+card is missing. It is too early to say the server gave the page a usable
+event. Is the body still arriving? Is it readable JSON? Does it contain
+the data promised by the endpoint? Figure 6.13 maps the decisions. The
+workshop lets you observe them one at a time without using an external
+service or guessing how long the network will take.
+
+<!-- figure:response-workshop-gate -->
+
+### Step 1 - Start the local server and inspect two requests
+
+In Visual Studio Code, select **File > Open Folder** and open the
+coursework folder containing `package.json` and `labs`. Select
+**Terminal > New Terminal** and run the following there.
+
+```text
+dir package.json
+npm run serve:response-workshop
+```
+
+The first command confirms the folder. The second starts the local
+server in `labs/week-06-response/server.mjs`. A successful start shows
+`Open http://127.0.0.1:8086/`. Leave the terminal running and type
+that address into a browser. Use **Türkçe** for the translated interface.
+If 8086 is already in use by another service, run
+`node labs/week-06-response/server.mjs 8186` and open
+`http://127.0.0.1:8186/` instead.
+
+Open Developer Tools with **F12** or **Ctrl+Shift+I**. In **Network**,
+turn on recording, clear older entries, and select **Fetch/XHR**. If that
+filter is unavailable, keep **All** and look for `events?run=`. The
+browser sends `GET /api/events` to obtain data. **Release body** sends
+a separate `POST /api/release` with the same run identifier. The second
+request is a teaching control, not part of a production events endpoint.
+
+### Step 2 - Observe the waiting body, then release it
+
+Leave **Valid event** selected and choose **Start request**. The server
+sends 200, the headers, and the opening bytes of an unfinished JSON
+object. In the trace, the browser reports the status, then starts the
+body read. The event still cannot be shown. Look at **Headers** and
+**Timing**. The status can be visible while the transfer remains pending.
+The server closes a run left open for 90 seconds so an abandoned
+experiment does not hold resources indefinitely.
+
+Open `lifecycle.js` to find the two separate awaits. This excerpt
+isolates their responsibilities. The complete file checks status and
+media type before it attempts to decode JSON.
+
+```js
+const response = await fetch(url, { signal });
+// A response with status and headers is available here.
+const data = await response.json();
+// Only here has the complete body been decoded.
+```
+
+Choose **Release body**. The control request returns 204 with no body.
+The original data request is still the same 200, but its body now
+finishes. The trace continues through decoding and validation.
+Compare the test's observed stages before and after release.
+
+```text
+Before release  headers → waiting
+After release   headers → waiting → decoded
+Validated       { id: "wc-01", title: "Web Studio" }
+```
+
+### Step 3 - Cancel after headers and then try replacing a request
+
+Start a new valid request. Once the body is waiting, select **Cancel
+request** instead of releasing it. The trace keeps the HTTP 200 that
+already arrived and then reports cancellation. It must not display
+a decoded record. Browser versions may label the Network row
+differently. The durable evidence is that the program received a
+response but did not commit a usable result.
+
+Keep the valid case selected and start again. While its body waits,
+select **HTTP 503** and start a new request. In `app.js`, follow
+the separate request identities. The older cancellation must not
+alter the newer request's trace or enable its controls. Compare the
+success, error, and cleanup ownership checks.
+
+### Step 4 - Identify the earliest failing boundary
+
+Try **HTTP 503**, **HTTP 200, HTML body**, **Invalid JSON syntax**,
+**Valid JSON, wrong data shape**, and **Valid empty list**. Release the
+body for each case that waits. Record the status, whether body reading
+started, whether JSON decoding finished, and the page's outcome.
+
+- **503** stops at the status check. Inspect `Retry-After` before
+   deciding whether to retry.
+- **200 with HTML** passes the status check and fails the media-type
+   check. Reading it as JSON would discover the problem too late.
+- **Invalid syntax** reaches the body read but not the decoded stage.
+   Correct the response format, not the renderer.
+- **Wrong shape** reaches the decoded stage and fails validation. A
+   valid JSON string in `events` does not satisfy an array contract.
+- **Valid empty** passes every check. Show an empty state, not a
+   retry error.
+
+Open a second terminal in the course folder and run the following.
+
+```text
+npm run test:response-workshop
+```
+
+Expect four passing tests. The first test waits for the read stage,
+verifies the result is pending, releases the body, and checks the value.
+It does not guess how long to sleep. Other tests abort after headers
+and check the status, representation, syntax, shape, and empty paths.
+Use the [response workshop files](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+to reproduce the steps.
+
+**Instructor checkpoint.** Ask which stage last completed for an invalid
+JSON body and then for a valid JSON body with the wrong structure. Have
+students state what evidence would distinguish the two without guessing
+from an error's wording.
+
 # 9. Advanced asynchronous engineering
 
 ## 9.1 Timeout is a cancellation policy
@@ -961,6 +1155,13 @@ Modern environments can combine a request signal with a timeout signal, but the
 design question remains: who chose the deadline and what should happen next?
 A timeout should abort the underlying wait, preserve a distinct diagnostic
 reason, and avoid silently launching overlapping retries.
+
+Budget the operation you actually care about. If the product promises
+usable data within five seconds, account for headers, body transfer,
+and validation before committing state. Clearing a manual timer at the
+first `await fetch()` ends that policy too early. A signal cannot preempt
+a synchronous loop already occupying the JavaScript thread. Size limits
+and a deliberate processing design still matter.
 
 ## 9.2 Streams avoid waiting for an entire body
 
@@ -971,6 +1172,11 @@ appropriate for the small Week 6 file. Large media, incremental text, and
 streaming protocols require a different design. A streamed JSON array is not
 automatically parseable one network chunk at a time because chunk boundaries do
 not necessarily match JSON tokens.
+
+The bytes of one character can also straddle chunks. Use a streaming
+text decoder such as `TextDecoderStream`, then apply the framing rules
+of the protocol. For line-delimited records, keep an unfinished line
+for the next chunk. Do not assume each read returns a complete line.
 
 ## 9.3 Limit concurrency instead of starting everything
 
@@ -1121,6 +1327,14 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
 49. Explain why `navigator.storage.estimate()` is approximate.
 50. Design a deterministic test that resolves request B before request A and
     proves that A cannot replace the newer result.
+51. In the workshop, the data request has status 200 and the body is paused.
+    Which promise has fulfilled? What else must be true before rendering?
+52. Explain the difference between the release request's 204, a valid empty
+    event list, and a 200 response with invalid JSON.
+53. After successful headers, the user cancels while `json()` is pending.
+    What outcome should the page display? Why is it not a syntax error?
+54. Design a test that starts A, receives its headers, replaces it with B,
+    and proves neither old cleanup nor old failure changes B.
 
 ---
 
@@ -1522,6 +1736,39 @@ the final stale-write defense.
 
 ---
 
+## Answer 51
+
+The promise returned by `fetch()` has fulfilled, while the promise for
+`response.json()` is still pending. HTTP 200 does not say that the body
+is complete, its JSON syntax is valid, or the decoded object meets the
+event contract. Wait for body consumption and validation before
+publishing a result.
+
+## Answer 52
+
+The release request's 204 is a successful control response without
+content. Do not call `json()` on it. An empty event list is actual JSON
+data that can pass the event contract and produce the empty state.
+Invalid JSON with 200 passes the status check but fails decoding.
+Showing “no events” in the last case would invent a valid result.
+
+## Answer 53
+
+Show cancellation. The headers had arrived, but the read stopped before
+a complete body could be decoded. The status check already passed.
+A syntax error requires an attempted decode of invalid JSON. Check the
+signal for cancellation and preserve its reason if different reasons
+have different product meanings.
+
+## Answer 54
+
+Start A with a body-read gate and observe headers and waiting. Start
+B with its own controller, then record B's result. Explicitly settle
+or abort A after B. Assert that A cannot change B's trace, content,
+loading indicator, or control availability from its rejection or
+cleanup handlers. Checking only which request finished first can
+miss a late cleanup write.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -1650,38 +1897,39 @@ transcript for students who cannot use the standard visual tooling.
 
 ## Standards and further study
 
-- WHATWG, [*HTML Standard: Web application APIs and event loops*](https://html.spec.whatwg.org/multipage/webappapis.html).
-  The normative browser event-loop, task-source, and microtask-checkpoint model.
-- ECMA International, [*ECMAScript Language Specification*](https://tc39.es/ecma262/).
-  The language authority for jobs, promises, async functions, and `await`.
-- WHATWG, [*Fetch Standard*](https://fetch.spec.whatwg.org/). The normative
-  request, response, body, CORS, credentials, and fetch algorithms.
+- WHATWG, [HTML Standard: Web application APIs and event loops](https://html.spec.whatwg.org/multipage/webappapis.html).
+   The normative browser event-loop, task-source, and microtask-checkpoint model.
+- ECMA International, [ECMAScript Language Specification](https://tc39.es/ecma262/).
+   The language authority for jobs, promises, async functions, and `await`.
+- WHATWG, [Fetch Standard](https://fetch.spec.whatwg.org/). The normative
+   request, response, body, CORS, credentials, and fetch algorithms.
 - IETF, [RFC 8259: The JSON Data Interchange Format](https://www.rfc-editor.org/rfc/rfc8259).
-  The interoperable JSON grammar and security considerations.
-- MDN, [*JavaScript execution model*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model),
-  [*Using promises*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises),
-  and [*Using Fetch*](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch).
-  Practical explanations and examples that connect the specifications.
-- MDN, [*Cross-Origin Resource Sharing*](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
-  and [*Web Storage API*](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API).
-  Current browser guidance for cross-origin permission and synchronous storage.
-- MDN, [*AbortSignal*](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal),
-  [*Promise.withResolvers()*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers),
-  and [*Storage API*](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API).
-  Current guidance for cancellation composition, external promise settlement,
-  approximate quota, persistence, and eviction.
-- W3C, [*WAI-ARIA: aria-busy*](https://www.w3.org/TR/wai-aria/#aria-busy).
-  The accessibility contract for presenting a changing region as one coherent update.
-- University of Washington CSE 154, [*Async/Await*](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec11-async-await/)
-  and [*APIs, JSON, Fetch*](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec13-apis-json-fetch/).
-  A university teaching sequence that moves from promises to HTTP data and
-  explicit error handling.
-- Stanford CS142, [*Web Applications lecture materials*](https://web.stanford.edu/class/cs142/lectures.html).
-  A complementary full-stack sequence connecting asynchronous browser work to
-  server communication.
-- Marijn Haverbeke, [*Eloquent JavaScript, 4th edition*](https://eloquentjavascript.net/).
-  Extended reading on asynchronous programming and browser applications.
-
-Technical review date: 2 December 2026. Event-loop, Fetch, CORS, storage, and
-browser-compatibility guidance are update-sensitive; review living standards and
-the tested runtime before each new edition.
+   The interoperable JSON grammar and security considerations.
+- MDN, [JavaScript execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model),
+   [Using promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises),
+   and [Using Fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch).
+   Practical explanations and examples that connect the specifications.
+- MDN, [Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+   and [Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API).
+   Current browser guidance for cross-origin permission and synchronous storage.
+- MDN, [AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal),
+   [Promise.withResolvers()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers),
+   and [Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API).
+   Current guidance for cancellation composition, external promise settlement,
+   approximate quota, persistence, and eviction.
+- W3C, [WAI-ARIA: aria-busy](https://www.w3.org/TR/wai-aria/#aria-busy).
+   The accessibility contract for presenting a changing region as one coherent update.
+- University of Washington CSE 154, [Async/Await](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec11-async-await/)
+   and [APIs, JSON, Fetch](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec13-apis-json-fetch/).
+   A university teaching sequence that moves from promises to HTTP data and
+   explicit error handling.
+- Stanford CS142, [Web Applications lecture materials](https://web.stanford.edu/class/cs142/lectures.html).
+   A complementary full-stack sequence connecting asynchronous browser work to
+   server communication.
+- University of Helsinki, [Full Stack Open: Getting data from server](https://fullstackopen.com/en/part2/getting_data_from_server/).
+   Compare its application-driven sequence with the workshop's direct Fetch
+   boundary. It uses a client library, so check the error contract of the
+   particular interface you call.
+- Marijn Haverbeke, [Eloquent JavaScript, 4th edition, Chapter 11](https://eloquentjavascript.net/11_async.html).
+   Work through asynchronous bugs, error handling, and the event loop.
+   This session's technical review date is 14 December 2026.

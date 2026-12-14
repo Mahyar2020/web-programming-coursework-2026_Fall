@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Response workshop · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">CAMPUS HUB / WEEK 06</p>
+      <a href="tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>A response arrives in stages</h1>
+      <p>See what the client knows before and after the body arrives.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="control-title">
+        <h2 id="control-title">Run an experiment</h2>
+        <label for="scenario">Response from the local server</label>
+        <select id="scenario">
+          <option value="ready">Valid event</option>
+          <option value="empty">Valid empty list</option>
+          <option value="syntax">Invalid JSON syntax</option>
+          <option value="shape">Valid JSON, wrong data shape</option>
+          <option value="status">HTTP 503</option>
+          <option value="media">HTTP 200, HTML body</option>
+        </select>
+        <div class="controls">
+          <button id="start" type="button">Start request</button>
+          <button id="release" type="button" disabled>Release body</button>
+          <button id="cancel" type="button" disabled>Cancel request</button>
+        </div>
+        <p class="hint">The server holds the JSON body until you release it. Start another request to replace the current one.</p>
+      </section>
+      <section class="panel evidence" aria-labelledby="trace-title">
+        <h2 id="trace-title">Client trace</h2>
+        <p id="status" role="status">Start a request to see its stages.</p>
+        <ol id="trace" aria-label="Observed stages"></ol>
+      </section>
+    </div>
+    <noscript><p>This experiment needs JavaScript to inspect the response.</p></noscript>
+  </main>
+</body>
+</html>

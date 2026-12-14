@@ -1834,10 +1834,9 @@ student to build a component library.
 
 ## Standards and further study
 
-The standards below define browser behavior. The teaching resources show useful
-ways to sequence the same ideas in university courses. Use standards and current
-browser documentation for precise behavior; lecture notes are valuable for
-explanation and practice, not as a replacement for the standard.
+Standards and current browser documentation define behavior. University notes
+offer useful sequences for explanation and practice. This session was last
+technically reviewed on 10 December 2026.
 
 - WHATWG, [*DOM Living Standard*](https://dom.spec.whatwg.org/). The authoritative
   model for document nodes, event dispatch, and related interfaces.
@@ -1870,7 +1869,3 @@ explanation and practice, not as a replacement for the standard.
   [*More events and DOM manipulation*](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec07-js-events-styles/index.html),
   and [*POST, form submission, and validation*](https://courses.cs.washington.edu/courses/cse154/20sp/lectures/lec15-post-form/index.html).
   Examples of lecture-and-laboratory sequencing across DOM, events, and forms.
-
-Technical review date: 10 December 2026. Standards are living documents;
-recheck browser behavior and accessibility guidance before a new academic-year
-release.

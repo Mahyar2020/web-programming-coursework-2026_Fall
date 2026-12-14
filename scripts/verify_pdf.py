@@ -154,6 +154,8 @@ def main() -> None:
         "Figure 5.12. The blank field",
         "Figure 5.13. The form receives",
         "npm run test:submit-trace",
+        "Figure 6.13. The workshop holds",
+        "npm run test:response-workshop",
         "Figure C.3.",
         "Runtime data must earn its type",
         "Answer 50",
