@@ -907,6 +907,112 @@ veya hata çıkarmak önceki sonucu geçersiz kılabileceğinden dikkat edin.
 
 <!-- figure:javascript-debugging -->
 
+## 8.1 Hatanın nedenini koruyun ve işlemi temiz biçimde sonlandırın
+
+Robotik Gecesi önizlemesi, etkinlikte kaç boş yer kaldığını
+göstersin. Kapasite 4 ve kayıt sayısı 1 olduğunda ekranda
+3 boş yer görünür. Kapasite 0 geldiğinde önizleme
+hatasıyla iki farklı kişi ilgilenir. Öğrenci, etkinlik
+bilgilerinin nasıl düzeltileceğini öğrenmek ister. Hatayı
+araştıran kişi ise kayıt defterinin kapasiteyi reddettiğini
+bilmek ister.
+
+`new RegistrationLedger(capacity, registered)` ifadesi,
+bu iki sayıdan bir yer sayacı oluşturur. 12.2. bölümde
+anlatılan yapıcı, sayılardan biri izin verilen aralığın
+dışına çıkarsa `RangeError` üretir.
+Önizleme bu hataya bağlam ekler ve asıl hatayı saklar.
+Bunun için `Error` sınıfını genişleten küçük bir
+`PreviewError` sınıfı tanımlar ve `name` özelliğini
+`"PreviewError"` yapar. Sınıf üst sınıfın yapıcısını
+kullanır. İlk argüman iletiyi, ikinci argüman hatanın
+nedenini taşıyabilir.
+
+```js
+function preparePreview(event) {
+  const { title, capacity, registered } = event;
+  let ledger;
+  try {
+    ledger = new RegistrationLedger(capacity, registered);
+  } catch (cause) {
+    if (!(cause instanceof RangeError)) throw cause;
+    throw new PreviewError("Could not build the event seat preview.", { cause });
+  }
+  return { title, remaining: ledger.remaining };
+}
+```
+
+Yapıcı tamamlanırsa yürütme `catch` bloğundan sonraki
+dönüş satırına geçer. Bir hata fırlatırsa yürütme
+`catch` bloğuna atlar ve fırlatılan değer `cause`
+adına bağlanır. İlk satır, bu katmanın açıklayabildiği
+aralık hatasını denetler. Başka bir değer gelirse
+aynı değer yeniden fırlatılır. Aralık hatasında yeni
+hata nesnesi hangi işlemin başarısız olduğunu belirtir
+ve asıl hatayı `cause` özelliğinde saklar. Hata
+ayıklayıcı hem `error.name` hem de `error.cause.message`
+değerini inceleyebilir. Yeni hata ile nedeni farklı
+bilgiler taşır ve yığın izleri farklı olabilir.
+
+`try` bloğu yapıcı çağrısını çevreler. Çağıran kod
+`null` gönderirse özellikleri ayrıştırma işlemi bloğa
+girmeden önce hata üretir. Burada yorumlanabilecek bir
+kapasite alanı yoktur. Bu `TypeError`, argümanın yapısıyla
+ilgilidir. Önizleme hatası atölyesindeki Şekil 4.42,
+bilinen kapasite hatasının iki katmandan nasıl geçtiğini
+gösterir.
+
+### Bilinen sonucu arayüz sınırında ele alın
+
+Çağıran kod önizlemeyi başlatır ve düğmeyi meşgul
+olarak işaretler. `preparePreview()` işlevini çağırır.
+Başarıyı ya da tanıdığı hatayı, arayüzün işleyebileceği
+bir sonuç kaydına dönüştürür. `finally` bloğu her iki
+durumda da meşgul işaretini temizler.
+
+```js
+function attemptPreview(event, setBusy) {
+  setBusy(true);
+  try {
+    return { ok: true, preview: preparePreview(event) };
+  } catch (error) {
+    if (!(error instanceof PreviewError)) throw error;
+    return { ok: false, error };
+  } finally {
+    setBusy(false);
+  }
+}
+```
+
+Başarı durumunda `return`, başarı kaydını hazırlar.
+Kayıt çağırana ulaşmadan önce `finally` bloğu çalışır.
+Geçersiz kapasitede `catch` başarısızlık kaydını
+hazırlar ve aynı temizleme işlemi yapılır. Beklenmeyen
+hata `catch` içinde yeniden fırlatılır. Yürütme
+deyimden çıkarken temizleme yine gerçekleşir. Temizleme
+değer döndürürse ya da hata fırlatırsa bekleyen sonucun
+yerini alabilir. Asıl sonucu taşımak için temizleme
+işini dar tutun ve normal biçimde tamamlanmasını sağlayın.
+
+Atölyedeki geri çağırım düğmenin `disabled` özelliğini
+değiştirir ve `true` ile `false` değerlerini kaydeder.
+İki güncelleme de tek bir eşzamanlı çağrıda gerçekleşir.
+Tarayıcı ekrana ancak iki güncelleme bittikten sonra
+çizebilir. Bu nedenle geri çağırımın iki kez
+çalıştığını iz kaydı gösterir. 6. bölümde ağ yanıtını
+bekleyen işlemleri inceleyeceksiniz. Bu işlemlerde
+yükleme durumu birden fazla ekran güncellemesi boyunca
+görünür kalabilir.
+
+Bu örnekteki `instanceof PreviewError` denetimi gibi
+kararları belirli bir hata türüne dayandırın. İnsanlar
+için yazılan iletiler değişebilir veya çevrilebilir.
+Arayüz öğrenciye ne yapabileceğini anlatan ayrı bir
+ileti gösterir. Laboratuvardaki tanı alanı, başarısız
+işlemi ve asıl nedeni örnek verilerle gösterir.
+Başka bir etkinlikte hata araştırırken dıştaki hatayla
+birlikte ilk başarısız argümanı inceleyin.
+
 # 9. Küçük sınamalar davranışı tekrarlanabilir kılar
 
 Bir sınamayı üç adımda okuyun. Önce girdiyi hazırlayın. Hesabı çağırın.
@@ -2427,6 +2533,36 @@ eğitimini bekleyen bir katılımcının listeye geçişini
 denetleyen sınamayı ve eğitim listesi boşken çalışan
 sınamayı bulun.
 
+## Önizleme hatası atölyesi - Nedeni izleyin ve temizlemeyi doğrulayın
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Terminalde yazan adresi açıp yolu
+`/preview-workshop.html?lang=tr` olarak değiştirin.
+Başlangıç durumu üç boş yerle başarıya ulaşır.
+**Geçersiz kapasite (0)** seçeneğini seçip
+**Önizleme oluştur** düğmesine basın. Şekil 4.42, iki
+hata nesnesini ve işlem sonunda yapılan temizlemeyi izler.
+
+<!-- figure:javascript-preview-cause -->
+
+Şekil 4.43, başarısız isteğin sonucunu gösterir.
+`PreviewError` ve asıl neden olan `RangeError`
+adlarını bulun. Meşgul durumunun izini okuyup
+önizleme düğmesine yeniden basılabildiğini doğrulayın.
+
+<!-- media:week-04-preview-workshop -->
+
+**Geçerli kapasite (4)** seçeneğini seçip önizlemeyi
+tekrar çalıştırın. Sonuç yeniden üç boş yer gösterir
+ve hata alanları temizlenir. Meşgul durumu her iki
+çalıştırmada da `true → false` biçimindedir.
+`labs/week-04-state/preview-model.js` dosyasını
+açıp iki `catch` bloğunu izleyin. Depo kökünde
+açtığınız ikinci terminalde `npm run test:state-workshop`
+komutunu çalıştırın. `null` gönderen sınamayı bulun.
+Argümanın yapısından kaynaklanan hata sınamaya
+kadar iletilir ve iz kaydı temizlemeyi gösterir.
+
 # Alıştırmalar
 
 ## Temeller
@@ -2808,6 +2944,27 @@ ifadesini yazın.
 `{ id: "S-02" }` olsun. Her yazım ayrı bir nesne
 oluşturur. İki nesneyi içeren kümenin büyüklüğü nedir?
 Benzersiz katılımcıları nasıl sayarsınız?
+
+### Alıştırma 74 - İki hata adını açıklama
+
+Önizleme kapasite değerini 0 olarak alıyor. Kayıt
+defteri hangi hatayı, `preparePreview()` hangi
+hatayı fırlatır? Çağıran kod ilk hata iletisini
+nasıl bulabilir?
+
+### Alıştırma 75 - Beklenmeyen hatayı izleme
+
+`attemptPreview(null, setBusy)` çağrısının sonucunu
+tahmin edin. `ok: false` içeren bir kayıt döner mi?
+Geri çağırım hangi sırayla çalışır?
+
+### Alıştırma 76 - Bekleyen sonucu koruma
+
+Bir çalışma arkadaşınız `finally` bloğunda
+`setBusy(false)` satırının altına `return false`
+ekliyor. Önizleme başarıyla oluşturulduktan sonra
+çağıran kod ne alır? Nedenini açıklayın ve başarı
+sonucunu koruyan sürümü yazın.
 
 # Gerekçeli yanıtlar
 
@@ -3238,6 +3395,34 @@ nesne referansı tutar. Kimlikleri doğruladıktan sonra
 `new Set(rows.map(row => row.id))` yazın. İki satır
 da aynı dizgeyi verdiği için yeni kümenin büyüklüğü birdir.
 
+## Yanıt 74
+
+Kapasite pozitif ve güvenli bir tamsayı olmalıdır.
+Kayıt defteri bu koşul bozulduğunda `RangeError`
+fırlatır. `preparePreview()` hatayı yakalar ve
+asıl hatayı neden olarak taşıyan bir `PreviewError`
+fırlatır. Önizleme hatasını yakalayan katman,
+doğrulama iletisini `error.cause.message`,
+işlemin bağlamını ise `error.message` ile okur.
+
+## Yanıt 75
+
+Önce `setBusy(true)` çalışır. `null` üzerinde
+özellikleri ayrıştırma, içteki yapıcı denetiminden
+önce `TypeError` üretir. Dıştaki `catch`, hatayı
+`PreviewError` olarak tanımadığı için yeniden fırlatır.
+Hata çağırana ulaşmadan önce `finally` bloğu
+`setBusy(false)` çağrısını yapar. Çağırana bir
+sonuç kaydı dönmez.
+
+## Yanıt 76
+
+Çağıran kod `false` alır. `finally` içindeki
+dönüş, daha önce hazırlanmış dönüşün yerini alır.
+Bloğu `finally { setBusy(false); }` olarak yazın.
+Temizleme normal biçimde tamamlandığında çağıran
+kod, `try` içinde hazırlanan başarı kaydını alır.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -3332,6 +3517,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 72. Hem kayıt hem eğitim listesinde bulunan kimlikleri hangi işlem bulur?
 73. `completed.difference(registered)` eğitim hatırlatması için neden uygun değildir?
 74. Atölyedeki ilk kesişimin sırasını hangi girdi belirler?
+75. `PreviewError` nesnesindeki `cause` özelliği neyi korur?
+76. `try` bloğundaki bir dönüşe göre temizleme ne zaman çalışır?
+77. Dıştaki `catch` tanımadığı hatayı neden yeniden fırlatır?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -3409,6 +3597,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 72. `registered.intersection(completed)` her iki kümeye de ait üyeleri tutar.
 73. Bu ifade eğitimi tamamlayan ama kayıt olmayanları bulur. Hatırlatma için `registered.difference(completed)` kullanılır.
 74. Başlangıçta daha küçük olan eğitim kümesi kesişimin sırasını belirler. Katılım ekranı, kayıt sırasını izleyip kesişimdeki kimlikleri filtreler.
+75. Kayıt defterindeki ilk `RangeError` nesnesini, doğrulama iletisiyle birlikte korur.
+76. Dönüş değeri hazırlandıktan sonra ve değer çağırana verilmeden önce temizleme çalışır.
+77. Dış katman `PreviewError` hatasını nasıl bildireceğini bilir. Başka hataları yeniden fırlatmak tanı bilgilerini korur ve onları geçersiz kapasite olarak sınıflandırmayı önler.
 
 # Oturum özeti
 
@@ -3472,6 +3663,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [MDN özel sınıf öğeleri](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) ve [okuyucular](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get). Özel alanları sıradan nesne işlemleriyle bulunabilen özelliklerle karşılaştırın.
 - [Harvard CS50 algoritma notları](https://cs50.harvard.edu/x/notes/3/), [MDN sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) ve [MDN toSorted()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted). Sıralama problemini JavaScript'in karşılaştırıcı ve dönüş değeri kurallarıyla birlikte inceleyin.
 - [MDN Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) ve [ECMAScript anahtarlı koleksiyon kuralları](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-set-objects). Küme üyeliğini, farkın yönünü ve kesişimin yineleme sırasını inceleyin.
+- [MDN hata nedenleri](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause), [MDN try, catch ve finally](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch) ve [Eloquent JavaScript, Bugs and Errors](https://eloquentjavascript.net/08_error.html). Bir hatanın ele alınmasını, yeniden fırlatılmasını ve işlem sonundaki temizlemeyi izleyin.
 
 ## Sık değişen bilgiler
 

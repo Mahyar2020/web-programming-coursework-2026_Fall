@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Preview error workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./preview-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Preview error workshop</h1>
+      <p id="intro">Trace a preview failure through its cause, result, and cleanup.</p>
+      <div class="results">
+        <section>
+          <h2 id="input-title">Run a scenario</h2>
+          <label for="scenario" id="scenario-label">Event capacity</label>
+          <select id="scenario">
+            <option value="valid" id="valid-option">Valid capacity (4)</option>
+            <option value="invalid" id="invalid-option">Invalid capacity (0)</option>
+          </select>
+          <p><button id="preview" type="button">Build preview</button></p>
+        </section>
+        <section>
+          <h2 id="result-title">Student-facing result</h2>
+          <p id="outcome" class="workshop-output" role="status"></p>
+        </section>
+        <section>
+          <h2 id="diagnostic-title">Lab diagnostics</h2>
+          <dl>
+            <dt id="context-label">Context error</dt>
+            <dd id="context"></dd>
+            <dt id="cause-label">Original cause</dt>
+            <dd id="cause"></dd>
+            <dt id="cleanup-label">Busy flag</dt>
+            <dd id="cleanup"></dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -107,6 +107,8 @@ Open `/ranking-workshop.html` to compare stable seat ordering with an
 explicit tie-breaker when the input order changes.
 Open `/roster-workshop.html` to reconcile registrations and completed
 training with set operations and a separate display order.
+Open `/preview-workshop.html` to trace an event preview's error cause
+and verify that cleanup runs after both success and failure.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),

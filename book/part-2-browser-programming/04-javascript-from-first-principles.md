@@ -2161,6 +2161,102 @@ from. Keep the original failure available to diagnostics while returning
 an actionable result for expected invalid input. After the repair,
 reproduce the original failure and add a test that would have detected it.
 
+## 8.1 Preserve the cause and finish the operation cleanly
+
+Suppose an event preview usually shows the number of seats
+left for Robotics Night. It receives an event with capacity 4
+and one registration, so it displays 3 available seats.
+When the event has capacity 0, the preview has two audiences.
+The student needs a message about getting the event corrected.
+The person diagnosing the problem needs to know that the
+registration ledger rejected the capacity.
+
+Read `new RegistrationLedger(capacity, registered)` as a request
+to build a seat counter from those two numbers. Its constructor,
+explained in Section 12.2, raises `RangeError` when either number
+falls outside the permitted range.
+The preview gives that failure context without discarding it.
+It defines a small `PreviewError` class that extends `Error`
+and sets its `name` to `"PreviewError"`. The class inherits the
+constructor, so the first argument supplies the message and the
+second can carry a cause.
+
+```js
+function preparePreview(event) {
+  const { title, capacity, registered } = event;
+  let ledger;
+  try {
+    ledger = new RegistrationLedger(capacity, registered);
+  } catch (cause) {
+    if (!(cause instanceof RangeError)) throw cause;
+    throw new PreviewError("Could not build the event seat preview.", { cause });
+  }
+  return { title, remaining: ledger.remaining };
+}
+```
+
+If the constructor completes, execution continues at the return
+after `catch`. If it throws, control jumps to the catch block
+with the thrown value bound to `cause`. The first line checks
+whether the error belongs to the range failure this layer can
+explain. Any other value is thrown again. For a range failure,
+the new error says which operation failed and stores the original
+error in its `cause` property. A debugger can inspect both
+`error.name` and `error.cause.message`. The new error and its
+cause have different jobs and may have different stack traces.
+
+The `try` block surrounds construction. If the caller passes
+`null`, destructuring fails before that block, where there is no
+capacity to interpret. That is a `TypeError` about the shape of
+the argument. Figure 4.42 in the preview error workshop traces
+the known capacity failure through both layers.
+
+### Handle the known outcome at the boundary
+
+The caller starts the preview and marks the button busy.
+It calls `preparePreview()`, then turns either the successful
+result or the recognized error into a record the interface can use.
+The `finally` block releases the busy state in both cases.
+
+```js
+function attemptPreview(event, setBusy) {
+  setBusy(true);
+  try {
+    return { ok: true, preview: preparePreview(event) };
+  } catch (error) {
+    if (!(error instanceof PreviewError)) throw error;
+    return { ok: false, error };
+  } finally {
+    setBusy(false);
+  }
+}
+```
+
+In the successful path, the `return` prepares the success record.
+The `finally` block runs before that record reaches the caller.
+With an invalid capacity, the catch prepares the failure record
+and the same cleanup runs. An unexpected error is thrown again
+in the catch, and the cleanup still runs as control leaves the
+statement. If cleanup throws or returns, it can replace the
+pending error or return value. Keep cleanup focused so it can
+finish normally and preserve that result.
+
+The workshop's busy callback changes the actual button's
+`disabled` property and records the values `true` and `false`.
+Both updates happen during one synchronous call. The browser
+may paint only after both have happened, so the displayed trace
+is the evidence that the callback ran twice. Chapter 6 adds
+operations that wait for a network response, where loading
+states can stay visible across multiple browser updates.
+
+Use a predictable error type for decisions like the
+`instanceof PreviewError` check in this example. Human-readable
+messages can change or be translated. The interface displays a
+separate, actionable message to the student. The lab diagnostics
+identify the failed operation and the original cause using
+synthetic data. When debugging a different event, inspect the
+first failing argument as well as the outer error.
+
 ---
 
 # 9. Small tests make behavior repeatable
@@ -4059,6 +4155,33 @@ second terminal in the repository root. Find the test in
 transition from pending to eligible and the test for an empty
 training list.
 
+## Preview error workshop - Follow the cause and verify cleanup
+
+From the repository root, run `npm run serve:state-workshop`.
+Open the printed address and change the path to
+`/preview-workshop.html`. The initial scenario succeeds with
+three available seats. Select **Invalid capacity (0)** and
+press **Build preview**. Figure 4.42 follows the two error
+objects and the cleanup path.
+
+<!-- figure:javascript-preview-cause -->
+
+Figure 4.43 shows the result after the failed request.
+Find `PreviewError` and its original `RangeError`.
+Read the busy trace and verify that the preview button can
+be pressed again.
+
+<!-- media:week-04-preview-workshop -->
+
+Select **Valid capacity (4)** and run the preview again.
+The result returns to three available seats and the error
+fields clear. The busy trace is `true → false` in both runs.
+Open `labs/week-04-state/preview-model.js` and trace the two
+catch blocks. From a second terminal in the repository root,
+run `npm run test:state-workshop`. Find the test that passes
+`null`. The shape error propagates to the test, while the
+busy trace still records cleanup.
+
 # Exercises
 
 ## Foundation
@@ -4503,6 +4626,25 @@ Two rows have the object values `{ id: "S-02" }` and
 `{ id: "S-02" }`. Each literal creates a different object.
 What is the size of a set containing both objects? How would
 you count the number of distinct participants?
+
+### Exercise 74 - Explain both names
+
+The preview receives capacity 0. What error does the ledger
+throw, what error does `preparePreview()` throw, and how
+can the caller find the original message?
+
+### Exercise 75 - Trace an unexpected exception
+
+Predict the outcome of calling `attemptPreview(null, setBusy)`.
+Does it return an `ok: false` record? In what order is the
+callback called?
+
+### Exercise 76 - Preserve a pending result
+
+A colleague adds `return false` after `setBusy(false)` in the
+`finally` block. What would the caller receive after a
+successful preview and why? Write the version that preserves
+the successful result.
 
 # Worked answers
 
@@ -5141,6 +5283,32 @@ references. Create `new Set(rows.map(row => row.id))` after
 validating the identifiers. The resulting set has size one
 because both rows supply the same string.
 
+## Answer 74
+
+The ledger throws `RangeError` because capacity must be a
+positive safe integer. `preparePreview()` catches it and
+throws `PreviewError` with the range error as its cause.
+The layer that catches the preview error can read
+`error.cause.message` for the original validation message
+and `error.message` for the operation's context.
+
+## Answer 75
+
+`setBusy(true)` runs first. Destructuring `null` throws
+`TypeError` before the inner constructor check. The outer
+catch rethrows it because it is outside the recognized
+`PreviewError` class. The finally block calls
+`setBusy(false)` before the exception reaches the caller.
+There is no returned result record.
+
+## Answer 76
+
+The caller receives `false`. The return from `finally`
+replaces the earlier planned return. Keep the block as
+`finally { setBusy(false); }`. With cleanup completing
+normally, the caller receives the success record prepared
+inside `try`.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -5245,6 +5413,9 @@ execution order.
 72. Which operation finds identifiers present in both registration and training?
 73. Why is `completed.difference(registered)` unsuitable for a training reminder list?
 74. Which input's order controls the initial intersection in the workshop?
+75. What does the `cause` property preserve in `PreviewError`?
+76. When does the cleanup run relative to a return from the `try` block?
+77. Why does the outer catch throw an unrecognized error again?
 
 ## Quiz answers and misconception notes
 
@@ -5322,6 +5493,9 @@ execution order.
 72. `registered.intersection(completed)` retains members belonging to both sets.
 73. It finds people who completed training without a registration. A reminder list needs `registered.difference(completed)`.
 74. The smaller completion set controls the initial order. The attendance display explicitly filters the registration order.
+75. It preserves the original `RangeError` object from the registration ledger, including its validation message.
+76. Cleanup runs after the return value is prepared and before that value is delivered to the caller.
+77. The outer layer knows how to report a `PreviewError`. Rethrowing other failures preserves their diagnostic information and avoids classifying them as invalid capacity.
 
 ---
 
@@ -5426,6 +5600,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 32. [MDN private elements](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) and [getters](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get). Compare private state with properties that can be discovered through ordinary object operations.
 33. [Harvard CS50, Algorithms](https://cs50.harvard.edu/x/notes/3/) and [MDN on sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) and [toSorted](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted). Compare the sorting problem with the JavaScript callback and return-value contracts.
 34. [MDN on Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) and the [ECMAScript keyed collections specification](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-set-objects). Check set membership, directional differences, and the iteration order of intersections.
+35. [MDN on error causes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause), [MDN on try, catch, and finally](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch), and [Eloquent JavaScript, Bugs and Errors](https://eloquentjavascript.net/08_error.html). Follow a failure through recovery, rethrowing, and cleanup.
 
 ## What changes often?
 
