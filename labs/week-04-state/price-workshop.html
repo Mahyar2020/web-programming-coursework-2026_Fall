@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ticket price workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./price-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Ticket price workshop</h1>
+      <p id="intro">Follow a ticket price from typed text to a formatted total.</p>
+      <div class="results">
+        <section>
+          <h2 id="inputs-title">Read the input</h2>
+          <label for="price" id="price-label">Unit price in lira</label>
+          <input type="text" inputmode="decimal" id="price" value="19.95" aria-describedby="price-help">
+          <p id="price-help" class="workshop-output">Use a dot and up to two decimal digits.</p>
+          <label for="quantity" id="quantity-label">Tickets (1–99)</label>
+          <input type="text" inputmode="numeric" id="quantity" value="3">
+        </section>
+        <section>
+          <h2 id="math-title">Calculate in kuruş</h2>
+          <dl>
+            <dt id="approximation-label">Binary floating-point example</dt>
+            <dd><code id="approximation"></code></dd>
+            <dt id="unit-label">Unit price as BigInt</dt>
+            <dd id="unit"></dd>
+            <dt id="total-label">Total as BigInt</dt>
+            <dd id="total"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="output-title">Format the same total</h2>
+          <p id="status" class="workshop-output" role="status"></p>
+          <dl>
+            <dt id="en-label">English (United Kingdom)</dt>
+            <dd id="en-total"></dd>
+            <dt id="tr-label">Turkish (Türkiye)</dt>
+            <dd id="tr-total"></dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

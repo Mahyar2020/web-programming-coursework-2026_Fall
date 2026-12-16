@@ -1150,6 +1150,99 @@ Aritmetik gerekiyorsa biçim denetiminden sonra baştan `BigInt`
 ile okuyun. Kesinliğini önceden yitirmiş bir sayıyı daha sonra
 `BigInt` türüne çevirmek özgün rakamları geri getirmez.
 
+### Bilet ücretini ondalık metinden kesin toplama kadar izleyin
+
+Campus Hub'daki bir atölyenin bilet ücreti 19,95 Türk lirası
+olsun. Bir lira 100 kuruş olduğundan aynı ücret 1.995 kuruştur.
+Üç bilet için 1.995 ile 3'ü çarpınca 5.985 kuruş elde edilir.
+Makbuzda bu tutar 59,85 lira olarak görünür. Tutar işlem boyunca
+üç biçim alır. Girdi metindir. Hesaplama, atölyenin kullandığı en
+küçük birimde tamsayıyla yapılır. Makbuzda biçimlendirilmiş tutar
+görünür. Bilet ücreti atölyesindeki Şekil 4.34 bu üç biçimi izler.
+
+Önce başka bir hesaba bakın. JavaScript'te `0.1 + 0.2` işlemi
+`0.30000000000000004` sonucunu verir. Onda birin onluk tabanda
+yazımı kısadır. İkili tabanda ise kesir basamakları tekrar eder.
+`Number` sınırlı sayıda anlamlı ikili basamak sakladığı için
+yakın bir değeri temsil eder. Saklanan iki değeri toplayıp
+sonucu temsil edilebilir bir değere yuvarladığınızda, doğrudan
+`0.3` yazdığınızda saklanan değerden farklı bir sayı elde
+edebilirsiniz.
+
+Ölçümde kabul edilebilir farkı ölçüm biriminde belirleyin.
+Örneğin bir odanın genişliğine ilişkin iki ölçüm arasında
+bir milimetrelik fark kabul ediliyorsa metre cinsinden
+tolerans bu sınırı yansıtmalıdır. `Number.EPSILON`, `1`
+ile ondan büyük, temsil edilebilir en yakın sayı arasındaki
+farktır. Aralıklar sayıların büyüklüğüne göre değişir.
+Bu sabit tek başına ölçüm toleransını belirleyemez.
+`(0.1 + 0.2).toFixed(2)` gösterim için `"0.30"` dizgesini
+üretir. Hesaplamada elde edilen sayıyı değiştirmez.
+
+Bilet modeli sıfır veya pozitif ücret kabul eder. Tam kısım
+bir ile sekiz rakam arasındadır. İsteğe bağlı noktadan sonra
+bir veya iki rakam bulunabilir. Başta ve sonda yer alan
+boşluklar kırpılır. `0.1` on kuruş, `0.01` bir kuruştur.
+Aşağıdaki desen ve tamamlama işlemi bu farkı korur.
+
+```js
+const pricePattern = /^([0-9]{1,8})(?:\.([0-9]{1,2}))?$/;
+
+function parseMinorUnits(priceText) {
+  const match = pricePattern.exec(priceText.trim());
+  if (!match) return null;
+
+  const [, whole, fraction = ""] = match;
+  return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
+}
+```
+
+İlk grup `"19.95"` girdisinden `"19"`, ikinci grup `"95"`
+değerini yakalar. `(?:` ile başlayan grup, nokta ve kesir
+kısmının birlikte isteğe bağlı olmasını sağlar. Bu gruptaki
+`\.` gerçek bir noktayla eşleşir. Dizi ayrıştırmasındaki ilk
+virgül eşleşmenin tamamını atlar. Kesir kısmı yoksa
+`fraction` boş dizgeyle başlar. `padEnd(2, "0")` işlemi
+`"1"` değerini `"10"`, boş dizgeyi `"00"` yapar.
+Tam lira sayısını `100n` ile çarparak kuruşa çeviririz.
+Kesir kısmını eklediğimizde `1995n` elde ederiz. Sondaki
+`n` bir `BigInt` sabitini gösterir. Ayrıştırıcı geçersiz
+metinde `null` döndürür. `0n` geçerli bir ücrettir ve
+hata koşulundan ayrı denetlenir.
+
+Model, bilet sayısının 1 ile 99 arasında bir tamsayı
+olduğunu doğrular. Sonra doğrulanmış miktarı `BigInt`
+türüne dönüştürüp çarpar. Atölyedeki bu sınırlı değerler,
+`Number` türünün güvenli tamsayı aralığına da sığar.
+Burada `BigInt`, birimin tamsayı olduğunu açıkça gösterir
+ve daha büyük tamsayıların nasıl kayıpsız tutulduğunu
+örnekler. `1995n * 3` ifadesi `TypeError` üretir. Bu
+çarpmada iki işlenen aynı sayısal türde olmalıdır.
+
+Biçimlendirici `5985n` değerini `100n` ile böler.
+Tamsayı bölme `59n`, kalan işleci `85n` verir. İki
+parçadan `"59.85"` dizgesini oluşturun. Ardından
+Türk lirasının para birimi kodu olan `"TRY"` ile
+`Intl.NumberFormat` kullanın. Kursun çalışma ortamında
+biçimlendirici bu ondalık dizgeyi doğrudan okuyabilir.
+Ondalık ayırıcıyı ve para birimi gösterimini seçilen yerel
+ayara göre oluşturur. Atölye iki gösterimi yan yana
+verir. `BigInt` değerini JavaScript Nesne Gösterimi
+(JSON) ile iletirken `"totalMinor":"5985"` gibi bir
+dizge alanı ve para birimi üzerinde anlaşın. Doğrudan
+`BigInt` değeri alan standart `JSON.stringify()` çağrısı
+hata verir. Alıcı, metni tamsayıya dönüştürmeden önce doğrular.
+
+İkiden fazla ondalık basamağı olan ücretler bu girdi
+sözleşmesine uymaz. Başka işlemler için yuvarlama kuralı
+gerekebilir. Örneğin `100n / 3n` işlemi `33n`,
+`100n % 3n` işlemi `1n` döndürür. Üç bilete 100 kuruş
+dağıtırken bir kuruş artar. Payların toplamı ilk tutara
+eşit olmalıysa kalan kuruşun kime verileceğini belirleyip
+sonucu sınayın. Bu atölye yerel girdilerden örnek bir
+fiyat hesaplar. Canlı bir sistemde geçerli tutarı sunucu
+hesaplar ve doğrular.
+
 ### Baytları açıkça tanımlanmış görünümlerle okuyun
 
 `ArrayBuffer` baytları tutar. Türlendirilmiş dizi, baytları belirli bir
@@ -1868,6 +1961,35 @@ ikinci terminalde `npm run test:state-workshop` komutunu
 çalıştırın. Sınamalardan biri 12.001 düğümlük bir zinciri
 açık yığınla gezer.
 
+## Bilet ücreti atölyesi - Okuyun, hesaplayın ve biçimlendirin
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Terminalde yazan adresi açıp yolu
+`/price-workshop.html?lang=tr` olarak değiştirin.
+Şekil 4.34 tek biletin ücretini üç adımda izler. Tarayıcıdaki
+toplamı okumadan önce liranın kuruşa dönüşümünü takip edin.
+
+<!-- figure:javascript-price-flow -->
+
+Şekil 4.35 sayfanın başlangıç değerlerini gösterir. İkili
+kayan nokta örneğini, bilet hesabındaki tamsayı sonucunu
+ve iki gösterim biçimini bulun. İkisi de aynı 5.985 kuruşu
+gösterir.
+
+<!-- media:week-04-price-workshop -->
+
+Ücreti `0.1`, bilet sayısını `3` yapın. Birim ücret için
+`10n`, toplam için `30n` bekleyin. Ücreti `0.01` yapıp
+toplamın `3n` olduğunu doğrulayın. `19,95` veya `1.005`
+girdiğinizde sayfa önceki sonucu temizler ve girdi hatası
+verir. Gösterimde virgül kullanılsa da atölyede girişin
+ondalık ayırıcısı noktadır. Ücreti `19.95` değerine
+döndürün. Ayrı miktar kuralını görmek için bilet sayısını
+`0` yapın. Sayıyı yeniden `3` olarak girin. Depo kökünde
+açtığınız ikinci terminalde `npm run test:state-workshop`
+komutunu çalıştırın. `labs/week-04-state/price-model.test.js`
+dosyasındaki doğrulama ve biçimlendirme sınamalarını bulun.
+
 # Alıştırmalar
 
 ## Temeller
@@ -2162,6 +2284,26 @@ Geçerli bir program binlerce iç içe grup içerebilir.
 Hangi uygulamayı seçersiniz? Gruplar başka gruplara geri
 bağlanabiliyorsa girdinin hangi özelliğini ayrıca
 denetlemeniz gerekir?
+
+### Alıştırma 62 - Birimleri izleme
+
+Tanesi `"2.5"` lira olan dört bilet için birim ücreti
+ve toplamı kuruş cinsinden hesaplayın. Ayrıştırıcının
+kesir kısmını hangi yönde tamamladığını ve iki rakamın
+neyi temsil ettiğini açıklayın.
+
+### Alıştırma 63 - Kalanı paylaştırma
+
+100 kuruşu üç kişiye bölün. `BigInt` ile bölümü ve
+kalanı tahmin edin. 100 kuruşun tamamını paylaştıran,
+sonucu önceden belirlenebilir bir kural yazın.
+
+### Alıştırma 64 - Ücreti programlar arasında iletme
+
+Türk lirası cinsinden 5.985 kuruşluk teklif için bir
+JSON kaydı verin. Alıcının kesin tamsayıyı nasıl elde
+ettiğini ve tutarı hangi biçimden hareketle gösterdiğini
+açıklayın.
 
 # Gerekçeli yanıtlar
 
@@ -2483,6 +2625,33 @@ veya ziyaret edilen düğümleri işaretleyen, ortak
 etkinliklerin nasıl sayılacağını belirleyen graf kuralları
 tanımlayın.
 
+## Yanıt 62
+
+`"5"` kesir kısmı sağdan sıfırla tamamlanır ve
+`"50"`, yani 50 kuruş olur. Bilet başına hesap
+`2n * 100n + 50n = 250n`, toplam ise
+`250n * 4n = 1000n`, yani 10,00 liradır. Sıfırı
+sola eklemek kesri beş kuruş olarak yorumlar ve
+tutarı değiştirir.
+
+## Yanıt 63
+
+`100n / 3n` işlemi `33n`, `100n % 3n` işlemi
+`1n` verir. Rezervasyon sırası gibi sabit bir
+sıra kullanın. İlk kişiye 34 kuruş, sonraki iki
+kişiye 33'er kuruş verin. Toplam 100 kuruştur.
+Kalan da aynı para biriminde bir kuruştur.
+
+## Yanıt 64
+
+Bir veri sözleşmesi `{"currency":"TRY","totalMinor":"5985"}`
+kaydını kullanabilir. Alıcı para birimini, alanın onluk
+tamsayı yazımını ve aralığını doğrular. Sonra
+`BigInt("5985")` çağrısını yapar. Yerel ayara göre
+biçimlendirmek için lira cinsinden `"59.85"` dizgesini
+oluşturur. Para birimi kodu tamsayının anlamını belirler.
+Biçimlendirilmiş metin, kullanıcıya gösterilirken üretilir.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -2565,6 +2734,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 60. `seats: 0` değerini taşıyan etkinlik neden temel duruma girer?
 61. Açık yığın neden son çocuğu önce ekler?
 62. Bir ağaçta aynı anda etkin olan özyinelemeli çağrıların en yüksek sayısını ne belirler?
+63. Ayrıştırıcı `0.1` girdisini neden kabul edip `10n` döndürür?
+64. `1995n` değeri `3` sayısıyla çarpılırsa ne olur?
+65. Türkçe gösterimdeki virgül, saklanan teklif tamsayısını değiştirir mi?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -2630,6 +2802,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 60. Sınama `seats` alanının varlığına bakar. Sıfır da bir etkinliğin geçerli boş yer sayısıdır ve toplama sıfır katar.
 61. Son eklenen öğe ilk çıkar. Son çocuktan başlayarak eklemek ilk çocuğu yığının tepesinde bırakır ve özyinelemeli ziyaret sırasını korur.
 62. Kökten yaprağa uzanan en uzun yoldaki düğüm sayısı, aynı anda etkin olan gezinme çağrılarının en yüksek sayısını belirler. Kardeş düğümler art arda ziyaret edilir.
+63. Tek kesir rakamı liranın onda birini gösterir. Sağa sıfır eklemek yüzde bir lira biriminde `"10"`, yani on kuruş verir.
+64. `BigInt` ve `Number` karıştığı için ifade `TypeError` üretir. Doğrulamadan sonra `3n` ile çarpınca `5985n` elde edilir.
+65. Ayırıcı yerelleştirilmiş metnin parçasıdır. İki gösterim de kuruş cinsinden aynı `BigInt` değerinden üretilir.
 
 # Oturum özeti
 
@@ -2689,6 +2864,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [The Modern JavaScript Tutorial](https://javascript.info/) ve [GeeksforGeeks JavaScript kılavuzu](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Ek örneklerle pratik yapın. Kesin yürütme kurallarını dil standardından denetleyin.
 - [MDN JavaScript modülleri rehberi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) ve [ECMAScript betik ve modül kuralları](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html). Tarayıcıda yüklemeyi ve içe aktarım sözdizimini dilin bağlama ve yürütme kurallarıyla karşılaştırın.
 - [Harvard CS50 algoritma notları](https://cs50.harvard.edu/x/notes/3/#recursion), [Eloquent JavaScript işlevler bölümü](https://eloquentjavascript.net/03_functions.html) ve [MDN çağrı yığını hata başvurusu](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion). Temel durumları ve özyinelemeli ilerlemeyi karşılaştırın. Ardından aşırı çağrı derinliğinin ürettiği hataları inceleyin.
+- [MDN Number.EPSILON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON), [BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt) ve [Intl.NumberFormat.format()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format). İkili sayı kesinliğini, tamsayı hesabını ve yerel ayara göre gösterimi karşılaştırın.
 
 ## Sık değişen bilgiler
 

@@ -2607,6 +2607,92 @@ A measured quantity may need a floating-point representation with a
 tolerance derived from its units. Validate the range where each value
 enters the model, and test values at the boundary.
 
+### Follow a ticket price from decimal text to an exact total
+
+Suppose a Campus Hub workshop charges 19.95 Turkish lira per ticket.
+One lira contains 100 kuruş, so the same price is 1,995 kuruş.
+For three tickets, multiply 1,995 by 3 to get 5,985 kuruş. The
+receipt displays 59.85 lira. The amount passes through three forms.
+The input is text, the calculation uses an integer in the smallest
+unit used by the workshop, and the receipt shows a formatted amount.
+Figure 4.34 in the ticket price workshop follows these three forms.
+
+Look first at a different calculation. In JavaScript,
+`0.1 + 0.2` produces `0.30000000000000004`. In base ten,
+one tenth has a short spelling. In base two, its fractional digits
+repeat. A `Number` keeps a finite number of significant binary
+digits, so it stores a nearby value. Adding two stored values and
+rounding the result to the available representation can give a
+different stored value from writing the literal `0.3`.
+
+For a measurement, decide how much error matters in its units.
+For example, if two readings of a room's width may differ by a
+millimetre, a tolerance measured in metres should reflect that
+limit. `Number.EPSILON` is the gap from `1` to the next greater
+representable `Number`. Gaps vary with magnitude, so that constant
+alone cannot choose an appropriate measurement tolerance.
+`(0.1 + 0.2).toFixed(2)` produces the string `"0.30"` for display.
+It leaves the underlying calculation unchanged.
+
+The ticket model accepts a positive or zero decimal amount with
+one to eight whole digits, followed optionally by a dot and one
+or two fractional digits. It trims surrounding whitespace. The
+price `0.1` means ten kuruş. The price `0.01` means one kuruş.
+The pattern and the padding in this function preserve that
+difference.
+
+```js
+const pricePattern = /^([0-9]{1,8})(?:\.([0-9]{1,2}))?$/;
+
+function parseMinorUnits(priceText) {
+  const match = pricePattern.exec(priceText.trim());
+  if (!match) return null;
+
+  const [, whole, fraction = ""] = match;
+  return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
+}
+```
+
+The first capture reads `"19"` and the second reads `"95"` from
+`"19.95"`. The group beginning with `(?:` makes the dot and fractional
+part optional. Inside it, `\.` matches a literal dot. The leading
+comma in the destructuring skips the full match. If the fraction
+is missing, it starts as an empty string. `padEnd(2, "0")` turns
+`"1"` into `"10"` and an empty string into `"00"`. Multiplying
+the whole lira by `100n` changes its unit to kuruş. Adding the
+fraction gives `1995n`. The `n` suffix marks a `BigInt` literal.
+The parser returns `null` for invalid text, so `0n` remains a
+valid price and must be checked separately from failure.
+
+The model validates the ticket count as a whole number from 1 to 99.
+It converts the checked quantity to `BigInt` before multiplying.
+The bounded workshop values would also fit in safe integer
+`Number` arithmetic. Using `BigInt` here makes integer units
+explicit and shows how to keep larger integral values exact.
+An expression such as `1995n * 3` throws a `TypeError` because
+both operands in this multiplication must have the same numeric type.
+
+The formatter divides `5985n` by `100n`. Integer division
+returns `59n`, and the remainder operator gives `85n`.
+Put those parts into the text `"59.85"` and use
+`Intl.NumberFormat` with currency `"TRY"`, the code for the Turkish
+lira. The formatter can read this decimal string directly in the
+course runtime. It supplies the decimal separator and currency label
+for the chosen locale. The workshop shows both locales side by side.
+When transmitting `BigInt` through JavaScript Object Notation (JSON),
+agree on a string field such as `"totalMinor":"5985"` together with the
+currency. The standard `JSON.stringify()` call on a bare `BigInt`
+throws. The receiver validates the text before converting it back.
+
+Prices with more than two fractional digits are outside this input
+contract. Other calculations may need rounding rules. For example,
+`100n / 3n` returns `33n` and `100n % 3n` returns `1n`.
+Splitting 100 kuruş among three tickets leaves one kuruş to allocate.
+If the shares must add up to the original amount, choose a rule for
+who receives that remainder and test the result. The chapter's
+workshop calculates a quote from local inputs. A deployed system
+would compute and verify the official amount on the server.
+
 ### Read bytes through explicit views
 
 An `ArrayBuffer` holds bytes. A typed array reads them as a sequence of
@@ -3552,6 +3638,32 @@ value to 2 and run `npm run test:state-workshop` from a second terminal
 in the repository root. One test also builds a chain of 12,001 nodes
 and walks it with the explicit stack.
 
+## Ticket price workshop - Read, calculate, then format
+
+From the repository root, run `npm run serve:state-workshop`.
+Open the printed address and change the path to `/price-workshop.html`.
+Figure 4.34 traces one ticket price through the three steps. Follow the
+unit conversion before reading the browser total.
+
+<!-- figure:javascript-price-flow -->
+
+Figure 4.35 shows the initial values. Find the binary floating-point
+example, the integer result of the ticket calculation, and the two
+display formats. Both formats describe the same 5,985 kuruş.
+
+<!-- media:week-04-price-workshop -->
+
+Set the price to `0.1` and the quantity to `3`. Predict `10n`
+for the unit price and `30n` for the total. Change the price to
+`0.01` and confirm that the total becomes `3n`. Enter `19,95`
+or `1.005` and observe that the page clears the old result and
+reports an input error. The workshop uses a fixed dot for input
+even when its display uses a comma. Restore `19.95`, then change
+the quantity to `0` to test the separate quantity rule. Restore
+`3` and run `npm run test:state-workshop` from a second terminal
+in the repository root. Find the validation and formatting checks
+in `labs/week-04-state/price-model.test.js`.
+
 # Exercises
 
 ## Foundation
@@ -3918,6 +4030,24 @@ and why? Will the total still be five for the workshop tree?
 A valid programme might contain several thousand nested groups.
 Which implementation would you use, and which input property must
 still be checked if groups can refer back to other groups?
+
+### Exercise 62 - Track the units
+
+Calculate the unit and total in kuruş for four tickets priced at
+`"2.5"` lira each. Explain which direction the parser pads the
+fraction and what the two digits represent.
+
+### Exercise 63 - Allocate a remainder
+
+Divide 100 kuruş among three people. Predict the quotient and
+remainder using `BigInt`. Give a deterministic rule that accounts
+for all 100 kuruş.
+
+### Exercise 64 - Move the quote between programs
+
+Give a JSON record for a 5,985 kuruş quote in Turkish lira.
+Explain how the receiver gets an exact integer back, and which
+representation it uses to display the amount.
 
 # Worked answers
 
@@ -4459,6 +4589,29 @@ with an explicit stack. Validate the tree contract first or define
 graph traversal rules that mark visited nodes and say how to count
 shared events.
 
+## Answer 62
+
+The fraction `"5"` is padded on its right to `"50"`, meaning
+50 kuruş. The calculation is `2n * 100n + 50n = 250n` per ticket,
+then `250n * 4n = 1000n` in total, or 10.00 lira. Padding on the
+left would read the fraction as five kuruş and change the amount.
+
+## Answer 63
+
+`100n / 3n` gives `33n` and `100n % 3n` gives `1n`.
+Use a stable ordering, such as original booking order. Give the
+first person 34 kuruş and the next two 33 each. The sum is 100.
+The remainder is one unit of the same currency.
+
+## Answer 64
+
+One contract uses `{"currency":"TRY","totalMinor":"5985"}`.
+The receiving program checks the currency and the field's
+decimal-integer spelling and range before calling `BigInt("5985")`.
+It then reconstructs the major-unit decimal string `"59.85"` for
+locale-aware formatting. Saving the currency code gives meaning to
+the integer. The display string belongs at the presentation boundary.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -4551,6 +4704,9 @@ execution order.
 60. Why does an event with `seats: 0` reach the base case?
 61. Why does the explicit stack push the last child first?
 62. What determines the maximum number of active recursive calls in a tree?
+63. Why does the parser accept `0.1` and return `10n`?
+64. What happens if a calculation multiplies `1995n` by the number `3`?
+65. Does a comma in the Turkish display change the quote's stored integer?
 
 ## Quiz answers and misconception notes
 
@@ -4616,6 +4772,9 @@ execution order.
 60. The test checks whether the `seats` field exists. A zero value still belongs to an event and contributes zero to the total.
 61. The last pushed item is popped first. Pushing from last to first leaves the first child on top, matching the recursive visit order.
 62. The number of nodes on the longest root-to-leaf path determines the peak number of active traversal calls. Sibling visits happen one after the other.
+63. The single fractional digit represents tenths of a lira. Padding it on the right gives `"10"` hundredths, or ten kuruş.
+64. The expression throws `TypeError` because the operands mix `BigInt` and `Number`. After validation, multiply by `3n` to get `5985n`.
+65. The separator is part of the localized text. Both formats derive from the same `BigInt` in kuruş.
 
 ---
 
@@ -4716,6 +4875,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 28. [Named capturing groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), [matchAll()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll), and [lastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/lastIndex). Use these to compare a single extraction with a sequence of searches.
 29. [MDN JavaScript modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) and [ECMAScript scripts and modules](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html). Compare browser loading and import syntax with the language's linking and evaluation rules.
 30. [Harvard CS50, Algorithms](https://cs50.harvard.edu/x/notes/3/#recursion), [Eloquent JavaScript, Functions](https://eloquentjavascript.net/03_functions.html), and [MDN's call-stack error reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion). Compare base cases and recursive progress, then examine the errors produced by excessive call depth.
+31. [MDN Number.EPSILON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON), [BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt), and [Intl.NumberFormat.format()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format). Compare binary precision, exact integer calculation, and locale-aware output.
 
 ## What changes often?
 
