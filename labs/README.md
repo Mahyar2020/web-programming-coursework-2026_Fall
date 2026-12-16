@@ -93,6 +93,8 @@ root, run `npm run test:state-workshop` and `npm run serve:state-workshop`.
 Open the printed address, or add `?lang=tr` for the Turkish view.
 The same server also serves the [schedule workshop](week-04-state/schedule.html).
 Open `/schedule.html` to compare Turkish search keys and two date displays.
+Open `/import.html` to validate a JSON event list and see what happens when
+a later record fails. Add `?lang=tr` to either URL for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),
   [a first browser page](starters/week-04/hello-browser.html), and

@@ -96,7 +96,7 @@ def refresh_contents(writer, generated, refresh_opening_link):
         if title in chapter_headings or re.match(r"^\d+\. ", title)
         or title.startswith((
             "Oturum 4 -", "Yönlendirmeli laboratuvar", "Yer isteği atölyesi",
-            "Durum atölyesi", "Etkinlik planı atölyesi",
+            "Durum atölyesi", "Etkinlik planı atölyesi", "İçe aktarma atölyesi",
         ))
     ]
     chapter_details = [(title, dest) for title, dest in chapter if re.match(r"^\d+\.\d+ ", title)]

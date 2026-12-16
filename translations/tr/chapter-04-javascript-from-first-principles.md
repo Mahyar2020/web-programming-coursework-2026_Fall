@@ -1126,6 +1126,53 @@ her JavaScript değerini kayıpsız taşımaz. `Date` çoğu zaman dizgeye
 dönüşür. Döngüsel başvurular hata oluşturabilir. `BigInt` için
 açık bir aktarım biçimi tasarlayın.
 
+### Bir kayıt grubunu kullanmadan önce doğrulayın
+
+Campus Hub bir etkinlik listesiyle birlikte biçim sürümünü alır.
+Uygulama, `version: 1` ve `events` dizisi içeren bir nesne bekler.
+Her etkinlikte boş olmayan bir kimlik dizgesi ve başlık, negatif
+olmayan güvenli bir yer sayısı ve 14.3. bölümdeki biçime uygun UTC
+zaman damgası bulunmalıdır. Şekil 4.26, metnin alınmasından güncel
+listenin değiştirilmesine kadar geçen adımları gösterir.
+
+İlk denetim metinle ilgilidir. `JSON.parse()`, bir JavaScript
+değeri döndürür veya bozuk JSON için `SyntaxError` hatası verir.
+`null` ve `[]` geçerli JSON değerleridir. İçe aktarıcı bir kayıt
+grubunu temsil eden nesne beklediği için bu değerleri reddeder.
+Sonraki denetimler etkinlik sözleşmesini uygular. Hem
+`"seats": "4"` hem `"seats": 4` ayrıştırılabilir. İlki dizge,
+ikincisi sayı üretir. Sayı kuralını ikincisi karşılar.
+`"0042"` gibi bir kimliğin baştaki sıfırları korunur çünkü
+Campus Hub kimliği bir etiket olarak kullanır.
+
+Bazı kurallar dizinin tamamını ilgilendirir. İçe aktarıcı kimlikleri
+bir kümede tutar ve aynı kimlikle yeniden karşılaşırsa grubu reddeder.
+Aday listeyi yerel olarak oluşturur ve ancak her kayıt denetimden
+geçtiğinde döndürür. Çağıran kod güncel listeyi tek atamada
+değiştirebilir. İkinci kayıt geçersizse `events[1].seats` gibi
+bir yol ilgili alanı gösterir. Önceki liste kullanılabilir durumda
+kalır. Dizi dizinleri sıfırdan başladığı için bu yol ikinci kaydı
+işaret eder.
+
+### Hangi veriyi dışarı yazacağınızı belirleyin
+
+`JSON.stringify()`, her JavaScript değer türü için ayrı kurallar
+uygular. Console panelinde aşağıdaki iki ifadeyi deneyin.
+
+```js
+console.log(JSON.stringify({ id: "0042", seats: 0, note: undefined }));
+console.log(JSON.stringify([undefined, NaN]));
+```
+
+Çıktıda `{"id":"0042","seats":0}` ve `[null,null]` görünür.
+Nesnede `undefined` değerli bir özellik yazılmaz. Dizide
+`undefined`, konumlar korunsun diye `null` olarak yazılır.
+`NaN` gibi sonlu olmayan bir sayısal değer de `null` olur.
+Bir tarih dizge olarak aktarılabilir. Dönüşte metni
+ayrıştırdığınızda bu dizgenin anlamını etkinlik sözleşmesi belirler.
+Alıcı programın eksik bir alanı açıkça verilen bir değerden
+ayırabilmesi için dışarı yazılan alanları belirleyin.
+
 ## 14.5 Düzenli ifadeler metin biçimini tanımlar
 
 `/^[0-9]+$/` ifadesi, metnin başından başlayıp bir veya daha fazla
@@ -1423,6 +1470,33 @@ Sınama dosyasında 30 Şubat ve saat dilimi eksik olan girdileri bulun.
 denetiminde durur. Sayfayı incelerken değiştirdiğiniz sorguyu geri
 yükleyin ve sınamaları yeniden çalıştırın.
 
+## İçe aktarma atölyesi - Etkinlik grubu doğrulama
+
+Depo kökünde `npm run test:state-workshop` ve
+`npm run serve:state-workshop` komutlarını çalıştırın. Sunucunun
+yazdırdığı adreste `/import.html?lang=tr` yolunu açın. Şekil 4.26,
+verinin içe aktarıcıdaki ilerleyişini gösterir. Aday listenin hangi
+adımda güncel listenin yerini aldığını belirleyin.
+
+<!-- figure:javascript-import-flow -->
+
+Şekil 4.27'deki üç paneli soldan sağa okuyun. İlk grup
+`0042` ve `garden` kimliklerini listeye alır. İkinci grup
+ayrıştırma sırasında durur. Üçüncü grup geçerli JSON metni içerir,
+ancak ikinci etkinliği geçersizdir. İlk kayıt olan `library`,
+hata oluşana kadar kendi denetimlerinden geçmiştir. Başarısız
+grubun altında hangi iki kimliğin gösterildiğini bulun ve
+`library` kimliğinin neden görünmediğini açıklayın.
+
+<!-- media:week-04-import-workshop -->
+
+`labs/week-04-state/import.js` dosyasını açın. Son gruptaki
+`seats: "4"` değerini `seats: 4` olarak değiştirin. Dosyayı
+kaydedip sayfayı yenileyin. Çıktıya bakmadan önce yeni listeyi
+tahmin edin. Ardından gruptaki iki etkinliğe aynı kimliği verin
+ve hatanın hangi alanı gösterdiğini denetleyin. Gösterim girdilerini
+geri yükleyip sınamaları yeniden çalıştırın.
+
 # Alıştırmalar
 
 ## Temeller
@@ -1645,6 +1719,25 @@ Her girdinin hangi denetimde durduğunu ve nedenini belirtin.
 `2026-12-16T22:30:00Z` için UTC ve İstanbul'daki gün, saat ve
 dakikayı tahmin edin. İki etkinliği zaman sırasına koymak için
 hangi değeri kullanırsınız?
+
+### Alıştırma 51 - Hatanın aşamasını belirleme
+
+`{"version":1,"events":[}` ile `{"version":1,"events":{}}`
+girdilerini karşılaştırın. Her girdi hangi denetimde durur ve
+atölye hangi yolu gösterir?
+
+### Alıştırma 52 - Başarısız aktarma sonrasında listeyi tahmin etme
+
+Güncel listede `0042` ve `garden` vardır. Sonraki grupta
+`library` kimlikli ilk etkinlik geçerlidir. İkincisi aynı kimliği
+tekrar kullanır. Hatanın konumunu ve denemeden sonra görünen listeyi
+belirtin.
+
+### Alıştırma 53 - Dışa aktarmada anlamı koruma
+
+`{ id: "0042", seats: 0, note: undefined }` nesnesinin JSON
+metnini tahmin edin. Alıcı uygulama kimliği neden dizge olarak
+saklamalıdır?
 
 # Gerekçeli yanıtlar
 
@@ -1876,6 +1969,28 @@ saat eklenince gece yarısı geçilir. Yerel gösterim 17 Aralık
 saat 01.30 olur. Etkinliklerin anlarını sayısal zaman damgaları
 üzerinden karşılaştırın. Yerel ayar ve saat dilimi gösterimde kullanılır.
 
+## Yanıt 51
+
+İlk girdi ayrıştırılamaz çünkü dizi yanlış ayraçla kapanır. Atölye
+kökü gösteren `$` yolunda bir sözdizimi hatası bildirir. İkinci
+girdi başarılı biçimde ayrıştırılır ve `events` değeri bir nesne
+olur. Sözleşme burada bir dizi beklediğinden bildirilen yol
+`events` olur.
+
+## Yanıt 52
+
+Hata yolu `events[1].id` olur. Denetim, ikinci kayda geldiğinde
+kimliğin yinelendiğini saptar. Aday listede o sırada bir etkinlik
+vardır, ancak içe aktarıcı aday liste yerine hata bilgisi döndürür.
+Çağıran kod `0042` ve `garden` kimliklerini göstermeyi sürdürür.
+
+## Yanıt 53
+
+Metin `{"id":"0042","seats":0}` olur. Kimlik dizgesi, baştaki
+sıfırlar da dâhil olmak üzere kimliğin yazımını korur ve boş yer sayısı
+sayısal 0 olarak kalır. `note` özelliği `undefined` değerine sahip
+olduğu için yazılmaz.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -1947,6 +2062,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 49. Türkçede `I` harfinin küçüğü nedir?
 50. Takvimde bulunmayan bir tarih biçim denetiminden neden geçebilir?
 51. Biçimlendiriciye verilen saat dilimi neyi değiştirir?
+52. Başarılı bir `JSON.parse()` çağrısı etkinlik verisi hakkında neyi kanıtlar?
+53. `events[1].seats` hangi alanı gösterir?
+54. İçe aktarma atölyesinde çağıran kod aday listeyi ne zaman yayımlar?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -2001,6 +2119,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 49. Noktasız `ı` harfidir. Noktalı `İ` ise `i` olur.
 50. Biçim denetimi rakamların ve ayraçların konumuna bakar. Bu parçaların gerçek bir tarih oluşturup oluşturmadığını takvim denetimi belirler.
 51. Kaydedilen anda o saat dilimindeki saatin ne gösterdiğini belirler. Zaman damgası aynı kalır.
+52. Girdinin geçerli JSON olduğunu kanıtlar. Yapı ve alanlar etkinlik sözleşmesine göre ayrıca denetlenir.
+53. İkinci etkinliğin `seats` alanını gösterir.
+54. Yinelenen kimlik denetimi de dâhil olmak üzere tüm kayıtlar denetimden geçince listeyi yayımlar.
 
 # Oturum özeti
 
@@ -2055,6 +2176,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [Exploring JavaScript, eşzamanlı yineleme](https://exploringjs.com/js/book/ch_sync-iteration.html) ve [MDN türlendirilmiş diziler rehberi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays). Yineleyiciyi adım adım izleyin ve aynı tamponu okuyan görünümleri karşılaştırın.
 - [Unicode normalleştirme biçimleri](https://www.unicode.org/reports/tr15/) ve [yerel ayara duyarlı küçük harf dönüşümü](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLocaleLowerCase). Karakter dizilerinin eşdeğerliğini ve harf dönüşümünü ayrı inceleyin.
 - [Tarih ve saat dizgesi biçimi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format) ve [formatToParts()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts). Girdide kabul edilen biçimlerle gösterilen çıktıyı karşılaştırın.
+- [JSON veri değişimi biçimi](https://www.rfc-editor.org/rfc/rfc8259) ve [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Aktarım biçiminin temsil ettiği değerlerle JavaScript'in yazdığı değerleri karşılaştırın.
 - [The Modern JavaScript Tutorial](https://javascript.info/) ve [GeeksforGeeks JavaScript kılavuzu](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Ek örneklerle pratik yapın. Kesin yürütme kurallarını dil standardından denetleyin.
 
 ## Sık değişen bilgiler

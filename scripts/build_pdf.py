@@ -133,6 +133,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-schedule-en.png",
         "Figure 4.25. The browser shows the original event title and two local readings of the same stored instant.",
     ),
+    "week-04-import-workshop": (
+        ROOT / "assets" / "images" / "week-04-import-en.png",
+        "Figure 4.27. The browser shows a successful import, a parse failure, and a field error. Both failures preserve the last accepted event IDs.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -246,6 +250,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-hello-browser": "Şekil 4.21. İlk tarayıcı programı çalıştı ve selamlama belgesindeki başlığı değiştirdi.",
     "week-04-state-workshop": "Şekil 4.23. Atölye ortak odayı, üretecin ziyaret ettiği etkinlikleri ve bağımsız kalan baytları gösterir.",
     "week-04-schedule-workshop": "Şekil 4.25. Tarayıcı, özgün etkinlik başlığını ve aynı anın iki saat dilimindeki gösterimini sunar.",
+    "week-04-import-workshop": "Şekil 4.27. Tarayıcı başarılı aktarımı, ayrıştırma hatasını ve alan hatasını gösterir. İki hata da son kabul edilen kimlikleri korur.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -276,6 +281,7 @@ TURKISH_MEDIA_FILES = {
     "seat-check-workshop": ROOT / "assets" / "images" / "week-04-seat-check-tr.png",
     "week-04-state-workshop": ROOT / "assets" / "images" / "week-04-state-tr.png",
     "week-04-schedule-workshop": ROOT / "assets" / "images" / "week-04-schedule-tr.png",
+    "week-04-import-workshop": ROOT / "assets" / "images" / "week-04-import-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -709,6 +715,7 @@ class ConceptFigure(Flowable):
         "javascript-index-workflow": "Figure 4.20. Build an index once from event IDs, then reuse it for lookups. A stored zero and an absent key produce different results.",
         "javascript-state-identity": "Figure 4.22. After the shallow copy writes Lab C, both shared references see it. The path copy retains Lab B and the snapshot retains Lab A.",
         "javascript-schedule-flow": "Figure 4.24. The search uses prepared keys and shows the original title. Both clocks format the stored instant.",
+        "javascript-import-flow": "Figure 4.26. An import replaces the current list after parsing and validation succeed. A failure leaves the current list available.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -763,6 +770,7 @@ class ConceptFigure(Flowable):
         "javascript-index-workflow": "Şekil 4.20. Etkinlik kimliklerinden bir kez dizin kurup aramalarda kullanın. Kayıtlı sıfır ile eksik anahtar ayrı sonuç verir.",
         "javascript-state-identity": "Şekil 4.22. Sığ kopya Lab C yazınca ortak iki başvuru bu değeri görür. Yol kopyası Lab B, anlık kopya Lab A değerini korur.",
         "javascript-schedule-flow": "Şekil 4.24. Arama hazırlanan anahtarlarla yapılır ve özgün başlık gösterilir. İki saat de saklanan anı biçimlendirir.",
+        "javascript-import-flow": "Şekil 4.26. Ayrıştırma ve doğrulama tamamlanınca güncel liste değiştirilir. Hata oluşursa önceki liste kullanılabilir.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -932,6 +940,7 @@ class ConceptFigure(Flowable):
             "javascript-index-workflow": 92,
             "javascript-state-identity": 71,
             "javascript-schedule-flow": 83,
+            "javascript-import-flow": 77,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2089,6 +2098,36 @@ class ConceptFigure(Flowable):
                 c.drawCentredString(x + width / 2, (y - 5) * mm, label)
                 if i < 2:
                     self._arrow(c, x + width, (y + 7.5) * mm, positions[i + 1], (y + 7.5) * mm)
+
+    def _draw_javascript_import_flow(self, c):
+        turkish = self.language == "tr"
+        stages = ("JSON metni", "Ayrıştır", "Kayıtları doğrula", "Listeyi değiştir") if turkish else (
+            "JSON text", "Parse", "Validate records", "Replace list"
+        )
+        positions, widths = self._horizontal_layout([30, 31, 40, 37], left_mm=7, right_mm=7)
+        centers = [x + width / 2 for x, width in zip(positions, widths)]
+        for i, (label, x, width) in enumerate(zip(stages, positions, widths)):
+            self._box(c, x, 51 * mm, width, 14 * mm, label,
+                      fill=PALE_TEAL if i == 3 else PALE_BLUE, size=7.2)
+            if i < 3:
+                self._arrow(c, x + width, 58 * mm, positions[i + 1], 58 * mm)
+
+        failure_labels = ("Sözdizimi hatası", "Sözleşme hatası") if turkish else (
+            "Syntax failure", "Contract failure"
+        )
+        left, right = centers[1:3]
+        accent = HexColor("#B06A2F")
+        self._box(c, left - 19 * mm, 16 * mm, right - left + 38 * mm, 12 * mm,
+                  "Önceki listeyi koru" if turkish else "Keep the current list",
+                  fill=PALE_GOLD, stroke=accent, size=7.5)
+        for center, label, dx in zip((left, right), failure_labels, (-3, 3)):
+            self._arrow(c, center, 51 * mm, center, 28 * mm, color=accent)
+            c.setFillColor(INK)
+            c.setFont("BookSans", 6.6)
+            if dx < 0:
+                c.drawRightString(center + dx * mm, 39 * mm, label)
+            else:
+                c.drawString(center + dx * mm, 39 * mm, label)
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

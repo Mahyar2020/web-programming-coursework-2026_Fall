@@ -2642,6 +2642,48 @@ precision, transport it as a string and validate the spelling before
 conversion. A parsed object can enter the domain model only after
 its fields have passed the applicable checks.
 
+### Validate a batch before adopting it
+
+Campus Hub receives a list of events with a format version. The application
+expects an object with `version: 1` and an `events` array. Each event
+needs a non-empty string ID and title, a nonnegative safe integer seat
+count, and the UTC timestamp format from Section 14.3. Figure 4.26 shows
+the stages between receiving the text and replacing the current list.
+
+The first question concerns the text. `JSON.parse()` either returns a
+JavaScript value or throws a `SyntaxError` for malformed JSON. Values such
+as `null` and `[]` are valid JSON, and the importer rejects them when it
+expects the batch object. The next checks apply the event contract.
+`"seats": "4"` and `"seats": 4` both parse. The former produces a string,
+and only the latter satisfies the numeric rule. A string ID such as
+`"0042"` keeps its leading zeros because Campus Hub uses it as a label.
+
+Some rules involve the entire array. The importer keeps a set of IDs and
+rejects an event if its ID already occurs in the batch. It builds a
+candidate list locally and returns the list only after every record
+passes. The caller can then replace the current list in one assignment.
+If the second record fails, a diagnostic such as `events[1].seats`
+identifies the field, and the current list remains available. Array
+indexes begin at zero, so this path points to the second record.
+
+### Decide what to write back out
+
+`JSON.stringify()` uses rules for each kind of JavaScript value. Try
+these two expressions in the Console.
+
+```js
+console.log(JSON.stringify({ id: "0042", seats: 0, note: undefined }));
+console.log(JSON.stringify([undefined, NaN]));
+```
+
+Expect `{"id":"0042","seats":0}` and `[null,null]`. An `undefined`
+property in an object is omitted. In an array, `undefined` is serialized
+as `null` so the positions are preserved. A non-finite number such as
+`NaN` also becomes `null`. A date can serialize as a string. When you
+parse it again, the string's meaning comes from the event contract.
+Decide which fields to export explicitly so the receiving program can
+tell the difference between a missing entry and an explicit value.
+
 ## 14.5 Regular expressions describe text patterns
 
 A regular expression can search, split, or validate strings.
@@ -3155,6 +3197,30 @@ for April 31 and one with a `+03:00` offset. The first fails the
 calendar check. The second fails this lab's shape check. Restore the
 page query after experimenting and run the tests again.
 
+## Import workshop - Validate a batch of events
+
+From the repository root, run `npm run test:state-workshop` and
+`npm run serve:state-workshop`. Use the printed address and open
+`/import.html`. Figure 4.26 follows the data through the importer.
+Identify the step at which a candidate list becomes the live list.
+
+<!-- figure:javascript-import-flow -->
+
+Read the three panels from left to right in Figure 4.27. The first
+batch leaves the list with IDs `0042` and `garden`. The second fails
+while parsing. The third contains well-formed JSON and an invalid second
+event. Its first record, `library`, passed the checks before the
+failure. Find the two identifiers still shown under the failed batch
+and explain why they do not include `library`.
+
+<!-- media:week-04-import-workshop -->
+
+Open `labs/week-04-state/import.js` and change the last batch's
+`seats: "4"` to `seats: 4`. Save the file and reload. Predict the
+new list before you look at the output. Next, give the two events in
+that batch the same ID and check which field the diagnostic names.
+Restore the demonstration inputs and run the tests again.
+
 # Exercises
 
 ## Foundation
@@ -3457,6 +3523,22 @@ at the lab's date boundary. Which check rejects each input, and why?
 
 For `2026-12-16T22:30:00Z`, predict the day, hour, and minute in UTC
 and Istanbul. Which value would you use to compare two events in time?
+
+### Exercise 51 - Trace an import failure to its phase
+
+Compare `{"version":1,"events":[}` and `{"version":1,"events":{}}`.
+Which check fails for each input, and what path does the lab show?
+
+### Exercise 52 - Predict the list after a failed batch
+
+The current list contains `0042` and `garden`. In the next batch, the
+first event with ID `library` is valid and the second repeats that ID.
+Give the error location and the list displayed after the attempt.
+
+### Exercise 53 - Preserve meaning at export
+
+Predict the JSON text for `{ id: "0042", seats: 0, note: undefined }`.
+Why should a receiving program preserve the ID as a string?
 
 # Worked answers
 
@@ -3914,6 +3996,27 @@ hours at this instant crosses midnight, so the display reads day 17
 at 01:30. Compare the instants as numeric timestamps. Locale and
 time zone are inputs to display formatting.
 
+## Answer 51
+
+The first input cannot be parsed because the array closes incorrectly.
+The lab reports a syntax failure at `$`, the root. The second parses
+and produces an object whose `events` value is an object. The batch
+contract requires an array there, so the reported path is `events`.
+
+## Answer 52
+
+The failure path is `events[1].id`. The check finds a repeated ID
+when it visits the second record. At that point the candidate list has
+one event, but the importer returns a diagnostic instead of that list.
+The caller still displays `0042` and `garden`.
+
+## Answer 53
+
+The text is `{"id":"0042","seats":0}`. The string retains the exact
+spelling of the identifier, including the leading zeros, and the zero
+seat count is a numeric value. The property `note` is omitted because
+its value is `undefined`.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -3995,6 +4098,9 @@ execution order.
 49. In Turkish, which lowercase letter corresponds to `I`?
 50. Why can an invalid calendar date pass a shape check?
 51. What does the time zone supplied to a formatter change?
+52. What can a successful call to `JSON.parse()` establish about an event?
+53. What does `events[1].seats` identify?
+54. When does the caller publish a candidate list in the import workshop?
 
 ## Quiz answers and misconception notes
 
@@ -4049,6 +4155,9 @@ execution order.
 49. It corresponds to dotless `ı`. Dotted `İ` becomes `i`.
 50. A shape check reads the positions of digits and separators. It takes a calendar check to determine if those components make a real date.
 51. The formatter shows what a clock in that zone reads at the recorded instant. The timestamp stays the same.
+52. It establishes that the input was valid JSON. The event contract still checks the structure and fields.
+53. It identifies the `seats` field of the second event.
+54. The caller publishes the candidate only after all records pass, including the check for repeated IDs.
 
 ---
 
@@ -4145,6 +4254,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 24. [Exploring JavaScript, synchronous iteration](https://exploringjs.com/js/book/ch_sync-iteration.html) and [MDN's typed arrays guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays). Follow an iterator one step at a time and compare views over a byte buffer.
 25. [Unicode Normalization Forms](https://www.unicode.org/reports/tr15/) and [locale-sensitive lowercasing](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLocaleLowerCase). Check canonical equivalence separately from casing.
 26. [Date and time string format](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format) and [formatToParts()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts). Compare what is accepted at input with what gets displayed.
+27. [JSON data interchange format](https://www.rfc-editor.org/rfc/rfc8259) and [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Compare what the interchange format can express with the values JavaScript serializes.
 
 ## What changes often?
 
