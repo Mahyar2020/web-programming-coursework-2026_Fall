@@ -173,6 +173,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-deadline-en.png",
         "Figure 4.45. The faulty comparison passes the two neighboring cases and fails at the deadline.",
     ),
+    "week-04-handler-workshop": (
+        ROOT / "assets" / "images" / "week-04-handler-en.png",
+        "Figure 4.47. After reversal, the stored position selects a different record and the identifier still finds Robotics Night.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -296,6 +300,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-roster-workshop": "Şekil 4.41. Tarayıcı benzersiz kayıtları, iki farkı ve katılabilecek kişileri kayıt sırasıyla gösterir.",
     "week-04-preview-workshop": "Şekil 4.43. Önizleme başarısız olunca laboratuvarda iki hata adı görünür ve meşgul durumu temizlenir.",
     "week-04-deadline-workshop": "Şekil 4.45. Hatalı karşılaştırma iki komşu durumda geçer ve bitiş anında kalır.",
+    "week-04-handler-workshop": "Şekil 4.47. Dizi ters çevrilince saklanan konum başka bir kaydı, kimlik ise yine Robotik Gecesi'ni bulur.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -336,6 +341,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-roster-workshop": ROOT / "assets" / "images" / "week-04-roster-tr.png",
     "week-04-preview-workshop": ROOT / "assets" / "images" / "week-04-preview-error-tr.png",
     "week-04-deadline-workshop": ROOT / "assets" / "images" / "week-04-deadline-tr.png",
+    "week-04-handler-workshop": ROOT / "assets" / "images" / "week-04-handler-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -779,6 +785,7 @@ class ConceptFigure(Flowable):
         "javascript-roster-overlap": "Figure 4.40. The overlap contains eligible participants. The two outer regions answer different follow-up questions.",
         "javascript-preview-cause": "Figure 4.42. The preview error keeps the constructor failure as its cause. Cleanup runs before the result reaches the page.",
         "javascript-deadline-boundary": "Figure 4.44. The deadline is the first instant at which registration is closed.",
+        "javascript-loop-closure": "Figure 4.46. After the loop, var callbacks read one shared binding and let callbacks read their own iteration bindings.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -843,6 +850,7 @@ class ConceptFigure(Flowable):
         "javascript-roster-overlap": "Şekil 4.40. Kesişimde atölyeye katılabilecek kişiler vardır. Dış bölgeler iki ayrı takip listesi oluşturur.",
         "javascript-preview-cause": "Şekil 4.42. Önizleme hatası yapıcının hatasını neden olarak saklar. Sonuç sayfaya ulaşmadan temizleme çalışır.",
         "javascript-deadline-boundary": "Şekil 4.44. Bitiş anı, kaydın kapalı olduğu ilk andır.",
+        "javascript-loop-closure": "Şekil 4.46. Döngüden sonra var geri çağırımları tek bağlamayı, let geri çağırımları kendi yineleme bağlamalarını okur.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -1022,6 +1030,7 @@ class ConceptFigure(Flowable):
             "javascript-roster-overlap": 88,
             "javascript-preview-cause": 83,
             "javascript-deadline-boundary": 70,
+            "javascript-loop-closure": 78,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2452,6 +2461,37 @@ class ConceptFigure(Flowable):
             c.setFillColor(MUTED)
             c.setFont("BookMono", 6.7)
             c.drawCentredString(center, 12 * mm, note)
+
+    def _draw_javascript_loop_closure(self, c):
+        turkish = self.language == "tr"
+        headings = ("var · ortak dizin", "let · yineleme başına dizin") if turkish else (
+            "var · shared index", "let · per-iteration index"
+        )
+        captions = ("Tek bağlama", "Üç ayrı bağlama") if turkish else (
+            "One binding", "Three separate bindings"
+        )
+        group_centers = (self.width / 4, self.width * 3 / 4)
+        for group, (center, heading, caption) in enumerate(zip(group_centers, headings, captions)):
+            c.setFillColor(NAVY)
+            c.setFont("BookSans-Bold", 8.2)
+            c.drawCentredString(center, 65 * mm, heading)
+            slots = (center - 22 * mm, center, center + 22 * mm)
+            for index, slot in enumerate(slots):
+                self._box(c, slot - 9 * mm, 44 * mm, 18 * mm, 12 * mm,
+                          f"f{index}()", fill=PALE_BLUE, size=7.2)
+            if group == 0:
+                self._box(c, center - 25 * mm, 17 * mm, 50 * mm, 13 * mm,
+                          "index = 3", fill=PALE_GOLD, size=7.4)
+                for index, slot in enumerate(slots):
+                    self._arrow(c, slot, 44 * mm, center + (index - 1) * 9 * mm, 30 * mm)
+            else:
+                for index, slot in enumerate(slots):
+                    self._box(c, slot - 10 * mm, 17 * mm, 20 * mm, 13 * mm,
+                              f"index = {index}", fill=PALE_TEAL, size=6.6)
+                    self._arrow(c, slot, 44 * mm, slot, 30 * mm)
+            c.setFillColor(MUTED)
+            c.setFont("BookSans", 6.7)
+            c.drawCentredString(center, 9 * mm, caption)
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

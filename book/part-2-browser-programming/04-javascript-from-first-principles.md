@@ -2484,6 +2484,97 @@ methods returned by a single factory can share one private binding. Draw
 the links between returned functions and the retained bindings before
 predicting the next call.
 
+### Trace the names a callback reads after a loop
+
+Suppose Campus Hub creates a button for each of three events.
+Robotics Night is at index 0, Web Clinic at index 1, and
+Campus Orchestra at index 2. A **callback** is a function
+stored for another part of the program to call. Here the
+setup code creates three functions. A click can call one
+long after setup has finished.
+
+The first version uses `var` to illustrate a bug in older
+JavaScript. Each arrow expression creates a distinct
+function. They all read the same function-scoped binding
+named `index`. The loop increments that binding until
+`index === 3`, when the condition fails. Calling any of
+the three functions afterward reads 3. Since the array's
+last index is 2, `events[3]` produces `undefined`.
+
+```js
+function handlersWithVar(events) {
+  const handlers = [];
+  for (var index = 0; index < events.length; index += 1) {
+    handlers.push(() => ({ key: index, event: events[index] }));
+  }
+  return handlers;
+}
+```
+
+`handlers.push()` places the function in the array.
+The lookup runs later, when the callback is called.
+Figure 4.46 in the callback binding workshop shows the
+three functions pointing to a single `var` binding.
+
+In a counted `for` loop, declaring the name with `let`
+in the loop header gives the body a separate binding
+for each iteration. This means the callbacks can still
+read 0, 1, and 2 when they run. A `let index` declared
+outside the loop and then assigned in the loop header
+would still give the callbacks one shared binding.
+The location of the declaration is part of the behavior.
+
+```js
+function handlersWithLet(events) {
+  const handlers = [];
+  for (let index = 0; index < events.length; index += 1) {
+    handlers.push(() => ({ key: index, event: events[index] }));
+  }
+  return handlers;
+}
+```
+
+### Capture the identifier when the list can move
+
+The `let` version correctly remembers a position. Reverse
+the original array in place and read index 0 again.
+Campus Orchestra now occupies that position. A callback
+that represents the Robotics Night button should follow
+Robotics Night when the list is reordered. Store its
+identifier (ID) during setup and look it up when the
+callback runs.
+
+```js
+function handlersWithId(events) {
+  return events.map(({ id }) => () => ({
+    key: id,
+    event: events.find(event => event.id === id),
+  }));
+}
+```
+
+For every record, `map()` calls the outer arrow and
+destructures that record's `id` into a new parameter
+binding. It returns an inner arrow. That arrow reads
+the identifier from the outer invocation when it is
+called. The first inner arrow therefore looks for
+`"robotics"` even after the array is reordered.
+If the event was removed, `find()` returns `undefined`.
+The page can handle that result without opening a
+different record.
+
+These callbacks use current records in the same array
+that was supplied during setup. If the application
+replaces that array with a new one elsewhere, a callback
+that captured the old parameter still sees the old
+array. In a larger application, resolve the identifier
+against the current model when the handler runs.
+Capturing an object reference also leaves its fields
+open to later changes. The workshop captures the
+primitive identifier and then reads the record it
+finds. Chapter 5 develops the browser-side event handler
+that calls such a function.
+
 ## 10.3 Walk a tree with recursive calls or an explicit stack
 
 The Campus Hub event list can be grouped by faculty. Engineering lists
@@ -4288,6 +4379,36 @@ the timestamp for each row is calculated. The same fixed
 deadline lets the cases run again tomorrow with the same
 answers.
 
+## Callback binding workshop - Read the same callback after reordering
+
+From the repository root, run `npm run serve:state-workshop`.
+Open the printed address and change the path to
+`/handler-workshop.html`. The callbacks were created
+when Robotics Night was the first event. In Figure 4.46,
+trace the three callbacks to their retained bindings
+after the setup loops finish.
+
+<!-- figure:javascript-loop-closure -->
+
+At first the `var` panel reads 3 and has no event.
+The `let` panel and the identifier panel both show
+Robotics Night. Press **Reverse the event array**.
+Figure 4.47 shows the same callbacks running after the
+list moved. The callback that reads index 0 sees Campus
+Orchestra. The one that looks up `robotics` still sees
+Robotics Night.
+
+<!-- media:week-04-handler-workshop -->
+
+Press **Run the first callback in each panel** again
+to confirm that rerunning them does not recreate the
+bindings. Reverse the array again to restore its order.
+From a second terminal in the repository root, run
+`node --test labs/week-04-state/handler-model.test.js`.
+Find the test that removes the captured event. Decide
+what the page should say when the callback returns
+an identifier but no matching record.
+
 # Exercises
 
 ## Foundation
@@ -4771,6 +4892,28 @@ depending on the computer's clock.
 Choose one pair of arguments that gives `false` and another
 that raises `RangeError`. Explain why these results call for
 different responses at the interface.
+
+### Exercise 80 - Trace a shared loop binding
+
+A function uses `for (var index = 0; index < 3; index += 1)`
+and stores `() => index` in each iteration. Predict
+the result of calling all three functions after the
+loop. Explain how many bindings those functions read.
+
+### Exercise 81 - Separate a position from an identifier
+
+The first event is `robotics` and the last is `music`.
+The page stores one callback with index 0 and one
+with the identifier `robotics`. What does each select
+after an in-place reversal? What does the identifier
+callback return if Robotics Night is removed?
+
+### Exercise 82 - Find the declaration that matters
+
+Compare `for (let i = 0; i < 3; i += 1)` with
+`let i; for (i = 0; i < 3; i += 1)`. Both loop
+bodies store `() => i`. Give the results after each
+loop and explain why they differ.
 
 # Worked answers
 
@@ -5459,6 +5602,31 @@ the first argument is unusable. The page can report closure in
 the first case. In the second, diagnose the source of the
 invalid timestamp instead of treating it as a real late request.
 
+## Answer 80
+
+The results are 3, 3, and 3. All the functions read
+the same function-scoped binding. The last increment
+sets that binding to 3, and the loop exits. Each
+function then reads the value present at the time of
+its call.
+
+## Answer 81
+
+After reversal, the index callback reads the current
+item at position 0, which is `music`. The identifier
+callback searches for `robotics` and finds the same
+event in its new position. If the event was removed,
+its lookup produces `undefined`. The result still
+carries the identifier the callback attempted to find.
+
+## Answer 82
+
+The first loop returns callbacks that read 0, 1,
+and 2 because the header gives each iteration a
+separate binding. The second loop assigns to the
+one `i` declared before it. All three functions
+read 3 when they are called after that loop.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -5569,6 +5737,9 @@ execution order.
 78. What does an exclusive deadline mean for a request at that instant?
 79. Why does the test pass a timestamp instead of calling `Date.now()`?
 80. Which boundary row changes when `<` is replaced by `<=`?
+81. Why do three callbacks created in a `var` loop all read 3 after a three-iteration loop?
+82. When can remembering a `let` loop index still select the wrong record?
+83. What does `find()` return when the captured event identifier is absent?
 
 ## Quiz answers and misconception notes
 
@@ -5652,6 +5823,9 @@ execution order.
 78. The request is already outside the open registration window. The decision returns `false`.
 79. A fixed input gives a repeatable result and lets the test reach a precise boundary without waiting.
 80. The row where `now` equals `deadline`. It changes from closed to open because `<=` includes equality.
+81. They close over the same function-scoped binding, which the final increment leaves at 3.
+82. The index names a position. If the array is reordered, a different record can occupy that position.
+83. It returns `undefined`. The interface can show that the event is unavailable.
 
 ---
 
@@ -5758,6 +5932,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 34. [MDN on Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) and the [ECMAScript keyed collections specification](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-set-objects). Check set membership, directional differences, and the iteration order of intersections.
 35. [MDN on error causes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause), [MDN on try, catch, and finally](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch), and [Eloquent JavaScript, Bugs and Errors](https://eloquentjavascript.net/08_error.html). Follow a failure through recovery, rethrowing, and cleanup.
 36. [MIT Software Construction, Testing](https://web.mit.edu/6.031/www/sp21/classes/03-testing/) and the [Node.js test runner](https://nodejs.org/api/test.html). Review input partitions and boundary values, then use named test cases to exercise the contract.
+37. [MDN JavaScript closures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures), [MDN for statement](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for), and [Cornell's environment model notes](https://courses.cs.cornell.edu/cs3110/2021sp/textbook/interp/lambda_env_model.html). Follow a closure's defining environment, then examine JavaScript's per-iteration loop bindings.
 
 ## What changes often?
 

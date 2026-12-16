@@ -1181,6 +1181,102 @@ Dönüşte alınan işlev o çağrının bağlamasına bağlıdır. Bir sayaç n
 bir değişkenden diğerine atarsanız aynı işlevi paylaşırsınız. Sayaç
 üreticisini yeniden çağırırsanız ayrı durum elde edersiniz.
 
+### Bir geri çağırımın döngüden sonra hangi adları okuduğunu izleyin
+
+Campus Hub üç etkinliğin her biri için bir düğme
+oluştursun. Robotik Gecesi 0, Web Atölyesi 1, Kampüs
+Orkestrası 2 dizininde yer alıyor. **Geri çağırım**,
+programın başka bir parçasının çağırması için saklanan
+işlevdir. Burada kurulum kodu üç işlev oluşturur.
+Bir tıklama, kurulum bittikten çok sonra bu işlevlerden
+birini çağırabilir.
+
+İlk sürüm, eski JavaScript kodunda görülebilen bir
+hatayı göstermek için `var` kullanır. Her ok ifadesi
+ayrı bir işlev oluşturur. Üçü de işlev kapsamındaki
+aynı `index` bağlamasını okur. Döngü, koşul
+`index === 3` anında yanlış olana kadar bu bağı
+artırır. Döngüden sonra üç işlevden herhangi biri
+çağrıldığında 3 okunur. Dizinin son dizini 2 olduğu
+için `events[3]` ifadesi `undefined` değerini verir.
+
+```js
+function handlersWithVar(events) {
+  const handlers = [];
+  for (var index = 0; index < events.length; index += 1) {
+    handlers.push(() => ({ key: index, event: events[index] }));
+  }
+  return handlers;
+}
+```
+
+`handlers.push()` işlevi diziye yerleştirir.
+İşlevin içindeki arama, geri çağırım daha sonra
+çalıştırıldığında yapılır. Geri çağırım bağlaması
+atölyesindeki Şekil 4.46, üç işlevin aynı `var`
+bağlamasına eriştiğini gösterir.
+
+Sayaçlı bir `for` döngüsünün başlığında `let`
+ile bildirilen ad için her yinelemede ayrı
+bir bağlama oluşur. Böylece geri çağırımlar
+sonradan çalışırken 0, 1 ve 2 değerlerini
+okuyabilir. `let index` döngünün dışında
+bildirilip döngü başlığında bu ada atama
+yapılsaydı işlevler yine tek bağlamayı paylaşırdı.
+Bildirimin bulunduğu yer davranışı belirler.
+
+```js
+function handlersWithLet(events) {
+  const handlers = [];
+  for (let index = 0; index < events.length; index += 1) {
+    handlers.push(() => ({ key: index, event: events[index] }));
+  }
+  return handlers;
+}
+```
+
+### Liste değişebiliyorsa etkinliğin kimliğini saklayın
+
+`let` sürümü dizideki konumu doğru hatırlar. Kaynak
+diziyi yerinde ters çevirip 0 dizinini tekrar
+okuyun. Artık o konumda Kampüs Orkestrası vardır.
+Robotik Gecesi düğmesini temsil eden geri çağırım,
+liste yeniden sıralandığında Robotik Gecesi'ni bulmalıdır.
+Kurulum sırasında etkinliğin kimliğini saklayın.
+Geri çağırım çalıştığında o kimlikle arama yapın.
+
+```js
+function handlersWithId(events) {
+  return events.map(({ id }) => () => ({
+    key: id,
+    event: events.find(event => event.id === id),
+  }));
+}
+```
+
+`map()` her kayıt için dıştaki ok işlevini çağırır.
+İşlev, kaydın `id` özelliğini ayrıştırarak yeni bir
+parametre bağlamasına alır ve içteki ok işlevini
+döndürür. İçteki işlev çağrıldığında dış çağrıdan
+kalan kimliği okur. Bu nedenle liste yeniden
+sıralandıktan sonra da ilk işlev `"robotics"` kimliğini
+arar. Etkinlik silinmişse `find()` sonucu
+`undefined` olur. Sayfa bu durumda başka bir kaydı
+açmadan etkinliğin bulunmadığını gösterebilir.
+
+Bu geri çağırımlar, kurulum sırasında verilen
+aynı dizideki güncel kayıtları kullanır. Uygulama
+başka bir yerde bu dizinin yerine yeni bir dizi
+koyarsa eski parametreye bağlı geri çağırım eski
+diziyi görmeye devam eder. Daha büyük bir
+uygulamada geri çağırım çalıştığında kimliği
+güncel modelde arayın. Bir nesne referansını
+saklamak da nesnenin alanlarını sonraki değişikliklere
+açık bırakır. Atölye ilkel değer olan kimliği
+saklar ve aramayla bulduğu kaydı okur. 5. bölümde
+böyle bir işlevi çağıran tarayıcı olay işleyicisini
+inceleyeceksiniz.
+
 ## 10.3 Bir ağacı özyinelemeli çağrılarla veya açık yığınla gezin
 
 Campus Hub, etkinliklerini fakültelere göre gruplandırabilir.
@@ -2675,6 +2771,40 @@ Sınama dosyasını açıp her satırın zaman damgasının
 nerede hesaplandığını bulun. Bitiş anı sabit olduğu için
 sınamalar yarın da aynı yanıtları üretir.
 
+## Geri çağırım bağlaması atölyesi - Listeyi değiştirip aynı işlevi çalıştırın
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Terminalde yazan adresi açıp yolu
+`/handler-workshop.html?lang=tr` olarak değiştirin.
+Geri çağırımlar oluşturulurken ilk etkinlik
+Robotik Gecesi'ydi. Şekil 4.46'da kurulum döngüleri
+bittikten sonra üç geri çağırımın eriştiği
+bağlamaları izleyin.
+
+<!-- figure:javascript-loop-closure -->
+
+Başlangıçta `var` paneli 3 değerini okur ve etkinlik
+bulamaz. Hem `let` paneli hem kimlik paneli Robotik
+Gecesi'ni gösterir. **Etkinlik dizisini ters çevir**
+düğmesine basın. Şekil 4.47, liste değiştikten sonra
+aynı işlevlerin sonucunu gösterir. 0 dizinini
+okuyan işlev Kampüs Orkestrası'nı bulur. `robotics`
+kimliğini arayan işlev Robotik Gecesi'ni göstermeye
+devam eder.
+
+<!-- media:week-04-handler-workshop -->
+
+**Her panelde ilk geri çağırımı çalıştır** düğmesine
+bir kez daha basın. İşlevlerin yeniden çalışmasının
+bağlamaları yeniden oluşturmadığını doğrulayın.
+İlk sırayı geri almak için diziyi bir kez daha ters
+çevirin. Depo kökünde açtığınız ikinci terminalde
+`node --test labs/week-04-state/handler-model.test.js`
+komutunu çalıştırın. Kimliği saklanan etkinliği
+silen sınamayı bulun. Geri çağırım kimliği döndürdüğü
+hâlde eşleşen kaydı bulamadığında sayfanın ne
+göstereceğine karar verin.
+
 # Alıştırmalar
 
 ## Temeller
@@ -3098,6 +3228,31 @@ bağlanmadan açık olan tarafı sınayacak çağrıyı yazın.
 üreten başka bir çift seçin. Arayüzde bu iki
 sonuca neden farklı yanıtlar verilmesi gerektiğini
 açıklayın.
+
+### Alıştırma 80 - Paylaşılan döngü bağlamasını izleme
+
+Bir işlev `for (var index = 0; index < 3; index += 1)`
+döngüsünü kullanıyor ve her yinelemede
+`() => index` işlevini saklıyor. Döngü bittikten
+sonra üç işlevin de çağrıldığını düşünün.
+Sonuçları tahmin edin ve kaç bağlama okuduklarını açıklayın.
+
+### Alıştırma 81 - Konumla kimliği ayırma
+
+İlk etkinlik `robotics`, son etkinlik `music` olsun.
+Sayfa bir geri çağırımda 0 dizinini, bir diğerinde
+`robotics` kimliğini saklıyor. Dizi yerinde ters
+çevrilince her biri hangi etkinliği seçer?
+Robotik Gecesi silinirse kimlik geri çağırımı
+ne döndürür?
+
+### Alıştırma 82 - Davranışı belirleyen bildirimi bulma
+
+`for (let i = 0; i < 3; i += 1)` ile
+`let i; for (i = 0; i < 3; i += 1)` yazımlarını
+karşılaştırın. İki döngü gövdesi de `() => i`
+işlevini saklıyor. Döngülerden sonra sonuçları
+yazıp farkın nedenini açıklayın.
 
 # Gerekçeli yanıtlar
 
@@ -3581,6 +3736,32 @@ durumda kaydın kapandığını bildirebilir. İkinci durumda
 isteği gerçekten geç gelmiş gibi ele almak yerine
 geçersiz zaman damgasının kaynağını araştırın.
 
+## Yanıt 80
+
+Sonuçlar 3, 3 ve 3'tür. İşlevlerin tamamı işlev
+kapsamındaki aynı bağlamayı okur. Son artırma
+değeri 3 yapınca döngüden çıkılır. Her işlev
+çağrıldığında bağlamanın o anki değeri 3'tür.
+
+## Yanıt 81
+
+Dizi ters çevrildikten sonra dizin geri çağırımı
+0 konumundaki güncel etkinliği, yani `music`
+kaydını bulur. Kimlik geri çağırımı `robotics`
+değerini arar ve aynı etkinliği yeni konumunda bulur.
+Etkinlik silinmişse aramanın sonucu `undefined`
+olur. Geri çağırımın döndürdüğü sonuç, aranan
+kimliği taşımaya devam eder.
+
+## Yanıt 82
+
+İlk döngüde `let` başlıkta bildirilir ve her
+yineleme ayrı bir bağlama alır. Saklanan işlevler
+0, 1 ve 2 değerlerini okur. İkinci döngüden
+önce tek bir `i` bildirilir. Döngü bu bağlamaya
+atama yaptığı için döngü bittiğinde üç işlev
+de 3 okur.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -3681,6 +3862,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 78. Kapanış anının kabul edilen aralığın dışında kalması, o andaki istek için ne anlama gelir?
 79. Sınama neden `Date.now()` çağırmak yerine bir zaman damgası verir?
 80. `<` yerine `<=` yazıldığında hangi sınır satırı değişir?
+81. Üç yinelemeli bir `var` döngüsünde oluşturulan üç geri çağırım, döngü bitince neden 3 okur?
+82. `let` döngü dizinini hatırlamak hangi durumda yanlış kaydı seçebilir?
+83. Saklanan etkinlik kimliği bulunamazsa `find()` ne döndürür?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -3764,6 +3948,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 78. İstek, açık kayıt aralığının dışında kalır. Karar `false` olur.
 79. Sabit girdi sonucu tekrarlanabilir kılar ve sınamanın beklemeden tam sınır anına ulaşmasını sağlar.
 80. `now` ile `deadline` eşit olduğu satır değişir. `<=` eşitliği kapsadığı için kapalı kararını açığa çevirir.
+81. İşlev kapsamındaki aynı bağlamayı okurlar. Son artırma bu bağlamaya 3 değerini verir.
+82. Dizin bir konumu gösterir. Dizi yeniden sıralandığında aynı konuma farklı bir kayıt gelebilir.
+83. `undefined` döndürür. Arayüz, etkinliğin artık bulunmadığını gösterebilir.
 
 # Oturum özeti
 
@@ -3829,6 +4016,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [MDN Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) ve [ECMAScript anahtarlı koleksiyon kuralları](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-set-objects). Küme üyeliğini, farkın yönünü ve kesişimin yineleme sırasını inceleyin.
 - [MDN hata nedenleri](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause), [MDN try, catch ve finally](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch) ve [Eloquent JavaScript, Bugs and Errors](https://eloquentjavascript.net/08_error.html). Bir hatanın ele alınmasını, yeniden fırlatılmasını ve işlem sonundaki temizlemeyi izleyin.
 - [MIT Software Construction sınama ders notu](https://web.mit.edu/6.031/www/sp21/classes/03-testing/) ve [Node.js sınama çalıştırıcısı](https://nodejs.org/api/test.html). Girdi gruplarını ve sınır değerlerini inceleyip sözleşmeyi adlandırılmış durumlarla sınayın.
+- [MDN JavaScript kapanışları](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures), [MDN for deyimi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for) ve [Cornell ortam modeli notları](https://courses.cs.cornell.edu/cs3110/2021sp/textbook/interp/lambda_env_model.html). Önce kapanışın tanımlandığı ortamı, sonra JavaScript döngülerinde her yinelemenin bağlamasını inceleyin.
 
 ## Sık değişen bilgiler
 

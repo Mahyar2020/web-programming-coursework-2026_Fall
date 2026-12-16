@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Callback binding workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./handler-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Callback binding workshop</h1>
+      <p id="intro">The first callback was created for Robotics Night in all three panels.</p>
+      <p>
+        <button id="run" type="button">Run the first callback in each panel</button>
+        <button id="reverse" type="button">Reverse the event array</button>
+      </p>
+      <p class="workshop-output"><span id="order-label">Current array order</span>
+        <strong id="order" aria-live="polite"></strong>
+      </p>
+      <div class="results" aria-live="polite">
+        <section>
+          <h2 id="var-title">Shared <code>var</code> index</h2>
+          <dl>
+            <dt id="var-key-label">Value read by callback</dt>
+            <dd id="var-key"></dd>
+            <dt id="var-event-label">Selected event</dt>
+            <dd id="var-event"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="let-title">Per-iteration <code>let</code> index</h2>
+          <dl>
+            <dt id="let-key-label">Value read by callback</dt>
+            <dd id="let-key"></dd>
+            <dt id="let-event-label">Selected event</dt>
+            <dd id="let-event"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="id-title">Captured event ID</h2>
+          <dl>
+            <dt id="id-key-label">Value read by callback</dt>
+            <dd id="id-key"></dd>
+            <dt id="id-event-label">Selected event</dt>
+            <dd id="id-event"></dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
