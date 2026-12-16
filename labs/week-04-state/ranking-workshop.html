@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Event ranking workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./ranking-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Event ranking workshop</h1>
+      <p id="intro">Compare what happens to tied events when you reverse the input order.</p>
+      <div class="results">
+        <section>
+          <h2 id="source-title">Input order</h2>
+          <p><button id="reverse" type="button">Reverse input order</button></p>
+          <ol id="source" class="workshop-output"></ol>
+        </section>
+        <section>
+          <h2 id="seats-title">Available seats</h2>
+          <p id="seats-rule" class="workshop-output">Highest count first. A tie keeps input order.</p>
+          <ol id="seats" class="workshop-output"></ol>
+        </section>
+        <section>
+          <h2 id="ids-title">Available seats, then ID</h2>
+          <p id="ids-rule" class="workshop-output">Highest count first. Break a tie by event ID.</p>
+          <ol id="ids" class="workshop-output"></ol>
+        </section>
+      </div>
+      <p id="status" class="workshop-output" role="status"></p>
+    </main>
+  </body>
+</html>

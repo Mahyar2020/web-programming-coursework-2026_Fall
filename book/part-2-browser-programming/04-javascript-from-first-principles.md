@@ -1833,6 +1833,100 @@ one when it should come later, and zero for equivalence. A stable sort
 preserves input order among equivalent records. If the order must be
 independent of input order, add and test a secondary comparison.
 
+## 6.6 Rank events with a comparator you can explain
+
+Four events arrive in the order B, C, A, D. They have 2, 10, 2,
+and 0 available seats. The Campus Hub search page wants events
+with more seats near the top. C belongs ahead of A and B.
+The page still needs a rule for the tie between A and B.
+Figure 4.38 in the ranking workshop compares two rules for
+that pair.
+
+Start with the difference between comparing text and comparing
+numbers. The default array sort converts defined elements to
+strings and compares their 16-bit Unicode Transformation Format
+(UTF-16) code units. With the seats
+alone, `[2, 10, 2, 0].toSorted()` gives `[0, 10, 2, 2]`.
+The string `"10"` starts with `"1"`, which comes before `"2"`.
+For a numeric array, `(a, b) => a - b` places smaller numbers
+first. For an array of event records, choose the property to read,
+then use the order the page needs.
+
+```js
+function compareBySeats(a, b) {
+  return b.remaining - a.remaining;
+}
+```
+
+Reuse this seat comparison when the application has a second key.
+Save the first result and return it immediately whenever the counts
+differ. The identifier matters only if the seat comparison returns zero.
+
+```js
+function compareBySeatsThenId(a, b) {
+  const seatOrder = compareBySeats(a, b);
+  if (seatOrder !== 0) return seatOrder;
+
+  if (a.id < b.id) return -1;
+  if (a.id > b.id) return 1;
+  return 0;
+}
+```
+
+Treat `a` and `b` as the two records the sort has asked you to
+compare. The function returns a signed number. A negative value
+orders `a` before `b`. A positive value orders it after `b`.
+Zero says the chosen keys tie. For C and B, subtract 10 from 2
+to get -8. C belongs before B. For B and A, both counts equal
+2, so the first comparison returns zero. The second function
+then compares the event identifiers (IDs). Because B comes
+after A in the fixture's alphabet, it returns 1. A goes first.
+
+### Choose how a tie should behave
+
+Use `events.toSorted(compareBySeats)` when tied events should
+retain their input order. This is **stable sorting**. It produces
+C, B, A, D for the original input. After reversing the input to
+D, A, C, B, it gives C, A, B, D. The relative order of the two
+equivalent records follows the input in each run.
+
+If independent clients need the same ranking for the same
+validated records, use the unique identifier as a final key
+with `events.toSorted(compareBySeatsThenId)`. Both inputs now
+produce C, A, B, D. This comparison uses fixed identifiers in
+the fixture. For display names with accents or language-specific
+letter order, use a locale-aware comparison as in the schedule
+workshop. If that comparison can tie, a final unique identifier
+can still make the order deterministic.
+
+`toSorted()` returns a new array and keeps the original array's
+order. `sort()` reorders that array itself, so any caller holding
+the same array observes the change. The copied array still
+contains the original record references. For this lab the
+comparison reads the records and leaves their fields intact.
+
+### Check the callback with pairs and triples
+
+The sorting engine can compare elements in an order it chooses.
+The callback needs to give a consistent answer every time
+it sees the same pair. Comparing a record to itself should give
+zero. Swapping the arguments should reverse the sign, or keep
+both results at zero for a tie. If A may come before B and B
+may come before C, A should be allowed to come before C.
+These checks are called reflexivity, antisymmetry of the signs,
+and transitivity, respectively.
+
+For example, `(a, b) => a.remaining > b.remaining` produces
+a Boolean. In a sort comparator, `true` becomes 1 and `false`
+becomes 0. For unequal seat counts one direction then says
+“after” while the other says “tied.” The comparator should
+distinguish both directions. Avoid swapping seats inside the
+callback or counting on its number of calls. A field such as
+`undefined` can also turn subtraction into `NaN`, which the sort
+treats as zero. Check the record contract before sorting.
+The workshop tests inspect pairs and triples from the fixture
+and compare the final sequences for both input orders.
+
 ---
 
 # 7. Objects model named facts
@@ -3818,6 +3912,34 @@ the registration count after a declined request. Explain what
 would go wrong if the method added the quantity before checking
 the available count.
 
+## Event ranking workshop - Order by seats and resolve ties
+
+From the repository root, run `npm run serve:state-workshop`.
+Open the printed address and change the path to
+`/ranking-workshop.html`. The event IDs appear with their
+available seat counts. Before looking at the final two lists,
+predict where A and B will appear in each. Figure 4.38 shows
+only the tied pair, so you can check the effect of the secondary
+key separately from the descending seat order.
+
+<!-- figure:javascript-ranking-tie -->
+
+Figure 4.39 shows the three complete lists. C is first in both
+rankings because 10 is the largest seat count. D is last
+because it has zero seats. Compare the two middle positions.
+
+<!-- media:week-04-ranking-workshop -->
+
+Press **Reverse input order**. The left list becomes D, A, C, B.
+The middle list becomes C, A, B, D because A now precedes B in
+the source. The right list already used A before B and still
+reads C, A, B, D. Press again to restore the first input.
+Open `labs/week-04-state/ranking-model.js` and find the early
+return that prevents an identifier from overriding an unequal
+seat count. Run `npm run test:state-workshop` from a second
+terminal in the repository root. Explain what the comparison
+tests check before they look at an entire sorted list.
+
 # Exercises
 
 ## Foundation
@@ -4220,6 +4342,27 @@ retain the receiver when passing an action to the callback.
 `Object.keys(ledger)` prints `[]`. Write the expression that
 produces a plain record for serialization. Can assigning to
 the record's `registered` property change the ledger?
+
+### Exercise 68 - Predict two rankings
+
+Take input B, C, A, D with seat counts 2, 10, 2, 0. Give the
+result of sorting by seats descending and the result when event
+identifier is the secondary key. Explain the two middle positions.
+
+### Exercise 69 - Catch a broken comparison
+
+A colleague passes `(a, b) => a.remaining > b.remaining` to
+`toSorted()`. What does it return for C, B and for B, C?
+Explain which comparator rule fails. Write a numeric comparator
+that places larger seat counts first.
+
+### Exercise 70 - Preserve an observer's source order
+
+Two views share `const source = events`. One needs a ranked
+list and the other shows original arrival order. Choose
+`sort()` or `toSorted()` for the first view. Explain what
+would happen to both views if the ranked view then edited an
+event object in its returned array.
 
 # Worked answers
 
@@ -4810,6 +4953,31 @@ object and copies numbers into it. Changing `record.registered`
 updates only that property. The private field changes through
 the ledger's own methods.
 
+## Answer 68
+
+The seat-only ranking is C, B, A, D. C has 10, and D has
+0. B and A both have 2, so stability retains B before A.
+The two-key ranking is C, A, B, D. The seat comparator
+returns zero for the tied pair, and the identifier comparison
+places A before B.
+
+## Answer 69
+
+For C, B the Boolean is `true`, which becomes 1. For B, C
+it is `false`, which becomes 0. Swapping the arguments gives
+“tied” instead of reversing the sign. Use
+`(a, b) => b.remaining - a.remaining`. This returns -8 for C,
+B and 8 for B, C. Both results place C ahead of B.
+
+## Answer 70
+
+Use `source.toSorted(compareBySeats)` for the first view.
+The result has a separate array order, so the other view still
+sees arrival order. The objects inside both arrays retain
+their original identities. Editing an event in the sorted array
+can therefore change the event shown in the other view. Create
+a replacement record if the change belongs only to one view.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -4908,6 +5076,9 @@ execution order.
 66. Why does the ledger compute `remaining` with a getter?
 67. Why can a valid request return `false`?
 68. Does `Object.keys(ledger)` reveal the private fields?
+69. What does a negative comparator result say about the argument order?
+70. What determines the relative order of tied records in a stable sort?
+71. Why can changes to a record in a `toSorted()` result still appear in the original list?
 
 ## Quiz answers and misconception notes
 
@@ -4979,6 +5150,9 @@ execution order.
 66. The difference is derived from capacity and the current registered count. Computing it on read keeps it consistent with every accepted reservation.
 67. A positive safe integer meets the input contract. It still needs to fit within the current number of available seats. An oversized request leaves the count unchanged.
 68. Private fields are outside ordinary property enumeration. Use a public method such as `toRecord()` if the class is meant to expose those values as data.
+69. The first argument is ordered before the second. Only the sign matters.
+70. The input sequence determines the relative order of records the comparator treats as equivalent. Add a second key if the domain requires another rule.
+71. The new array contains references to the same record objects. Copy or replace a particular record when it needs independent state.
 
 ---
 
@@ -5081,6 +5255,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 30. [Harvard CS50, Algorithms](https://cs50.harvard.edu/x/notes/3/#recursion), [Eloquent JavaScript, Functions](https://eloquentjavascript.net/03_functions.html), and [MDN's call-stack error reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion). Compare base cases and recursive progress, then examine the errors produced by excessive call depth.
 31. [MDN Number.EPSILON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON), [BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt), and [Intl.NumberFormat.format()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format). Compare binary precision, exact integer calculation, and locale-aware output.
 32. [MDN private elements](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) and [getters](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get). Compare private state with properties that can be discovered through ordinary object operations.
+33. [Harvard CS50, Algorithms](https://cs50.harvard.edu/x/notes/3/) and [MDN on sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) and [toSorted](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted). Compare the sorting problem with the JavaScript callback and return-value contracts.
 
 ## What changes often?
 

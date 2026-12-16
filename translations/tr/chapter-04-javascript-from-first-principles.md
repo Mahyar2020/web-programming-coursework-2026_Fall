@@ -690,6 +690,111 @@ ise dizini belirtir. Kaynak listeyle değiştirilmiş sonucu karşılaştırın.
 
 <!-- media:week-04-language-evidence -->
 
+## 6.6 Etkinlikleri açık bir karşılaştırma kuralıyla sıralayın
+
+Dört etkinlik B, C, A, D sırasıyla gelsin. Sırasıyla 2, 10,
+2 ve 0 boş yerleri vardır. Campus Hub arama sayfası daha çok
+boş yeri olan etkinlikleri üstte gösterecekse C, A ve B'den
+önce gelir. A ile B'nin eşitliğinde ise ayrı bir kurala
+ihtiyaç vardır. Sıralama atölyesindeki Şekil 4.38, bu iki
+etkinlik için farklı sıralama kurallarını karşılaştırır.
+
+Önce metinle sayının nasıl karşılaştırıldığını ayırın.
+Dizinin varsayılan sıralaması, tanımlı öğeleri dizgeye
+dönüştürür ve 16 bitlik Unicode Dönüşüm Biçimi'nin
+(UTF-16) kod birimlerini karşılaştırır.
+`[2, 10, 2, 0].toSorted()` sonucunda `[0, 10, 2, 2]`
+elde edilir. `"10"` dizgesi `"1"` ile başlar ve `"1"`,
+`"2"` değerinden önce gelir. Sayılardan oluşan bir dizide
+`(a, b) => a - b` küçük sayıları öne alır. Etkinlik
+kayıtlarından oluşan bir dizide önce okunacak özelliği,
+sonra sayfanın ihtiyaç duyduğu sıralama yönünü seçin.
+
+```js
+function compareBySeats(a, b) {
+  return b.remaining - a.remaining;
+}
+```
+
+İkinci bir ölçüt gerektiğinde boş yer karşılaştırmasını yeniden
+kullanın. İlk sonucu saklayın ve sayılar farklıysa bu sonucu
+hemen döndürün. Kimlik, boş yerler eşitse devreye girer.
+
+```js
+function compareBySeatsThenId(a, b) {
+  const seatOrder = compareBySeats(a, b);
+  if (seatOrder !== 0) return seatOrder;
+
+  if (a.id < b.id) return -1;
+  if (a.id > b.id) return 1;
+  return 0;
+}
+```
+
+`a` ve `b`, sıralama işleminin karşılaştırmak üzere
+verdiği iki kayıttır. İşlev işaretli bir sayı döndürür.
+Negatif sonuç `a` kaydını `b` kaydından önce, pozitif
+sonuç sonra yerleştirir. Sıfır, seçilen ölçütlerin eşit
+olduğunu gösterir. C ile B karşılaştırıldığında 2'den 10
+çıkarılır ve -8 elde edilir. C önce gelir. B ile A'nın
+boş yerleri 2'şer olduğu için ilk karşılaştırma sıfır
+döndürür. İkinci işlev, bu durumda etkinlik kimliklerine
+bakar. Örnekte B, A'dan sonra geldiği için 1 döndürür.
+Önce A yer alır.
+
+### Eşitlik durumunda uygulanacak kuralı seçin
+
+Eşit etkinlikler girdi sırasını koruyacaksa
+`events.toSorted(compareBySeats)` kullanın. Buna
+**kararlı sıralama** denir. İlk girdide sonuç C, B, A, D
+olur. Girdi D, A, C, B sırasına çevrilince C, A, B, D
+elde edilir. Eşit sayılan iki kaydın birbirine göre
+konumu, her çalıştırmada girdideki sırayı izler.
+
+Farklı istemciler aynı doğrulanmış kayıtları aynı sırada
+gösterecekse `events.toSorted(compareBySeatsThenId)`
+ile benzersiz kimliği son ölçüt olarak kullanın.
+Bu durumda her iki girdi de C, A, B, D sırasını verir.
+Örnekte sabit kimlikler karşılaştırılır. Aksan içeren
+veya harf sırası dile göre değişen etkinlik adlarını
+sıralamak için etkinlik planı atölyesindeki gibi yerel
+ayara duyarlı bir karşılaştırma kullanın. Bu karşılaştırma
+da eşitlik verirse son ölçüt olarak benzersiz kimliği
+kullanmak, sırayı girdiden bağımsız kılar.
+
+`toSorted()` yeni bir dizi döndürür ve kaynak dizinin
+sırasını korur. `sort()` dizinin kendisini yeniden
+sıralar. Aynı diziyi tutan her çağıran bu değişikliği
+görür. Yeni dizi, özgün kayıtların referanslarını
+taşımaya devam eder. Atölyedeki karşılaştırıcı kayıtları
+okur ve alanlarına atama yapmaz.
+
+### Karşılaştırıcıyı ikili ve üçlü örneklerle sınayın
+
+Sıralama motoru hangi öğeleri hangi sırada
+karşılaştıracağına kendi karar verebilir. Geri çağırım,
+aynı ikiliyi her gördüğünde tutarlı bir sonuç vermelidir.
+Bir kaydı kendisiyle karşılaştırınca sıfır elde edilmelidir.
+Argümanların yerleri değiştiğinde işaret tersine dönmeli,
+eşitlik varsa iki sonuç da sıfır kalmalıdır. A, B'den
+önce veya B ile eşit sıradaysa ve B de C'den önce veya
+C ile eşit sıradaysa aynı ilişki A ile C arasında da
+geçerli olmalıdır. Bu özellikler sırasıyla yansıma,
+işaretlerin ters simetrisi ve geçişlilik olarak adlandırılır.
+
+Örneğin `(a, b) => a.remaining > b.remaining` bir
+Boole değeri üretir. Sıralama karşılaştırıcısında
+`true` 1'e, `false` 0'a dönüşür. Boş yerler farklıysa
+işlev bir yönde “sonra”, diğer yönde “eşit” der.
+Karşılaştırıcı iki yönü de ayırt etmelidir. Geri çağırımın
+içinde yer sayılarını değiştirmeyin ve kaç kez çağrılacağına
+dayanarak karar vermeyin. `undefined` bir alan, çıkarma
+işlemini `NaN` sonucuna götürebilir. Sıralama bu sonucu
+sıfır olarak ele alır. Sıralamadan önce kayıt sözleşmesini
+denetleyin. Atölye sınamaları örnek verideki ikilileri
+ve üçlüleri denetler, ardından iki girdi sırası için
+elde edilen listeleri karşılaştırır.
+
 # 7. Nesneler adlandırılmış bilgileri modeller
 
 Dizi sıralı üyeler, nesne ise adları olan bilgiler taşır. Bir etkinlikte
@@ -2159,6 +2264,37 @@ Reddedilen istekten sonra kayıt sayısını denetleyen
 sınamayı bulun. Yöntem boş yerleri denetlemeden önce
 miktarı ekleseydi ne olacağını açıklayın.
 
+## Etkinlik sıralama atölyesi - Boş yerlere göre sıralayın ve eşitliği çözün
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Terminalde yazan adresi açın ve yolu
+`/ranking-workshop.html?lang=tr` olarak değiştirin.
+Etkinlik kimlikleri boş yer sayılarıyla birlikte görünür.
+Son iki listeye bakmadan önce A ile B'nin her listede
+nerede olacağını tahmin edin. Şekil 4.38, ikinci ölçütün
+etkisini azalan boş yer sırasından ayrı görmek için
+yalnızca eşit iki etkinliği gösterir.
+
+<!-- figure:javascript-ranking-tie -->
+
+Şekil 4.39 üç listenin tamamını gösterir. C, 10 boş
+yerle iki sıralamada da baştadır. Boş yeri olmayan D
+sondadır. Ortadaki iki konumu karşılaştırın.
+
+<!-- media:week-04-ranking-workshop -->
+
+**Girdi sırasını ters çevir** düğmesine basın. Soldaki
+liste D, A, C, B olur. Artık kaynakta A, B'den önce
+geldiği için ortadaki liste C, A, B, D sırasını alır.
+Sağdaki liste A'yı zaten B'nin önüne koymuştur ve
+C, A, B, D olarak kalır. İlk girdiye dönmek için
+düğmeye tekrar basın. `labs/week-04-state/ranking-model.js`
+dosyasını açın. Boş yerler farklıysa kimlik karşılaştırmasına
+geçilmesini engelleyen erken dönüşü bulun. Depo kökünde
+açtığınız ikinci terminalde `npm run test:state-workshop`
+komutunu çalıştırın. Karşılaştırıcı sınamalarının tüm
+sıralı listeye bakmadan önce neyi denetlediğini açıklayın.
+
 # Alıştırmalar
 
 ## Temeller
@@ -2494,6 +2630,30 @@ verirken alıcıyı koruyacak iki yol gösterin.
 `Object.keys(ledger)` sonucu `[]` olur. Serileştirilecek
 düz kaydı üreten ifadeyi yazın. Kaydın `registered`
 özelliğine atama yapmak defteri değiştirir mi?
+
+### Alıştırma 68 - İki sıralamayı tahmin etme
+
+B, C, A, D girdisinde boş yer sayıları 2, 10, 2 ve 0'dır.
+Boş yerlere göre azalan sıralamanın sonucunu yazın.
+Kimlik ikinci ölçüt olduğunda elde edilen sonucu da
+yazıp ortadaki iki konumu açıklayın.
+
+### Alıştırma 69 - Hatalı karşılaştırıcıyı bulma
+
+Bir çalışma arkadaşınız `toSorted()` yöntemine
+`(a, b) => a.remaining > b.remaining` işlevini veriyor.
+C, B ikilisi ve B, C ikilisi için işlev ne döndürür?
+Hangi karşılaştırma kuralının bozulduğunu açıklayın.
+Çok boş yeri olanı öne alan sayısal karşılaştırıcıyı yazın.
+
+### Alıştırma 70 - Başka bir görünümün kaynak sırasını koruma
+
+İki görünüm `const source = events` dizisini paylaşıyor.
+İlki sıralı liste, ikincisi geliş sırasını gösterecek.
+İlk görünüm için `sort()` veya `toSorted()` yöntemini
+seçin. Sıralı görünüm daha sonra dönen dizideki bir
+etkinlik nesnesini değiştirirse iki görünümün bundan
+nasıl etkileneceğini açıklayın.
 
 # Gerekçeli yanıtlar
 
@@ -2870,6 +3030,35 @@ kopyalar. `record.registered` ataması yalnızca
 kaydın özelliğini değiştirir. Özel alanı, defterin
 kendi yöntemleri günceller.
 
+## Yanıt 68
+
+Yalnızca boş yere göre sıra C, B, A, D olur. C'nin
+10, D'nin 0 boş yeri vardır. B ile A'nın 2'şer yeri
+olduğu için kararlılık B'yi A'dan önce bırakır.
+İki ölçütle sıra C, A, B, D olur. Boş yer karşılaştırıcısı
+eşit ikili için sıfır döndürür ve kimlik karşılaştırması
+A'yı B'nin önüne alır.
+
+## Yanıt 69
+
+C, B için sonuç `true`, yani 1 olur. B, C için
+sonuç `false`, yani 0 olur. Argümanların sırası
+değiştiğinde işaretin tersine dönmesi gerekir.
+Burada ikinci sonuç eşitlik bildirir.
+`(a, b) => b.remaining - a.remaining` işlevini
+kullanın. C, B için -8, B, C için 8 döndürür.
+İki sonuç da C'yi B'nin önüne yerleştirir.
+
+## Yanıt 70
+
+İlk görünüm için `source.toSorted(compareBySeats)`
+kullanın. Sonucun dizi sırası ayrıdır. Diğer görünüm
+kayıtları geliş sırasıyla görmeye devam eder. İki
+dizideki nesneler kendi kimliklerini korur. Sıralı dizide
+bir etkinliği yerinde düzenlerseniz diğer görünüm de
+güncel etkinliği gösterebilir. Değişiklik bir görünüme
+özelse o görünüm için yeni bir kayıt oluşturun.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -2958,6 +3147,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 66. Kayıt defteri `remaining` değerini neden okuyucuyla hesaplar?
 67. Geçerli bir istek neden `false` döndürebilir?
 68. `Object.keys(ledger)` özel alanları gösterir mi?
+69. Negatif karşılaştırıcı sonucu argümanların sırası hakkında ne söyler?
+70. Kararlı sıralamada eşit sayılan kayıtların birbirine göre sırasını ne belirler?
+71. `toSorted()` sonucunda düzenlenen kayıt neden kaynak listede de değişebilir?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -3029,6 +3221,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 66. Fark, kapasiteden ve o anki kayıt sayısından türetilir. Okuma sırasında hesaplanması, her kabul edilen rezervasyondan sonra sonucun tutarlı olmasını sağlar.
 67. Pozitif güvenli tamsayı girdi sözleşmesine uyar. Miktar yine de boş yer sayısına sığmalıdır. Fazla yer isteyen geçerli bir istek kayıt sayısını değiştirmez.
 68. Özel alanlar sıradan özellik listelemesinde görünmez. Sınıf bu değerleri veri olarak sunacaksa `toRecord()` gibi açık bir yöntem kullanın.
+69. İlk argüman ikinci argümandan önce yerleştirilir. Sonucun işareti önemlidir.
+70. Karşılaştırıcının eşit saydığı kayıtların sırasını girdi belirler. Uygulama başka bir kural gerektiriyorsa ikinci bir ölçüt ekleyin.
+71. Yeni dizi aynı kayıt nesnelerinin referanslarını içerir. Bir kaydın durumu ayrı tutulacaksa o kaydı kopyalayın veya yeni bir kayıtla değiştirin.
 
 # Oturum özeti
 
@@ -3090,6 +3285,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [Harvard CS50 algoritma notları](https://cs50.harvard.edu/x/notes/3/#recursion), [Eloquent JavaScript işlevler bölümü](https://eloquentjavascript.net/03_functions.html) ve [MDN çağrı yığını hata başvurusu](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion). Temel durumları ve özyinelemeli ilerlemeyi karşılaştırın. Ardından aşırı çağrı derinliğinin ürettiği hataları inceleyin.
 - [MDN Number.EPSILON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON), [BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt) ve [Intl.NumberFormat.format()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format). İkili sayı kesinliğini, tamsayı hesabını ve yerel ayara göre gösterimi karşılaştırın.
 - [MDN özel sınıf öğeleri](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) ve [okuyucular](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get). Özel alanları sıradan nesne işlemleriyle bulunabilen özelliklerle karşılaştırın.
+- [Harvard CS50 algoritma notları](https://cs50.harvard.edu/x/notes/3/), [MDN sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) ve [MDN toSorted()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted). Sıralama problemini JavaScript'in karşılaştırıcı ve dönüş değeri kurallarıyla birlikte inceleyin.
 
 ## Sık değişen bilgiler
 
