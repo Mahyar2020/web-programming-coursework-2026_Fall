@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bir liste, iki sekme · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="views.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a id="language-link" href="index.html" hreflang="en" lang="en">English</a>
+      <h1>Bir liste, iki sekme</h1>
+      <p>Campus Hub · İki sekme aynı depolama anahtarına farklı etkinlikler kaydedince ne olduğunu gözlemleyin.</p>
+    </header>
+    <noscript><p>Atölyeyi çalıştırmak için JavaScript’i etkinleştirip sayfayı yenileyin.</p></noscript>
+    <section id="workshop" hidden aria-labelledby="tab-title">
+      <h2 id="tab-title"></h2>
+      <div class="bench">
+        <div class="panel">
+          <h3>Bu sekmedeki işlemler</h3>
+          <button type="button" id="capture">Güncel listeyi kopyala</button>
+          <button type="button" id="robotics">Robotics etkinliğini kaydet</button>
+          <button type="button" id="from-snapshot" disabled>Web etkinliğini kopyadan kaydet</button>
+          <button type="button" id="from-current">Web etkinliğini güncel listeden kaydet</button>
+          <button type="button" class="secondary" id="remove">Atölye verisini sil</button>
+        </div>
+        <div class="panel">
+          <h3>Bu sekmedeki görünüm</h3>
+          <dl>
+            <div><dt>Kaydedilen etkinlik kimlikleri</dt><dd id="current">—</dd></div>
+            <div><dt>Ayrı tutulan liste kopyası</dt><dd id="snapshot">—</dd></div>
+            <div><dt>Bu sekmedeki son işlem</dt><dd id="local-action">—</dd></div>
+          </dl>
+        </div>
+      </div>
+      <section class="panel evidence" aria-labelledby="event-heading">
+        <h3 id="event-heading">Diğer sekmeden gelen son storage olayı</h3>
+        <dl>
+          <div><dt>Alınan olay sayısı</dt><dd id="event-count">0</dd></div>
+          <div><dt>key</dt><dd id="key">—</dd></div>
+          <div><dt>oldValue</dt><dd id="old">—</dd></div>
+          <div><dt>newValue</dt><dd id="new">—</dd></div>
+        </dl>
+        <p id="status" role="status"></p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

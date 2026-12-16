@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One list, two tabs · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="views.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a id="language-link" href="tr.html" hreflang="tr" lang="tr">Türkçe</a>
+      <h1>One list, two tabs</h1>
+      <p>Campus Hub · See what happens when two tabs save different events to one storage key.</p>
+    </header>
+    <noscript><p>Enable JavaScript and reload to run the workshop.</p></noscript>
+    <section id="workshop" hidden aria-labelledby="tab-title">
+      <h2 id="tab-title"></h2>
+      <div class="bench">
+        <div class="panel">
+          <h3>Actions in this tab</h3>
+          <button type="button" id="capture">Capture current list</button>
+          <button type="button" id="robotics">Save Robotics</button>
+          <button type="button" id="from-snapshot" disabled>Save Web from snapshot</button>
+          <button type="button" id="from-current">Save Web from latest read</button>
+          <button type="button" class="secondary" id="remove">Remove workshop data</button>
+        </div>
+        <div class="panel">
+          <h3>This tab’s view</h3>
+          <dl>
+            <div><dt>Saved event identifiers</dt><dd id="current">—</dd></div>
+            <div><dt>Captured snapshot</dt><dd id="snapshot">—</dd></div>
+            <div><dt>Last local action</dt><dd id="local-action">—</dd></div>
+          </dl>
+        </div>
+      </div>
+      <section class="panel evidence" aria-labelledby="event-heading">
+        <h3 id="event-heading">Latest storage event from the other tab</h3>
+        <dl>
+          <div><dt>Events received</dt><dd id="event-count">0</dd></div>
+          <div><dt>key</dt><dd id="key">—</dd></div>
+          <div><dt>oldValue</dt><dd id="old">—</dd></div>
+          <div><dt>newValue</dt><dd id="new">—</dd></div>
+        </dl>
+        <p id="status" role="status"></p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

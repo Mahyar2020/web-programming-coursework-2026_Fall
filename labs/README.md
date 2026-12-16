@@ -172,6 +172,9 @@ the values read before, during, and after a reset with the filters applied to th
 
 ## Week 6
 
+The [bilingual two-tab storage workshop](week-06-storage-tabs/README.md)
+uses real browser storage events to show an overwritten update and a fresh-read comparison.
+
 The [bilingual response workshop](week-06-response/README.md) lets students
 inspect headers while the body is pending, then release or cancel the read.
 Run `npm run serve:response-workshop` on port 8086.

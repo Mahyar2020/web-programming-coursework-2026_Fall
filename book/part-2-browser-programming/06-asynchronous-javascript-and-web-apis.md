@@ -962,6 +962,8 @@ failure. Keep the final `render()` conditional on the same current request.
 Delegate save-button clicks from the event list, persist the new set, render, and
 restore focus to the replacement button. Handle `storage` for the saved key so a
 second same-origin tab can update. Test with two tabs side by side.
+Section 8.12 shows what the notification can tell you when two tabs write
+whole lists to the same key.
 
 ## 8.8 Run tests and collect evidence
 
@@ -1146,6 +1148,103 @@ to reproduce the steps.
 JSON body and then for a valid JSON body with the wrong structure. Have
 students state what evidence would distinguish the two without guessing
 from an error's wording.
+
+## 8.12 Two-tab storage workshop - Trace an overwritten save
+
+Open Campus Hub in two tabs. Each tab has its own JavaScript memory,
+while both can read the same `localStorage` entry. Imagine that Tab B
+copies an empty saved list into a variable. You save Robotics in Tab A,
+then save Web Workshop in Tab B using that earlier copy. If Tab B writes
+the entire resulting array, Tab A's save disappears. Both clicks ran
+successfully. The second write replaced the whole value of a shared key
+with a list computed from outdated information.
+
+### Follow one key across two tabs
+
+Figure 6.14 follows the two writes. Initially the workshop key is
+absent. Tab B represents that absence as an empty array in memory.
+Tab A writes the string `["robotics"]`, and the browser queues a
+`storage` notification for Tab B. Tab B can reread the latest saved list
+and still hold a separate, older snapshot. Its demonstration button
+adds `"web"` to that snapshot and writes `["web"]` as the whole value.
+Tab A receives a notification whose old value contains Robotics and
+whose new value contains Web Workshop. The old snapshot was a useful
+record of the past. It became a problem when code used it as the starting
+point for a new write.
+
+<!-- figure:two-tab-storage-flow -->
+
+In a browser profile that permits storage, tabs at the same origin
+can share this `localStorage` area. The URL's scheme, host, and port
+must agree. The `tab=A` or `tab=B` query parameter gives the page a
+label while keeping the same origin. A writer updates its own view after
+`setItem()` succeeds. Other documents sharing the storage area receive
+the event asynchronously. Their handlers check `event.storageArea`
+and `event.key` before doing any work. The workshop records `oldValue`
+and `newValue` for evidence, then rereads the current entry because
+another update may have occurred by the time the handler runs.
+
+For a new key, `oldValue` is `null`. For a removal through
+`removeItem()`, `newValue` is `null` and `key` still names the entry.
+A storage-wide `clear()` gives `key === null`. The workshop removes
+only its own key so other examples at the origin can keep their data.
+Writing the same string again leaves the value unchanged and produces
+no new notification. These details help explain what students see in
+the event fields. [MDN storage event reference](https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event)
+
+### Apply the change to a fresh read
+
+The fresh-read button in `labs/week-06-storage-tabs/views.js` uses
+the shared list at the moment of the click. The snapshot button passes
+the earlier array in place of `readSaved()`.
+
+```javascript
+save("web", readSaved(),
+  tr ? "Web, güncel listeden kaydedildi." : "Saved Web from a fresh read.");
+```
+
+`readSaved()` reads the string and validates the decoded array.
+`save()` adds the identifier to that array, removes duplicates with a
+`Set`, then serializes the resulting list and writes it. After a
+successful write it updates the writer's own display. The event listener
+rereads storage and updates its display without writing the same value back.
+This arrangement keeps the two paths easy to inspect.
+
+The fresh read preserves both events **in the controlled order of this
+lab**, where A's write finishes before B reads. Two tabs can still read
+the same value before either writes. The read, modification, and write
+form separate steps with no shared transaction around them. For stronger
+guarantees, keep independent preferences in separate keys when their
+updates are independent, or use transactional storage or a server-side
+operation when changes must be coordinated. Separate keys still need a
+rule for competing changes to the same preference. [HTML Standard, Web Storage](https://html.spec.whatwg.org/multipage/webstorage.html#introduction)
+
+### Laboratory - Compare two writes and their evidence
+
+From the repository root, run
+`node scripts/serve-static.mjs labs/week-06-storage-tabs 8189`.
+Keep that terminal running. Open [Tab A](http://localhost:8189/?tab=A)
+and [Tab B](http://localhost:8189/?tab=B) in separate tabs in the same
+browser profile. Both tabs should show a saved list, their own local
+actions, and a panel for events from the other tab.
+
+1. In A, select **Remove workshop data**. In B, wait until the saved list shows `[]`, then select **Capture current list**. The snapshot in B now shows `[]`. Wait for each visible change before starting the next action.
+2. In A, select **Save Robotics**. B should display `["robotics"]` in the current view, while the captured snapshot remains `[]`. A updates immediately after its write. A's received-event count stays unchanged during its own action.
+3. In B, select **Save Web from snapshot**. Figure 6.15 shows A after the event arrives. Its current list is `["web"]`. Compare `oldValue` and `newValue` to identify the lost entry.
+4. Remove workshop data in A, capture the empty list again in B, then save Robotics in A. This time, choose **Save Web from latest read** in B. Figure 6.16 shows both identifiers in A. Compare the new value in A's event with the snapshot, which is still empty in B.
+5. Remove the workshop data in A. In B check that `key` still names the workshop entry and `newValue` is `null`. The visible list displays `[]` because the application interprets a missing key as an empty saved list.
+
+<!-- media:storage-tabs-overwritten -->
+
+<!-- media:storage-tabs-fresh -->
+
+**Instructor checkpoint.** Ask students to write the two bases and the
+two resulting strings side by side. Then ask what would happen if the
+tabs both read the latest value before either wrote. An answer that
+identifies the remaining race explains why cross-tab notification and
+transactional consistency are different guarantees. The
+[two-tab workshop files](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-storage-tabs)
+include the executable example in both languages.
 
 # 9. Advanced asynchronous engineering
 
@@ -1335,6 +1434,14 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
     What outcome should the page display? Why is it not a syntax error?
 54. Design a test that starts A, receives its headers, replaces it with B,
     and proves neither old cleanup nor old failure changes B.
+55. Tab B captures an empty preference list. Tab A then stores
+    `["robotics"]`. B saves Web from its earlier copy. Predict what A
+    sees in `oldValue`, `newValue`, and its event list.
+56. Two tabs both read an empty list, then each writes an array containing
+    its own different event. Explain why reading immediately before a
+    write helps in one order and fails to guarantee both saves.
+57. A tab removes the workshop key. Explain why the receiving tab can
+    report `newValue === null` while showing `[]` in the interface.
 
 ---
 
@@ -1769,6 +1876,33 @@ loading indicator, or control availability from its rejection or
 cleanup handlers. Checking only which request finished first can
 miss a late cleanup write.
 
+## Answer 55
+
+Tab B writes `["web"]`, because its base was the empty snapshot. The
+event in A contains the previous stored string `["robotics"]` and
+the replacement string `["web"]` in `oldValue` and `newValue`.
+A rereads storage and displays only Web Workshop's identifier. The
+event tells A about the replacement. It cannot recover the writer's
+intent to preserve or overwrite Robotics.
+
+## Answer 56
+
+When A completes before B reads, B starts from the list already containing
+Robotics. Its later write can include both identifiers. If A and B both
+read the empty value first, each prepares a one-item array. Whichever
+whole-array write takes effect last determines the shared entry. Both
+tabs may then display that entry consistently even though one save
+was lost. A notification coordinates displays after changes. Preserving
+concurrent updates requires a suitable data model or transaction.
+
+## Answer 57
+
+The event describes a removal, so the stored value is absent and the
+receiver sees `newValue === null`. The program's `readSaved()` function
+maps that absence to an empty array so it has a consistent in-memory
+representation. A stored string containing `[]` would be a present key
+with a value. The workshop evidence can distinguish these two cases.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -1833,6 +1967,11 @@ miss a late cleanup write.
 48. What may expose a non-safelisted response header to script? **`Access-Control-Expose-Headers`.**
 49. Can browser-managed storage be evicted? **Yes, unless applicable policy guarantees otherwise.**
 50. How should a stale-response race be tested? **Settle controlled promises out of order.**
+51. Why does the workshop reread the key after inspecting `event.newValue`?
+    **The event records one change. Reading the key obtains the value
+    present when the listener runs.**
+52. Does a fresh read before writing make the pair a transaction?
+    **The two operations remain separate. Another tab can act between them.**
 
 ---
 

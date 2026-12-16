@@ -708,7 +708,8 @@ artırın. Sonucu yazmadan önce yakalanan numaranın hâlâ güncel olduğunu d
 
 Kaydetme tıklamasını listeden devredin, yeni Set'i depolayın, tekrar çizin ve
 odağı yenilenen düğmeye döndürün. İkinci sekmede güncelleme için `storage` olayını
-işleyin.
+işleyin. Bölüm 8.12, iki sekme de aynı anahtara liste yazdığında bildirimin
+hangi bilgileri verdiğini gösterir.
 
 ## 8.8 Test ve kanıt
 
@@ -884,6 +885,110 @@ yapısı yanlış ama geçerli bir JSON gövdesinde son tamamlanan
 aşamayı sorun. Öğrenciler hata iletisinden tahmin yürütmek yerine
 bu iki durumu ayıran kanıtı göstersinler.
 
+## 8.12 İki sekmeli depolama atölyesi - Üzerine yazılan kaydı izleyin
+
+Campus Hub'ı iki sekmede açın. Her sekmenin kendi JavaScript belleği
+vardır, ancak ikisi de aynı `localStorage` kaydını okuyabilir. B
+sekmesinin boş kayıt listesini bir değişkene kopyaladığını düşünün.
+Önce A sekmesinde Robotics etkinliğini kaydedin. Ardından B sekmesinde
+önceki kopyayı kullanarak Web Workshop'u kaydedin. B, elde ettiği
+dizinin tamamını depolamaya yazarsa A'nın kaydı kaybolur. İki tıklama
+da başarıyla işlendi. İkinci yazma, ortak anahtarın bütün değerini
+eski verilerden oluşturulan bir listeyle değiştirdi.
+
+### Bir anahtarın iki sekmedeki değişimini izleyin
+
+Şekil 6.14 iki yazmayı sırasıyla gösterir. Başlangıçta atölye anahtarı
+depolamada yoktur. B sekmesi, anahtarın yokluğunu bellekte boş bir
+diziyle temsil eder. A, `["robotics"]` dizesini yazar. Tarayıcı,
+B'ye iletmek üzere bir `storage` olayını kuyruğa alır. B güncel listeyi
+yeniden okuyabilir ve eski kopyayı ayrı tutabilir. Atölyedeki düğme
+`"web"` değerini bu kopyaya ekler ve listenin tamamını `["web"]`
+olarak yazar. A'nın aldığı olayda eski değer Robotics, yeni değer
+ise Web Workshop kimliğini içerir. Eski kopya, önceki durumu doğru
+biçimde gösterir. Sorun, kodun yeni yazmayı bu eski durumdan yola
+çıkarak yapmasıyla oluşur.
+
+<!-- figure:two-tab-storage-flow -->
+
+Tarayıcı profilinde depolamaya izin verildiğinde aynı kökendeki
+sekmeler bu `localStorage` alanını paylaşabilir. Adreslerin şeması,
+ana makine adı ve bağlantı noktası aynı olmalıdır. `tab=A` veya
+`tab=B` sorgu parametresi sekmeye bir etiket verirken kökeni
+korur. Yazmayı yapan sekme, `setItem()` başarılı olduğunda kendi
+görünümünü günceller. Alanı paylaşan diğer belgeler olayı eşzamansız
+olarak alır. Dinleyici önce `event.storageArea` ve `event.key`
+değerlerini denetler. Atölye, gözlem için `oldValue` ve `newValue`
+değerlerini gösterir, ardından anahtarı yeniden okur. Dinleyici
+çalışana kadar arada başka bir yazma gerçekleşmiş olabilir.
+
+Anahtar yeni oluşturulduysa `oldValue` değeri `null` olur.
+`removeItem()` ile silindiğinde `newValue` değeri `null` olurken
+`key` alanı silinen anahtarı göstermeyi sürdürür. `clear()` ile
+depolama alanı temizlendiğinde `key === null` olur. Atölye yalnızca
+kendi anahtarını siler. Böylece aynı kökendeki diğer örneklerin
+verileri korunur. Aynı dize tekrar yazılırsa değer değişmediği için
+yeni bildirim oluşmaz. [MDN storage olayı başvurusu](https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event)
+
+### Değişikliği yeniden okunan listeye uygulayın
+
+`labs/week-06-storage-tabs/views.js` dosyasındaki güncel liste
+düğmesi, tıklama anında depolamadaki ortak listeyi kullanır.
+Kopyadan kaydeden düğme, `readSaved()` çağrısı yerine daha önce
+tuttuğu diziyi verir.
+
+```javascript
+save("web", readSaved(),
+  tr ? "Web, güncel listeden kaydedildi." : "Saved Web from a fresh read.");
+```
+
+`readSaved()` dizeyi okur ve çözümlemeden elde edilen diziyi
+doğrular. `save()` kimliği diziye ekler, yinelenen kimlikleri
+`Set` ile ayıklar, sonra listeyi dizeye dönüştürüp yazar. Yazma
+başarılı olursa sekme kendi görünümünü günceller. Olayı alan
+sekme depolamayı yeniden okur ve sonucu gösterir. Dinleyici
+okuduğu değeri depolamaya tekrar yazmaz. Böylece iki güncelleme
+yolu ayrı ayrı izlenebilir.
+
+**Bu deneyin denetlenen sırasıyla** güncel okuma iki etkinliği
+de korur. A'nın yazması, B'nin okumasından önce bitmiştir.
+Ancak iki sekme de yazmadan önce aynı değeri okuyabilir. Okuma,
+değiştirme ve yazma ayrı adımlardır. Bu adımları kapsayan ortak
+bir işlem yoktur. Bağımsız tercihler ayrı ayrı güncelleniyorsa
+bunlar ayrı anahtarlarda tutulabilir. Değişikliklerin birlikte
+yürütülmesi gerekiyorsa işlem desteği olan bir depolama sistemi
+veya sunucu tarafında bir işlem kullanın. Anahtarlar ayrıldığında
+bile aynı tercih üzerindeki yarışan değişiklikler için bir karar
+kuralı gerekir. [HTML Standardı'nın Web Storage bölümü](https://html.spec.whatwg.org/multipage/webstorage.html#introduction)
+
+### Laboratuvar - İki yazmayı ve olay alanlarını karşılaştırın
+
+Depo kökünde `node scripts/serve-static.mjs labs/week-06-storage-tabs 8189`
+komutunu çalıştırın. Terminal açık kalsın. Aynı tarayıcı profilinde
+[A sekmesini](http://localhost:8189/tr.html?tab=A) ve
+[B sekmesini](http://localhost:8189/tr.html?tab=B) açın. Her sekmede
+kaydedilen listeyi, sekmenin kendi işlemlerini ve diğer sekmeden
+gelen olayların gösterildiği alanı görmelisiniz.
+
+1. A'da **Atölye verisini sil** düğmesine basın. B'deki kayıt listesinde `[]` görünmesini bekleyin ve **Güncel listeyi kopyala** düğmesine basın. B'deki kopya artık `[]` değerini gösterir. Her adımdan sonra beklenen değişikliği görüp bir sonrakine geçin.
+2. A'da **Robotics etkinliğini kaydet** düğmesine basın. B'nin güncel görünümünde `["robotics"]`, ayrı tutulan kopyasında ise `[]` görünür. A, yazma tamamlandığında kendi görünümünü günceller. Kendi işlemi nedeniyle A'nın aldığı olay sayısı artmaz.
+3. B'de **Web etkinliğini kopyadan kaydet** düğmesine basın. Şekil 6.15, olay A'ya ulaştıktan sonraki durumu gösterir. A'nın güncel listesi `["web"]` olur. Hangi kaydın kaybolduğunu belirlemek için `oldValue` ve `newValue` alanlarını karşılaştırın.
+4. A'da atölye verisini silin. B'de boş listeyi tekrar kopyalayın ve A'da Robotics'i kaydedin. Bu kez B'de **Web etkinliğini güncel listeden kaydet** düğmesine basın. Şekil 6.16'da A'da iki kimlik de görünür. A'daki olayın yeni değerini, B'de hâlâ boş duran kopyayla karşılaştırın.
+5. A'da atölye verisini silin. B'de `key` alanının hâlâ atölye anahtarını, `newValue` alanının ise `null` değerini gösterdiğini doğrulayın. Uygulama eksik anahtarı boş kayıt listesi olarak yorumladığı için görünümde `[]` yer alır.
+
+<!-- media:storage-tabs-overwritten -->
+
+<!-- media:storage-tabs-fresh -->
+
+**Öğretim elemanı için kontrol noktası.** Öğrencilerden yazmalara
+temel alınan iki listeyi ve ortaya çıkan iki dizeyi yan yana
+yazmalarını isteyin. Ardından, iki sekme de yazmadan önce güncel
+değeri okusaydı ne olacağını sorun. Kalan yarış durumunu
+belirleyebilen öğrenci, sekmeler arası bildirimin işlem tutarlılığından
+farklı bir güvence verdiğini açıklayabilir.
+[İki sekmeli atölye dosyalarında](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-storage-tabs)
+çalıştırılabilir örneğin iki dildeki sürümü bulunur.
+
 # 9. İleri eşzamansız mühendislik
 
 ## 9.1 Timeout bir iptal politikasıdır
@@ -1042,6 +1147,16 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
 52. Gövdeyi tamamlatma isteğinin 204 yanıtı, geçerli boş etkinlik listesi ve geçersiz JSON taşıyan 200 arasındaki farkı açıklayın.
 53. Başlıklar geldikten sonra, `json()` beklerken kullanıcı iptal ediyor. Sayfa neyi bildirmeli? Neden sözdizimi hatası değildir?
 54. A'yı başlatıp başlıklarını alan, sonra B'ye geçen ve A'nın geç kalan hatasının veya temizliğinin B'yi değiştirmediğini kanıtlayan bir test tasarlayın.
+55. B sekmesi boş tercih listesini kopyalıyor. Ardından A sekmesi
+    `["robotics"]` dizesini yazıyor. B, Web etkinliğini önceki kopyadan
+    kaydediyor. A'nın `oldValue`, `newValue` ve etkinlik listesinde
+    ne göreceğini tahmin edin.
+56. İki sekme de boş listeyi okuyor. Ardından her biri kendi etkinliğini
+    içeren bir dizi yazıyor. Yazmadan hemen önce okumanın hangi sırada
+    iki kaydı koruduğunu ve neden her sırada bunu güvenceye alamadığını
+    açıklayın.
+57. Bir sekme atölye anahtarını siliyor. Olayı alan sekme neden
+    `newValue === null` bildirirken arayüzde `[]` gösterir?
 
 ---
 
@@ -1375,6 +1490,34 @@ hata ya da temizlik kodunun B'nin izini, içeriğini, yüklenme
 göstergesini veya düğmelerini değiştirmediğini doğrulayın.
 Yalnızca ilk biten isteğe bakmak, geciken temizlik yazmasını kaçırabilir.
 
+## Yanıt 55
+
+B sekmesi boş kopyayı temel aldığı için `["web"]` dizesini yazar.
+A'daki olay, önceki `["robotics"]` dizesini `oldValue` alanında,
+yerine geçen `["web"]` dizesini `newValue` alanında taşır.
+A depolamayı yeniden okuduğunda yalnızca Web Workshop kimliğini
+gösterir. Olay eski değerin değiştiğini bildirir. B'nin Robotics
+kaydını korumak isteyip istemediği bu olaydan çıkarılamaz.
+
+## Yanıt 56
+
+A'nın yazması B okumadan önce biterse B, Robotics'i içeren
+listeden başlar ve iki kimliği de yazabilir. İki sekme de önce
+boş değeri okursa her biri tek öğeli bir dizi hazırlar. Son
+uygulanan yazma ortak anahtarın tamamını belirler. Bir kayıt
+kaybolduğu hâlde iki sekmenin görünümü aynı olabilir. Bildirim,
+değişiklikten sonra sekme görünümlerini eşitlemeye yardım eder.
+Eşzamanlı güncellemeleri korumak için uygun bir veri modeli
+veya işlem desteği gerekir.
+
+## Yanıt 57
+
+Olay bir silme işlemini bildirir. Saklanan değer artık yoktur ve
+`newValue` alanında `null` görülür. `readSaved()` işlevi ise
+bu yokluğu bellekte boş bir diziyle temsil eder. Depolamada
+`[]` içeren bir dize olsaydı anahtar mevcut olacak ve bir değer
+taşıyacaktı. Atölyenin olay alanı bu iki durumu ayırt etmeyi sağlar.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -1427,6 +1570,11 @@ Yalnızca ilk biten isteğe bakmak, geciken temizlik yazmasını kaçırabilir.
 48. Safelisted olmayan response başlığını ne açabilir? **`Access-Control-Expose-Headers`.**
 49. Tarayıcı depolaması silinebilir mi? **İlgili politika garanti vermiyorsa evet.**
 50. Stale-response yarışı nasıl test edilir? **Denetlenen promise'leri sıra dışı sonuçlandırarak.**
+51. Atölye `event.newValue` alanını inceledikten sonra anahtarı neden
+    yeniden okur? **Olay tek bir değişikliği kaydeder. Anahtarı okumak,
+    dinleyici çalışırken orada bulunan değeri verir.**
+52. Yazmadan önce yeniden okumak, ikisini tek bir işlem hâline getirir mi?
+    **Okuma ve yazma ayrı adımlardır. Arada başka bir sekme yazabilir.**
 
 ---
 

@@ -245,6 +245,14 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-06-browser-output.png",
         "Figure 6.12. The completed asynchronous Campus Hub shows an explicit ready state, fetched event cards, availability, saved state, and a reload control.",
     ),
+    "storage-tabs-overwritten": (
+        ROOT / "assets" / "images" / "week-06-storage-overwritten-en.png",
+        "Figure 6.15. Tab A receives the replacement of [\"robotics\"] with [\"web\"] after Tab B writes from its older snapshot.",
+    ),
+    "storage-tabs-fresh": (
+        ROOT / "assets" / "images" / "week-06-storage-fresh-en.png",
+        "Figure 6.16. When Tab B reads after Tab A has saved, its write includes both identifiers. Tab A receives the combined list.",
+    ),
     "week-07-browser-output": (
         ROOT / "assets" / "images" / "week-07-browser-output.png",
         "Figure 7.10. The tested TypeScript Campus Hub displays validated events, typed category filtering, remaining-seat calculations, and an explicit ready state.",
@@ -318,6 +326,8 @@ MEDIA_MAX_HEIGHT_MM = {
     "focus-filtered": 88,
     "form-reset-early": 88,
     "form-reset-synced": 88,
+    "storage-tabs-overwritten": 88,
+    "storage-tabs-fresh": 88,
     "http-journey": 90,
     "orientation-check": 88,
     "clinic-ready": 90,
@@ -382,6 +392,8 @@ TURKISH_MEDIA_CAPTIONS = {
     "form-reset-early": "Şekil 5.18. Alanlar varsayılanlarına döner. Filtreler reset dinleyicisinde okunduğu için sonuçta hâlâ Web Workshop görünür.",
     "form-reset-synced": "Şekil 5.19. Liste, çağrı tamamlandıktan sonra okunan değerlerle oluşturulur. Campus Robotics iki filtreyi de karşılar.",
     "week-06-browser-output": "Şekil 6.12. Tamamlanmış eşzamansız Campus Hub; açık bir hazır durumu, ağdan alınan etkinlik kartlarını, uygunluk bilgisini, kalıcı kaydetme durumunu ve yeniden yükleme denetimini gösterir.",
+    "storage-tabs-overwritten": "Şekil 6.15. B sekmesi eski kopyadan yazınca A sekmesi [\"robotics\"] değerinin [\"web\"] ile değiştiğini bildiren olayı alır.",
+    "storage-tabs-fresh": "Şekil 6.16. B sekmesi A'nın yazmasından sonra okuduğunda iki kimliği de kaydeder. A, iki kimliğin de yer aldığı listeyi alır.",
     "week-07-browser-output": "Şekil 7.10. Test edilmiş TypeScript Campus Hub; doğrulanmış etkinlikleri, tür güvenli kategori süzmesini, kalan yer hesaplarını ve açık bir hazır durumunu gösterir.",
     "week-07-concepts-output": "Şekil 7.11. Test edilmiş kavram kanıtı sayfası; canlı bağları, literal yapılandırmayı, generic ilişkileri, eksiksiz durum işlemeyi ve kabul edilen ya da reddedilen çalışma zamanı verilerini görünür kılar.",
     "chapter-07-module-workshop": "Şekil 7.12. Modüler bir web projesi; tarayıcı yüklemesi, statik denetim, çalışma zamanı doğrulaması, otomatik testler, paket incelemesi ve üretim derlemesinden oluşan iş birliği içindeki istasyonlardan geçer.",
@@ -420,6 +432,8 @@ TURKISH_MEDIA_FILES = {
     "focus-filtered": ROOT / "assets" / "images" / "week-05-focus-filtered-tr.png",
     "form-reset-early": ROOT / "assets" / "images" / "week-05-reset-early-tr.png",
     "form-reset-synced": ROOT / "assets" / "images" / "week-05-reset-synced-tr.png",
+    "storage-tabs-overwritten": ROOT / "assets" / "images" / "week-06-storage-overwritten-tr.png",
+    "storage-tabs-fresh": ROOT / "assets" / "images" / "week-06-storage-fresh-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
     "orientation-check": ROOT / "assets" / "images" / "orientation-check-tr.png",
     "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",
@@ -892,6 +906,7 @@ class ConceptFigure(Flowable):
         "browser-storage-scopes": "Figure 6.8. Memory, session storage, local storage, and IndexedDB differ in lifetime, capacity, and access cost.",
         "fetch-body-lifecycle": "Figure 6.9. A response body is consumed once; clone must branch the stream before either consumer reads it.",
         "response-workshop-gate": "Figure 6.13. The workshop holds a 200 response open after headers. Release permits decoding and validation. Cancel stops the pending read.",
+        "two-tab-storage-flow": "Figure 6.14. Tab B's empty snapshot predates Tab A's save. Writing a new list from that snapshot replaces the whole shared value.",
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
@@ -966,6 +981,7 @@ class ConceptFigure(Flowable):
         "browser-storage-scopes": "Şekil 6.8. Bellek, sessionStorage, localStorage ve IndexedDB yaşam süresi, kapasite ve erişim maliyeti bakımından ayrılır.",
         "fetch-body-lifecycle": "Şekil 6.9. Response gövdesi bir kez tüketilir; clone iki tüketiciden biri okumadan önce stream'i dallandırmalıdır.",
         "response-workshop-gate": "Şekil 6.13. Atölye 200 yanıtını başlıklardan sonra açık tutar. Gövde tamamlanınca çözümleme ve doğrulama yapılır. İptal bekleyen okumayı durdurur.",
+        "two-tab-storage-flow": "Şekil 6.14. B sekmesinin boş kopyası A'nın kaydından önce alınmıştır. Bu kopyadan türetilen liste, ortak değerin tamamının üzerine yazılır.",
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
@@ -1155,6 +1171,7 @@ class ConceptFigure(Flowable):
             "browser-storage-scopes": 78,
             "fetch-body-lifecycle": 76,
             "response-workshop-gate": 76,
+            "two-tab-storage-flow": 62,
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
@@ -2988,6 +3005,28 @@ class ConceptFigure(Flowable):
             self._arrow(c, center, 41 * mm, center, 24 * mm, color=stroke)
             self._box(c, center - 26 * mm, 10 * mm, 52 * mm, 14 * mm,
                       label, fill=fill, stroke=stroke, size=7.3)
+
+    def _draw_two_tab_storage_flow(self, c):
+        if self.language == "tr":
+            steps = ("B, [] kopyasını alır", "A, Robotics'i kaydeder", "B, kopyaya Web'i ekler")
+            overwrite = "Değer değişir"
+        else:
+            steps = ("B captures []", "A saves Robotics", "B adds Web to snapshot")
+            overwrite = "Replaces"
+        xs, widths = self._horizontal_layout([42, 43, 43], left_mm=7, right_mm=7)
+        for i, (x, width, label) in enumerate(zip(xs, widths, steps)):
+            self._box(c, x, 40 * mm, width, 13 * mm, label, size=7.6)
+            if i:
+                self._arrow(c, xs[i - 1] + widths[i - 1], 46.5 * mm, x, 46.5 * mm)
+        outcomes = (('["robotics"]', PALE_TEAL, TEAL), ('["web"]', PALE_GOLD, HexColor("#B06A2F")))
+        for i, (label, fill, stroke) in enumerate(outcomes, start=1):
+            center = xs[i] + widths[i] / 2
+            self._arrow(c, center, 40 * mm, center, 24 * mm, color=stroke)
+            self._box(c, xs[i], 11 * mm, widths[i], 13 * mm, label, fill=fill, stroke=stroke, size=8)
+        self._arrow(c, xs[1] + widths[1], 17.5 * mm, xs[2], 17.5 * mm, color=NAVY)
+        c.setFillColor(MUTED)
+        c.setFont("BookSans", 6)
+        c.drawCentredString((xs[1] + widths[1] + xs[2]) / 2, 26 * mm, overwrite)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)
