@@ -7,6 +7,8 @@ const directory = fileURLToPath(new URL(".", import.meta.url));
 const bodyTails = new Map([
   ["ready", '[{"id":"wc-01","title":"Web Studio"}]}'],
   ["robotics", '[{"id":"rc-01","title":"Robotics Night"}]}'],
+  ["music", '[{"id":"ms-03","title":"Music Lab"}]}'],
+  ["design", '[{"id":"ds-04","title":"Design Lab"}]}'],
   ["empty", "[]}"],
   ["syntax", "[}"],
   ["shape", '"not an array"}'],

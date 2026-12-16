@@ -1329,6 +1329,106 @@ Testler, satır sonu eksik son kaydın görünmediğini de denetler.
 fazla `k` aktif işlem tutar ve biri settled olduğunda sıradakini başlatır. `k`
 değerini kanıt ve hizmet politikası belirler.
 
+### 9.3.1 Eşzamanlılık atölyesi - Yer açıldığında sıradaki isteği başlatın
+
+Campus Hub'ın dört etkinlik yanıtına ihtiyaç duyduğunu düşünün.
+`Promise.all(items.map(loadItem))` ifadesinde `map()`, ürettiği
+diziyi `Promise.all()` işlevine vermeden önce her öğe için
+`loadItem` çağırır. Her çağrı bir istek başlatabilir.
+`Promise.all()` daha sonra sonuçları izler. Yalnızca ilk iki
+isteği başlatmasını sağlayan bir ayarı yoktur. Atölyede uygulamanın
+işleri kuyrukta tutup kapasite açıldığında başlatmasıyla neyin
+değiştiğini görebilirsiniz.
+[MDN Array.map()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map)
+ve [MDN Promise.all()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all)
+
+#### Kuyruğu izleyin ve etkin işleri sayın
+
+Şekil 6.28, dört işin A'dan D'ye sıralandığı iki yerlik bir
+havuzu gösterir. C ve D beklerken A ile B başlar. Önce B
+sonuçlanırsa onun yeri boşalır ve A hâlâ beklese bile C hemen
+başlar. İşleri ikili gruplarla yürüten bir düzen C'yi başlatmak
+için A ve B'nin ikisinin de bitmesini beklerdi. Havuz, açılan
+yeri hemen kullanır. Her yer, yanıt gövdesinin okunması ve
+doğrulanması dâhil tüm yükleme boyunca dolu kalır. Başarı
+durumunu bildiren başlığın gelmesi tek başına o yeri boşaltmaz.
+
+<!-- figure:concurrency-admission -->
+
+Sınırlayıcı, her biri bir yeri yöneten birkaç eşzamansız işlevle
+yazılabilir. `concurrency.js` dosyasında her işlev, sıradaki
+dizini alır ve `next` değerini artırarak o işi üstlenir. Yeni
+bir iş almadan önce üstlendiği yüklemenin sonuçlanmasını bekler.
+Dizini ayırma adımı ilk `await` çağrısından önce çalıştığı için
+aynı JavaScript yürütme bağlamındaki bir sonraki işlev ilerlemiş
+dizini görür. Her işlev aynı anda en fazla bir yükleme yürütür.
+En fazla `limit` sayıda işlev başlatıldığında, etkin yükleme
+sayısı da bu sınırı aşmaz. Bu işlevler normal `async`
+işlevleridir. Yürüttükleri işlem beklerken JavaScript başka
+işlere devam edebilir.
+
+```javascript
+const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker());
+await Promise.all(workers);
+```
+
+Bu örnekte `Promise.all()`, işleri yürüten işlevlerin bitmesini
+bekler. Tek tek yüklemelerin ne zaman başlayacağını her işlevin
+içindeki döngü belirler. Havuz her sonucu girdinin dizinine
+yazar. Bu nedenle bildirimler sonuçlanma sırasıyla gelirken
+sonuç dizisi girdi sırasını korur. Başarılı bir yükleme gibi
+başarısız bir yükleme de bir yeri boşaltır. Hata, ayrı bir
+sonuç olarak kaydedilir. Bu yaklaşım, bir kaynaktan veri
+gelmediğinde bile diğer etkinlikleri gösterebilen bir sayfaya
+uygundur.
+
+#### İptalin kuyruktaki işler için ne anlama geldiğini belirleyin
+
+Kullanıcı iptal ettiğinde aynı iptal sinyali sürmekte olan tüm
+ağ isteklerine ulaşır. Döngü yeni bir dizini üstlenmeden önce
+sinyali denetler. Başlatılmış iş **İptal edildi** olarak
+işaretlenebilir. Kuyruktaki iş ise **Başlatılmadı** olarak
+gösterilir, çünkü atölye o isteği göndermemiştir. Bu ayrım
+Network kaydıyla arayüzün aynı durumu göstermesini sağlar.
+Eşzamanlılık sınırı, aynı anda kaç işin etkin olduğunu belirler.
+İstek hızı sınırı, belli bir zaman aralığında kaç işin
+başlatılabileceğini belirler. İşler hızla sonuçlanıyorsa iki
+yerlik bir havuz bir saniyede çok sayıda istek başlatabilir.
+[MDN AbortController.abort() başvurusu](https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort)
+
+#### Laboratuvar - Boşalan yeri doldurun ve sonuç sırasını koruyun
+
+Depo kökünde `npm run serve:response-workshop` komutunu çalıştırın.
+Terminal açıkken tarayıcıda
+[yerel eşzamanlılık atölyesini](http://127.0.0.1:8086/concurrency-tr.html)
+açın. Sunucu, siz tamamlatma düğmesine basana kadar her veri
+yanıtının gövdesini bekletir. **Şu an etkin** sayısına gövdesi
+bekleyen yüklemeler de dahildir. Veri isteklerini saymak için
+**Network** panelinde `/api/events` ile filtreleyebilirsiniz. Her
+tamamlatma düğmesi ayrıca `/api/release` adresine bir denetim
+isteği gönderir.
+
+1. **Aynı anda iki** ve **B geçersiz JSON döndürsün** seçeneklerini seçip toplu işlemi başlatın. Şekil 6.29'da A ile B etkindir. C ve D kuyruktadır ve tamamlatma düğmeleri kapalıdır. Devam etmeden önce A ve B'nin düğmelerinin etkinleşmesini bekleyin.
+2. **Tamamlat B** düğmesine basın. C'nin tamamlatma düğmesi etkinleşince görünümü Şekil 6.30 ile karşılaştırın. B çözümleme sırasında hata verdi, C başladı ve A hâlâ etkin. Etkin iş sayısı yine ikidir. D kuyrukta kalır.
+3. C'yi tamamlatın ve D'nin düğmesinin etkinleşmesini bekleyin. Ardından A'yı tamamlatıp sonucunu görün. Son olarak D'yi tamamlatın. Şekil 6.31'de sonuçlanma sırası **B → C → A → D**, tablonun sırası ise yukarıdan aşağıya A, B, C, D olarak görünür. En yüksek etkin iş sayısı ikidir.
+4. Aynı sınırla yeni bir toplu işlem başlatın. A ile B'nin gövdeleri beklerken işlemi iptal edin. C ile D **Başlatılmadı** olarak işaretlenir. Ardından **Dördü aynı anda** seçeneğini deneyin. Gövdeler beklerken en yüksek etkin iş sayısı dörde çıkar. Bekleyen veri isteklerini durdurmak için bu işlemi de iptal edin.
+
+<!-- media:concurrency-queued -->
+
+<!-- media:concurrency-replaced -->
+
+<!-- media:concurrency-settled -->
+
+**Öğretim elemanı için kontrol noktası.** A hâlâ etkinken C
+sonuçlanırsa hangi işin başlayacağını sorun. Öğrenciler sıradaki
+işin D olduğunu ve havuzun A'yı beklemesi gerekmediğini
+açıklayabilmelidir. `concurrency.test.mjs` dosyasındaki testler
+promise'lerin hangi sırada sonuçlandığını doğrudan denetler.
+En yüksek etkin iş sayısının sınırı aşmadığını, hatanın bir yer
+boşalttığını, sonuçların giriş dizinlerinde kaldığını ve iptal
+sonrasında kuyruktaki işlerin başlatılmadığını doğrular.
+[Atölye kaynak kodu ve çalıştırma yönergesi](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+
 ## 9.4 Async iteration zaman içindeki sırayı temsil eder
 
 Async iterable her adım için promise üretir. `for await...of` sıradaki değeri
@@ -1491,6 +1591,14 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
 66. Kayıtların taşıma katmanının parça boyutlarından bağımsız
     üretildiğini gösteren bir test tasarlayın. Çok baytlı bir
     karakter ve CRLF kullanın.
+67. Sınır iki, girdi sırası A, B, C, D. A beklerken B hatayla
+    sonuçlanıyor. Ardından hangi iş başlar ve o iş başlayınca
+    kaç yükleme etkin olur?
+68. C, A'dan önce sonuçlanıyor. Havuzun C'yi hemen bildirmesine
+    rağmen sonuç dizisinde A'nın neden C'den önce gelebildiğini açıklayın.
+69. Kullanıcı, iki yerlik ve dört işlik havuzda A ile B
+    başladıktan sonra iptal ediyor. A ile B'nin sonuçlarını
+    C ile D'ninkilerden arayüz ve Network kaydı üzerinden nasıl ayırt edersiniz?
 
 ---
 
@@ -1941,6 +2049,33 @@ ayırıcısını böler. İki denemenin aynı sırada aynı kayıtları
 eksik bir son kaydı deneyin. Akışın kapanması tek başına o kaydı
 ekrana çıkarmamalıdır.
 
+## Yanıt 67
+
+B'yi yürüten işlev hatayı kaydeder ve kuyruktaki sıradaki dizini,
+yani C'yi alır. Ardından A ve C etkin olur. Böylece sayı yeniden
+ikiye çıkar. D, bu iki işten biri sonuçlanana kadar bekler. Hatayı
+sonuç olarak kaydetmek, toplu işlemin o hatayı saklamasına ve
+bağımsız kaynaklardan veri almaya devam etmesine olanak verir.
+
+## Yanıt 68
+
+C tamamlanır tamamlanmaz sonuçlanma bildirimi gönderilebilir.
+İşlev, C'nin sonucunu dizide C'nin başlangıçtaki konumuna yazar.
+Tüm işlevler tamamlanıp dizi baştan okunduğunda A, C'den önce
+gelir. Sonuçlar geldikçe dizinin sonuna eklenseydi dizi
+sonuçlanma sırasını yansıtırdı.
+
+## Yanıt 69
+
+İptal sinyali A ile B'nin ağ isteklerine ulaştığında bu işler
+etkindir. Atölye ikisini de **İptal edildi** olarak kaydeder.
+İstekler daha önce başladığı için Network panelinde izleri
+vardır. İşlevler yeni bir işi üstlenmeden önce sinyali
+denetler. C ile D için `skipped` sonucu üretilir ve arayüz
+bu iki işi **Başlatılmadı** olarak gösterir. Onların veri
+istekleri Network kaydında görünmez. Kayıttaki denetim
+istekleri atölyenin tamamlatma düğmelerine aittir.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -2013,6 +2148,11 @@ ekrana çıkarmamalıdır.
 58. Sayfa, akış listesinin tamamlandığını ne zaman bildirmelidir?
     **Gövde bittikten, çözücü son işlemini tamamladıktan ve bütün
     satırlar kayıt sınırı ve doğrulama denetimlerinden geçtikten sonra.**
+59. `Promise.all(items.map(loadItem))` ifadesinde `loadItem`
+    ne zaman çağrılır? **`map()` değerlendirilirken, elde edilen
+    dizi `Promise.all()` işlevine verilmeden önce.**
+60. Bir yükleme hata verirse bu havuzda sıradaki iş başlayabilir mi?
+    **Evet. Hata etkin işi sonuçlandırır ve onun yerini boşaltır.**
 
 ---
 

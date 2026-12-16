@@ -1575,6 +1575,95 @@ algorithm keeps a queue of pending inputs; when one active promise settles, it
 starts the next. Choose `k` from evidence and service policy, not from a magical
 universal number.
 
+### 9.3.1 Concurrency workshop - Admit the next request when a slot opens
+
+Campus Hub needs four event responses. If it calls
+`Promise.all(items.map(loadItem))`, `map()` calls `loadItem` for
+every entry before passing its array to `Promise.all()`. Each call
+can start a request. `Promise.all()` then observes their results.
+It has no setting that tells it to start only the first two. The
+workshop lets you see what changes when the application keeps work
+in a queue and starts it only when capacity is available.
+[MDN Array.map()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map)
+and [MDN Promise.all()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all)
+
+#### Follow the queue and count the active work
+
+Figure 6.28 models two slots and four jobs, A through D. A and B
+start while C and D wait. If B settles first, its slot becomes
+available and C starts right away, even while A is still waiting.
+A fixed group of two would hold C until both A and B had finished.
+The pool instead puts a free slot to work as it becomes available.
+Each slot covers a complete load, including the response body and
+validation. A successful status header alone cannot release it.
+
+<!-- figure:concurrency-admission -->
+
+The limiter can be written as several async functions, each
+responsible for one slot. In `concurrency.js` each worker takes
+an index, claims it by incrementing `next`, and awaits that job
+before taking another. The claim runs before the first `await`,
+so another worker in the same JavaScript execution context sees
+the advanced index. Each worker has at most one active load.
+Creating at most `limit` workers gives a corresponding upper
+bound on active loads. These workers are ordinary async
+functions. They yield while their current operations are waiting.
+
+```javascript
+const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker());
+await Promise.all(workers);
+```
+
+This time `Promise.all()` joins the workers. The loop inside each
+worker controls when an individual load starts. The pool stores
+each outcome at its input index, so the results array remains in
+input order while reports appear in settlement order. A rejected
+load produces an error outcome and frees its slot, just as a
+fulfilled load frees its slot. This suits an event dashboard that
+can use the other results when one feed fails.
+
+#### Decide what cancellation means for queued work
+
+When the user cancels, the same abort signal reaches all current
+fetches. The worker loop checks the signal before claiming
+another index. A started job can be marked **Canceled**. An
+unclaimed job is marked **Not started** because the lab never
+sent its request. This distinction makes the Network log and the
+interface agree. A concurrency limit bounds how many jobs are
+active together. A rate limit bounds how many starts occur in
+a time window. A pool of two can still begin many requests
+in one second if they settle quickly. [MDN AbortController.abort()](https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort)
+
+#### Laboratory - Change a slot's occupant and keep results in order
+
+From the repository root, run `npm run serve:response-workshop`.
+Keep the terminal running and open the
+[local concurrency workshop](http://127.0.0.1:8086/concurrency.html).
+The server holds each data response body until you release it.
+The **Active now** count includes loads waiting for those bodies.
+You can filter **Network** by `/api/events` to count the data
+requests. Each release also sends a separate control request
+to `/api/release`.
+
+1. Select **Two at a time**, check **Give B invalid JSON**, and start the batch. Figure 6.29 shows A and B active at the same time. C and D are queued and their release buttons stay disabled. Wait for A and B's release buttons before continuing.
+2. Select **Release B**. When C's release button becomes available, compare the view with Figure 6.30. B failed during decoding, C started, and A is still active. The active count is still two. D remains queued.
+3. Release C, then wait for D's button. Release A and wait for its result before releasing D. Figure 6.31 shows **B → C → A → D** in settlement order, and the table still reads A, B, C, D from top to bottom. The peak is two.
+4. Start a fresh batch with the same limit and cancel while A and B are held. C and D should be marked **Not started**. Then compare with **All four at once**. With the bodies held, the peak reaches four. Cancel that run to close the pending data requests.
+
+<!-- media:concurrency-queued -->
+
+<!-- media:concurrency-replaced -->
+
+<!-- media:concurrency-settled -->
+
+**Instructor checkpoint.** Ask students to predict which job starts
+after C settles while A remains active. They should identify D and
+explain why the pool does not need to wait for A. The tests in
+`concurrency.test.mjs` control the promises directly. They verify
+that the peak stays within the limit, a rejection frees a slot,
+results keep their original positions, and queued jobs never start
+after cancellation. [Workshop source and run instructions](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+
 ## 9.4 Async iteration represents a sequence over time
 
 An async iterable produces promises for successive iteration results. `for
@@ -1752,6 +1841,14 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
     and explain why the last object is treated as incomplete.
 66. Design a test that proves record output is independent of the chunk
     sizes chosen by the transport. Include a multi-byte character and CRLF.
+67. With a limit of two and input order A, B, C, D, suppose B rejects
+    while A is still waiting. What starts next, and how many loads are active
+    once the new one begins?
+68. Suppose C settles before A. Explain how the pool can report C's
+    completion immediately while returning A before C in its results array.
+69. A and B have started when the user cancels a four-job pool with a
+    two-job limit. Explain how to distinguish the outcomes of A and B
+    from those of C and D in the interface and Network log.
 
 ---
 
@@ -2292,6 +2389,33 @@ ordered records and finish with an empty line buffer. Also test an
 unterminated final line to prove that closing the stream alone does
 not cause a final record to appear.
 
+## Answer 67
+
+The worker handling B records its failure and takes the next
+queued index, C. A and C are then active, so the count returns
+to two. D waits until one of those two settles. Treating
+rejection as a settled outcome lets the batch preserve the
+failure and continue serving other independent feeds.
+
+## Answer 68
+
+The settlement report is an event that can be emitted as soon as
+C finishes. The worker saves the outcome in the slot for C's
+original input index. Once all workers finish, reading the
+results array from the beginning yields A before C. A design that
+appended each outcome to the array on completion would instead
+encode settlement order.
+
+## Answer 69
+
+A and B are active when the abort signal reaches their fetches,
+so the lab records canceled outcomes. Network shows their data
+requests because each had already started. The workers check
+the signal before claiming more items. C and D receive
+`skipped` outcomes and the interface labels them **Not started**.
+Their data requests never appear in Network. Any response control
+requests in the log belong to the lab's release buttons.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -2375,6 +2499,11 @@ not cause a final record to appear.
 58. When should the page announce a complete streamed list?
     **After the body ends, the decoder flushes successfully, and all
     record lines have passed framing and validation.**
+59. In `Promise.all(items.map(loadItem))`, when is `loadItem` called?
+    **During evaluation of `map()`, before its result is passed to
+    `Promise.all()`.**
+60. If one load rejects, can the next queued load start in this pool?
+    **Yes. The failure settles the active job and makes its slot available.**
 
 ---
 

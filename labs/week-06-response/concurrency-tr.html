@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dört istekten kaçı aynı anda çalışır? · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="concurrency.css">
+  <script type="module" src="concurrency-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="concurrency.html" lang="en" hreflang="en">English</a>
+      <h1>Dört istekten kaçı aynı anda çalışır?</h1>
+      <p>Campus Hub · Yanıt gövdelerini bekletin ve önce hangi etkin isteğin sonuçlanacağını seçin.</p>
+    </header>
+    <section class="panel batch" aria-labelledby="controls-title">
+      <h2 id="controls-title">Toplu işlem denetimleri</h2>
+      <div class="pool-controls">
+        <div>
+          <label for="limit">En fazla etkin yükleme</label>
+          <select id="limit">
+            <option value="2">Aynı anda iki</option>
+            <option value="4">Dördü aynı anda</option>
+          </select>
+        </div>
+        <label class="check"><input id="break-b" type="checkbox"> B geçersiz JSON döndürsün</label>
+        <div class="controls">
+          <button id="start" type="button">Toplu işlemi başlat</button>
+          <button id="cancel" type="button" disabled>Toplu işlemi iptal et</button>
+        </div>
+      </div>
+      <p id="status" role="status">Hangi işlerin yer aldığını görmek için toplu işlemi başlatın.</p>
+      <dl class="pool-readings">
+        <div><dt>Şu an etkin</dt><dd id="in-flight">0</dd></div>
+        <div><dt>En yüksek etkin iş sayısı</dt><dd id="peak">0</dd></div>
+        <div><dt>Sonuçlanma sırası</dt><dd id="order">—</dd></div>
+      </dl>
+      <table class="pool-table">
+        <caption>Girdi sırasına göre işler</caption>
+        <thead>
+          <tr><th scope="col">İş</th><th scope="col">Durum</th><th scope="col">Sonuç</th><th scope="col">Gövde denetimi</th></tr>
+        </thead>
+        <tbody>
+          <tr id="job-a" data-state="pending"><th scope="row">A · Web Studio</th><td class="state">Kuyrukta</td><td class="outcome">—</td><td><button type="button" disabled>Tamamlat A</button></td></tr>
+          <tr id="job-b" data-state="pending"><th scope="row">B · Robotics Night</th><td class="state">Kuyrukta</td><td class="outcome">—</td><td><button type="button" disabled>Tamamlat B</button></td></tr>
+          <tr id="job-c" data-state="pending"><th scope="row">C · Music Lab</th><td class="state">Kuyrukta</td><td class="outcome">—</td><td><button type="button" disabled>Tamamlat C</button></td></tr>
+          <tr id="job-d" data-state="pending"><th scope="row">D · Design Lab</th><td class="state">Kuyrukta</td><td class="outcome">—</td><td><button type="button" disabled>Tamamlat D</button></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <noscript><p>Deneyi çalıştırmak için JavaScript'i etkinleştirip sayfayı yenileyin.</p></noscript>
+  </main>
+</body>
+</html>

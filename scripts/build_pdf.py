@@ -285,6 +285,18 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-06-stream-unterminated-en.png",
         "Figure 6.27. When the final object has no terminating newline, it stays unpublished and the list is labeled partial.",
     ),
+    "concurrency-queued": (
+        ROOT / "assets" / "images" / "week-06-concurrency-queued-en.png",
+        "Figure 6.29. A and B occupy the two active slots. C and D remain queued while both response bodies are held.",
+    ),
+    "concurrency-replaced": (
+        ROOT / "assets" / "images" / "week-06-concurrency-replaced-en.png",
+        "Figure 6.30. B's failure frees a slot for C. A remains active, and D is still waiting.",
+    ),
+    "concurrency-settled": (
+        ROOT / "assets" / "images" / "week-06-concurrency-settled-en.png",
+        "Figure 6.31. The jobs settled in the order B, C, A, D. The table retains the input order A, B, C, D and the peak remains two.",
+    ),
     "week-07-browser-output": (
         ROOT / "assets" / "images" / "week-07-browser-output.png",
         "Figure 7.10. The tested TypeScript Campus Hub displays validated events, typed category filtering, remaining-seat calculations, and an explicit ready state.",
@@ -368,6 +380,9 @@ MEDIA_MAX_HEIGHT_MM = {
     "ndjson-pending": 90,
     "ndjson-complete": 90,
     "ndjson-unterminated": 90,
+    "concurrency-queued": 91,
+    "concurrency-replaced": 91,
+    "concurrency-settled": 91,
     "http-journey": 90,
     "orientation-check": 88,
     "clinic-ready": 90,
@@ -442,6 +457,9 @@ TURKISH_MEDIA_CAPTIONS = {
     "ndjson-pending": "Şekil 6.25. Web Studio görünürken ikinci kaydın çözümlenmiş başlangıcı satır sonunu bekler.",
     "ndjson-complete": "Şekil 6.26. Üç kayıt da doğrulanmıştır. Akış tamamlanmış ve çözümlenmiş metin tamponu boşalmıştır.",
     "ndjson-unterminated": "Şekil 6.27. Son nesnenin satır sonu yoksa o nesne gösterilmez ve liste kısmi olarak işaretlenir.",
+    "concurrency-queued": "Şekil 6.29. İki etkin yeri A ile B kullanır. İki gövde de beklerken C ile D kuyrukta kalır.",
+    "concurrency-replaced": "Şekil 6.30. B hata verince boşalan yerde C başlar. A etkin kalırken D kuyrukta bekler.",
+    "concurrency-settled": "Şekil 6.31. İşler B, C, A, D sırasıyla sonuçlanır. Tablo A, B, C, D girdi sırasını korur ve en yüksek etkin iş sayısı ikide kalır.",
     "week-07-browser-output": "Şekil 7.10. Test edilmiş TypeScript Campus Hub; doğrulanmış etkinlikleri, tür güvenli kategori süzmesini, kalan yer hesaplarını ve açık bir hazır durumunu gösterir.",
     "week-07-concepts-output": "Şekil 7.11. Test edilmiş kavram kanıtı sayfası; canlı bağları, literal yapılandırmayı, generic ilişkileri, eksiksiz durum işlemeyi ve kabul edilen ya da reddedilen çalışma zamanı verilerini görünür kılar.",
     "chapter-07-module-workshop": "Şekil 7.12. Modüler bir web projesi; tarayıcı yüklemesi, statik denetim, çalışma zamanı doğrulaması, otomatik testler, paket incelemesi ve üretim derlemesinden oluşan iş birliği içindeki istasyonlardan geçer.",
@@ -490,6 +508,9 @@ TURKISH_MEDIA_FILES = {
     "ndjson-pending": ROOT / "assets" / "images" / "week-06-stream-pending-tr.png",
     "ndjson-complete": ROOT / "assets" / "images" / "week-06-stream-complete-tr.png",
     "ndjson-unterminated": ROOT / "assets" / "images" / "week-06-stream-unterminated-tr.png",
+    "concurrency-queued": ROOT / "assets" / "images" / "week-06-concurrency-queued-tr.png",
+    "concurrency-replaced": ROOT / "assets" / "images" / "week-06-concurrency-replaced-tr.png",
+    "concurrency-settled": ROOT / "assets" / "images" / "week-06-concurrency-settled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
     "orientation-check": ROOT / "assets" / "images" / "orientation-check-tr.png",
     "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",
@@ -966,6 +987,7 @@ class ConceptFigure(Flowable):
         "retry-workshop-gate": "Figure 6.17. A retry requires an eligible status, an available attempt, and time to wait. Cancellation can stop the operation before the next GET.",
         "response-ownership-order": "Figure 6.20. B takes ownership when it starts. A still finishes later, but its result cannot replace B's view when ownership is checked.",
         "ndjson-record-boundaries": "Figure 6.24. The decoder waits for the second byte of ö. The line buffer then waits for a line feed before publishing the second event.",
+        "concurrency-admission": "Figure 6.28. B settles and releases its slot. C starts while A is still active, and D remains queued.",
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
@@ -1044,6 +1066,7 @@ class ConceptFigure(Flowable):
         "retry-workshop-gate": "Şekil 6.17. Yeniden deneme için uygun durum kodu, kalan deneme hakkı ve yeterli süre gerekir. İptal işlemi bir sonraki GET'ten önce durdurabilir.",
         "response-ownership-order": "Şekil 6.20. B başlarken görünümün sahibi olur. A daha sonra tamamlansa bile sahiplik denetlendiğinde B'nin görünümünü değiştiremez.",
         "ndjson-record-boundaries": "Şekil 6.24. Çözücü ö karakterinin ikinci baytını bekler. Satır tamponu, ikinci etkinlik gösterilmeden önce satır beslemesini bekler.",
+        "concurrency-admission": "Şekil 6.28. B sonuçlanınca yeri boşalır. A çalışmayı sürdürürken C başlar ve D kuyrukta kalır.",
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
@@ -1237,6 +1260,7 @@ class ConceptFigure(Flowable):
             "retry-workshop-gate": 72,
             "response-ownership-order": 73,
             "ndjson-record-boundaries": 74,
+            "concurrency-admission": 72,
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
@@ -3174,6 +3198,31 @@ class ConceptFigure(Flowable):
             c.drawString(xs[0], (y + 17) * mm, title)
             for i, (x, width, value) in enumerate(zip(xs, widths, values)):
                 self._box(c, x, y * mm, width, 12 * mm, value, fill=fill, stroke=stroke, size=7.2)
+                if i:
+                    self._arrow(c, xs[i - 1] + widths[i - 1], (y + 6) * mm, x, (y + 6) * mm, color=stroke)
+
+    def _draw_concurrency_admission(self, c):
+        if self.language == "tr":
+            titles = ("İlk iki istek başladıktan sonra", "B sonuçlanıp C başladıktan sonra")
+            rows = (
+                ("Kuyrukta · C, D", "Etkin · A, B", "Sonuçlanan · —"),
+                ("Kuyrukta · D", "Etkin · A, C", "Sonuçlanan · B"),
+            )
+        else:
+            titles = ("After the first two requests start", "After B settles and C starts")
+            rows = (
+                ("Queued · C, D", "Active · A, B", "Settled · —"),
+                ("Queued · D", "Active · A, C", "Settled · B"),
+            )
+
+        xs, widths = self._horizontal_layout([43, 43, 43], left_mm=9, right_mm=9)
+        styles = ((PALE_GOLD, HexColor("#B06A2F")), (PALE_BLUE, BLUE), (PALE_TEAL, TEAL))
+        for title, row, y in zip(titles, rows, (47, 21)):
+            c.setFillColor(MUTED)
+            c.setFont("BookSans-Bold", 7.4)
+            c.drawString(xs[0], (y + 16) * mm, title)
+            for i, (x, width, label, (fill, stroke)) in enumerate(zip(xs, widths, row, styles)):
+                self._box(c, x, y * mm, width, 12 * mm, label, fill=fill, stroke=stroke, size=8)
                 if i:
                     self._arrow(c, xs[i - 1] + widths[i - 1], (y + 6) * mm, x, (y + 6) * mm, color=stroke)
 

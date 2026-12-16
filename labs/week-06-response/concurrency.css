@@ -1,0 +1,19 @@
+.batch { margin-block-start: 1rem; }
+.pool-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin-bottom: .75rem; }
+.pool-controls select { margin-bottom: 0; }
+.pool-controls .check { font-weight: 500; }
+.pool-readings { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; margin: .65rem 0; }
+.pool-readings dt { color: #3c5661; font-weight: 700; }
+.pool-readings dd { margin: 0; }
+.pool-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.pool-table caption { text-align: start; font-weight: 700; margin-bottom: .35rem; }
+.pool-table th, .pool-table td { text-align: start; padding: .38rem; border-bottom: 1px solid #d5e4e4; overflow-wrap: anywhere; }
+.pool-table thead { background: #e1efea; }
+.pool-table tr[data-state="active"] { background: #fff9ee; }
+.pool-table button { max-inline-size: 100%; min-block-size: 2rem; white-space: normal; line-height: 1.2; }
+
+@media (max-width: 420px) {
+  .pool-table { font-size: .86rem; }
+  .pool-table th, .pool-table td { padding: .24rem; }
+  .pool-table button { padding-inline: .3rem; }
+}

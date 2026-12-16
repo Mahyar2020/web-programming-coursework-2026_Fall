@@ -100,6 +100,24 @@ Son parçayla liste tamamlanır. Deneyi **Son kaydın satır sonu eksik**
 seçeneğiyle yineleyin. İlk iki etkinlik görünür kalır ve sayfa
 listenin kısmi olduğunu bildirir.
 
+### A bounded request pool / Sınırlı istek havuzu
+
+Open [the English concurrency page](http://127.0.0.1:8086/concurrency.html)
+with the same server running. Choose **Two at a time** and **Give B invalid JSON**.
+Start the batch. Only A and B begin. Release B and wait for C's release
+button to become available. Release C, then A, then D. The settlement
+order shows **B → C → A → D**, while the results remain in input order.
+Compare with **All four at once** and cancel that batch after inspecting
+the active count.
+
+Aynı sunucu çalışırken [Türkçe eşzamanlılık sayfasını](http://127.0.0.1:8086/concurrency-tr.html)
+açın. **Aynı anda iki** ve **B geçersiz JSON döndürsün** seçeneklerini
+işaretleyip işlemi başlatın. Yalnızca A ve B başlar. B'yi tamamlatıp C'nin
+düğmesinin etkinleşmesini bekleyin. Ardından C'yi, A'yı ve D'yi bu
+sırayla tamamlatın. Sonuçlanma sırası **B → C → A → D** görünür, tablo
+ise girdi sırasını korur. **Dördü aynı anda** seçeneğinde etkin istek
+sayısını gözlemleyin ve toplu işlemi iptal edin.
+
 ### Tests / Testler
 
 ```text

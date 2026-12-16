@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Four requests, how many at once? · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="concurrency.css">
+  <script type="module" src="concurrency-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="concurrency-tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Four requests, how many at once?</h1>
+      <p>Campus Hub · Hold the response bodies and decide which active request settles next.</p>
+    </header>
+    <section class="panel batch" aria-labelledby="controls-title">
+      <h2 id="controls-title">Batch controls</h2>
+      <div class="pool-controls">
+        <div>
+          <label for="limit">Maximum active loads</label>
+          <select id="limit">
+            <option value="2">Two at a time</option>
+            <option value="4">All four at once</option>
+          </select>
+        </div>
+        <label class="check"><input id="break-b" type="checkbox"> Give B invalid JSON</label>
+        <div class="controls">
+          <button id="start" type="button">Start batch</button>
+          <button id="cancel" type="button" disabled>Cancel batch</button>
+        </div>
+      </div>
+      <p id="status" role="status">Start the batch to see which jobs get a slot.</p>
+      <dl class="pool-readings">
+        <div><dt>Active now</dt><dd id="in-flight">0</dd></div>
+        <div><dt>Peak active</dt><dd id="peak">0</dd></div>
+        <div><dt>Settlement order</dt><dd id="order">—</dd></div>
+      </dl>
+      <table class="pool-table">
+        <caption>Jobs in input order</caption>
+        <thead>
+          <tr><th scope="col">Job</th><th scope="col">State</th><th scope="col">Outcome</th><th scope="col">Body control</th></tr>
+        </thead>
+        <tbody>
+          <tr id="job-a" data-state="pending"><th scope="row">A · Web Studio</th><td class="state">Queued</td><td class="outcome">—</td><td><button type="button" disabled>Release A</button></td></tr>
+          <tr id="job-b" data-state="pending"><th scope="row">B · Robotics Night</th><td class="state">Queued</td><td class="outcome">—</td><td><button type="button" disabled>Release B</button></td></tr>
+          <tr id="job-c" data-state="pending"><th scope="row">C · Music Lab</th><td class="state">Queued</td><td class="outcome">—</td><td><button type="button" disabled>Release C</button></td></tr>
+          <tr id="job-d" data-state="pending"><th scope="row">D · Design Lab</th><td class="state">Queued</td><td class="outcome">—</td><td><button type="button" disabled>Release D</button></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <noscript><p>Enable JavaScript and reload to run this experiment.</p></noscript>
+  </main>
+</body>
+</html>
