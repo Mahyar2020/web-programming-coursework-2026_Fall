@@ -1742,6 +1742,101 @@ söyler. `Map` kimliği katılımcının adı veya başka özellikleriyle
 eşleyebilir. Atölye örnek kimlikler kullanır ve bu iki
 sorumluluğu ayrı tutar.
 
+## 13.3 Kayıtları bir araya getiren anahtarı belirleyin
+
+Campus Hub'da salon çizelgesine eklenecek üç etkinlik var. Robotik
+Gecesi ile Web Atölyesi `ENG-101` salonunda, Optik Gösterimi ise
+`SCI-101` salonunda yapılacak. İki salonun da kapısında Lab 1 yazıyor.
+Çizelge üç etkinliği tek bir Lab 1 başlığında toplarsa katılımcılar
+yanlış binaya gidebilir. İlk olarak hangi bilginin iki etkinliği
+aynı salonda göstermek için yeterli olduğuna karar verin.
+
+**Gruplama**, koleksiyondaki kayıtları birer anahtar altında toplar.
+Bu örnekte her grup bir salonun etkinliklerini içerir. Filtreleme,
+hangi kayıtların listede kalacağını belirler. Gruplama bütün
+kayıtları ilgili gruplara dağıtır. Sayma işlemi bundan sonra
+yapılabilir. Üç etkinlikten, birinde 2 ve diğerinde 1 etkinlik
+bulunan iki salon grubu oluşabilir. Çizelge toplam kapasiteyi
+gösterecekse her gruptaki kayıtların kapasite alanlarını toplamalıdır.
+
+`Object.groupBy(items, selectKey)` ve `Map.groupBy(items, selectKey)`,
+anahtarı belirleyen işlevi her öğe için çağırır. İşlev, o öğeyi ve
+sıfırdan başlayan konumunu alır. Döndürdüğü anahtar için yöntem
+var olan grubu bulur veya boş bir grup açar. Öğeyi grubun sonuna ekler.
+Her grup, öğelerin karşılaşılma sırasını koruyan yeni bir dizidir.
+Bu dizilerdeki nesneler özgün kayıtlara başvurur. Girdi olarak diziler
+ve üreteçler gibi yinelenebilir değerler kullanılabilir. Aynı girdiden
+üç görünüm çıkarırken önce bir dizi oluştururuz. Böylece üreteçten
+gelen değerleri bir kez okur, üç görünümde de aynı kayıtları kullanırız.
+
+```js
+export function groupRoomEvents(events) {
+  const schedule = [...events];
+  return {
+    byName: Object.groupBy(schedule, event => event.room.name),
+    byReference: Map.groupBy(schedule, event => event.room),
+    byCode: Object.groupBy(schedule, event => event.room.code),
+  };
+}
+```
+
+Çıktıya bakmadan önce Şekil 4.50'deki üç anahtar seçimini inceleyin.
+
+**Salon adı.** İşlev her etkinlik için `"Lab 1"` döndürür. Sonuçta tek bir
+grup oluşur. İşlev ad kuralını doğru uygular. Sorun, adın iki
+salonu ayırt etmeye yetmemesidir.
+
+**Salon nesnesi.** İşlev, salon nesnesinin kendisini döndürür.
+`Map.groupBy()`, `Map` ile aynı anahtar kurallarını kullanır.
+İki etkinlik aynı salon nesnesini gösteriyorsa aynı gruba girer.
+Atölyede Web Atölyesi'nin salon nesnesi kopyalandığında üçüncü bir
+nesne oluşur. İki salon nesnesinin kodu ve adı aynı kalsa bile
+`Map` artık üç grup içerir. Mühendislik binasının özgün
+grubunu okumak için `byReference.get(engineering)` çağrısına
+ilk salon nesnesini verin.
+
+**Salon kodu.** İşlev `"ENG-101"` ya da `"SCI-101"` döndürür.
+Uygulama her koda tek bir salon atıyorsa kod, kopyalanan veya
+yeniden yüklenen kayıtlarda salonu tanımaya yarar. İlk grubu
+`byCode["ENG-101"]` ile okuyun. Bilinmeyen koddan `undefined`
+döner. Bir görünüm yalnızca liste istiyorsa ve bulunmayan bir
+grubu boş listeyle göstermek uygunsa `byCode[code] ?? []` kullanın.
+
+`Object.groupBy()`, prototipi `null` olan bir nesne döndürür.
+Grupları nesnenin kendi özellikleri saklar. Kalıtımla gelen
+`hasOwnProperty` yöntemi bulunmaz. Bir anahtarın varlığını
+`Object.hasOwn(byCode, code)` ile denetleyin. Yöntem, simge dışındaki
+anahtarları metne dönüştürür. Bu yüzden `1` sayısı ile `"1"`
+metni aynı gruba düşer. `Map` bunları ayrı anahtarlar olarak
+tutar. `Map` anahtarları ilk eklenme sırasına göre dolaşır.
+Nesnede ise dizi dizini biçimindeki anahtarlar diğer metin
+anahtarlarından önce, sayısal sırayla gelir. `Object.entries()`
+simge anahtarlarını listelemez. Anahtar türünü veya ekleme sırasını
+korumak gerekiyorsa `Map` kullanın. Sonuç türlerinin ayrıntıları
+için [MDN Object.groupBy()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy)
+ve [MDN Map.groupBy()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/groupBy)
+sayfalarına bakabilirsiniz.
+
+Gruplar, oluşturuldukları andaki sınıflamayı yansıtır. Bir etkinlik
+başka salona taşındığında eski grup üyeliği kendiliğinden değişmez.
+Etkinlik nesnesinin alanı yerinde güncellenmişse eski grup hâlâ
+aynı nesneyi gösterir. Bu nesneyi okuduğunuzda yeni salonu
+görürsünüz. Gruplama anahtarı değişince görünümü yeniden oluşturun.
+Boş yer önbelleği atölyesinde de aynı soruyla karşılaşmıştık.
+Türetilen sonucun geçerli kalması için hangi girdi alanlarının
+değişmemesi gerekir?
+
+Gruplama yöntemleri statiktir. Yöntemleri `Object` ve `Map`
+üzerinden çağırın. Daha eski bir tarayıcıyı desteklemeniz
+gerekiyorsa yöntemi kullanmadan önce bulunup bulunmadığını sınayın.
+Bir `for...of` döngüsü ve `Map` ile aynı gruplama işlemini
+eski çalışma ortamlarında da yapabilirsiniz. Her etkinliğin kodunu
+okuyun, kod için grup yoksa boş bir dizi oluşturun ve etkinliği
+diziye ekleyin. Sonuç bir `Map` olduğu için grupları `get()`
+ile okuyun. Sınıflama ve sayma üzerine daha kapsamlı bir alıştırma
+için [Eloquent JavaScript'in üst düzey işlevler bölümüne](https://eloquentjavascript.net/05_higher_order.html)
+bakabilirsiniz.
+
 # 14. Yerleşik araçlar veri sınırlarını tanımlar
 
 Yerleşik türler ve işlevler sayıyı, metni, zamanı, veri değişimini ve
@@ -2935,6 +3030,41 @@ bile iki okuma da 0 döndürür. Yalnızca dönen değerleri denetlemek
 hatayı yakalamaya yetmez. Hesap iki kez yapıldığı için
 `assert.equal(reader.computations, 1)` doğrulaması başarısız olur.
 
+## Salon gruplama atölyesi - Adı, nesneyi ve kodu karşılaştırın
+
+Depo kökünde `npm run serve:state-workshop` komutunu çalıştırın
+ve sunucunun çalıştığı terminali açık bırakın. Terminalde yazan
+adresi tarayıcıda açıp yolu `/grouping-workshop.html?lang=tr`
+olarak değiştirin. Şekil 4.50, Web Atölyesi'ne salon nesnesinin
+kopyası verildikten sonraki üç gruplamayı gösterir. Önce kopyalama
+öncesinde kaç grup olacağını tahmin edin.
+
+<!-- figure:javascript-room-grouping -->
+
+1. Üç paneli okuyun. Salon adına göre **1**, salon nesnesine ve
+   salon koduna göre **2** grup vardır. Son iki panelde Robotik
+   Gecesi ile Web Atölyesi'ni `ENG-101` grubunda bulun.
+2. **Web Atölyesi'nin salon nesnesini kopyala** düğmesine basın.
+   Salon nesnesi panelinde `ENG-101 · kopya` adlı üçüncü bir grup
+   oluşur. Şekil 4.51'de kod panelinin iki mühendislik etkinliğini
+   birlikte göstermeyi sürdürdüğünü görün. Ad panelinde üç etkinlik
+   de Lab 1 altında kalır.
+3. **Ortak salon nesnesine dön** düğmesine basın. Ortadaki panel
+   tekrar iki grup gösterir. Depo kökünde açık ikinci bir terminalde
+   `node --test labs/week-04-state/grouping-model.test.js` çalıştırın.
+   Beş sınama geçmelidir. Salon kopyasını sınayan bölümde, aynı alanlara
+   sahip yeni bir nesnenin özgün `Map` grubunu neden bulamadığını
+   gösteren doğrulamayı bulun.
+
+<!-- media:week-04-grouping-workshop -->
+
+Doğrulama, `byReference.get({ ...engineering })` çağrısının
+`undefined` döndürmesini bekler. Her yayma ifadesi yeni bir nesne
+üretir. Burada üretilen nesne ne özgün salonla ne de ikinci
+mühendislik grubunda kullanılan kopyayla aynı kimliği taşır.
+İki salon nesnesinin kodu aynı olduğu için `byCode["ENG-101"]`,
+iki etkinliği de içeren grubu döndürür.
+
 # Alıştırmalar
 
 ## Temeller
@@ -3410,6 +3540,29 @@ Geliştirici önbellekte yalnızca etkinlik nesnesini anahtar olarak kullanıyor
 Hatayı ortaya çıkaracak bir çağrı sırası yazın ve önbelleği yeniden
 tasarlayın. Kayıt alanları yerinde değiştirilirse hangi güncellemelerde
 girdilerin silinmesi gerektiğini açıklayın.
+
+### Alıştırma 86 - Dönüşümden sonra hangi anahtarların kaldığını bulun
+
+`[1, "1", 2]` dizisini, her öğeyi olduğu gibi döndüren bir
+işlevle gruplayın. `Object.groupBy()` ve `Map.groupBy()`
+sonuçlarındaki grupları yazın. İki sonuçta da toplam öğe sayısının
+neden aynı olduğunu açıklayın.
+
+### Alıştırma 87 - Etkinlik taşındığında grupları yeniden oluşturun
+
+Atölyedeki üç etkinliği salon koduna göre gruplayın. Ardından
+Web Atölyesi'nin `room` özelliğini yerinde güncelleyip fen
+binasındaki salona bağlayın. Eski mühendislik grubunda hangi
+nesneler kalır? Gruplamayı yeniden yaptığınızda iki salonda
+hangi etkinlikler hangi sırayla görünür?
+
+### Alıştırma 88 - Gruplardan özet çıkarın
+
+Atölyedeki etkinliklerin `registered` değerleri girdi
+sırasıyla 5, 7 ve 4 olsun. Salon koduna göre gruplayın. Her salon
+için kodu, etkinlik sayısını ve toplam kayıt sayısını içeren bir
+kayıt döndüren işlev yazın. İki çıktı kaydını ve boş çizelge
+için işlevin ne döndüreceğini belirtin.
 
 # Gerekçeli yanıtlar
 
@@ -3951,6 +4104,50 @@ nesnede değiştirilirse bir sonraki okumadan önce dış girdiyi silin.
 Böylece iki sonuç da tek işlemle kaldırılır. Kurallar için ayrı
 okuyucu kullanırsanız her iki okuyucudaki girdiyi silmeniz gerekir.
 
+## Yanıt 86
+
+Nesne sonucu `"1" → [1, "1"]` ve `"2" → [2]` gruplarını
+içerir. İlk iki öğe aynı metin anahtarına dönüştürülür.
+`Map` sonucu `1 → [1]`, `"1" → ["1"]` ve `2 → [2]`
+gruplarını içerir. Anahtarların tür farkını korur. Her öğe
+tek bir grubun sonuna eklendiği için iki sonuçta da üç öğe
+bulunur.
+
+## Yanıt 87
+
+Eski mühendislik dizisi Robotik Gecesi ile Web Atölyesi'ni
+içermeye devam eder. Dizi özgün etkinlik nesnesine başvurduğu
+için Web Atölyesi'nin `room` alanı artık fen binasındaki salonu
+gösterir. İlk gruplama güncellemeden önce yapılmıştır ve kendiliğinden
+tekrarlanmaz. Yeniden grupladığınızda `ENG-101` grubunda Robotik
+Gecesi kalır. `SCI-101` grubunda girdi sırası gereği önce Web
+Atölyesi, ardından Optik Gösterimi yer alır.
+
+## Yanıt 88
+
+Her grubun dizi uzunluğu etkinlik sayısını verir. Kayıt sayısı
+için `registered` alanlarını sıfırdan başlayarak toplayın.
+Kod, sayısal alanların önceden doğrulandığını varsayar.
+Boş çizelgede grup oluşmadığı için sonuç boş dizidir.
+
+```js
+export function summarizeRooms(events) {
+  const groups = Object.groupBy(events, event => event.room.code);
+  return Object.entries(groups).map(([code, group]) => ({
+    code,
+    eventCount: group.length,
+    registrations: group.reduce((total, event) => total + event.registered, 0),
+  }));
+}
+```
+
+`ENG-101` için sonuç `{ code: "ENG-101", eventCount: 2, registrations: 12 }`
+olur. `SCI-101` için `{ code: "SCI-101", eventCount: 1, registrations: 4 }`
+döner. Şekil 4.51'de salon kodu paneli, gruplardaki etkinliklerin
+yanında kayıt toplamlarını da gösterir. Kayıt sayısı katılım
+kayıtlarını sayar. İki etkinliğe kaydolan bir kişi toplama iki
+kez girer.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -4060,6 +4257,11 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
     Yeni nesnenin ilk okuması eski girdiyi bulur mu?
 86. Ulaşılabilir durumdaki bir `Map`, sayfanın değiştirdiği eski etkinlik
     nesnelerini anahtar olarak kullanırsa bellek tüketimi neden artabilir?
+87. `groupBy()` yöntemine verilen geri çağırım her öğe için ne döndürür?
+88. Bir `Map.groupBy()` anahtarı nesneyse yeni oluşturulan kopyası
+    özgün grubu bulabilir mi?
+89. Gruplanmış etkinliğin salon kodu yerinde değişirse önceki gruplama
+    etkinliği kendiliğinden yeni gruba taşır mı?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -4155,6 +4357,14 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
     Girdi artık kullanılmayacaksa silin. Yalnızca nesne anahtarıyla
     okumak yeterliyse ve girdinin anahtarla birlikte kaybolması kabul
     edilebiliyorsa zayıf ilişki kullanabilirsiniz.
+87. Öğenin hangi gruba gireceğini belirleyen anahtarı döndürür.
+    Yöntem özgün öğeyi o anahtarın altındaki dizinin sonuna ekler.
+88. Kopya özgün grubu bulamaz. `Map`, nesne anahtarlarını bellek
+    kimliklerine göre karşılaştırır. Özgün nesneyi kullanın veya
+    salon kodu gibi sabit bir alanı anahtar seçin.
+89. Gruplar yeniden oluşturulana ya da açıkça güncellenene kadar
+    etkinlik eski dizide kalır. Dizi aynı nesneye başvurduğu için
+    etkinliğin alanı okunduğunda yeni değer görülebilir.
 
 # Oturum özeti
 

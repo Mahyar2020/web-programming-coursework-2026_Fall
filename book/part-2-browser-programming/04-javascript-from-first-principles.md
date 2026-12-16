@@ -3129,6 +3129,91 @@ The map can attach a name or other data to that identifier.
 The workshop works with synthetic identifiers and keeps the
 two responsibilities separate.
 
+## 13.3 Group records by the key that defines a group
+
+Campus Hub has three events to put on a room schedule. Robotics Night and
+Web Clinic meet in room `ENG-101`. Optics Demo meets in `SCI-101`.
+Both rooms are called Lab 1 on their doors. If the schedule puts all three
+events under a single Lab 1 heading, someone could go to the wrong building.
+The first decision is which fact makes two events belong together.
+
+A **grouping** divides a collection into named buckets. In this example,
+a bucket contains the events in one room. Filtering asks which records
+should remain in a list. Grouping distributes all the records across buckets.
+Counting can come afterward. A three-event list can produce two room
+buckets whose lengths are 2 and 1. If the schedule needs total capacity
+rather than number of events, it must calculate that from the fields of
+each bucket's records.
+
+Both `Object.groupBy(items, selectKey)` and `Map.groupBy(items, selectKey)`
+call the selector with the current item and its zero-based position.
+The selector returns a key. Think of the algorithm as a loop that finds or
+creates the bucket for the key and appends the item to the end of that bucket.
+Each bucket is a new array in encounter order. The objects in that array
+are the original records. The inputs may be any iterables, including an
+array or a generator. When we build three views from the same input, we
+first spread it into an array so a generator is consumed only once.
+
+```js
+export function groupRoomEvents(events) {
+  const schedule = [...events];
+  return {
+    byName: Object.groupBy(schedule, event => event.room.name),
+    byReference: Map.groupBy(schedule, event => event.room),
+    byCode: Object.groupBy(schedule, event => event.room.code),
+  };
+}
+```
+
+Read the three selectors in Figure 4.50 before looking at the output.
+
+**Room name.** The selector returns `"Lab 1"` for every event. The grouping
+has one bucket. The grouping function follows the name rule exactly,
+even though the name cannot distinguish the rooms.
+
+**Room object.** The selector returns the room object itself.
+`Map.groupBy()` uses the same key rules as `Map`. When two events
+point to the same room object, they share a bucket. In the workshop,
+copying the Web Clinic room creates a third object. The Map now has
+three buckets, even though two room objects have the same code and
+the same name. To read the original engineering bucket, use
+`byReference.get(engineering)` with the original room reference.
+
+**Room code.** The selector returns `"ENG-101"` or `"SCI-101"`.
+The code follows the room across copies and data loads, provided
+the application guarantees that each code identifies one room.
+Read the first bucket with `byCode["ENG-101"]`. An unknown code
+yields `undefined`. Use `byCode[code] ?? []` when the view only
+needs a list and an empty list accurately represents absence.
+
+`Object.groupBy()` returns an object with a null prototype. Its own
+properties hold the groups. It has no inherited `hasOwnProperty` method.
+Use `Object.hasOwn(byCode, code)` to test membership. It converts
+non-symbol keys to strings, so the number `1` and string `"1"` go into
+the same group. A Map preserves these two keys as distinct values.
+A Map visits its keys in first-insertion order. Ordinary object
+enumeration places array-index keys in numeric order before other string
+keys, and `Object.entries()` omits symbol keys. Use a Map when the key
+type or order matters to the caller. [MDN Object.groupBy()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy)
+and [MDN Map.groupBy()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/groupBy)
+document the two result types.
+
+A group describes the records at the time of classification. If an event
+is moved to a different room, a previously built group does not move it.
+If the event object was edited in place, the old bucket still points to
+that object and now shows its new room. Rebuild the view when the grouping
+key changes. This is the same question as in the seat cache workshop.
+Which input fields must stay unchanged for a derived result to remain valid?
+
+The grouping methods are static. Call them on `Object` and `Map`.
+If an older browser lacks either method, feature-detect it before using
+it. A `for...of` loop with a Map implements the same bucket-building
+idea in earlier runtimes. For each event, read the code, create an empty
+array if the code has no bucket, then push the event into it. That method
+returns a Map and its callers read buckets with `get()`.
+For an extended practice problem about classifying and counting records,
+see [Higher-Order Functions in Eloquent JavaScript](https://eloquentjavascript.net/05_higher_order.html).
+
 ---
 
 # 14. Standard built-ins define common data boundaries
@@ -4525,6 +4610,38 @@ so checking the returned values alone would miss the defect.
 `assert.equal(reader.computations, 1)` would fail because the calculation
 would have run twice.
 
+## Room grouping workshop - Follow a name, a reference, and a code
+
+Run `npm run serve:state-workshop` from the repository root and leave
+the server running in that terminal. In your browser, open the printed
+address and change the path to `/grouping-workshop.html`. The diagram
+in Figure 4.50 shows the three selectors after Web Clinic receives a
+copy of its room. Start by predicting the counts before the copy.
+
+<!-- figure:javascript-room-grouping -->
+
+1. Read the three panels. The room name panel has **1** group. The
+   room object and room code panels each have **2**. Find Robotics
+   Night and Web Clinic together in both `ENG-101` groups.
+2. Select **Copy the Web Clinic room object**. The room object panel gains
+   a third group labeled `ENG-101 · copy`. As Figure 4.51 shows, the
+   code panel still puts both engineering events together. All three
+   events remain under Lab 1 in the name panel.
+3. Select **Restore the shared room object**. The center panel returns
+   to two groups. In a second terminal at the repository root, run
+   `node --test labs/week-04-state/grouping-model.test.js`.
+   Five tests should pass. In the test that reads a copied room, find
+   the assertion that explains why a newly constructed object with
+   engineering's fields cannot retrieve the original Map group.
+
+<!-- media:week-04-grouping-workshop -->
+
+The assertion expects `byReference.get({ ...engineering })` to return
+`undefined`. Each spread expression creates a new object, so this one
+matches neither the original room reference nor the copy used to build
+the second engineering group. Both events can still be retrieved through
+`byCode["ENG-101"]` because the two room objects carry the same code.
+
 # Exercises
 
 ## Foundation
@@ -5051,6 +5168,27 @@ Suppose `countSeats(event, includeReserved)` uses a Boolean flag to include
 seats held in reserve. A developer caches the result by event object alone.
 Describe a sequence that exposes the problem and redesign the lookup.
 Explain which updates must invalidate results if records are edited in place.
+
+### Exercise 86 - Predict the keys that survive conversion
+
+Group `[1, "1", 2]` with a selector that returns each item unchanged.
+Write the two bucket lists for `Object.groupBy()` and `Map.groupBy()`.
+Explain why the total number of items is the same.
+
+### Exercise 87 - Rebuild after an event moves
+
+Group three events by room code as in the workshop. Then update
+Web Clinic's `room` property in place to the science room.
+What is stored in the old engineering bucket? What should be stored
+in the engineering and science buckets after rebuilding?
+
+### Exercise 88 - Turn buckets into a summary
+
+Suppose the workshop events carry `registered` values 5, 7, and 4 in
+input order. Group by room code. Write a function that returns one
+record per room with its code, event count, and total registrations.
+Give the two output records. State what your function produces for
+an empty schedule.
 
 # Worked answers
 
@@ -5794,6 +5932,47 @@ event's outer entry before the next read. This removes both results in one
 operation. Two independent readers can also work if the update invalidates
 both entries.
 
+## Answer 86
+
+The object result holds `"1" → [1, "1"]` and `"2" → [2]`.
+The first two elements yield the same string key. The Map holds
+`1 → [1]`, `"1" → ["1"]`, and `2 → [2]`. It preserves the
+difference in key type. The arrays contain the three original items
+because grouping appends every item to exactly one bucket.
+
+## Answer 87
+
+The old engineering array still contains Robotics Night and Web Clinic.
+Web Clinic's `room` now points to the science object because the array
+holds the original event reference. The old grouping operation ran before
+the update and will not run again on its own. After regrouping,
+`ENG-101` has Robotics Night and `SCI-101` has Web Clinic followed by
+Optics Demo, in their relative input order.
+
+## Answer 88
+
+Use each array's length for its event count. Sum the `registered` fields,
+starting at zero, to count registrations. This code assumes the numeric
+fields have already been validated. An empty schedule gives no groups
+and produces an empty array.
+
+```js
+export function summarizeRooms(events) {
+  const groups = Object.groupBy(events, event => event.room.code);
+  return Object.entries(groups).map(([code, group]) => ({
+    code,
+    eventCount: group.length,
+    registrations: group.reduce((total, event) => total + event.registered, 0),
+  }));
+}
+```
+
+For `ENG-101` the result is `{ code: "ENG-101", eventCount: 2, registrations: 12 }`.
+For `SCI-101` it is `{ code: "SCI-101", eventCount: 1, registrations: 4 }`.
+The room code panel in Figure 4.51 shows the totals alongside the group
+members. A registration count describes attendance entries. A person who
+registers for both events contributes twice.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -5913,6 +6092,11 @@ execution order.
     read find the old cache entry?
 86. Why can a reachable `Map` keyed by old event objects hold more memory
     than intended after a page replaces its records?
+87. What does the callback passed to `groupBy()` return for each item?
+88. If a `Map.groupBy()` key is an object, can a freshly made copy retrieve
+    its original bucket?
+89. If a grouped event's room code changes in place, does the previous
+    grouping automatically move the event?
 
 ## Quiz answers and misconception notes
 
@@ -6007,6 +6191,13 @@ execution order.
     discards an old record, that entry still makes it reachable. Delete
     obsolete entries or use a weak association if you only need object-key
     lookups and the entry can disappear with its key.
+87. It returns the key that identifies the item's group. The method
+    appends the original item to the array under that key.
+88. The copy cannot retrieve it. A Map checks object identity for these
+    keys. Use the original object or group by a stable field such as the code.
+89. The event remains in its old bucket until you rebuild or explicitly
+    update the grouping. Reading a property of that event can nonetheless
+    reveal its new value because the bucket holds the same object.
 
 ---
 

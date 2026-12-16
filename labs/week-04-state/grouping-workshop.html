@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Room grouping workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./grouping-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p class="course" id="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Room grouping workshop</h1>
+      <p id="intro">Two buildings each have a Lab 1. Compare what happens when the grouping rule uses a name, an object, or a room code.</p>
+      <p>
+        <button id="copy" type="button">Copy the Web Clinic room object</button>
+        <button id="restore" type="button" disabled>Restore the shared room object</button>
+      </p>
+      <p class="workshop-output" id="state" role="status"></p>
+      <div class="results">
+        <section>
+          <h2 id="name-title">Room name</h2>
+          <p><code>Object.groupBy()</code></p>
+          <dl id="name-groups"></dl>
+        </section>
+        <section>
+          <h2 id="reference-title">Room object</h2>
+          <p><code>Map.groupBy()</code></p>
+          <dl id="reference-groups"></dl>
+        </section>
+        <section>
+          <h2 id="code-title">Room code</h2>
+          <p><code>Object.groupBy()</code></p>
+          <dl id="code-groups"></dl>
+          <p id="totals"></p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

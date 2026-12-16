@@ -115,6 +115,8 @@ Open `/handler-workshop.html` to compare callbacks that keep a shared
 index, an index for one iteration, or an event identifier.
 Open `/cache-workshop.html` to compare a cached seat count with the
 current record after editing it in place, replacing it, or deleting the entry.
+Open `/grouping-workshop.html` to compare room name, object identity,
+and stable room code as grouping keys and read per-room registration totals.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),
