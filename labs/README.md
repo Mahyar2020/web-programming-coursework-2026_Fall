@@ -125,6 +125,8 @@ Open `/edit-workshop.html` to compare omitted keys, explicit clear
 instructions, and replacement values in a partial JSON update.
 Open `/length-workshop.html` to measure a title in bytes, code units,
 code points, and grapheme clusters and compare two preview cuts.
+Open `/replacement-workshop.html` to compare the first match with all
+matches, compare template and callback results, and format room-code captures.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),

@@ -3964,6 +3964,96 @@ requires the match to start at `lastIndex`. A global search can
 continue looking farther ahead. Figure 4.29 shows the three successive
 results in the browser.
 
+### Replace text with a template or a callback
+
+Campus Hub has a sign that reads `A.1 | A.1 | AB1`. The
+organiser wants to revise the two labels written as `A.1`.
+Decide first how to find the labels, then decide what to
+insert at each match. The two decisions use different
+rules.
+
+For an exact label, pass a string as the search argument.
+The dot in `"A.1"` is a literal dot, so the match skips
+`AB1`. `text.replace("A.1", "West")` changes the
+first match. `text.replaceAll("A.1", "West")` changes
+both. Each method returns a new string. Retain the original
+note and store or display the returned text as appropriate.
+Matching substrings is sufficient for this sign because
+its labels have known separators. For a structured room
+list, use the room field itself when identifying which
+record to update.
+
+When the replacement is a string, JavaScript can read it as
+a **replacement template**. The sequence `$&` inserts the
+whole match. Thus `"[$&]"` puts brackets around each label
+and `"$$"` inserts one dollar sign. For a regular
+expression, `$1` refers to the first capture and
+`$<building>` refers to a named capture called
+`building`, when those groups exist. These sequences
+belong to the replacement argument. Search rules still
+come from the first argument. Figure 4.60 traces one
+match through the two replacement paths. [MDN String.replace()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace)
+
+Use a **replacement callback** when the new label should
+appear exactly as it was entered. JavaScript invokes the
+callback for a match and inserts the returned string
+directly. If the organiser enters `[$&]` as literal
+text, the dollar sign and ampersand both survive. When the
+search is a string, the callback receives the matched
+substring, its position in the source, and the source
+string. Position is a zero-based UTF-16 code-unit offset.
+An earlier replacement can lengthen the result, while the
+offset still refers to the original text.
+
+```js
+export function compareReplacements(text, search, replacement) {
+  const offsets = [];
+  if (search === "") return { first: text, all: text, literal: text, offsets };
+
+  const first = text.replace(search, replacement);
+  const all = text.replaceAll(search, replacement);
+  const literal = text.replaceAll(search, (_match, offset) => {
+    offsets.push(offset);
+    return replacement;
+  });
+  return { first, all, literal, offsets };
+}
+```
+
+The sign above has matches at offsets 0 and 6. The
+workshop shows three outputs so you can see the effect of
+each choice. It deliberately treats a blank search as
+“no edit.” JavaScript would otherwise insert a replacement
+at every code-unit boundary with `replaceAll("", value)`,
+including at the beginning and end. If a search field is
+optional, decide how to handle that case before calling
+the method. [MDN String.replaceAll()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll)
+
+When each label follows a pattern, a regular expression
+can collect part of the match for the output. The campus
+room example below reads `EN-203` as building `EN`,
+floor `2`, room `03`. A callback receives the whole
+match first and the capture values next. When the only
+values your code uses are the captures, stop the parameter
+list there. Keep room `03` as text so its leading zero
+survives. The `g` flag lets `replace()` transform
+every room code found in the note. If you pass a regular
+expression to `replaceAll()`, it must have `g`.
+
+```js
+export function formatRoomLabels(note) {
+  return note.replace(
+    /\b([A-Z]{2})-([0-9])([0-9]{2})\b/g,
+    (_match, building, floor, room) => `${building} / ${floor} / ${room}`
+  );
+}
+```
+
+The room formatter changes presentation. It leaves the
+actual identifier in the original record. To check
+whether a room exists, validate or look up the original
+code as in the room directory workshop.
+
 ---
 
 # 15. Modules make dependencies explicit
@@ -5122,6 +5212,40 @@ initial three-unit cut it returns `false` because the cut
 contains just the first half of a surrogate pair. For
 the grapheme preview it returns `true`.
 
+## Text replacement workshop - Trace the match and the inserted text
+
+From the repository root, run `npm run serve:state-workshop`
+and leave that terminal open. Open the printed address in
+a browser and change the path to `/replacement-workshop.html`.
+Use Figure 4.60 to predict which outputs will expand `$&`
+before you inspect the panels.
+
+<!-- figure:javascript-text-replacement -->
+
+1. Read the original sign and the initial replacement
+   `[$&]`. Figure 4.61 shows brackets around the first
+   `A.1`, brackets around both `A.1` labels, and two literal
+   copies of `[$&]`. Read the two match offsets, 0 and 6.
+2. Change **Replacement text** to `West`. All three
+   results now use the same replacement wording. The
+   first result still changes only one occurrence.
+3. Clear **Search text**. All three outputs return to the
+   original sign. Now type `AB1`. Only the last label
+   changes. The original sign remains above the panels.
+4. Read the room example in the right panel. Walk through
+   the captures for `SC-114` and explain why the last
+   segment of `EN / 2 / 03` retains its zero. In a second
+   terminal at the repository root, run
+   `node --test labs/week-04-state/replacement-model.test.js`.
+   Five tests should pass.
+
+<!-- media:week-04-replacement-workshop -->
+
+The groups for `SC-114` are `SC`, `1`, and `14`.
+For `EN-203`, the third group is the string `"03"`.
+The callback inserts that string directly. It never
+converts it to the number 3.
+
 # Exercises
 
 ## Foundation
@@ -5756,6 +5880,28 @@ accepts at most 12 UTF-8 bytes of title text. Would the
 workshop's first three graphemes fit under that byte limit
 if a separate field stored that preview? Explain how you
 would enforce each rule.
+
+### Exercise 101 - Predict first, all, and literal replacements
+
+Start with `"A.1 | A.1 | AB1"`, search for `"A.1"`,
+and use `"[$&]"` as the replacement value. Give the
+outputs of `replace()` with a string, `replaceAll()`
+with a string, and `replaceAll()` with a callback that
+returns the value. Explain why `AB1` remains unchanged.
+
+### Exercise 102 - Read a callback's input position
+
+A callback in `"AB1 | A.1 | A.1".replaceAll("A.1", callback)`
+returns each match position as a string. Predict the two
+positions and the final output. Explain whether the
+first replacement affects the position passed for the second.
+
+### Exercise 103 - Preserve the room field in a formatter
+
+Predict `formatRoomLabels("EN-203 then SC-114")`. Why
+does using `Number(room)` in the callback change the
+first result? What happens if you use `replaceAll()`
+with the same pattern after removing `g`?
 
 # Worked answers
 
@@ -6654,6 +6800,35 @@ actually stores, encode the chosen value and check its
 byte count. If the service stores the original title, that
 value takes 19 bytes and also exceeds its limit.
 
+## Answer 101
+
+`replace()` produces `"[A.1] | A.1 | AB1"`.
+`replaceAll()` with the string produces
+`"[A.1] | [A.1] | AB1"`. With a callback it produces
+`"[$&] | [$&] | AB1"`. The first argument is literal
+text. Only a substring that contains the dot at the
+same position can match, so `AB1` remains unchanged.
+Figure 4.61 shows the three results.
+
+## Answer 102
+
+The first match starts at position 6, and the next
+starts at 12. The final result is `"AB1 | 6 | 12"`.
+The callback receives an offset into the original
+string for every match. Even though `"6"` is shorter
+than `"A.1"`, that first insertion has no effect on
+the offset supplied for the second match.
+
+## Answer 103
+
+The result is `"EN / 2 / 03 then SC / 1 / 14"`.
+`Number("03")` gives 3, and formatting that number
+as text loses the leading zero. The room value is
+an identifier segment. Keeping the capture as text
+preserves its spelling. A regular expression without
+`g` passed to `replaceAll()` throws a `TypeError`
+before replacing any text.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -6792,6 +6967,9 @@ execution order.
 99. What does JavaScript's string `.length` count?
 100. How can two strings have equal grapheme counts and different byte counts?
 101. Which operation gives a preview of the first three whole graphemes?
+102. How many matches does `replace()` change when its search is a string?
+103. What does `$&` insert when it appears in a replacement string?
+104. How can the workshop insert the literal characters `$&`?
 
 ## Quiz answers and misconception notes
 
@@ -6918,6 +7096,11 @@ execution order.
      while their encodings use different numbers of bytes.
 101. Segment with grapheme granularity, take the first three segment
      strings, and join them with an empty separator.
+102. It changes the first match if one exists. It returns a
+     string equal to the source when no match is found.
+103. It inserts the entire matched substring in that position.
+104. Supply a callback that returns `"$&"`. Its return value
+     is inserted directly as text.
 
 ---
 

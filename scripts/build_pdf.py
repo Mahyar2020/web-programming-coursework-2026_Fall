@@ -201,6 +201,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-length-en.png",
         "Figure 4.59. A three-grapheme preview preserves three whole symbols. A three-unit cut leaves a partial code point.",
     ),
+    "week-04-replacement-workshop": (
+        ROOT / "assets" / "images" / "week-04-replacement-en.png",
+        "Figure 4.61. The string replacements expand the match token. The callback inserts the entered characters directly.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -331,6 +335,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-transition-workshop": "Şekil 4.55. Yerel saat iki kez 01.30'u gösterir. UTC farkları ayrıdır ve zaman damgaları arasında 60 dakika vardır.",
     "week-04-edit-workshop": "Şekil 4.57. Geçerli düzenleme boş yer sayısını üçten sıfıra indirir ve notu null olarak saklar.",
     "week-04-length-workshop": "Şekil 4.59. Üç grafemlik önizleme üç simgeyi korur. Üç kod birimlik kesim bir kod noktasını yarıda bırakır.",
+    "week-04-replacement-workshop": "Şekil 4.61. Şablon, işaretin yerine eşleşen etiketi yazar. Geri çağırım girilen karakterleri aynen ekler.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -378,6 +383,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-transition-workshop": ROOT / "assets" / "images" / "week-04-transition-tr.png",
     "week-04-edit-workshop": ROOT / "assets" / "images" / "week-04-edit-tr.png",
     "week-04-length-workshop": ROOT / "assets" / "images" / "week-04-length-tr.png",
+    "week-04-replacement-workshop": ROOT / "assets" / "images" / "week-04-replacement-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -828,6 +834,7 @@ class ConceptFigure(Flowable):
         "javascript-clock-transition": "Figure 4.54. New York skips an hour in spring and repeats the 01:00 hour in autumn.",
         "javascript-event-edit": "Figure 4.56. An omitted note keeps the current value. Sending null clears it. A string sets its new value.",
         "javascript-title-length": "Figure 4.58. Four grapheme clusters contain seven code points, ten UTF-16 code units, and nineteen UTF-8 bytes.",
+        "javascript-text-replacement": "Figure 4.60. A replacement template expands a match token. A callback inserts its return value directly.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -899,6 +906,7 @@ class ConceptFigure(Flowable):
         "javascript-clock-transition": "Şekil 4.54. New York saati ilkbaharda bir saati atlar, sonbaharda 01.00 dilimini tekrarlar.",
         "javascript-event-edit": "Şekil 4.56. Anahtar gönderilmezse not korunur. null notu kaldırır, metin ise yeni değeri belirler.",
         "javascript-title-length": "Şekil 4.58. Dört grafem kümesi yedi kod noktası, on UTF-16 kod birimi ve on dokuz UTF-8 baytı içerir.",
+        "javascript-text-replacement": "Şekil 4.60. Şablon eşleşme işaretini yorumlar. Geri çağırım dönen değeri doğrudan ekler.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -1085,6 +1093,7 @@ class ConceptFigure(Flowable):
             "javascript-clock-transition": 92,
             "javascript-event-edit": 83,
             "javascript-title-length": 87,
+            "javascript-text-replacement": 88,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2717,6 +2726,30 @@ class ConceptFigure(Flowable):
             c.setFillColor(MUTED)
             c.setFont("BookSans", 7.3)
             c.drawCentredString(middle, 17 * mm, encoded)
+
+    def _draw_javascript_text_replacement(self, c):
+        turkish = self.language == "tr"
+        source = ("Eşleşme A.1 · Yeni metin [$&]" if turkish
+                  else "Match A.1 · Replacement text [$&]")
+        lanes = (
+            ("Dizge şablonu", "[$&] işaretini yorumla", "[A.1]"),
+            ("Geri çağırım", "Dönen dizgeyi aynen ekle", "[$&]"),
+        ) if turkish else (
+            ("String template", "Expand the match token", "[A.1]"),
+            ("Replacement callback", "Insert the returned string", "[$&]"),
+        )
+        self._box(c, 6 * mm, 68 * mm, self.width - 12 * mm, 13 * mm, source,
+                  fill=PALE_BLUE, size=8.6)
+        xs, widths = self._horizontal_layout([68, 68])
+        for (title, action, result), x, width in zip(lanes, xs, widths):
+            middle = x + width / 2
+            self._arrow(c, middle, 68 * mm, middle, 60 * mm)
+            c.setFillColor(NAVY)
+            c.setFont("BookSans-Bold", 8)
+            c.drawCentredString(middle, 54 * mm, title)
+            self._box(c, x, 34 * mm, width, 14 * mm, action, fill=PALE_GOLD, size=8)
+            self._arrow(c, middle, 34 * mm, middle, 27 * mm)
+            self._box(c, x, 13 * mm, width, 14 * mm, result, fill=PALE_TEAL, size=9)
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

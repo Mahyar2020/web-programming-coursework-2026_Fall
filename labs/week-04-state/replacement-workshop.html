@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Text replacement workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./replacement-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Text replacement workshop</h1>
+      <p id="intro">Revise the labels on a sign. Compare the first match, all matches, and literal replacement text.</p>
+      <p class="workshop-output"><span id="sign-label">Original sign</span> <code id="sign"></code></p>
+      <div class="results">
+        <section>
+          <h2 id="inputs-heading">Edit a label</h2>
+          <label id="search-label" for="search">Search text</label>
+          <input id="search" type="text" value="A.1">
+          <label id="replacement-label" for="replacement">Replacement text</label>
+          <input id="replacement" type="text" value="[$&amp;]">
+        </section>
+        <section>
+          <h2 id="outputs-heading">Three results</h2>
+          <dl>
+            <dt id="first-label">replace with a string</dt>
+            <dd id="first"></dd>
+            <dt id="all-label">replaceAll with a string</dt>
+            <dd id="all"></dd>
+            <dt id="literal-label">replaceAll with a function</dt>
+            <dd id="literal"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="trace-heading">Where the matches start</h2>
+          <p id="offsets"></p>
+          <p class="workshop-output" id="offset-note">Offsets refer to code units in the original sign.</p>
+          <h2 id="room-heading">Regular expression captures</h2>
+          <p class="workshop-output"><code id="room-source"></code></p>
+          <p class="workshop-output"><code id="room-output"></code></p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

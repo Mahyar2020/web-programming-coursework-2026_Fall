@@ -78,6 +78,8 @@ def verify() -> None:
         "Şekil 4.57",
         "Şekil 4.58",
         "Şekil 4.59",
+        "Şekil 4.60",
+        "Şekil 4.61",
         "Yanıt 43",
         "Yanıt 47",
         "Yanıt 50",
@@ -98,6 +100,7 @@ def verify() -> None:
         "Yanıt 94",
         "Yanıt 97",
         "Yanıt 100",
+        "Yanıt 103",
         "npm run test:state-workshop",
         "i=2 total=7",
         "Tablo 4.15",
@@ -172,6 +175,7 @@ def verify() -> None:
         "Saat değişimi atölyesi -",
         "Etkinlik düzenleme atölyesi -",
         "Başlık uzunluğu atölyesi -",
+        "Metin değiştirme atölyesi -",
     ):
         workshop = next((item for item in outline if item.title.startswith(title)), None)
         if workshop is None or reader.pages[reader.get_destination_page_number(workshop)].indirect_reference.idnum not in targets:

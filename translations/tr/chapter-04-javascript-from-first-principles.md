@@ -2559,6 +2559,97 @@ ve konumu 0'a döndürür. Üçüncü çağrı başarılıdır. Yapışkan
 ister. Genel arama ileride de eşleşme arayabilir. Şekil 4.29,
 tarayıcıda üç çağrının sonuçlarını gösterir.
 
+### Metni şablonla veya geri çağırım işleviyle değiştirin
+
+Bir Campus Hub tabelasında `A.1 | A.1 | AB1` yazıyor.
+Düzenleyici `A.1` olarak yazılan iki etiketi değiştirmek
+istiyor. Önce etiketleri nasıl bulacağınıza, ardından
+her eşleşmenin yerine ne yazacağınıza karar verin.
+Bu iki kararın kuralları ayrıdır.
+
+Etiketi tam yazımıyla aramak için ilk bağımsız değişkene
+bir dizge verin. `"A.1"` içindeki nokta, yazıldığı
+gibi eşleşir. Bu yüzden `AB1` eşleşmez.
+`text.replace("A.1", "West")` ilk eşleşmeyi,
+`text.replaceAll("A.1", "West")` ise iki eşleşmeyi
+de değiştirir. İki yöntem de yeni bir dizge döndürür.
+Özgün notu saklayıp dönen metni uygun yerde gösterin
+veya kaydedin. Bu tabelada ayırıcılar belli olduğu için
+alt dizge araması yeterlidir. Yapılandırılmış bir salon
+listesinde güncellenecek kaydı salon alanından seçin.
+
+Yeni değer bir dizge olduğunda JavaScript bu değeri
+**değiştirme şablonu** olarak yorumlayabilir.
+`$&` dizisi, eşleşen metnin tamamını ekler. Böylece
+`"[$&]"` her etiketi köşeli ayraç içine alır.
+`"$$"` ise tek dolar işareti yazar. Düzenli ifade
+kullanıldığında `$1` ilk yakalama grubunun değerini
+yazar. `$<building>` de varsa `building` adlı
+grubun değerini ekler. Bu diziler ikinci bağımsız
+değişkenin kurallarına aittir. Arama kuralını ilk
+bağımsız değişken belirler. Şekil 4.60 bir eşleşme
+için iki değiştirme yolunu gösterir.
+[MDN String.replace()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace)
+
+Yeni etiketin girildiği gibi görünmesini istiyorsanız
+**geri çağırım işlevi** kullanın. JavaScript her
+eşleşmede işlevi çağırır ve dönen dizgeyi doğrudan ekler.
+Düzenleyici `[$&]` yazdıysa hem dolar işareti hem de
+ve işareti korunur. Aranan değer bir dizgeyse çağırım
+sırasıyla eşleşen alt dizgeyi, özgün metindeki başlangıç
+konumunu ve özgün metni alır. Konum, sıfırdan başlayan
+UTF-16 kod birimi dizinidir. Önceki değiştirme çıktıyı
+uzatsa da sonraki eşleşmenin konumu kaynak metne aittir.
+
+```js
+export function compareReplacements(text, search, replacement) {
+  const offsets = [];
+  if (search === "") return { first: text, all: text, literal: text, offsets };
+
+  const first = text.replace(search, replacement);
+  const all = text.replaceAll(search, replacement);
+  const literal = text.replaceAll(search, (_match, offset) => {
+    offsets.push(offset);
+    return replacement;
+  });
+  return { first, all, literal, offsets };
+}
+```
+
+Tabeladaki iki eşleşme 0 ve 6 konumlarında başlar.
+Atölye, her seçimin sonucunu göstermek için üç çıktı
+sunar. Arama alanı boşsa atölye özgün tabelayı korur.
+`replaceAll("", value)` doğrudan çağrılırsa JavaScript
+yeni değeri metnin başına, sonuna ve her kod birimi
+sınırına ekler. Arama alanı isteğe bağlıysa yöntem
+çağrılmadan önce boş girdiye ne yapılacağını belirleyin.
+[MDN String.replaceAll()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll)
+
+Etiketler bir desene uyuyorsa düzenli ifade, eşleşmenin
+parçalarını çıktı için yakalayabilir. Aşağıdaki örnek
+`EN-203` kodundan `EN` binasını, `2` katını ve
+`03` odasını çıkarır. Geri çağırım önce tam eşleşmeyi,
+ardından yakalama değerlerini alır. Yalnızca bu değerleri
+kullanıyorsanız parametre listesini orada bitirin.
+Baştaki sıfırın kalması için oda numarasını metin olarak
+tutun. `g` bayrağı, `replace()` çağrısının nottaki
+tüm salon kodlarını işlemesini sağlar. `replaceAll()`
+çağrısına düzenli ifade veriyorsanız `g` zorunludur.
+
+```js
+export function formatRoomLabels(note) {
+  return note.replace(
+    /\b([A-Z]{2})-([0-9])([0-9]{2})\b/g,
+    (_match, building, floor, room) => `${building} / ${floor} / ${room}`
+  );
+}
+```
+
+Biçimlendirici, salon kodunun gösterimini değiştirir.
+Özgün kayıttaki kimlik yerinde kalır. Salonun gerçekten
+var olup olmadığını belirlemek için salon eşleme
+atölyesindeki gibi özgün kodu doğrulayın veya dizinde arayın.
+
 # 15. Modüller bağımlılıkları açıkça gösterir
 
 Modül, tanımları bir kapsamda toplar ve `export` ile başkalarının
@@ -3583,6 +3674,43 @@ Sınama iki önizleme için de `isWellFormed()` çağırır.
 yalnızca ilk birimini içerdiği için sonuç `false` olur.
 Grafem sınırından kesilen metinde sonuç `true` olur.
 
+## Metin değiştirme atölyesi - Eşleşmeyi ve eklenen metni izleyin
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırıp terminali açık bırakın. Terminalde yazan
+adresi tarayıcıda açın ve yolu
+`/replacement-workshop.html?lang=tr` olarak değiştirin.
+Panelleri okumadan önce Şekil 4.60'tan yararlanarak hangi
+sonuçlarda `$&` yerine eşleşen metnin yazılacağını tahmin edin.
+
+<!-- figure:javascript-text-replacement -->
+
+1. Özgün tabelaya ve başlangıçtaki `[$&]` değerine bakın.
+   Şekil 4.61, sırasıyla ilk `A.1` etiketini köşeli ayraçta,
+   iki `A.1` etiketini köşeli ayraçta ve iki kez aynen
+   yazılan `[$&]` metnini gösterir. Eşleşmelerin
+   başlangıç konumlarını okuyun. İki değer 0 ve 6'dır.
+2. **Yeni metin** alanına `West` yazın. Üç sonuç da
+   aynı yeni etiketi kullanır. İlk sonuç yalnızca bir
+   eşleşmeyi değiştirir.
+3. **Aranan metin** alanını temizleyin. Üç sonuçta da
+   özgün tabela görünür. Şimdi `AB1` yazın. Yalnızca
+   son etiket değişir. Panellerin üstündeki özgün
+   tabela aynı kalır.
+4. Sağ paneldeki salon örneğini inceleyin. `SC-114`
+   kodunun yakalama gruplarını yazın. `EN / 2 / 03`
+   çıktısının son parçasında sıfırın neden kaldığını
+   açıklayın. Depo kökünde açık ikinci bir terminalde
+   `node --test labs/week-04-state/replacement-model.test.js`
+   komutunu çalıştırın. Beş sınama geçmelidir.
+
+<!-- media:week-04-replacement-workshop -->
+
+`SC-114` için gruplar `SC`, `1` ve `14` olur.
+`EN-203` için üçüncü grup `"03"` dizgesidir.
+Geri çağırım bu dizgeyi olduğu gibi ekler. Sayıya
+dönüşüm yapılmadığı için sıfır korunur.
+
 # Alıştırmalar
 
 ## Temeller
@@ -4173,6 +4301,30 @@ başlık alanında en fazla 12 UTF-8 baytı kabul ediyor.
 Atölyedeki ilk üç grafem, önizleme ayrı bir alana kaydedilirse
 bu bayt sınırına sığar mı? Her iki kuralı nasıl denetleyeceğinizi
 açıklayın.
+
+### Alıştırma 101 - İlk, tüm ve aynen değiştirme sonuçlarını bulun
+
+`"A.1 | A.1 | AB1"` ile başlayın. `"A.1"` değerini
+arayın ve yeni metin olarak `"[$&]"` kullanın. Metin
+alan `replace()`, metin alan `replaceAll()` ve
+bu değeri döndüren bir geri çağırımla `replaceAll()`
+sonuçlarını yazın. `AB1` etiketinin neden değişmediğini
+açıklayın.
+
+### Alıştırma 102 - Geri çağırımın aldığı başlangıç konumunu izleyin
+
+`"AB1 | A.1 | A.1".replaceAll("A.1", callback)`
+çağrısında geri çağırım her eşleşmenin konumunu bir
+dizge olarak döndürüyor. İki konumu ve son metni
+tahmin edin. İlk değiştirme, ikinci eşleşme için
+işleve verilen konumu etkiler mi?
+
+### Alıştırma 103 - Biçimlendirme sırasında oda değerini koruyun
+
+`formatRoomLabels("EN-203 then SC-114")` çıktısını
+yazın. Geri çağırımda `Number(room)` kullanmak ilk
+oda çıktısını neden değiştirir? Aynı desenden `g`
+bayrağı çıkarılıp `replaceAll()` kullanılırsa ne olur?
 
 # Gerekçeli yanıtlar
 
@@ -4878,6 +5030,34 @@ ayırıp ilk üçünü alın. Hizmetin gerçekten saklayacağı
 alanı kodlayıp bayt sayısını denetleyin. Hizmet özgün
 başlığı saklarsa 19 baytlık değer de sınırı aşar.
 
+## Yanıt 101
+
+`replace()`, `"[A.1] | A.1 | AB1"` döndürür.
+Metin alan `replaceAll()`,
+`"[A.1] | [A.1] | AB1"` döndürür. Geri çağırımla
+sonuç `"[$&] | [$&] | AB1"` olur. Aranan değer
+yazıldığı gibi eşleşir. Nokta aynı konumda olmalıdır,
+bu nedenle `AB1` değişmez. Üç sonuç Şekil 4.61'de
+görünür.
+
+## Yanıt 102
+
+İlk eşleşme 6, ikincisi 12 konumunda başlar.
+Sonuç `"AB1 | 6 | 12"` olur. Geri çağırım
+her eşleşme için özgün dizgedeki konumu alır.
+`"6"`, `"A.1"` değerinden kısa olsa da ilk
+değiştirme ikinci eşleşmeye verilen konumu etkilemez.
+
+## Yanıt 103
+
+Sonuç `"EN / 2 / 03 then SC / 1 / 14"` olur.
+`Number("03")` değeri 3'tür. Bu sayıyı metne
+çevirince baştaki sıfır kaybolur. Oda bölümü bir
+kimlik parçasıdır. Yakalanan değeri metin olarak
+tutmak özgün yazımı korur. `g` bayrağı olmayan
+bir düzenli ifade `replaceAll()` yöntemine
+verilirse değiştirme yapılmadan `TypeError` oluşur.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -5006,6 +5186,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 99. JavaScript'te bir dizgenin `.length` özelliği neyi sayar?
 100. İki dizgenin grafem sayısı aynı, bayt sayısı nasıl farklı olabilir?
 101. İlk üç grafemin bütün olarak kalacağı bir önizleme nasıl oluşturulur?
+102. Aranan değer bir dizgeyse `replace()` kaç eşleşmeyi değiştirir?
+103. Yeni metindeki `$&` dizisi ne ekler?
+104. Atölye `$&` karakterlerini olduğu gibi nasıl ekleyebilir?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -5135,6 +5318,11 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
      oluşturabilir. Kodlamalarının kapladığı bayt sayısı farklı olabilir.
 101. Metni grafemlere ayırın, ilk üç parçanın dizgesini alın
      ve araya ayırıcı koymadan birleştirin.
+102. Varsa ilk eşleşmeyi değiştirir. Eşleşme yoksa
+     özgün metinle aynı değeri döndürür.
+103. Eşleşen alt dizgenin tamamını bulunduğu konuma ekler.
+104. `"$&"` döndüren bir geri çağırım verin. Dönen
+     metin aynen eklenir.
 
 # Oturum özeti
 
