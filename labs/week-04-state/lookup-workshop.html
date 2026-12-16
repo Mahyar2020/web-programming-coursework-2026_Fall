@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Room lookup workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./lookup-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Room lookup workshop</h1>
+      <p id="intro">Match every event to a room by code and compare the work each algorithm does.</p>
+      <p>
+        <button id="add" type="button">Add ART-201</button>
+        <button id="duplicate" type="button">Try a duplicate room code</button>
+        <button id="reset" type="button">Reset the directory</button>
+      </p>
+      <div class="results schedule-results">
+        <section>
+          <h2 id="rows-title">Schedule in event order</h2>
+          <dl id="rows"></dl>
+        </section>
+        <section>
+          <h2 id="counts-title">Work on the directory</h2>
+          <dl>
+            <dt id="comparisons-label">Code comparisons in repeated scans</dt>
+            <dd id="comparisons"></dd>
+            <dt id="entries-label">Room entries built in the Map</dt>
+            <dd id="entries"></dd>
+            <dt id="reads-label">Map lookups for the schedule</dt>
+            <dd id="reads"></dd>
+          </dl>
+          <p id="state" class="workshop-output" role="status"></p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

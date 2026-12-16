@@ -1837,6 +1837,105 @@ ile okuyun. Sınıflama ve sayma üzerine daha kapsamlı bir alıştırma
 için [Eloquent JavaScript'in üst düzey işlevler bölümüne](https://eloquentjavascript.net/05_higher_order.html)
 bakabilirsiniz.
 
+## 13.4 Salon dizini kurup her etkinliği bir salonla eşleyin
+
+Etkinlik listesinde artık her kaydın `"ENG-101"` gibi bir salon kodu
+var. Ekranda gösterilecek salon adı ayrı bir listede duruyor. Campus
+Hub, Mühendislik Laboratuvarı'nın adını değiştirmek için salon
+listesindeki tek bir kaydı güncelleyebilir. O kodu kullanan tüm
+etkinlikler yeni adı gösterebilir. Çizelgeyi oluştururken etkinliğin
+`roomCode` alanını salon kaydının `code` alanıyla eşleyin. İki
+koleksiyondaki bilgiyi bir eşleme kuralına göre bir araya getiren bu
+işleme **birleştirme** (*join*) denir.
+
+Önce `find()` kullanın. Her etkinlik için salon listesinin başından
+başlayıp kod eşleşene kadar ilerleyin. Eşleşme bulunamazsa
+`undefined` döner. Atölye, işlemi elle de izleyebilmeniz için
+karşılaştırma işlevinin kaç kez çağrıldığını sayar.
+
+```js
+export function scanRooms(events, rooms) {
+  let comparisons = 0;
+  const rows = events.map(event => {
+    const room = rooms.find(candidate => {
+      comparisons += 1;
+      return candidate.code === event.roomCode;
+    });
+    return { ...event, room: room ?? null };
+  });
+  return { rows, comparisons };
+}
+```
+
+İkinci yaklaşımda önce bir **arama dizini** oluşturun. Bu dizin,
+her salon kodunu bir salon kaydına bağlayan `Map` koleksiyonudur.
+Ardından etkinlikleri sırayla gezip her kodu dizinde arayın.
+Şekil 4.52, dört etkinlik ve iki salon için bu iki yaklaşımı gösterir.
+
+```js
+export function indexRooms(rooms) {
+  const byCode = new Map();
+  for (const room of rooms) {
+    if (byCode.has(room.code)) {
+      throw new RangeError(`Duplicate room code: ${room.code}`);
+    }
+    byCode.set(room.code, room);
+  }
+  return byCode;
+}
+
+export function attachRooms(events, byCode) {
+  return events.map(event => ({
+    ...event,
+    room: byCode.get(event.roomCode) ?? null,
+  }));
+}
+```
+
+Salon listesinde her kod için tek kayıt olmalıdır. Robotik Gecesi
+ile Web Atölyesi aynı salonu kullanabilir. Aynı kodu taşıyan iki
+salon kaydı ise eşlemeyi belirsiz kılar. Doğrudan `set()`
+çağrılırsa önceki kaydın yerini sonraki alır. Önce `has()` ile
+bakmak, işlevin bitmiş dizini döndürmeden yinelenen kodu reddetmesini
+sağlar. Bir anahtar gerçekten birden çok salon kaydına karşılık
+geliyorsa Bölüm 13.3'teki gibi kayıtları gruplayın. Hem tarama
+hem `Map`, `"101"` metnini `101` sayısından ayırır. Eşlemeden
+önce veri sınırında kod biçimini belirleyip doğrulayın.
+
+Tasarım Atölyesi'nin `ART-201` kodu başlangıçta listede yoktur.
+Kod etkinliği tutar ve `room` alanına `null` yazar. Sayfa,
+etkinliğin başlığını gösterip eksik salon bilgisini bildirebilir.
+Bu sonuç, ilişkisel veritabanlarındaki **sol birleştirmeye** (*left
+join*) benzer. Burada sol taraf etkinlik listesidir. Yalnızca salonu
+kesinleşmiş etkinliklerin yer aldığı bir rapor için `room` alanı
+`null` olan satırları çıkarabilirsiniz. Her kodun tek salonu
+gösterdiği bu örnekte kalan kayıtlar **iç birleştirmenin** (*inner
+join*) sonucudur. [UC Berkeley CS 186 birleştirme notları](https://cs186berkeley.net/notes/note2/)
+bu iki sonucu Yapılandırılmış Sorgu Dili (SQL) ile açıklar.
+
+Etkinlik sayısı `E`, salon sayısı `R` olsun. Tekrarlanan
+taramalarda en çok `E × R` kod karşılaştırması yapılır.
+Dizinli yaklaşım, `R` salonun üzerinden bir kez geçer, ardından
+`E` etkinliği bir kez dolaşır. Çıktıya ek olarak `R` dizin
+girdisi için bellek kullanır. `Map` işlemleri ortalamada sabit
+süreliyse beklenen çalışma süresi `O(R + E)` olur.
+JavaScript, `Map` erişiminin ortalamada eleman sayısından daha
+yavaş büyümesini şart koşar. Sabit süre, bu hesabın çalışma ortamına
+ilişkin varsayımıdır. Atölyedeki karşılaştırma ve arama sayıları
+farklı işlemleri ölçer. Bu sayılar algoritmayı izlemeye yarar.
+Geçen süre ise çalışma ortamına ve iş yüküne bağlıdır. Kısa bir
+salon listesinde tek arama için `find()` yeterli olabilir.
+Kullanılan işlemler için [MDN Array.find()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find)
+ve [MDN Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map)
+sayfalarına bakabilirsiniz.
+
+Birleştirme, her etkinlik için salon kaydına başvuran yeni bir
+nesne üretir. Salon adı yerinde güncellenirse aynı başvuru yeni
+ada ulaşır. Bir salon eklenir, silinir veya yeni bir nesneyle
+değiştirilirse ya da kodu değişirse dizini ve çizelgeyi yeniden
+oluşturun. Eski dizin kullanılırsa çizelge artık geçerli olmayan
+bir salon kaydını göstermeye devam edebilir.
+
 # 14. Yerleşik araçlar veri sınırlarını tanımlar
 
 Yerleşik türler ve işlevler sayıyı, metni, zamanı, veri değişimini ve
@@ -3065,6 +3164,40 @@ mühendislik grubunda kullanılan kopyayla aynı kimliği taşır.
 İki salon nesnesinin kodu aynı olduğu için `byCode["ENG-101"]`,
 iki etkinliği de içeren grubu döndürür.
 
+## Salon eşleme atölyesi - İki listede kodları eşleştirin
+
+Depo kökünde `npm run serve:state-workshop` komutunu çalıştırın.
+Sunucuyu açık bırakıp terminalde yazan adresi tarayıcıda açın.
+Adresteki yolu `/lookup-workshop.html?lang=tr` olarak değiştirin.
+Şekil 4.52'de her etkinlik için incelenen salon kayıtlarını sayın.
+Salonu bulunamayan son etkinliği de sonuçta tutun.
+
+<!-- figure:javascript-room-lookup -->
+
+1. Başlangıçta Tasarım Atölyesi dahil dört satırı inceleyin.
+   Şekil 4.53'te altı tarama karşılaştırması, iki `Map` girdisi
+   ve dört dizin araması görülüyor. Robotik Gecesi ile Web
+   Atölyesi aynı `ENG-101` salonuna bağlanır.
+2. **ART-201'i ekle** düğmesine basın. Tasarım Atölyesi'nin
+   salonu bulunur. Salon girdisi sayısı üç, karşılaştırma sayısı
+   yedi olur. Etkinlik sayısı dört kaldığı için yine dört arama yapılır.
+3. **Yinelenen salon kodunu dene** düğmesine basın. Sayaçların
+   altındaki iletiye bakın. Yinelenen kod reddedilir ve dört
+   satır da korunur. Şekil 4.53'teki duruma dönmek için
+   **Salon listesini başa al** düğmesine basın.
+4. Depo kökünde açık ikinci bir terminalde
+   `node --test labs/week-04-state/lookup-model.test.js`
+   komutunu çalıştırın. Beş sınama geçmelidir. Son salon eklenince
+   dört etkinlik için de arama yeniden yapılır. Buna rağmen
+   karşılaştırma sayısının neden yalnızca bir arttığını açıklayın.
+
+<!-- media:week-04-lookup-workshop -->
+
+Yalnızca `ART-201` araması daha ileri gider. Diğer üç arama önceki
+eşleşmelerde durur ve sırasıyla bir, iki ve bir salonu inceler.
+Son arama iki yerine üç salonu inceler. Toplam sayı
+`1 + 2 + 1 + 3 = 7` olur.
+
 # Alıştırmalar
 
 ## Temeller
@@ -3563,6 +3696,29 @@ sırasıyla 5, 7 ve 4 olsun. Salon koduna göre gruplayın. Her salon
 için kodu, etkinlik sayısını ve toplam kayıt sayısını içeren bir
 kayıt döndüren işlev yazın. İki çıktı kaydını ve boş çizelge
 için işlevin ne döndüreceğini belirtin.
+
+### Alıştırma 89 - Etkinliklerin girdi sırasını koruyun
+
+Etkinlik kodları sırasıyla `ENG-101`, `SCI-101`, `ENG-101` ve
+`ART-201`. Salon listesinde yalnızca `ENG-101` ve `SCI-101`
+var. Her etkinliğin hangi salonla eşleşeceğini ve yalnızca
+salonu kesinleşmiş etkinlikler tutulursa hangi satırların kalacağını yazın.
+
+### Alıştırma 90 - İki tür tekrarı ayırt edin
+
+İki etkinlik `ENG-101` salonunu kullanıyor. Salon listesinde de
+aynı kodu taşıyan iki farklı kayıt var. Hangi tekrar geçerli?
+`find()` çağrısının hangi kaydı döndürdüğünü ve koşulsuz
+`set()` ile oluşturulan `Map`'in hangisini sakladığını açıklayın.
+Güvenilir bir dizin için kural belirleyin.
+
+### Alıştırma 91 - Ölçmeden önce işlem sayısını hesaplayın
+
+30 etkinliğin tamamı, 12 farklı salonun yer aldığı listede
+bulunmayan bir koda başvuruyor. Tarama karşılaştırmalarını,
+`Map` girdilerini ve aramalarını sayın. İşlem sayılarının
+tek başına hangi yaklaşımın daha hızlı olduğunu neden
+göstermediğini açıklayın.
 
 # Gerekçeli yanıtlar
 
@@ -4148,6 +4304,38 @@ yanında kayıt toplamlarını da gösterir. Kayıt sayısı katılım
 kayıtlarını sayar. İki etkinliğe kaydolan bir kişi toplama iki
 kez girer.
 
+## Yanıt 89
+
+Etkinlik sırasına göre sonuç Mühendislik Laboratuvarı, Fen
+Laboratuvarı, Mühendislik Laboratuvarı ve `null` olur.
+Salonların listedeki sırası çıktı sırasını belirlemez. Çıktı
+etkinlik listesini izler. `room` alanı `null` olmayan satırlar
+süzülürse ilk üç satır aynı sırayla kalır. Tasarım Atölyesi bu
+raporda görünmez. Raporun kapsamına karar verirken salonu
+belirsiz etkinliklerin gösterilip gösterilmeyeceğini belirleyin.
+
+## Yanıt 90
+
+Bir salonu birkaç etkinlik kullanabilir. Salon listesi her kod
+için tek bir kayıt sunmalıdır. Aynı kodla iki kayıt oluşturmak bu
+kuralı bozar. `find()` ilk eşleşen kaydı döndürür. Koşulsuz
+`set()` son kaydı anahtarın altında bırakır. İki sonuç da salon
+listesinin sırasına bağlıdır. `set()` öncesinde `has()` ile
+kodu denetleyip tekrar varsa kaydı reddedin. Geçerli listede
+iki yöntem aynı kaydı bulur.
+
+## Yanıt 91
+
+Aranan her kod eksik olduğundan tarama her seferinde 12
+adayı inceler. Toplam `30 × 12 = 360` karşılaştırma yapılır.
+Dizin 12 girdi içerir ve çizelgeyi üretmek için 30 kez
+`get()` çağrılır. Dizin kurarken yinelenen kodları ayırt
+etmek için 12 kez de `has()` çalışır. Kod karşılaştırması,
+dizine girdi ekleme ve dizinde arama farklı işlemlerdir.
+Süreyi hedef çalışma ortamında ölçün. Karşılaştırmada
+dizinin sonraki isteklerde yeniden kullanılıp kullanılamayacağını
+da hesaba katın.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -4262,6 +4450,11 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
     özgün grubu bulabilir mi?
 89. Gruplanmış etkinliğin salon kodu yerinde değişirse önceki gruplama
     etkinliği kendiliğinden yeni gruba taşır mı?
+90. Dört etkinlikten ikisinin salon kodu eşleşmezse
+    `attachRooms()` kaç satır üretir?
+91. Bir salonu dizine eklemeden önce neden `has()` çağırırız?
+92. Salon listesinde bir salon nesnesi yenisiyle değiştirilirse
+    hangi sonuçları yeniden oluşturmak gerekir?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -4365,6 +4558,12 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 89. Gruplar yeniden oluşturulana ya da açıkça güncellenene kadar
     etkinlik eski dizide kalır. Dizi aynı nesneye başvurduğu için
     etkinliğin alanı okunduğunda yeni değer görülebilir.
+90. Dört satır. İşlev her etkinliği bir kez işler ve eşleşmeyenleri
+    `room: null` ile tutar. Bu satırlar daha sonra süzülerek çıkarılabilir.
+91. Salon listesi her koda bir kayıt bağlar. `has()` denetimi,
+    sonraki ekleme önceki değeri değiştirmeden yinelenen kaydı yakalar.
+92. Güncel salon listesinden dizini kurun ve etkinlikleri yeniden
+    eşleyin. Önceki dizin ve sonuçlar eski nesneye başvurur.
 
 # Oturum özeti
 

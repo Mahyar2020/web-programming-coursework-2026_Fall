@@ -117,6 +117,8 @@ Open `/cache-workshop.html` to compare a cached seat count with the
 current record after editing it in place, replacing it, or deleting the entry.
 Open `/grouping-workshop.html` to compare room name, object identity,
 and stable room code as grouping keys and read per-room registration totals.
+Open `/lookup-workshop.html` to match event codes to a room directory,
+compare scan work with indexed lookups, and inspect unresolved codes.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),

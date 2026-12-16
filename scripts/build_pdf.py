@@ -185,6 +185,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-grouping-en.png",
         "Figure 4.51. Copying the room creates a third reference group. The code groups and their registration totals stay the same.",
     ),
+    "week-04-lookup-workshop": (
+        ROOT / "assets" / "images" / "week-04-lookup-en.png",
+        "Figure 4.53. The schedule keeps Design Studio visible even though ART-201 is missing from the room directory.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -311,6 +315,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-handler-workshop": "Şekil 4.47. Dizi ters çevrilince saklanan konum başka bir kaydı, kimlik ise yine Robotik Gecesi'ni bulur.",
     "week-04-cache-workshop": "Şekil 4.49. Yerinde güncellemeden sonra önbellekte 3 değeri durur. Güncel kayıtta 2 boş yer vardır.",
     "week-04-grouping-workshop": "Şekil 4.51. Salon nesnesi kopyalanınca başvuruya göre üçüncü bir grup oluşur. Kod grupları ve kayıt toplamları aynı kalır.",
+    "week-04-lookup-workshop": "Şekil 4.53. ART-201 salon listesinde bulunmasa da Tasarım Atölyesi çizelgede görünür.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -354,6 +359,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-handler-workshop": ROOT / "assets" / "images" / "week-04-handler-tr.png",
     "week-04-cache-workshop": ROOT / "assets" / "images" / "week-04-cache-tr.png",
     "week-04-grouping-workshop": ROOT / "assets" / "images" / "week-04-grouping-tr.png",
+    "week-04-lookup-workshop": ROOT / "assets" / "images" / "week-04-lookup-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -800,6 +806,7 @@ class ConceptFigure(Flowable):
         "javascript-loop-closure": "Figure 4.46. After the loop, var callbacks read one shared binding and let callbacks read their own iteration bindings.",
         "javascript-seat-cache": "Figure 4.48. Editing an object preserves its cache key. Replacing it gives the reader a new key.",
         "javascript-room-grouping": "Figure 4.50. The same schedule forms different groups when the selector returns a name, an object, or a code.",
+        "javascript-room-lookup": "Figure 4.52. Repeated scans make six code comparisons. An index built from two rooms answers four lookups.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -867,6 +874,7 @@ class ConceptFigure(Flowable):
         "javascript-loop-closure": "Şekil 4.46. Döngüden sonra var geri çağırımları tek bağlamayı, let geri çağırımları kendi yineleme bağlamalarını okur.",
         "javascript-seat-cache": "Şekil 4.48. Nesne yerinde düzenlenince önbellek anahtarı korunur. Yeni nesne, okuyucuya yeni bir anahtar verir.",
         "javascript-room-grouping": "Şekil 4.50. Aynı çizelge, seçilen anahtar salon adı, nesnesi veya kodu olduğunda farklı gruplar oluşturur.",
+        "javascript-room-lookup": "Şekil 4.52. Tekrarlanan taramalarda altı kod karşılaştırması yapılır. İki salonla kurulan dizin dört aramayı yanıtlar.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -1049,6 +1057,7 @@ class ConceptFigure(Flowable):
             "javascript-loop-closure": 78,
             "javascript-seat-cache": 91,
             "javascript-room-grouping": 95,
+            "javascript-room-lookup": 89,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2569,6 +2578,34 @@ class ConceptFigure(Flowable):
             c.setFont("BookSans", 7)
             c.drawString(x + 13 * mm, 31 * mm, action)
             self._box(c, x, 10 * mm, width, 14 * mm, output, fill=PALE_TEAL, size=6.9)
+
+    def _draw_javascript_room_lookup(self, c):
+        turkish = self.language == "tr"
+        source = "Etkinlik kodları" if turkish else "Event room codes"
+        labels = (
+            ("Tekrarlanan tarama", "Her kodda başa dön", "1 + 2 + 1 + 2 = 6 karşılaştırma"),
+            ("Dizinli arama", "Map'e 2 salon ekle", "4 etkinlik için 4 arama"),
+        ) if turkish else (
+            ("Repeated scan", "Restart for each code", "1 + 2 + 1 + 2 = 6 comparisons"),
+            ("Indexed lookup", "Build a Map with 2 rooms", "4 events make 4 lookups"),
+        )
+        self._box(c, 6 * mm, 69 * mm, self.width - 12 * mm, 13 * mm,
+                  f"{source} · ENG-101, SCI-101, ENG-101, ART-201", size=8)
+        xs, widths = self._horizontal_layout([69, 69])
+        for (title, operation, result), x, width in zip(labels, xs, widths):
+            middle = x + width / 2
+            self._arrow(c, middle, 69 * mm, middle, 61 * mm)
+            c.setFillColor(NAVY)
+            c.setFont("BookSans-Bold", 8)
+            c.drawCentredString(middle, 56 * mm, title)
+            self._box(c, x, 39 * mm, width, 13 * mm, operation, fill=PALE_GOLD, size=7.8)
+            self._arrow(c, middle, 39 * mm, middle, 33 * mm)
+            self._box(c, x, 20 * mm, width, 13 * mm, result, fill=PALE_TEAL, size=7.8)
+        c.setFillColor(MUTED)
+        c.setFont("BookSans", 7.1)
+        c.drawCentredString(self.width / 2, 12 * mm,
+                            "ART-201 · Eşleşme yok, etkinlik korunur" if turkish
+                            else "ART-201 · No match, event stays in the result")
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

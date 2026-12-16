@@ -3214,6 +3214,98 @@ returns a Map and its callers read buckets with `get()`.
 For an extended practice problem about classifying and counting records,
 see [Higher-Order Functions in Eloquent JavaScript](https://eloquentjavascript.net/05_higher_order.html).
 
+## 13.4 Index a directory and match each event
+
+The event list now carries a room code such as `"ENG-101"` in each
+record. The room directory supplies the display name for that code.
+Campus Hub can rename Engineering Lab once in the directory. Every
+event that points to its code can then show the same new name.
+To prepare the schedule, match each event's `roomCode` against a
+directory entry's `code`. This operation is a **join**. It combines
+information from two collections using a matching rule.
+
+Start with `find()`. For each event, scan the directory from the start
+until a matching code appears. A scan that finds no match returns
+`undefined`. The workshop counts each call to the predicate so you
+can check the work by hand.
+
+```js
+export function scanRooms(events, rooms) {
+  let comparisons = 0;
+  const rows = events.map(event => {
+    const room = rooms.find(candidate => {
+      comparisons += 1;
+      return candidate.code === event.roomCode;
+    });
+    return { ...event, room: room ?? null };
+  });
+  return { rows, comparisons };
+}
+```
+
+The second approach builds a **lookup index** once. The index is a Map
+that associates each room code with its room record. Then visit the
+events in order and look up each code. Figure 4.52 traces both algorithms
+on the same list of four events and two rooms.
+
+```js
+export function indexRooms(rooms) {
+  const byCode = new Map();
+  for (const room of rooms) {
+    if (byCode.has(room.code)) {
+      throw new RangeError(`Duplicate room code: ${room.code}`);
+    }
+    byCode.set(room.code, room);
+  }
+  return byCode;
+}
+
+export function attachRooms(events, byCode) {
+  return events.map(event => ({
+    ...event,
+    room: byCode.get(event.roomCode) ?? null,
+  }));
+}
+```
+
+The directory must contain one record per room code. Two events can share
+a room, as Robotics Night and Web Clinic do. Two directory entries with
+the same code make the match ambiguous. A plain `set()` would replace the
+earlier entry. Checking `has()` lets the program reject the duplicate
+before handing a completed index to the caller. If multiple records really
+belong under one key, use groups of records as in Section 13.3. Both the
+scan and the Map distinguish `"101"` from `101`. Agree on the code format
+and validate it at the data boundary before matching.
+
+Design Studio refers to `ART-201`, which is initially absent. The code
+keeps the event and sets its room to `null`. The page can show the event's
+title and ask for the missing room information. This resembles a **left
+join** in a relational database, where the event list provides the left
+side. A report that includes only events with confirmed rooms can instead
+filter out rows whose `room` is `null`. That produces the matches of an
+**inner join** for this unique directory. [UC Berkeley CS 186 on joins](https://cs186berkeley.net/notes/note2/)
+develops these two result shapes using Structured Query Language (SQL).
+
+Let `E` be the number of events and `R` the number of directory
+records. Repeated scanning can make up to `E × R` code comparisons.
+The indexed version makes one pass over `R` rooms and one pass over
+`E` events. It uses space for `R` index entries in addition to the output.
+With average constant-time Map operations, that amounts to expected
+`O(R + E)` time. JavaScript specifies average sublinear access for
+Map, so constant time is an implementation assumption in this estimate.
+The workshop's comparison and lookup counts describe different
+operations. They are useful for tracing the algorithm, while elapsed
+time depends on the runtime and workload. For a single search over a
+short directory, `find()` may be sufficient. [MDN Array.find()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find)
+and [MDN Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map)
+describe the operations used here.
+
+Each joined row is a new object that holds a reference to the room record.
+If a name changes in place, that reference reaches the new name. If the
+directory adds, removes, or replaces a room or changes a code, rebuild the
+index and regenerate the joined rows. A stale lookup can otherwise keep
+returning a record that no longer belongs in the current schedule.
+
 ---
 
 # 14. Standard built-ins define common data boundaries
@@ -4642,6 +4734,38 @@ matches neither the original room reference nor the copy used to build
 the second engineering group. Both events can still be retrieved through
 `byCode["ENG-101"]` because the two room objects carry the same code.
 
+## Room lookup workshop - Match codes across two lists
+
+From the repository root run `npm run serve:state-workshop`. Keep the
+server running and open its printed address in a browser. Change the
+path to `/lookup-workshop.html`. In Figure 4.52 count the directory
+records examined for each event. Keep the last event in the result
+even though its room cannot be found.
+
+<!-- figure:javascript-room-lookup -->
+
+1. In the initial view, check the four schedule rows, including
+   Design Studio. Figure 4.53 shows six scan comparisons, two Map
+   entries, and four indexed lookups. Robotics Night and Web Clinic
+   both resolve to `ENG-101`.
+2. Select **Add ART-201**. Design Studio now has a room. The directory
+   has three entries and the scan comparison count rises to seven.
+   There are still only four lookups because there are four events.
+3. Select **Try a duplicate room code**. Check the message below the
+   counts. The duplicate is rejected and all four displayed rows remain.
+   Select **Reset the directory** to reproduce Figure 4.53.
+4. In a second terminal at the repository root, run
+   `node --test labs/week-04-state/lookup-model.test.js`. Five tests
+   should pass. Explain why adding the last room increases the scan
+   count by one even though all four events are scanned again.
+
+<!-- media:week-04-lookup-workshop -->
+
+Only the search for `ART-201` goes farther. The other three searches
+stop at the same matches as before, examining one, two, and one room
+respectively. The final search examines three rooms instead of two.
+The counts add up to `1 + 2 + 1 + 3 = 7`.
+
 # Exercises
 
 ## Foundation
@@ -5189,6 +5313,27 @@ input order. Group by room code. Write a function that returns one
 record per room with its code, event count, and total registrations.
 Give the two output records. State what your function produces for
 an empty schedule.
+
+### Exercise 89 - Keep the original event order
+
+The event codes are `ENG-101`, `SCI-101`, `ENG-101`, and `ART-201`
+in that order. The directory lists only `ENG-101` and `SCI-101`.
+Write the expected room match for each event and say which rows remain
+after filtering to confirmed rooms.
+
+### Exercise 90 - Diagnose two different duplicates
+
+Two events refer to `ENG-101`. The directory also contains two room
+records with that code. Which repetition is valid? Explain what
+`find()` returns and what a Map built with unconditional `set()`
+stores. Choose a rule for constructing a reliable index.
+
+### Exercise 91 - Estimate the work before measuring
+
+Suppose 30 events all reference a room missing from a directory of
+12 distinct rooms. Count the scan comparisons and the Map build
+entries and lookups. Then explain why the comparison counts alone
+cannot establish how fast either version runs.
 
 # Worked answers
 
@@ -5973,6 +6118,34 @@ The room code panel in Figure 4.51 shows the totals alongside the group
 members. A registration count describes attendance entries. A person who
 registers for both events contributes twice.
 
+## Answer 89
+
+The four matches in event order are Engineering Lab, Science Lab,
+Engineering Lab, and `null`. The left-side event list determines the
+order, regardless of the order of rooms in the directory. Filtering
+for a non-null room retains the first three rows in the same order.
+Design Studio disappears from the filtered report, so use that
+report only when it should omit events with unresolved rooms.
+
+## Answer 90
+
+Several events may use one room. The directory promises a unique
+room for each code, so two room records with that code violate the
+match rule. `find()` returns the first matching record. Unconditional
+`set()` leaves the last record under that key. Both outcomes depend
+on directory order. Reject a repeated code with `has()` before calling
+`set()`. A valid directory gives both approaches the same match.
+
+## Answer 91
+
+Each missing code requires reading all 12 candidates, so scanning
+uses `30 × 12 = 360` comparisons. Building the index creates 12
+entries, and producing the schedule calls `get()` 30 times. The
+build also checks `has()` 12 times for duplicates. A predicate
+comparison, a Map insertion, and a Map lookup do different work.
+Time them on the target runtime and decide whether the index can
+be reused across multiple requests before comparing performance.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -6097,6 +6270,10 @@ execution order.
     its original bucket?
 89. If a grouped event's room code changes in place, does the previous
     grouping automatically move the event?
+90. How many rows does `attachRooms()` create for four events if two
+    room codes cannot be resolved?
+91. Why check `has()` before inserting each room into the index?
+92. What needs to be rebuilt if the room directory replaces a room object?
 
 ## Quiz answers and misconception notes
 
@@ -6198,6 +6375,12 @@ execution order.
 89. The event remains in its old bucket until you rebuild or explicitly
     update the grouping. Reading a property of that event can nonetheless
     reveal its new value because the bucket holds the same object.
+90. Four. The function visits each event once and keeps unresolved
+    events with `room: null`. Only a later filter would remove them.
+91. The directory must give one answer per code. The check rejects
+    ambiguous records before a later insertion overwrites the earlier one.
+92. Rebuild the index from the current directory and join the event list
+    again. The previous index and output rows hold the old reference.
 
 ---
 
