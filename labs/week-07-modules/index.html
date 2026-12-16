@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where did the module stop? · Campus Hub</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Where did the module stop?</h1>
+      <p>Campus Hub · Follow a native JavaScript import from the request to the first line of evaluation.</p>
+    </header>
+    <div class="workbench">
+      <section aria-labelledby="trial-title">
+        <h2 id="trial-title">Choose an import</h2>
+        <label for="module-case">Trial</label>
+        <select id="module-case">
+          <option value="preview">Valid preview</option>
+          <option value="missing">Missing dependency</option>
+          <option value="media">JavaScript served as plain text</option>
+          <option value="linking">Wrong named export</option>
+          <option value="evaluation">Error during evaluation</option>
+        </select>
+        <button id="load-module" type="button">Load module</button>
+        <p id="result-status" role="status" data-loading="The import is pending."
+           data-ready="The import fulfilled." data-failed="The import rejected.">Choose a trial to begin.</p>
+        <h3>Evaluation log for this tab</h3>
+        <ol id="evaluation-log"></ol>
+        <p>Reload the page to start with a fresh module graph.</p>
+      </section>
+      <section class="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Observed result</h2>
+        <dl>
+          <div><dt>Entry requested by import()</dt><dd id="module-path">—</dd></div>
+          <div><dt>Available seats</dt><dd id="seat-count">—</dd></div>
+          <div><dt>Browser error</dt><dd id="browser-error">—</dd></div>
+          <div><dt>New evaluation marks</dt><dd id="new-marks">—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -159,6 +159,10 @@ unutulmamalıdır.
 kodu, yalnızca baytların geldiğini kanıtlar; parse, bağlama ve değerlendirmeyi
 kanıtlamaz.
 
+9.1 numaralı bölümde bu aşamaları doğrudan tarayıcıda çalışan
+bir modül grafiğinde deneyebilir ve seçilen modülün hangi
+noktada çalışmaya başladığını görebilirsiniz.
+
 ## 1.6 Import map, tarayıcı bağımlılığına bilinçli ad verir
 
 Yerel tarayıcı importları normalde URL benzeri belirtici ister. **Import map**,
@@ -947,6 +951,156 @@ nedeni açıklamaz.
 
 ---
 
+## 9.1 Yerel modüllerde hata tanılama atölyesi - başarısız aşamayı bulun
+
+Kampüs Portalı'ndaki koltuk önizlemesi, model modülündeki bir
+hesaplamayı kullanır. Ziyaretçi **Modülü yükle** düğmesine basar ve
+kaç boş koltuk kaldığını görmek ister. Sayı görünmeden önce tarayıcı
+iki modülün adresini bulup onları getirmeli, yanıt türlerini kabul
+etmeli, kaynak kodun sözdizimini çözümlemeli, içe aktarılan adları
+bağlamalı ve kodu çalıştırmalıdır. Bir sayfa boş kaldığında
+Tablo 7.8'deki kanıtlarla başlayabilirsiniz. Bu atölyenin düğmeleri,
+önizleme başarısız olduğunda da çalışır. Böylece tarayıcının hatadan
+önce hangi aşamaya kadar ilerlediğini görebilirsiniz.
+
+Şekil 7.15, başarılı bir içe aktarmanın tarayıcıdaki adımlarını
+izler. Tarayıcı `preview.js` kaynağını okurken statik içe aktarma
+bildirimini bulur. `../model.js` belirticisi `cases` klasörünün
+üstüne çıkar. Bağlama aşaması, `seatsRemaining` adını aynı
+adla dışa aktarılan işleve bağlar. Değerlendirme sırasında önizleme
+önce bir kayıt bırakır, ardından işlevi çağırır. İçe aktarma
+tamamlandığında çağıran kod modülün ad alanına erişir.
+Atölye bu ad alanından `available` değerini okur. Değerlendirme
+kaydı, modül gövdesinin o satıra ulaştığını gösterir. Daha
+sonraki bir ifade yine hata verebilir.
+[HTML Standardı, modül işleme](https://html.spec.whatwg.org/multipage/webappapis.html#module-map).
+[ECMAScript, kaynak metin modülü kayıtları](https://tc39.es/ecma262/#sec-source-text-module-records).
+
+<!-- figure:native-module-phases -->
+
+Önizleme modülünün tamamı `cases/preview.js` dosyasındadır.
+`recordEvaluation()` atölyede gözlem yapmak için bellekteki
+bir listeye dosya adını ekler. Model, 12 kişilik kapasite ve
+7 kayıt alır, aradaki 5 boş koltuğu döndürür. Şekil 7.16
+aynı sekmedeki ikinci tıklamadan sonraki önizlemeyi gösterir.
+
+```javascript
+import { recordEvaluation } from "../evidence.js";
+import { seatsRemaining } from "../model.js";
+
+recordEvaluation("preview.js");
+export const available = seatsRemaining({ capacity: 12, registered: 7 });
+```
+
+Atölyenin giriş betiği `main.js`, Hiper Metin İşaretleme Dili
+(HTML, *HyperText Markup Language*) sayfasında doğrudan çalışan bir
+modüldür. Her düğme işlemi yerel bir modül yolu seçer ve
+`await import(path)` çağrısını yapar. Seçilen grafik yüklenemez,
+bağlanamaz veya değerlendirilemezse promise reddedilir ve giriş
+betiği tarayıcının hata mesajını gösterir. Bu yaklaşım, uygulamada
+önizleme gibi isteğe bağlı özellikler için işe yarar. Uygulamanın
+giriş modülünün başındaki zorunlu bir statik içe aktarma
+başarısız olursa giriş modülünün gövdesi de çalışmayabilir.
+[MDN, dinamik import()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import).
+
+İlk önizleme başarıyla içe aktarıldıktan sonra aynı belge,
+aynı çözümlenmiş adrese yapılan yeni bir içe aktarmada
+tarayıcının modül eşlemesindeki modülü kullanabilir. Önizlemenin
+dışa aktardığı değer hâlâ okunabilir. Üst düzey kayıt satırı ise
+bir kez çalışır. Atölyede ikinci tıklama da beş boş koltuk
+gösterir ve yeni değerlendirme kaydı sayısı sıfır olur.
+Bu gözlem, HTTP önbelleği kullanımından ayrıdır. Network
+sekmesi ağ aktarımlarını, değerlendirme listesi ise geçerli
+belgede hangi kodun çalıştığını gösterir. Yeni bir belge ve
+yeni bir modül grafiği gözlemlemek için sayfayı yeniden yükleyin.
+
+**Laboratuvar.** Ders deposunda `package.json` dosyasını
+içeren klasörde bir terminal açın. Şu komutu çalıştırın
+ve terminali açık bırakın.
+
+```text
+node scripts/serve-static.mjs labs/week-07-modules 8087
+```
+
+Chrome veya Edge'de [yerel modül atölyesini](http://127.0.0.1:8087/tr.html)
+açın. Denemeler ve test dosyası
+[modül atölyesi klasöründedir](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-07-modules).
+İlk denemeden önce Geliştirici Araçları'nı açıp **Network**
+sekmesine geçin. İstek listesinde inceleyeceğiniz dosyayı seçin
+ve **Headers** sekmesini açın. **General** bölümünde
+**Request URL** ve **Status Code** alanlarını, **Response Headers**
+bölümünde ise `Content-Type` başlığını bulun. **Initiator** sütunu
+bir bağımlılığı hangi modülün istediğini görmenize yardımcı olur.
+Denemeleri karşılaştırırken önceki istekleri listede tutun.
+[Chrome Geliştirici Araçları, Network başvurusu](https://developer.chrome.com/docs/devtools/network/reference).
+
+1. **Geçerli önizleme** seçeneğini seçip **Modülü yükle**
+   düğmesine iki kez basın. İlk tıklama `cases/preview.js` ile
+   onun modelini ister. Beş boş koltuk ve bir yeni değerlendirme
+   kaydı görürsünüz. İkinci tıklamada beş boş koltuk görünmeye
+   devam eder ve yeni kayıt oluşmaz. Şekil 7.16 ile karşılaştırın.
+   Sekmenin listesinde `preview.js` bir kez görünür.
+2. **Eksik bağımlılık** seçeneğini çalıştırın. Önce başarıyla
+   gelen `missing-dependency.js` isteğini, sonra
+   `missing-model.js` için `404` isteğini bulun. İçe aktaran
+   dosya gelmiştir ama içindeki bir bildirim eksik dosyayı gösterir.
+   Şekil 7.17'de yeni değerlendirme kaydı sıfırdır. İçe aktaran
+   dosyadaki yolu inceleyin. Modeli yüklemek için mevcut
+   `../model.js` yolunu göstermesi gerekir.
+3. **Düz metin olarak gelen JavaScript** seçeneğini çalıştırın.
+   `wrong-type.txt` dosyasının yanıt başlıklarına bakın.
+   Sunucu `200` durumunu ve `text/plain` türünü gönderir.
+   Gövdede JavaScript kaynağı vardır, ancak tarayıcı gövdeyi
+   modül olarak kullanmadan önce medya türünü denetler.
+   Şekil 7.18'de içe aktarma reddedilir ve gövde değerlendirme
+   kaydı bırakmaz. Onarım, sunucunun gönderdiği medya türünü
+   düzeltmeli ve içe aktarma adresini sunulan dosyayla uyumlu
+   tutmalıdır. `Content-Type` bir HTTP yanıt başlığıdır.
+   JavaScript açıklamasını değiştirmek tek başına bu başlığı
+   değiştirmez.
+   [HTML Standardı, modül betiğinin getirilmesi](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-single-module-script).
+4. **Yanlış dışa aktarma adı** seçeneğini çalıştırın. İçe
+   aktaran dosya `remainingSeats` adını kullanır. Model ise
+   `seatsRemaining` adını dışa aktarır. Tarayıcı hatası,
+   istenen adı belirtir. Şekil 7.19'da içe aktarma bağlama
+   aşamasında reddedilir ve modül gövdesi değerlendirme
+   kaydı bırakmaz. **Sources** sekmesinde veya düzenleyicide
+   iki adı karşılaştırın. Tarayıcı bir bağlama hatasını
+   `SyntaxError` olarak gösterebilir. Aşamayı saptamak için
+   eksik dışa aktarma adını belirten mesajı okuyun.
+5. **Değerlendirme sırasında hata** seçeneğini çalıştırın.
+   Tarayıcı kayıt satırına ulaşır. Model, 12 yer için
+   13 kayıt gelince `RangeError` fırlatır. Şekil 7.20'de
+   hem yeni değerlendirme kaydı hem reddedilen içe aktarma
+   görünür. Bu denemede dosya yolları ve içe aktarma adı
+   doğrudur. Geçersiz değerleri işlevin çağrıldığı satıra
+   kadar izleyin. Ders deposunun ana klasöründe ikinci bir
+   terminal açıp `node --test labs/week-07-modules/modules.test.mjs`
+   komutunu çalıştırın. Dört test geçmelidir. Bu testler HTTP
+   yanıtlarını ve modül davranışını sınar. Tarayıcı denemesi de
+   medya türü denetimini ve Network kanıtını doğrular.
+
+<!-- media:native-module-preview -->
+
+<!-- media:native-module-missing -->
+
+<!-- media:native-module-media -->
+
+<!-- media:native-module-linking -->
+
+<!-- media:native-module-evaluation -->
+
+**Beklenen kanıt.** Her denemenin ilk başarısız aşamasını veya
+başarıyla tamamlandığını yazın. Sonucunuzu destekleyen bir
+tarayıcı gözlemi belirtin. Eksik dosya bağımlılık getirilirken
+başarısız olur. Düz metin kaynağı modül yanıtı denetiminde
+durur. Yanlış ad bağlamayı durdurur. Geçersiz koltuk sayıları
+değerlendirme başladıktan sonra hata verir. Geçerli
+önizlemenin ikinci çalıştırılmasında aynı modül zaten
+değerlendirilmiş olduğu için yeni kayıt oluşmaz. Chrome iki
+denemede `TypeError` verir. İlkinde başarısız istek,
+ikincisinde medya türü bu iki denemeyi ayırt eder.
+
 ## Temeller laboratuvarı 7 - Modül sınırı veri doğrulamasının yerini tutmaz
 
 Network panelinde `index.html`, `app.js` ve `model.js` dosyalarının yüklenmesini izleyin. `events.json` ayrı bir istekle gelir. Bu örnekte kaynak modülleri tek tek gözlemleyebilmek için statik sunucuda doğrudan JavaScript modülleri kullanılır. Yedinci haftanın Vite derlemesi aynı kaynakları daha az sayıda çıktı dosyasına dönüştürebilir. Sorumluluklar yine ayrıdır. Bir modülün adresinin çözümlenmesi, JSON yanıtındaki alanın doğru türde olduğunu kanıtlamaz.
@@ -1012,6 +1166,19 @@ Network panelinde `index.html`, `app.js` ve `model.js` dosyalarının yüklenmes
     uymalıdır?
 50. `0 <= registered <= capacity` için üç olumsuz fixture tasarlayıp hata yolunu
     açıklayın.
+51. Giriş modülü `200` döndürüyor. Bağımlılığı da `200`
+    döndürüyor ve yanıt türü `text/plain`. Değerlendirme
+    kaydında ne göreceğinizi tahmin edin. Sunucuda yapacağınız
+    onarımı hangi kanıta dayandırırsınız?
+52. İki içe aktarma reddediliyor. İlki aranan dışa aktarma
+    adının eksik olduğunu bildiriyor. İkincisi bir üst düzey
+    değerlendirme kaydı bırakıp ardından aralık hatası veriyor.
+    Her durumda başarısız aşamayı ve ilk inceleyeceğiniz
+    kaynak kod satırını belirtin.
+53. Önizlemeyi ikinci kez içe aktardığınızda aynı boş koltuk
+    sayısı görünüyor ancak yeni kayıt eklenmiyor. Sayının
+    ve kaydın neyi gösterdiğini açıklayın. Deneyi temiz
+    bir modül grafiğiyle nasıl tekrarlarsınız?
 
 ---
 
@@ -1235,6 +1402,40 @@ bildirir.
 
 ---
 
+## Yanıt 51
+
+Kullanılamayan bağımlılık nedeniyle içe aktaran modül
+değerlendirmeye başlayamaz. Yeni değerlendirme kaydı
+oluşmaz. Bağımlılığın isteğini, başarılı durum kodunu ve
+`Content-Type` başlığını inceleyin. Bu baytların JavaScript
+modülü olarak kullanılması gerekiyorsa sunucunun medya
+türü eşlemesini düzeltin veya dosyayı, içe aktaranın kullandığı
+adresle uyumlu olacak şekilde JavaScript olarak sunun.
+Tarayıcı modül yanıtını reddetse bile her iki `200` satırı
+da başarılı görünebilir.
+
+## Yanıt 52
+
+Eksik dışa aktarma adı bağlamayı durdurur. Önce
+`import { ... }` satırına bakın ve adı dışa aktarma
+bildirimiyle harf harf karşılaştırın. Aralık hatasından önce
+bir değerlendirme kaydı görüyorsanız modül gövdesi çalışmaya
+başlamıştır. Kayıt satırından sonraki ifadeyi inceleyin ve
+hatayı fırlatan işleve verilen değeri izleyin. Dosya
+belirticisini değiştirmek, zaten yüklenip bağlanan modüle
+verilen geçersiz değeri düzeltmez.
+
+## Yanıt 53
+
+Beş boş koltuk, dışa aktarılan değerdir. Değişmeyen kayıt,
+ikinci içe aktarmada işaret satırının tekrar çalışmadığını
+gösterir. İki gözlem birlikte, değerlendirilmiş modülün
+ve dışa aktardığı bağın yeniden kullanıldığını gösterir.
+Yeni bir belge oluşturmak için sayfayı yeniden yükleyin,
+ardından iki tıklamayı tekrarlayın. İlkinde bir, ikincisinde
+sıfır yeni kayıt bekleyin. İki tıklamada da modül adresini
+aynı tutun.
+
 # 12. Kısa sınav
 
 1. Named import hangisidir? A) donmuş kopya B) canlı salt okunur binding C) global
@@ -1261,8 +1462,20 @@ bildirir.
     koruyarak kısıtı denetler C) cast zorlar D) interface üretir E) declaration kurar
 15. Yalnız tür declaration'ı taşıyıp JavaScript üretmeyen dosya hangisidir?
     A) `.d.ts` B) `.map` C) `.json` D) `.css` E) `.lock`
+16. Seçilen modülün gövdesinde değerlendirme başladığını hangi
+    gözlem kanıtlar? A) 200 durum kodu B) JavaScript medya türü
+    C) Sources sekmesindeki kod D) Modülün kendi üst düzey kaydı
+    E) Tarayıcının bir bağımlılığı istemesi
+17. Eksik bir modülü, düz metin olarak sunulan bir modül
+    yanıtından hangi karşılaştırma ayırır?
+    A) HTTP durumu ve Content-Type B) Koltuk sayısı
+    C) Dışa aktarma sayısı D) TypeScript bildirim sayısı E) Dosya boyutu
 
 ## Kısa sınav yanıtları
+
+Yanlış yanıtladığınız her soru için seçiminizi değiştirecek
+kanıtı belirtin. Modül hatalarıyla ilgili sorularda 9.1
+numaralı bölümdeki tarayıcı kayıtlarına dönün.
 
 1. **B:** Import canlı binding'dir; global veya donmuş kopya değildir.
 2. **C:** Kilit tam çözümlemeyi, bildirim ise aralıkları kaydeder.
@@ -1279,6 +1492,13 @@ bildirir.
 13. **D:** Vite'ın dosya dönüşümüyle TypeScript'in grafik denetimi ayrı kanıtlardır.
 14. **B:** `satisfies`, yararlı literal çıkarımı atmadan uyumluluğu denetler.
 15. **A:** Declaration dosyası tür ve değerleri açıklar, runtime uygulaması üretmez.
+16. **D.** Kayıt, bir ifadenin gerçekten çalıştığını gösterir.
+    Dosyanın ve bağımlılığının getirilmesi, kaynak kodun
+    görünmesi ve medya türü değerlendirmeden önceki gözlemlerdir.
+17. **A.** Bu atölyede eksik dosya başarısız bir yanıt verir.
+    Düz metin örneği ise `200` durumuyla desteklenmeyen bir
+    medya türü taşır. Tarayıcının neden reddettiğini başlık
+    kanıtı gösterir.
 
 ---
 
@@ -1323,6 +1543,12 @@ oturumda paket alanları, kilit, SBOM, peer conflict ve Vite geliştirme/üretim
 yollarını inceleyin. Üçüncü oturumda statik iddia ile runtime kanıtını
 karşılaştırın; `satisfies`, generic ilişki, discriminated union ve validator'ı
 canlı yazın. Her komuttan önce “başarı neyi kanıtlar?” sorusunu sorun.
+
+Yerel modül atölyesinde, denemelerden önce öğrencilerden hangi
+başarısız içe aktarmanın bir değerlendirme kaydı bırakacağını
+tahmin etmelerini isteyin. İki istek de 200 durumuyla
+sonuçlandığında neden farklı aşamalarda hata çıkabileceğini
+Network kaydı ve tarayıcı mesajıyla açıklamalarını isteyin.
 
 ## Standartlar ve ileri okuma
 

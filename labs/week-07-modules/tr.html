@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modül hangi aşamada durdu? · Campus Hub</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./index.html" lang="en" hreflang="en">English</a>
+      <h1>Modül hangi aşamada durdu?</h1>
+      <p>Kampüs Portalı · Bir JavaScript modülünü ağ isteğinden değerlendirmedeki ilk satıra kadar izleyin.</p>
+    </header>
+    <div class="workbench">
+      <section aria-labelledby="trial-title">
+        <h2 id="trial-title">Bir modül seçin</h2>
+        <label for="module-case">Deneme</label>
+        <select id="module-case">
+          <option value="preview">Geçerli önizleme</option>
+          <option value="missing">Eksik bağımlılık</option>
+          <option value="media">Düz metin olarak gelen JavaScript</option>
+          <option value="linking">Yanlış dışa aktarma adı</option>
+          <option value="evaluation">Değerlendirme sırasında hata</option>
+        </select>
+        <button id="load-module" type="button">Modülü yükle</button>
+        <p id="result-status" role="status" data-loading="İçe aktarma bekleniyor."
+           data-ready="İçe aktarma başarıyla sonuçlandı." data-failed="İçe aktarma reddedildi.">Başlamak için bir deneme seçin.</p>
+        <h3>Bu sekmenin değerlendirme kaydı</h3>
+        <ol id="evaluation-log"></ol>
+        <p>Temiz bir modül grafiğiyle başlamak için sayfayı yeniden yükleyin.</p>
+      </section>
+      <section class="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Gözlenen sonuç</h2>
+        <dl>
+          <div><dt>import() ile istenen giriş modülü</dt><dd id="module-path">—</dd></div>
+          <div><dt>Boş koltuk sayısı</dt><dd id="seat-count">—</dd></div>
+          <div><dt>Tarayıcı hatası</dt><dd id="browser-error">—</dd></div>
+          <div><dt>Yeni değerlendirme kayıtları</dt><dd id="new-marks">—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

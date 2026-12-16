@@ -222,6 +222,9 @@ Inspect the first failed request and the first Console diagnostic together. A
 green `200` response proves only that bytes arrived; it does not prove that the
 bytes parsed, linked or evaluated successfully.
 
+Section 9.1 lets you try these boundaries in a native browser module
+graph and observe exactly when the selected module starts to run.
+
 ## 1.9 Import maps name browser dependencies deliberately
 
 Native browser imports normally need URL-like specifiers. An **import map** is a
@@ -1261,6 +1264,144 @@ evidence without explaining the cause.
 
 ---
 
+## 9.1 Native module diagnosis workshop - find the failed phase
+
+The Campus Hub seat preview needs one calculation from a model
+module. A visitor clicks **Load module** and expects to see how many
+seats are free. Before that number can appear, the browser has to
+find and fetch both modules, accept their response types, parse the
+source, link the imported names, and run the code. Table 7.8 gives a
+starting point for a blank page. This workshop keeps its controls
+running when the preview fails so you can observe what the browser
+managed to do before the failure.
+
+Figure 7.15 follows a successful import through the browser.
+Reading the source finds the static import in `preview.js`.
+The specifier `../model.js` leads from the `cases` folder to its
+parent, and the link step connects `seatsRemaining` to the matching
+export. During evaluation, the preview records a mark and then
+calls the function. A completed import makes the module's
+namespace available to the caller. The workshop reads its
+`available` export. The mark tells you that the body reached
+that line. A later statement can still fail.
+[HTML Standard, module processing](https://html.spec.whatwg.org/multipage/webappapis.html#module-map).
+[ECMAScript, Source Text Module Records](https://tc39.es/ecma262/#sec-source-text-module-records).
+
+<!-- figure:native-module-phases -->
+
+Here is the complete preview module in `cases/preview.js`.
+`recordEvaluation()` is instrumentation for the lesson. It writes
+a filename to an in-memory log. The model receives 12 places and
+7 registrations and returns the difference, 5. Figure 7.16 shows
+the preview after the second click in the same tab.
+
+```javascript
+import { recordEvaluation } from "../evidence.js";
+import { seatsRemaining } from "../model.js";
+
+recordEvaluation("preview.js");
+export const available = seatsRemaining({ capacity: 12, registered: 7 });
+```
+
+The workshop's entry script, `main.js`, is a native module in a
+HyperText Markup Language (HTML) page. Each button action selects a
+local module path and calls `await import(path)`. The promise
+rejects if the chosen graph fails to load, link, or evaluate, and
+the entry displays the browser error. In an application, this
+pattern is useful when a feature such as a preview is optional.
+For a required static import at the top of the application's
+entry module, a failed dependency can prevent the entry body
+itself from running.
+[MDN, dynamic import()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import).
+
+After the first preview import fulfills, another import of that
+same resolved module address in the same document can reuse the
+module from the browser's module map. The preview still provides
+its exports, but its top-level marker ran once. The workshop shows
+five seats and zero **new** marks on the second click. This is a
+separate observation from an HTTP cache hit. The Network panel
+describes transfers. The evaluation log records code execution
+within the current document. Reload the page to observe a new
+document and its module graph.
+
+**Laboratory.** Open a terminal in the coursework folder containing
+`package.json`. Run the following command and keep the terminal open.
+
+```text
+node scripts/serve-static.mjs labs/week-07-modules 8087
+```
+
+Open [the native module workshop](http://127.0.0.1:8087/) in Chrome
+or Edge. All cases and the test file are in
+[the module workshop folder](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-07-modules).
+Open the browser's Developer Tools and select **Network** before
+running the first trial. In the request list, select the file you
+want to examine and open **Headers**. Under **General** find
+**Request URL** and **Status Code**. Under **Response Headers** look
+for `Content-Type`. The **Initiator** column helps identify which
+module requested a dependency. Keep the earlier requests in the list
+as you compare the trials.
+[Chrome DevTools, Network reference](https://developer.chrome.com/docs/devtools/network/reference).
+
+1. Select **Valid preview** and click **Load module** twice. The first
+   click requests `cases/preview.js` and its model, and produces five
+   available seats and one new mark. The second click still produces
+   five seats but adds no marks. Compare with Figure 7.16. The log for
+   the tab still lists `preview.js` once.
+2. Select **Missing dependency**. Find the successful request for
+   `missing-dependency.js`, then the `404` request for
+   `missing-model.js`. The importing file arrived, but an import
+   within it points to a missing file. Figure 7.17 shows zero new
+   evaluation marks. Inspect the path in the importing file. It
+   should refer to the existing `../model.js` to load the model.
+3. Select **JavaScript served as plain text**. Inspect the response
+   headers for `wrong-type.txt`. The server returns `200` and
+   `text/plain`. Those bytes contain JavaScript source, but the
+   browser applies a media-type check before using them as a module.
+   In Figure 7.18 the import rejects and the body leaves no mark.
+   A repair must fix the served media type and keep the import's
+   address aligned with the served file. `Content-Type` is an HTTP
+   response header. A change to a JavaScript annotation alone cannot
+   alter it. [HTML Standard, fetching module scripts](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-single-module-script).
+4. Select **Wrong named export**. The importing file uses
+   `remainingSeats` and the model declares `seatsRemaining`. The
+   browser error names the requested binding. Figure 7.19 shows
+   the import rejecting at linking, before the module's body marks
+   evaluation. Compare the two exact names in **Sources** or the
+   editor. A browser can label a linking failure `SyntaxError`.
+   Use the message about the missing export to identify the phase.
+5. Select **Error during evaluation**. The browser reaches the
+   log statement, then the model rejects the impossible seat counts
+   of 13 registrations for a capacity of 12 by throwing
+   `RangeError`. Figure 7.20 shows a new mark and a rejected import.
+   The requested files and imported name are correct for this case.
+   Trace the invalid arguments to the call site. Open a second
+   terminal in the coursework root and run
+   `node --test labs/week-07-modules/modules.test.mjs`.
+   Expect four passes. The host-level tests check the HTTP fixtures
+   and module behavior, and the browser lets you verify its media
+   check and the actual Network evidence.
+
+<!-- media:native-module-preview -->
+
+<!-- media:native-module-missing -->
+
+<!-- media:native-module-media -->
+
+<!-- media:native-module-linking -->
+
+<!-- media:native-module-evaluation -->
+
+**Expected evidence.** For each trial, write the first failed phase
+or record successful completion. Include one browser observation
+that supports that conclusion. The missing file fails on a
+dependency fetch. The plain-text source fails the module response
+check. The incorrect name fails linking. The invalid counts fail
+after evaluation begins. The second valid preview adds zero marks
+because the same module already evaluated. Two cases produce a
+browser `TypeError` in Chrome. The unsuccessful request in one
+case and the media type in the other distinguish them.
+
 ## Foundations clinic 7 - A module boundary is not a data guarantee
 
 Trace `index.html` to `app.js` and then `model.js` in the Network panel. A separate request loads `events.json`. This version deliberately uses native JavaScript modules on a static server so each source module is observable. Week 7's Vite build may combine source files into fewer generated files, but the responsibilities remain the same. Locating a module proves it can be fetched; it does not prove that a field in a JSON response has the right type.
@@ -1331,6 +1472,17 @@ Figure C.1 in the clinic appendix shows the browser evidence.
     filename alone?
 50. Design three negative fixtures for `0 <= registered <= capacity` and explain
     the diagnostic path each should produce.
+51. The entry module returns `200`. Its dependency returns `200`
+    with `text/plain`. Predict the evaluation log and identify the
+    server-side evidence that justifies your repair.
+52. Two imports reject. One reports that the requested export is
+    missing. The other records a top-level mark and then reports a
+    range error. For each, identify the failed phase and the first
+    line of source you would inspect.
+53. The second preview import returns the same available-seat
+    count but adds zero marks. Explain what the count and the mark
+    establish. How would you repeat the experiment from a clean
+    module graph?
 
 ---
 
@@ -1655,6 +1807,36 @@ range or relation without dumping the full possibly sensitive payload.
 
 ---
 
+## Answer 51
+
+The importing module cannot begin evaluation with an unusable
+dependency. It adds no evaluation mark. Inspect the dependency
+request, its successful status, and its `Content-Type` header.
+If those bytes are meant to be a JavaScript module, correct the
+server's media-type mapping or serve the file as JavaScript with
+an address that matches the importer. Both `200` rows can remain
+green while the browser rejects the module response.
+
+## Answer 52
+
+The missing export fails during linking. Start with the
+`import { ... }` line and compare its exact name with the
+exporter's declaration. The range error follows a top-level mark,
+so evaluation has begun. Inspect the statement after the marker
+and trace the value passed to the function that throws. Rewriting
+the specifier cannot correct the invalid argument in a module
+the browser has already loaded and linked.
+
+## Answer 53
+
+Five seats is the value supplied by the export. The unchanged log
+shows that the second import did not execute the marker again.
+Together they show reuse of the evaluated module and its exported
+binding. Reload the workshop to obtain a fresh document, then
+repeat the two clicks. On the first click, expect one new mark.
+On the second, expect zero. Keep the module address the same
+between clicks.
+
 # 12. Retrieval quiz
 
 1. Which statement about a named import is correct?
@@ -1693,8 +1875,20 @@ range or relation without dumping the full possibly sensitive payload.
     C. force a cast D. emit an interface E. install declarations
 15. Which file contains only type declarations and emits no JavaScript?
     A. `.d.ts` B. `.map` C. `.json` D. `.css` E. `.lock`
+16. Which observation establishes that evaluation reached the
+    body of the selected module?
+    A. Status 200 B. A JavaScript media type C. The source appears
+    in Sources D. The module's own top-level mark E. The browser requested a dependency
+17. Which comparison best separates a missing module from a
+    module response served as plain text?
+    A. HTTP status and Content-Type B. Seat counts C. Number of exports
+    D. Number of TypeScript declarations E. Module file size
 
 ## Quiz answers and explanations
+
+For each answer you missed, name the evidence that would have
+changed your choice. Revisit the browser trace from Section 9.1
+for the questions about module failures.
 
 1. **B.** Module imports observe live exported bindings. They are not global,
    frozen copies or package-search instructions.
@@ -1718,6 +1912,12 @@ range or relation without dumping the full possibly sensitive payload.
 13. **D.** Vite transformation and TypeScript's graph-wide checking are separate evidence lanes.
 14. **B.** `satisfies` checks compatibility without discarding useful inferred literal structure.
 15. **A.** A declaration file supports checking but provides no runtime implementation.
+16. **D.** The mark records a statement that actually ran.
+    Fetching the module and its dependency and seeing source or a
+    media type are observations from before evaluation.
+17. **A.** The missing file gives a failed response in this lab.
+    The plain-text case returns `200` with an unsupported media type,
+    so the header evidence identifies the browser's rejection.
 
 ---
 
@@ -1778,6 +1978,11 @@ security, and a green typecheck proves behavior. Assess explanations and evidenc
 not only a final screenshot. For accommodations, supply the module graph and
 command transcript in advance, allow keyboard-only demonstration, and provide a
 reduced fixture while retaining the same type and validation boundaries.
+
+In the native module workshop, ask students to predict which of the
+failing imports will add a mark before they run the cases. Have them
+use the Network record and the browser's message to explain why two
+requests with status 200 can still fail at different stages.
 
 ## Standards and further study
 

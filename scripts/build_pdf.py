@@ -413,6 +413,26 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "clinic-error-en.png",
         "Figure C.3. The built-in missing-file exercise leaves the interface available for recovery.",
     ),
+    "native-module-preview": (
+        ROOT / "assets" / "images" / "week-07-native-preview-en.png",
+        "Figure 7.16. The second import returns five available seats and adds zero new marks. The tab's log still contains one evaluation of preview.js.",
+    ),
+    "native-module-missing": (
+        ROOT / "assets" / "images" / "week-07-native-missing-en.png",
+        "Figure 7.17. The missing dependency stops module loading. The importing module leaves no evaluation mark.",
+    ),
+    "native-module-media": (
+        ROOT / "assets" / "images" / "week-07-native-media-en.png",
+        "Figure 7.18. The browser rejects the plain-text response before evaluating it. The evaluation log gains no entry.",
+    ),
+    "native-module-linking": (
+        ROOT / "assets" / "images" / "week-07-native-linking-en.png",
+        "Figure 7.19. The browser reports the missing export remainingSeats. Linking fails before the entry module records evaluation.",
+    ),
+    "native-module-evaluation": (
+        ROOT / "assets" / "images" / "week-07-native-evaluation-en.png",
+        "Figure 7.20. The runtime-error module adds a mark and then throws a range error. The import rejects after evaluation begins.",
+    ),
     "week-07-production-output": (
         ROOT / "assets" / "images" / "week-07-production-output.png",
         "Figure 7.14. Campus Hub running from the production directory. The three event cards show that the built application fetched, validated, and rendered its JSON fixture.",
@@ -476,6 +496,11 @@ MEDIA_MAX_HEIGHT_MM = {
     "chapter-07-module-workshop": 92,
     "chapter-07-two-safety-gates": 92,
     "week-07-production-output": 105,
+    "native-module-preview": 85,
+    "native-module-missing": 85,
+    "native-module-media": 85,
+    "native-module-linking": 85,
+    "native-module-evaluation": 85,
 }
 
 TURKISH_MEDIA_CAPTIONS = {
@@ -514,6 +539,11 @@ TURKISH_MEDIA_CAPTIONS = {
     "clinic-narrow": "Şekil C.2. Dar görüntü alanında kartlar okuma sırasını koruyarak alt alta yerleşir.",
     "clinic-error": "Şekil C.3. Eksik dosya örneğinde kullanıcı veriyi yeniden yükleyebilir.",
     "week-07-production-output": "Şekil 7.14. Üretim dizininden sunulan Campus Hub. Üç kart, derlenen uygulamanın JSON verisini aldığını, doğruladığını ve ekrana çizdiğini gösterir.",
+    "native-module-preview": "Şekil 7.16. İkinci içe aktarma beş boş koltuk gösterir ve yeni kayıt eklemez. Sekmenin listesinde preview.js için bir değerlendirme vardır.",
+    "native-module-missing": "Şekil 7.17. Eksik bağımlılık modülün yüklenmesini durdurur. İçe aktaran modül değerlendirme kaydı bırakmaz.",
+    "native-module-media": "Şekil 7.18. Tarayıcı düz metin yanıtını değerlendirmeden önce reddeder. Değerlendirme listesine yeni kayıt eklenmez.",
+    "native-module-linking": "Şekil 7.19. Tarayıcı remainingSeats dışa aktarma adının eksik olduğunu bildirir. Bağlama, giriş modülü değerlendirme kaydı bırakmadan durur.",
+    "native-module-evaluation": "Şekil 7.20. runtime-error modülü bir kayıt ekler, ardından aralık hatası verir. İçe aktarma, değerlendirme başladıktan sonra reddedilir.",
     "week-05-browser-output": "Şekil 5.8. Tamamlanmış Campus Hub etkinlik gezgini etiketli filtreleri, nazik sonuç durumunu, çizilmiş etkinlik kartlarını, uygunluk bilgisini ve kaydetme denetimlerini gösterir.",
     "submit-trace-blocked": "Şekil 5.12. Boş alanın invalid olayını form yakalar. submit olayı oluşmaz.",
     "submit-trace-handled": "Şekil 5.13. Form, denetim düğmesiyle başlatılan submit olayını alır. İşleyici gezinmeyi iptal eder ve iki girdiyi gösterir.",
@@ -609,6 +639,11 @@ TURKISH_MEDIA_FILES = {
     "clinic-fallback": ROOT / "assets" / "images" / "week-06-clinic-fallback-tr.png",
     "clinic-shape": ROOT / "assets" / "images" / "week-06-clinic-shape-tr.png",
     "clinic-empty": ROOT / "assets" / "images" / "week-06-clinic-empty-tr.png",
+    "native-module-preview": ROOT / "assets" / "images" / "week-07-native-preview-tr.png",
+    "native-module-missing": ROOT / "assets" / "images" / "week-07-native-missing-tr.png",
+    "native-module-media": ROOT / "assets" / "images" / "week-07-native-media-tr.png",
+    "native-module-linking": ROOT / "assets" / "images" / "week-07-native-linking-tr.png",
+    "native-module-evaluation": ROOT / "assets" / "images" / "week-07-native-evaluation-tr.png",
     "panel-notice-failed": ROOT / "assets" / "images" / "week-06-panel-notice-failed-tr.png",
     "panel-notice-first": ROOT / "assets" / "images" / "week-06-panel-notice-first-tr.png",
     "timing-comparison": ROOT / "assets" / "images" / "week-06-timing-comparison-tr.png",
@@ -1101,6 +1136,7 @@ class ConceptFigure(Flowable):
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
+        "native-module-phases": "Figure 7.15. Read left to right to follow a native module graph from fetching to evaluation. Each step supplies the next.",
         "module-specifier-resolution": "Figure 7.2. Relative, root-relative, absolute, and bare specifiers need different resolution evidence.",
         "package-lock-install": "Figure 7.3. The manifest declares requirements, the lockfile records exact resolution, and npm generates the installed dependency tree.",
         "dependency-trust-gate": "Figure 7.4. A dependency should pass need, maintenance, ownership, license, advisory, and lockfile review before entering the project.",
@@ -1185,6 +1221,7 @@ class ConceptFigure(Flowable):
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
+        "native-module-phases": "Şekil 7.15. Modül grafiğini getirmeden değerlendirmeye kadar soldan sağa izleyin. Her aşama sonraki aşamaya veri sağlar.",
         "module-specifier-resolution": "Şekil 7.2. Göreli, köke göreli, mutlak ve yalın belirticiler farklı çözümleme kanıtları gerektirir.",
         "package-lock-install": "Şekil 7.3. Bildirim gereksinimleri açıklar, kilit dosyası tam çözümlemeyi kaydeder ve npm kurulu bağımlılık ağacını üretir.",
         "dependency-trust-gate": "Şekil 7.4. Bir bağımlılık projeye girmeden önce gereklilik, bakım, sahiplik, lisans, güvenlik bildirimi ve kilit dosyası incelemesinden geçmelidir.",
@@ -1384,6 +1421,7 @@ class ConceptFigure(Flowable):
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
+            "native-module-phases": 68,
             "module-specifier-resolution": 80,
             "package-lock-install": 78,
             "dependency-trust-gate": 84,
@@ -3541,6 +3579,41 @@ class ConceptFigure(Flowable):
                 c.setFillColor(MUTED)
                 c.setFont("BookSans", 7.5)
                 c.drawCentredString(x + w / 2, (base - 4.5) * mm, detail)
+
+    def _draw_native_module_phases(self, c):
+        if self.language == "tr":
+            heading = "Bir modülü tarayıcıda içe aktarma"
+            stages = ("Kaynağı getir", "Kodu çözümle", "Adları bağla", "Modülü değerlendir")
+            evidence = (
+                ("Ağ durumu", "ve medya türü"),
+                ("JavaScript", "sözdizimi"),
+                ("İstenen ad", "ve dışa aktarma"),
+                ("Üst düzey kod", "ve sonuç"),
+            )
+        else:
+            heading = "Importing a module in the browser"
+            stages = ("Fetch the source", "Parse the code", "Link the names", "Evaluate the module")
+            evidence = (
+                ("Network status", "and media type"),
+                ("JavaScript", "syntax"),
+                ("Requested name", "and export"),
+                ("Top-level code", "and result"),
+            )
+        xs, widths = self._horizontal_layout([35, 35, 35, 35], left_mm=7, right_mm=7)
+        c.setFillColor(INK)
+        c.setFont("BookSans-Bold", 8.5)
+        c.drawString(xs[0], 57 * mm, heading)
+        for i, (x, w, stage, detail) in enumerate(zip(xs, widths, stages, evidence)):
+            final = i == len(stages) - 1
+            self._box(c, x, 32 * mm, w, 15 * mm, stage,
+                      fill=PALE_TEAL if final else PALE_BLUE,
+                      stroke=TEAL if final else BLUE, size=7.6)
+            if i:
+                self._arrow(c, xs[i - 1] + widths[i - 1], 39.5 * mm, x, 39.5 * mm)
+            c.setFillColor(MUTED)
+            c.setFont("BookSans", 7.8)
+            for y, label in zip((24, 19), detail):
+                c.drawCentredString(x + w / 2, y * mm, label)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)
