@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Etkinlik sayfalarını gerektiğinde okuyun · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pagination.css">
+  <script type="module" src="pagination-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="pagination.html" lang="en" hreflang="en">English</a>
+      <h1>Etkinlik sayfalarını gerektiğinde okuyun</h1>
+      <p>Campus Hub · Döngü etkinlikleri okurken eşzamansız yineleyicinin hangi sayfaları istediğini izleyin.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="control-title">
+        <h2 id="control-title">Sayfalama deneyi</h2>
+        <label for="mode">Döngünün okuyacağı kayıtlar</label>
+        <select id="mode">
+          <option value="first-three">İlk üç etkinlik</option>
+          <option value="all">Tüm etkinlikler</option>
+        </select>
+        <label for="scenario">Sunucunun devam belirteci</label>
+        <select id="scenario">
+          <option value="normal">Normal belirteçler</option>
+          <option value="repeat">İkinci sayfada tekrarlanan belirteç</option>
+        </select>
+        <button id="start" type="button">Etkinlikleri oku</button>
+        <h3>Görünen etkinlikler</h3>
+        <ol id="events"></ol>
+      </section>
+      <section class="panel evidence" aria-labelledby="trace-title">
+        <h2 id="trace-title">İstek ve yineleyici izi</h2>
+        <p id="status" role="status">Bir okuma biçimi seçip deneyi başlatın.</p>
+        <p class="page-summary">Sayfa isteği sayısı <strong id="requests">0</strong></p>
+        <ol id="trace"></ol>
+      </section>
+    </div>
+    <noscript><p>Atölyeyi çalıştırmak için JavaScript'i etkinleştirip sayfayı yenileyin.</p></noscript>
+  </main>
+</body>
+</html>

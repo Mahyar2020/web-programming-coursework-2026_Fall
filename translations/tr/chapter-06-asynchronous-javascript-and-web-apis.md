@@ -1434,6 +1434,112 @@ sonrasında kuyruktaki işlerin başlatılmadığını doğrular.
 Async iterable her adım için promise üretir. `for await...of` sıradaki değeri
 bekler; normal dizi döngüsünü otomatik olarak eşzamanlı yapmaz.
 
+### 9.4.1 Sayfalama atölyesi - Sonraki sayfayı gerektiğinde isteyin
+
+Campus Hub'ın önizlemesinde üç etkinlik gösterileceğini düşünün.
+Sunucu her yanıtta en fazla iki etkinlik gönderir. Tarayıcı bu
+yüzden ilk sayfayı, ardından ikinci sayfayı okur. **Web Studio**,
+**Robotics Night** ve **Music Lab** görünür. İkinci sayfayla
+**Design Lab** da gelmiştir, ancak önizleme üçüncü kayıtta durabilir.
+Üçüncü sayfadaki **Data Clinic** için yeni bir istek gerekir.
+Böylece bir sayfanın indirilmesiyle uygulamanın o sayfadaki
+etkinlikleri tek tek kullanması arasındaki farkı görebilirsiniz.
+
+#### Devam belirtecini izleyin
+
+Atölyedeki her yanıt bir `events` dizisi ve bir `nextCursor`
+değeri taşır. İlk istekte `cursor` sorgu parametresi bulunmaz.
+İstemci bir sayfayı işledikten sonra öbür sayfayı istemek için
+devam belirtecini sunucuya olduğu gibi gönderir. Belirtecin iç
+yapısını yorumlaması gerekmez. Örnek sunucunun `m2/X+` belirtecinde
+olduğu gibi, değer `/` ve `+` gibi karakterler içerebilir.
+`URLSearchParams.set()` bu karakterleri sorgu için kodlar ve
+sunucu özgün değeri okur. `nextCursor` değeri `null` ise o anki
+sayfa son sayfadır. Geçerli devam belirteci taşıyan boş bir
+`events` dizisinin ardından başka bir sayfa gelebilir.
+
+Şekil 6.32 üç etkinliklik önizlemenin iki isteğini gösterir.
+İkinci sayfa geldiğinde devam belirteci bilinir. Ancak döngü,
+yineleyici bu değeri yeni bir istekte kullanmaya gerek duymadan
+sona erebilir.
+
+<!-- figure:pagination-demand -->
+
+#### Döngü her seferinde bir etkinlik istesin
+
+`pagination.js` dosyasında `async function*` ile tanımlanan
+`iterateEvents()` işlevi, eşzamansız bir üreteç döndürür.
+Üreteç oluşturulduğunda gövdesi, tüketici bir değer isteyene
+kadar bekler. `for await...of` döngüsü yineleyicinin `next()`
+yöntemini çağırır ve dönen promise'in sonuçlanmasını bekler.
+Üreteç, sayfanın gelmesini bekler, yapısını doğrular ve kayıtları
+tek tek verir. Çağrılar arasında o anki sayfayı ve sayfadaki
+konumu yerel değişkenlerinde saklar. Tüketici, o sayfadaki son
+etkinliği aldıktan sonra bir etkinlik daha isterse üreteç sonraki
+sayfayı devam belirteciyle getirir.
+[MDN for await...of](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for-await...of)
+
+Önizleme ve tam liste aynı okuma döngüsünü kullanır. Görüntülenecek
+kayıt sınırı `take` değişkenindedir. Aşağıdaki parçada liste
+öğesinin oluşturulup eklenmesi yorumla gösterilmiştir.
+
+```javascript
+const pages = iterateEvents((cursor, signal) =>
+  loadPage(cursor, signal, fixture), { report });
+for await (const event of pages) {
+  // Display event.title.
+  shown += 1;
+  if (shown === take) break;
+}
+```
+
+Döngü `break` ile sona erdiğinde yineleyicinin `return()`
+yöntemi çağrılır ve kapanış işleminin tamamlanması beklenir.
+Üretecin `finally` bloğu bu sırada **Yineleyici kapandı**
+kaydını ekler. Bu döngü, iki etkinlik arasında durur. İsteğin
+yanıtını beklerken işlemi sonlandırması gereken bir uygulama ise
+o isteğe bir iptal sinyali verebilir.
+[MDN AsyncGenerator.return()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator/return)
+
+#### Hatalı bir devam zincirini sınırlayın
+
+Üreteç her sayfada etkinlik kimliklerinin ve başlıklarının boş
+olmadığını, devam değerinin ise beklenen türde olduğunu
+doğrular. Daha önce isteklerde kullandığı belirteçleri saklar.
+Bir sayfa aynı belirteci tekrar gönderirse tüketici bir kayıt
+daha istediğinde üreteç hata bildirir. Sunucu sürekli yeni
+belirteçler gönderse bile atölye en fazla 20 sayfa isteğine izin
+verir. Hata oluştuğunda önceden gösterilen etkinlikler sayfada
+kalır ve liste kısmi olarak işaretlenir. Gerçekte hangi isteklerin
+çalıştığını işlem izinden okuyabilirsiniz.
+
+#### Laboratuvar - Erken bitişi, son sayfayı ve tekrarlanan belirteci karşılaştırın
+
+Depo kökünde `npm run serve:response-workshop` komutunu
+çalıştırın. Terminal açıkken tarayıcıda
+[yerel sayfalama atölyesini](http://127.0.0.1:8086/pagination-tr.html)
+açın. **Network** panelinde `event-pages` ile filtreleyin ve her
+denemeden önce istek listesini temizleyin.
+
+1. **İlk üç etkinlik** ve **Normal belirteçler** seçeneklerini seçip **Etkinlikleri oku** düğmesine basın. Şekil 6.33'te üç etkinlik, iki sayfa isteği ve **Yineleyici kapandı** kaydı görünür. İkinci yanıt iki kayıt getirdi. Önizleme bunların ilkini kullandı.
+2. **Tüm etkinlikler** ve **Normal belirteçler** seçeneklerini seçin. Şekil 6.34'te beş etkinlik için üç istek yapılmıştır. Üçüncü yanıt `nextCursor: null` bildirir ve okunacak başka etkinlik kalmayınca döngü tamamlanır.
+3. **Tüm etkinlikler** seçili kalsın. **İkinci sayfada tekrarlanan belirteç** seçeneğini seçin. Şekil 6.35'te doğrulanan dört etkinlik ve kısmi liste iletisi görünür. İkinci yanıtın devam belirteci, o yanıtı isteyen belirteçle aynıdır. Üreteç yeniden istemeden önce bu tekrarı yakaladığı için istek sayısı ikide kalır.
+
+<!-- media:pagination-stopped -->
+
+<!-- media:pagination-complete -->
+
+<!-- media:pagination-repeated -->
+
+**Öğretim elemanı için kontrol noktası.** Üç etkinliklik önizlemenin
+iki yanıtla neden dört kayıt indirdiğini sorun. Öğrenciler Network
+panelindeki ikinci yanıtı inceleyip gövdedeki Design Lab kaydını
+gösterebilir. Sonra denetimli bir sayfa yükleyicisiyle yeni bir
+yineleyici oluşturmalarını, `next()` yöntemini üç kez çağırıp
+`return()` ile kapatmalarını ve yükleyicinin iki kez çağrıldığını
+doğrulamalarını isteyin. [Atölye dosyaları ve testler](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+bu sırayı istek zamanlamasına bağlı kalmadan gösterir.
+
 ## 9.5 Cache davranışı HTTP davranışıdır
 
 Her URL'ye rastgele timestamp eklemek doğrulama cache'ini bozabilir. Önce
@@ -1599,6 +1705,15 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
 69. Kullanıcı, iki yerlik ve dört işlik havuzda A ile B
     başladıktan sonra iptal ediyor. A ile B'nin sonuçlarını
     C ile D'ninkilerden arayüz ve Network kaydı üzerinden nasıl ayırt edersiniz?
+70. Her sayfasında iki kayıt bulunan bir akışın önizlemesi ilk üç
+    kaydı gösteriyor. İstekleri ve aktarılan kayıtları sayın.
+    Üçüncü isteğin ne zaman başlayacağını açıklayın.
+71. İkinci sayfa iki geçerli kayıt döndürüyor ve kendisini getirmek
+    için kullanılan belirteci tekrarlıyor. Yineleyicinin tamamı
+    okunduğunda görünümü ve istek sayısını açıklayın.
+72. Bir sayfada boş etkinlik dizisi ve boş olmayan bir devam
+    belirteci bulunuyor. Üretecin ne yapacağını ve sürekli farklı
+    belirteçler gelirse hangi denetimin işlemi sınırlayacağını açıklayın.
 
 ---
 
@@ -2076,6 +2191,32 @@ bu iki işi **Başlatılmadı** olarak gösterir. Onların veri
 istekleri Network kaydında görünmez. Kayıttaki denetim
 istekleri atölyenin tamamlatma düğmelerine aittir.
 
+## Yanıt 70
+
+İki sayfa isteğiyle dört kayıt gelir. Tüketici ilk sayfadaki
+iki kaydı ve ikinci sayfadaki ilk kaydı gösterir. Üçüncü
+etkinlikteki `break`, yineleyiciyi o `yield` noktasında
+kapatır. Üçüncü sayfa isteği ancak tüketici ikinci sayfadaki
+iki kaydı da aldıktan sonra bir etkinlik daha isterse başlar.
+
+## Yanıt 71
+
+Yineleyici iki doğrulanmış sayfanın da etkinliklerini verdiği
+için dört satır görünebilir. Tüketici bir kayıt daha istediğinde
+üreteç devam belirtecinin daha önce kullanıldığını fark eder
+ve yeni istek göndermeden döngü hatası bildirir. Liste kısmi
+kalır. İstek sayısı ikidir ve temizlik kaydı yineleyicinin
+kapandığını gösterir.
+
+## Yanıt 72
+
+Sayfa hiç etkinlik vermez. Geçerli devam belirteci, etkinlik
+içeren başka bir sayfayı gösterebilir. Bu yüzden üreteç o
+belirteci izler. Bu sözleşmede sayfaların bittiğini `null`
+belirteci bildirir. Her belirteç farklıysa tekrar denetimi
+hata üretmez. Bağımsız istek bütçesi 20 sayfadan sonra
+uygulanır. Hâlâ bir sayfa gerekiyorsa atölye sınır hatası verir.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -2153,6 +2294,12 @@ istekleri atölyenin tamamlatma düğmelerine aittir.
     dizi `Promise.all()` işlevine verilmeden önce.**
 60. Bir yükleme hata verirse bu havuzda sıradaki iş başlayabilir mi?
     **Evet. Hata etkin işi sonuçlandırır ve onun yerini boşaltır.**
+61. Eşzamansız üreteç sonraki sayfayı ne zaman ister?
+    **Tüketici, elindeki sayfayı tükettikten sonra bir etkinlik
+    daha istediğinde ve bir devam belirteci bulunduğunda.**
+62. Erken `break` üreteci nasıl etkiler?
+    **Döngü yineleyicinin kapanmasını bekler. Bu sırada üretecin
+    `finally` bloğu çalışır.**
 
 ---
 

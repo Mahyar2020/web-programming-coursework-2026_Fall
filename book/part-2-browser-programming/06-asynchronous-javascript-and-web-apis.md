@@ -1670,6 +1670,110 @@ An async iterable produces promises for successive iteration results. `for
 await...of` is useful for paginated or streamed values, but it awaits each
 iteration in sequence. It does not make an ordinary array loop concurrent.
 
+### 9.4.1 Pagination workshop - Fetch the next page on demand
+
+The Campus Hub preview needs three events. The server returns at
+most two per response, so the browser reads the first page and
+then the second. It shows **Web Studio**, **Robotics Night**, and
+**Music Lab**. The second page also contains **Design Lab**.
+That event has already crossed the network, but the preview can
+stop once it has three records. **Data Clinic**, on the third page,
+requires a new request. This is the difference between fetching a
+page and consuming individual events from it.
+
+#### Follow the continuation value
+
+Each response in the workshop carries an `events` array and a
+`nextCursor` value. The first request omits the `cursor` query
+parameter. After processing a page, the client sends the exact
+continuation value to ask for the next one. The value is opaque to
+the client. It can include characters such as `/` and `+`, as in
+the fixture's `m2/X+` token. `URLSearchParams.set()` encodes
+those characters in the query and the server reads the original
+value. When `nextCursor` is `null`, the current page is the last.
+An empty `events` array with a valid next cursor can still be
+followed by another page.
+
+Figure 6.32 traces the two requests of the three-event preview.
+The continuation value is known when the second page arrives.
+The loop can nevertheless finish before the generator needs that
+value for another request.
+
+<!-- figure:pagination-demand -->
+
+#### Let the loop ask for one event at a time
+
+`iterateEvents()`, defined with `async function*` in
+`pagination.js`, returns an async generator. Creating the
+generator leaves its body suspended until the consumer requests a
+value. The `for await...of` loop calls the iterator's `next()`
+method and awaits the resulting promise. The generator awaits the
+page, validates its shape, and yields records one at a time. Its
+local variables retain the current page and position between calls.
+Only after the consumer asks past the final event in that page does
+the generator use the next cursor to fetch more data.
+[MDN for await...of](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for-await...of)
+
+The preview uses the same consumption loop as the complete list.
+The visible limit is the value of `take`. The JavaScript excerpt
+below omits only the creation and insertion of the list item.
+
+```javascript
+const pages = iterateEvents((cursor, signal) =>
+  loadPage(cursor, signal, fixture), { report });
+for await (const event of pages) {
+  // Display event.title.
+  shown += 1;
+  if (shown === take) break;
+}
+```
+
+When the loop exits through `break`, it calls the iterator's
+`return()` and awaits cleanup. The generator's `finally` block
+then records **Iterator closed**. This loop stops between delivered
+events. If another application needs to interrupt a request that is
+already being awaited, it can pass an abort signal to that request.
+[MDN AsyncGenerator.return()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator/return)
+
+#### Bound a faulty continuation chain
+
+The generator checks each validated page for nonempty event
+identifiers and titles and a continuation value of the expected
+type. It remembers cursors that have already been requested.
+If a page sends a repeated cursor, the generator reports an
+error when the consumer asks to continue. A separate limit of
+20 requests bounds this tutorial even when a faulty server keeps
+returning new cursors. The page holds previously displayed events
+and labels them partial on failure. The request trace shows
+which requests actually ran.
+
+#### Laboratory - Compare early exit, exhaustion, and a repeated cursor
+
+From the repository root, run `npm run serve:response-workshop`.
+Keep the terminal running and open the
+[local pagination workshop](http://127.0.0.1:8086/pagination.html).
+In the browser's Network panel, filter by `event-pages` and clear
+the requests before each trial.
+
+1. Select **First three events** and **Normal cursors**, then choose **Read events**. Figure 6.33 shows three displayed events, two page requests, and **Iterator closed**. The second response brought two events, so only the first event from that page was needed.
+2. Select **All events** and keep **Normal cursors**. In Figure 6.34, three requests supply five events. The third response reports `nextCursor: null` and the loop finishes by exhausting the iterator.
+3. Keep **All events** and select **Repeated cursor on page two**. Figure 6.35 shows four validated events with a partial-list notice. The second response's continuation matches the cursor used to retrieve it. The request count stays at two because the generator checks the repeated value before fetching it again.
+
+<!-- media:pagination-stopped -->
+
+<!-- media:pagination-complete -->
+
+<!-- media:pagination-repeated -->
+
+**Instructor checkpoint.** Ask why the three-event preview transfers
+four records in two responses while displaying three. Students can
+inspect the second response in Network and point to Design Lab in
+the body. Then ask them to call `next()` three times on a fresh
+iterator with a controlled page loader, close it with `return()`,
+and assert that the loader was called twice. The
+[workshop files and tests](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+demonstrate that sequence without relying on request timing.
+
 ## 9.5 Cache semantics remain HTTP semantics
 
 Fetch participates in browser HTTP caching according to request options and
@@ -1849,6 +1953,15 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
 69. A and B have started when the user cancels a four-job pool with a
     two-job limit. Explain how to distinguish the outcomes of A and B
     from those of C and D in the interface and Network log.
+70. A preview shows the first three records from a feed that delivers
+    two per page. Count the requests and records transferred. Explain
+    when a third request would start.
+71. The second page returns two valid records and repeats the cursor
+    used to fetch it. Describe the visible result and request count
+    when consuming the entire iterable.
+72. One page has an empty events array and a nonempty next cursor.
+    Explain what the generator does and which separate check bounds
+    an endless sequence of distinct cursors.
 
 ---
 
@@ -2416,6 +2529,31 @@ the signal before claiming more items. C and D receive
 Their data requests never appear in Network. Any response control
 requests in the log belong to the lab's release buttons.
 
+## Answer 70
+
+Two page requests transfer four records. The consumer shows both from
+page one and the first from page two. Breaking after the third event
+closes the iterator while it is suspended at that yield. A third page
+request would start only if the consumer asked for another event after
+consuming the two records delivered in page two.
+
+## Answer 71
+
+The iterator yields both validated pages, so four rows can be visible.
+When the consumer next asks for a record, the generator finds that it
+has already used the continuation cursor and raises a cycle error
+before issuing another request. The list is partial, the request
+count is two, and the cleanup trace shows the iterator closing.
+
+## Answer 72
+
+The page yields zero events. Its valid continuation can still point
+to a page with events, so the generator follows it. Only a null cursor
+marks the final page in this contract. If every cursor is distinct,
+the repeated-cursor check will stay clear. The independent request
+budget stops the lab after 20 page requests and reports a limit error
+if another page is still needed.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -2504,6 +2642,12 @@ requests in the log belong to the lab's release buttons.
     `Promise.all()`.**
 60. If one load rejects, can the next queued load start in this pool?
     **Yes. The failure settles the active job and makes its slot available.**
+61. When does this async generator request a following page?
+    **When the consumer asks for another event after the current page
+    has been consumed and a continuation cursor exists.**
+62. What does early `break` do to this generator?
+    **The loop awaits iterator closure, allowing the generator's
+    `finally` block to run.**
 
 ---
 

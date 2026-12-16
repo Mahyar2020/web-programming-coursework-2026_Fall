@@ -15,6 +15,20 @@ const bodyTails = new Map([
 ]);
 const scenarios = new Set([...bodyTails.keys(), "status", "media"]);
 const retryCases = new Set(["recover", "budget", "missing", "exhausted"]);
+const eventPages = new Map([
+  [null, {
+    events: [{ id: "wc-01", title: "Web Studio" }, { id: "rc-01", title: "Robotics Night" }],
+    nextCursor: "m2/X+",
+  }],
+  ["m2/X+", {
+    events: [{ id: "ms-03", title: "Music Lab" }, { id: "ds-04", title: "Design Lab" }],
+    nextCursor: "p3=K",
+  }],
+  ["p3=K", {
+    events: [{ id: "dc-05", title: "Data Clinic" }],
+    nextCursor: null,
+  }],
+]);
 const streamPrefix = Buffer.from(
   '{"id":"wc-01","title":"Web Studio"}\n{"id":"gl-02","title":"Göl Atölyesi"}\n',
 );
@@ -47,6 +61,19 @@ export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
 
   return http.createServer((request, response) => {
     const url = new URL(request.url, "http://localhost");
+    if (url.pathname === "/api/event-pages") {
+      if (request.method !== "GET") return send(response, 405, "Method not allowed", { Allow: "GET" });
+      const cursor = url.searchParams.get("cursor");
+      const scenario = url.searchParams.get("case");
+      const page = eventPages.get(cursor);
+      if (!page || !["normal", "repeat"].includes(scenario)) {
+        return send(response, 400, "Unknown cursor or pagination scenario");
+      }
+      const nextCursor = scenario === "repeat" && cursor === "m2/X+" ? cursor : page.nextCursor;
+      return send(response, 200, JSON.stringify({ events: page.events, nextCursor }), {
+        "Content-Type": "application/json; charset=utf-8",
+      });
+    }
     if (url.pathname === "/api/retry-events") {
       if (request.method !== "GET") return send(response, 405, "Method not allowed", { Allow: "GET" });
       const scenario = url.searchParams.get("case");

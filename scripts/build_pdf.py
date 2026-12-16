@@ -297,6 +297,18 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-06-concurrency-settled-en.png",
         "Figure 6.31. The jobs settled in the order B, C, A, D. The table retains the input order A, B, C, D and the peak remains two.",
     ),
+    "pagination-stopped": (
+        ROOT / "assets" / "images" / "week-06-pagination-stopped-en.png",
+        "Figure 6.33. The three-event preview uses two page requests. The trace records the iterator closing after the early break.",
+    ),
+    "pagination-complete": (
+        ROOT / "assets" / "images" / "week-06-pagination-complete-en.png",
+        "Figure 6.34. Reading all events uses three requests. The third page yields Data Clinic and returns a null continuation.",
+    ),
+    "pagination-repeated": (
+        ROOT / "assets" / "images" / "week-06-pagination-repeated-en.png",
+        "Figure 6.35. The second page repeats its request cursor. The iterator reports a partial list and stops after two requests.",
+    ),
     "week-07-browser-output": (
         ROOT / "assets" / "images" / "week-07-browser-output.png",
         "Figure 7.10. The tested TypeScript Campus Hub displays validated events, typed category filtering, remaining-seat calculations, and an explicit ready state.",
@@ -383,6 +395,9 @@ MEDIA_MAX_HEIGHT_MM = {
     "concurrency-queued": 91,
     "concurrency-replaced": 91,
     "concurrency-settled": 91,
+    "pagination-stopped": 91,
+    "pagination-complete": 91,
+    "pagination-repeated": 91,
     "http-journey": 90,
     "orientation-check": 88,
     "clinic-ready": 90,
@@ -460,6 +475,9 @@ TURKISH_MEDIA_CAPTIONS = {
     "concurrency-queued": "Şekil 6.29. İki etkin yeri A ile B kullanır. İki gövde de beklerken C ile D kuyrukta kalır.",
     "concurrency-replaced": "Şekil 6.30. B hata verince boşalan yerde C başlar. A etkin kalırken D kuyrukta bekler.",
     "concurrency-settled": "Şekil 6.31. İşler B, C, A, D sırasıyla sonuçlanır. Tablo A, B, C, D girdi sırasını korur ve en yüksek etkin iş sayısı ikide kalır.",
+    "pagination-stopped": "Şekil 6.33. Üç etkinliklik önizleme iki sayfa isteği yapar. İşlem izi, erken bitişten sonra yineleyicinin kapandığını gösterir.",
+    "pagination-complete": "Şekil 6.34. Bütün etkinlikler üç istekle okunur. Üçüncü sayfa Data Clinic etkinliğini ve null devam belirtecini getirir.",
+    "pagination-repeated": "Şekil 6.35. İkinci sayfa isteğin belirtecini tekrarlar. Yineleyici kısmi listeyi bildirir ve iki istekten sonra durur.",
     "week-07-browser-output": "Şekil 7.10. Test edilmiş TypeScript Campus Hub; doğrulanmış etkinlikleri, tür güvenli kategori süzmesini, kalan yer hesaplarını ve açık bir hazır durumunu gösterir.",
     "week-07-concepts-output": "Şekil 7.11. Test edilmiş kavram kanıtı sayfası; canlı bağları, literal yapılandırmayı, generic ilişkileri, eksiksiz durum işlemeyi ve kabul edilen ya da reddedilen çalışma zamanı verilerini görünür kılar.",
     "chapter-07-module-workshop": "Şekil 7.12. Modüler bir web projesi; tarayıcı yüklemesi, statik denetim, çalışma zamanı doğrulaması, otomatik testler, paket incelemesi ve üretim derlemesinden oluşan iş birliği içindeki istasyonlardan geçer.",
@@ -511,6 +529,9 @@ TURKISH_MEDIA_FILES = {
     "concurrency-queued": ROOT / "assets" / "images" / "week-06-concurrency-queued-tr.png",
     "concurrency-replaced": ROOT / "assets" / "images" / "week-06-concurrency-replaced-tr.png",
     "concurrency-settled": ROOT / "assets" / "images" / "week-06-concurrency-settled-tr.png",
+    "pagination-stopped": ROOT / "assets" / "images" / "week-06-pagination-stopped-tr.png",
+    "pagination-complete": ROOT / "assets" / "images" / "week-06-pagination-complete-tr.png",
+    "pagination-repeated": ROOT / "assets" / "images" / "week-06-pagination-repeated-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
     "orientation-check": ROOT / "assets" / "images" / "orientation-check-tr.png",
     "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",
@@ -988,6 +1009,7 @@ class ConceptFigure(Flowable):
         "response-ownership-order": "Figure 6.20. B takes ownership when it starts. A still finishes later, but its result cannot replace B's view when ownership is checked.",
         "ndjson-record-boundaries": "Figure 6.24. The decoder waits for the second byte of ö. The line buffer then waits for a line feed before publishing the second event.",
         "concurrency-admission": "Figure 6.28. B settles and releases its slot. C starts while A is still active, and D remains queued.",
+        "pagination-demand": "Figure 6.32. The preview consumes two events from page one and one from page two. The early break closes the iterator after two requests.",
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
@@ -1067,6 +1089,7 @@ class ConceptFigure(Flowable):
         "response-ownership-order": "Şekil 6.20. B başlarken görünümün sahibi olur. A daha sonra tamamlansa bile sahiplik denetlendiğinde B'nin görünümünü değiştiremez.",
         "ndjson-record-boundaries": "Şekil 6.24. Çözücü ö karakterinin ikinci baytını bekler. Satır tamponu, ikinci etkinlik gösterilmeden önce satır beslemesini bekler.",
         "concurrency-admission": "Şekil 6.28. B sonuçlanınca yeri boşalır. A çalışmayı sürdürürken C başlar ve D kuyrukta kalır.",
+        "pagination-demand": "Şekil 6.32. Önizleme ilk sayfadan iki, ikinci sayfadan bir etkinlik alır. Erken bitiş iki isteğin ardından yineleyiciyi kapatır.",
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
@@ -1261,6 +1284,7 @@ class ConceptFigure(Flowable):
             "response-ownership-order": 73,
             "ndjson-record-boundaries": 74,
             "concurrency-admission": 72,
+            "pagination-demand": 73,
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
@@ -3225,6 +3249,29 @@ class ConceptFigure(Flowable):
                 self._box(c, x, y * mm, width, 12 * mm, label, fill=fill, stroke=stroke, size=8)
                 if i:
                     self._arrow(c, xs[i - 1] + widths[i - 1], (y + 6) * mm, x, (y + 6) * mm, color=stroke)
+
+    def _draw_pagination_demand(self, c):
+        if self.language == "tr":
+            heading = "Üç etkinliklik önizlemede istek sırası"
+            stages = ("GET · ilk sayfa", "GET · cursor=m2%2FX%2B", "break · yineleyici kapanır")
+            outcomes = ("İki etkinlik gösterilir", "Bir etkinlik gösterilir", "Toplam iki istek")
+        else:
+            heading = "Requests made by the three-event preview"
+            stages = ("GET · first page", "GET · cursor=m2%2FX%2B", "break · close iterator")
+            outcomes = ("Show two events", "Show one event", "Two requests total")
+
+        xs, widths = self._horizontal_layout([42, 46, 42], left_mm=8, right_mm=8)
+        c.setFillColor(MUTED)
+        c.setFont("BookSans-Bold", 7.4)
+        c.drawString(xs[0], 64 * mm, heading)
+        for i, (x, width, stage, outcome) in enumerate(zip(xs, widths, stages, outcomes)):
+            self._box(c, x, 45 * mm, width, 13 * mm, stage, size=7.6)
+            if i:
+                self._arrow(c, xs[i - 1] + widths[i - 1], 51.5 * mm, x, 51.5 * mm)
+            center = x + width / 2
+            self._arrow(c, center, 45 * mm, center, 31 * mm, color=TEAL)
+            self._box(c, x, 18 * mm, width, 13 * mm, outcome,
+                      fill=PALE_TEAL, stroke=TEAL, size=7.6)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)

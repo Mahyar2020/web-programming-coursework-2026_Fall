@@ -1,0 +1,5 @@
+.page-summary { margin-top: .65rem; }
+.panel h3 { margin: .7rem 0 .3rem; font-size: 1rem; }
+#events { margin: .2rem 0 0; padding-inline-start: 1.4rem; }
+#events li { padding-block: .1rem; }
+#trace li[data-stage="closed"] { color: #125d55; font-weight: 650; }

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read event pages on demand · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pagination.css">
+  <script type="module" src="pagination-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="pagination-tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Read event pages on demand</h1>
+      <p>Campus Hub · Observe which requests the async iterator makes as the loop consumes events.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="control-title">
+        <h2 id="control-title">Pagination experiment</h2>
+        <label for="mode">How much the loop reads</label>
+        <select id="mode">
+          <option value="first-three">First three events</option>
+          <option value="all">All events</option>
+        </select>
+        <label for="scenario">Server continuation</label>
+        <select id="scenario">
+          <option value="normal">Normal cursors</option>
+          <option value="repeat">Repeated cursor on page two</option>
+        </select>
+        <button id="start" type="button">Read events</button>
+        <h3>Events shown</h3>
+        <ol id="events"></ol>
+      </section>
+      <section class="panel evidence" aria-labelledby="trace-title">
+        <h2 id="trace-title">Request and iterator trace</h2>
+        <p id="status" role="status">Choose a reading mode and start.</p>
+        <p class="page-summary">Page requests <strong id="requests">0</strong></p>
+        <ol id="trace"></ol>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript and reload to run the workshop.</p></noscript>
+  </main>
+</body>
+</html>

@@ -118,6 +118,23 @@ sırayla tamamlatın. Sonuçlanma sırası **B → C → A → D** görünür, t
 ise girdi sırasını korur. **Dördü aynı anda** seçeneğinde etkin istek
 sayısını gözlemleyin ve toplu işlemi iptal edin.
 
+### Cursor pagination / Belirteçle sayfalama
+
+Open [the English pagination page](http://127.0.0.1:8086/pagination.html).
+Choose **First three events** with normal cursors, then read the events.
+Two page requests supply three displayed records. The trace ends with
+**Iterator closed**. Read all events to see three requests and five
+records. Select **Repeated cursor on page two** with **All events**
+to see the iterator reject the repeated cursor before a third request.
+
+[Türkçe sayfalama sayfasını](http://127.0.0.1:8086/pagination-tr.html)
+açın. Normal belirteçlerle **İlk üç etkinlik** seçeneğini çalıştırın.
+İki sayfa isteğinden sonra üç kayıt görünür ve işlem izi
+**Yineleyici kapandı** ile biter. **Tüm etkinlikler** seçeneğinde üç
+istek ve beş kayıt görünür. Ardından **İkinci sayfada tekrarlanan
+belirteç** seçeneğini deneyin. Yineleyici üçüncü istek gönderilmeden
+önce tekrarlanan belirteci hata olarak bildirir.
+
 ### Tests / Testler
 
 ```text
