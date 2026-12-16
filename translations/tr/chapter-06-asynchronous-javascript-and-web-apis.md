@@ -1825,12 +1825,168 @@ ara sıra ortaya çıkan uzun görevleri gizleyebilir.
 
 ## 9.7 Zaman, hata ve sıralamayı kontrollü girdi olarak test edin
 
-Güvenilir eşzamansız testler genel İnternet'i veya gerçek duvar saati
-beklemelerini kullanmaz. `fetch`, timer veya delay işlevini enjekte edin;
-kontrollü promise'ler döndürün ve testin istediği sırada sonuçlandırın. Eski
-sonuç testi B isteğini A'dan önce bilerek tamamlamalıdır. Retry testi saniyelerce
-uyumak yerine talep edilen gecikmeleri kaydetmelidir. Böylece concurrency,
-aralıklı bir tesadüf olmaktan çıkar ve yeniden üretilebilir girdiye dönüşür.
+Eşzamansız bir test, diğer sonuç hâlâ beklenirken uygulamaya
+ilk sonucu verebilir. Böylece kullanıcının iki sonuç arasında
+ne gördüğünü inceleyebiliriz. Her şey tamamlandıktan sonra
+yalnızca son sayfaya bakarsanız, veriler hazır olduğu hâlde
+sayfanın bir süre yükleme göstergesi gösterdiğini gözden
+kaçırabilirsiniz. Sonuçların geliş sırasını, her kaynağın
+hatasını ve ziyaretçiyi etkileyen görünüm durumlarını sınayın.
+Bir test bir kusuru ortaya çıkardığında o adım dizisini
+saklayın. *Regresyon testi* adı verilen bu denetim, sonraki
+değişikliklerde aynı kusurun geri dönüp dönmediğini gösterir.
+[MIT OpenCourseWare, yazılım testleri](https://ocw.mit.edu/ans7870/6/6.005/s16/classes/03-testing/).
+
+### 9.7.1 Kontrollü sonuçlanma atölyesi - ara durumları sınayın
+
+Kampüs Portalı etkinliğin adını gösterir ve varsa salonla ilgili
+bir duyuru ekler. Önce etkinliğin kendisi gerekir. Salon
+duyurusu ancak onunla birlikte anlam kazanır. İki kaynak birlikte
+çalışmaya başlar ve herhangi biri önce tamamlanabilir.
+Etkinlik hazır olur olmaz adını gösterin. Salon duyurusu
+bekleniyorsa yüklendiğini belirtin. Duyuru alınamazsa etkinlik
+ekranda kalmalı ve duyuru alanı kendi hata mesajını
+göstermelidir. Etkinliğin kendisi alınamazsa etkinlik hatasını
+gösterin ve salon duyurusunu gizli tutun.
+
+Şekil 6.43 iki geliş sırasını soldan sağa izler. İlk sonuçtan
+sonraki kutu bir kontrol noktasıdır. Etkinlik önce gelirse
+ziyaretçi, duyuru henüz sonuçlanmadan **Web Studio** adını
+görür. Duyuru önce gelirse girdi başarıyla sonuçlanmıştır,
+ama görünüm hâlâ etkinliği bekler. Yalnızca son durumda
+etkinlik adını denetleyen bir test, adın ne zaman göründüğünü
+ayırt edemez. Uygulamada kaynakların görevleri farklıysa bu
+görevleri hem ilk sonuçta hem son durumda sınayın.
+
+<!-- figure:panel-order -->
+
+Panel, `loadEvent` ve `loadNotice` işlevlerini girdi olarak
+alır. Bu işlevlerin panele dışarıdan verilmesine *bağımlılık
+enjeksiyonu* denir. Bir uygulamada bu işlevler Fetch ile
+istek gönderebilir, Hiper Metin Aktarım Protokolü'nün (HTTP,
+*Hypertext Transfer Protocol*) durum kodunu inceleyebilir ve
+yanıt gövdesini çözümleyebilir. Atölyede işlevler, testin
+denetlediği promise'leri döndürür. `Promise.withResolvers()`
+her test için yeni bir promise ile ona ait `resolve` ve
+`reject` işlevlerini verir. `resolve` işlevine doğrudan bir
+değer verdiğinizde promise başarıyla sonuçlanır. `reject`
+işlevine bir hata verdiğinizde promise reddedilir. Sonucu
+bekleyen kod eşzamansız olarak devam eder. Her denemede yeni
+promise'ler oluşturun ve bir hata tetiklemeden önce panelin
+sonuçları beklemeye başladığından emin olun.
+[ECMAScript, Promise.withResolvers](https://tc39.es/ecma262/#sec-promise.withresolvers).
+
+`panel.test.mjs` dosyasındaki şu kontrol noktasını okuyun.
+`arrange()` iki promise'i oluşturur, paneli başlatır ve
+yayımlanan görünüm durumlarını sırayla saklar. Test,
+etkinliğin promise'ini başarıyla sonuçlandırır. `eventDone`
+ise panele ait bir promise'tir. Panel etkinliği okuyup yeni
+görünümü yayımladıktan sonra tamamlanır.
+
+```javascript
+trial.event.resolve(title);
+await trial.eventDone;
+assert.deepEqual(trial.snapshots.at(-1), {
+  event: { status: "ready", text: title },
+  notice: { status: "pending" },
+});
+```
+
+Bu denetim çalıştığında test henüz duyuru promise'ine
+dokunmamıştır. Cihaz ne kadar hızlı olursa olsun duyuru
+beklemededir. `assert.deepEqual()` iki iç içe durum nesnesini
+ve etkinlik metnini denetler. Tarayıcı atölyesi de aynı
+`panel.js` kodunu kullanır. Şekil 6.44–6.46, atölyede
+görebileceğiniz kontrol noktalarını gösterir. Otomatik testte
+güncellemeyi denetlemeden önce ilgili `eventDone` veya
+`noticeDone` promise'ini bekleyin. Testin eşzamansız işlemini
+döndürürseniz veya `await` ile beklerseniz Node.js test
+çalıştırıcısı, işlemden sonra başarısız olan denetimleri de
+görebilir. [Node.js test çalıştırıcısı](https://nodejs.org/api/test.html).
+
+Bir geliştirici iki kaynağı `Promise.all()` ile birleştirip
+yalnızca sonuç dizisini yayımlarsa etkinliğin erken göründüğü
+kontrol noktası başarısız olur. Dizi ancak iki girdi de
+başarıyla sonuçlandığında oluşur. İsteğe bağlı promise
+reddedildiğinde birleşik promise de reddedilir.
+`Promise.allSettled()` iki sonucu da verir ama birleşik sonuç
+için yine iki girdinin tamamlanması gerekir. Bu arayüz,
+ayrı ayrı güncelleme gerektirir. Atölye sayfası
+`Promise.all()` çağrısını yalnızca iki sonuç işleyicisi de
+görünümü yayımlamayı bitirdiğinde yeni denemeyi açmak için kullanır.
+
+**Laboratuvar.** Ders deposunda `package.json` dosyasını
+içeren klasörden `npm run serve:response-workshop` komutunu
+çalıştırın. Terminal açık kalsın. Tarayıcıda
+[yerel test atölyesini](http://127.0.0.1:8086/panel-tr.html) açın.
+Kodlar ve yönergeler
+[yanıt atölyesi klasöründedir](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response).
+Yerel sunucu sayfanın dosyalarını iletir. Canlandırılan iki
+kaynak tamamen sayfanın içinde çalışır ve bir uygulama
+programlama arayüzüne (API, *Application Programming Interface*)
+istek göndermez.
+
+1. **Denemeyi başlat** düğmesine basın. **Kontrollü girdiler**
+   bölümünde iki kaynak da bekliyor olmalıdır. Ziyaretçi
+   görünümü etkinliği bekler ve duyuruyu gizler.
+   **Etkinliği getir** düğmesine basıp burada durun. Şekil 6.44
+   bu kontrol noktasını gösterir. Duyuru hâlâ yüklenirken
+   etkinlik adı görünür.
+2. **Duyuruyu hatayla bitir** düğmesine basın. Sonucu Şekil
+   6.45 ile karşılaştırın. İki girdi de sonuçlanmıştır.
+   Yalnızca duyuru hatası görünür ve **Web Studio** ekranda
+   kalır. Görünüm listesinin son iki satırı, her sonuçtan
+   sonra ziyaretçinin ne gördüğünü gösterir.
+3. Yeni bir deneme başlatın. Etkinlik düğmelerine dokunmadan
+   **Duyuruyu getir** düğmesine basın. Şekil 6.46'da duyuru
+   girdi tarafında başarıyla sonuçlanmış, ziyaretçi tarafında
+   gizli kalmıştır. **Etkinliği getir** düğmesine basın.
+   Şimdi etkinlik ve duyuru birlikte görünür.
+4. Duyurunun önce geldiği denemeyi tekrarlayın. Ardından
+   **Etkinliği hatayla bitir** düğmesine basın. Etkinlik
+   hatası görünmeli, duyuru gizli kalmalıdır. Bir deneme
+   daha başlatıp önce duyuruyu hatayla bitirin, sonra
+   etkinliği getirin. Etkinlik geldiğinde yanında duyuru
+   hatası da görünür.
+5. Aynı ders klasöründe ikinci bir terminal açın.
+   `node --test labs/week-06-response/panel.test.mjs` komutunu
+   çalıştırın. Çıktıda dört testin de geçtiğini ve hata
+   olmadığını görmelisiniz. İlk adımdaki ara durumu denetleyen
+   testi bulun. Ara durum denetimini ve ondan sonra duyuru
+   promise'ini sonuçlandıran satırı gösterin.
+
+<!-- media:panel-event-first -->
+
+<!-- media:panel-notice-failed -->
+
+<!-- media:panel-notice-first -->
+
+**Beklenen kanıt.** Etkinliğin önce geldiği ve duyurunun
+başarısız olduğu senaryoyla, önce duyurunun geldiği ve
+etkinliğin de başarıyla sonuçlandığı senaryonun görünüm
+kayıtlarını teslim edin. İlkinde görünüm önce etkinliği
+bekler, sonra etkinliği yüklenen duyuruyla gösterir, en
+son da etkinliği duyuru hatasıyla birlikte gösterir.
+İkincisinde duyuru hazır olunca görünüm beklemede kalır.
+Etkinlik gelince ikisi birlikte görünür. İki ara durum,
+testin neden belirli bir güncellemeyi beklemesi ve ikinci
+promise'i sonuçlandırmadan önce görünümü incelemesi
+gerektiğini gösterir.
+
+**Testin sınırını seçin.** Kontrollü promise, uygulamanın
+bir sonucu nasıl yorumladığını ayrı olarak incelemeyi
+sağlar. Yeniden deneme politikasını sınarken de bir gecikme
+işlevi verip gerçekten beklemek yerine istenen süreyi
+kaydedebilirsiniz. Yanıt alanlarını, gövde okumayı ve iptali
+sınamak için önceki atölyedeki gibi yerel bir HTTP sunucusu
+kullanın. Kullanıcı işlemleri, klavye odağı ve görünen
+durumlar için gerçek bir tarayıcı testi ekleyin.
+Bu testte gözlenebilir bir durumu veya olayı bekleyin.
+Takılı kalan bir testi yakalamak için de bir üst süre
+sınırı koyun. Sabit bir bekleme, tarayıcının ne zaman
+hazır olacağını tahmin eder. Kontrollü girdi veya gözlenebilir
+bir tamamlanma ise denetimin ne zaman yapılacağını gösterir.
+[Playwright, tarayıcı durumuna göre denetim](https://playwright.dev/docs/best-practices#use-web-first-assertions).
 
 ---
 
@@ -1995,6 +2151,18 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
     sonra kaydediliyor. Bir geliştirici ölçülen aralığı, fiziksel
     tıklamadan ekrana çizime kadar geçen süre olarak sunuyor.
     Bu sonuca varmadan önce hangi kanıtı toplarsınız?
+79. Etkinlik ve duyuru sonunda başarıyla sonuçlanıyor.
+    Etkinliği göstermek için iki sonucun da gelmesini
+    bekleyen bir sürümü ortaya çıkaracak adım ve denetim
+    sırasını yazın.
+80. Etkinlik reddedilmeden önce duyuru başarıyla sonuçlanıyor.
+    Her tamamlanmadan sonra test neyi denetlemelidir? Yalnızca
+    en sonda başlığı denetlemenin hangi kusuru kaçırabileceğini
+    açıklayın.
+81. Bir yeniden deneme testi üç saniye bekliyor, ardından
+    `fetch()` çağrılarını sayıyor. Birim testinde bu
+    beklemeyi nasıl kaldıracağınızı ve hangi davranış için
+    ayrı bir bütünleştirme testi gerektiğini açıklayın.
 
 ---
 
@@ -2567,6 +2735,41 @@ gecikmesini, olayın işlenmesini ve bir sonraki çizime kadar
 geçen zamanı ayırabilirsiniz. Özel işaretler, uygulamaya ait
 bölümü bu daha uzun aralıkta bulmanızı sağlar.
 
+## Yanıt 79
+
+Paneli bekleyen iki kontrollü promise ile başlatın. Etkinliği
+**Web Studio** değeriyle sonuçlandırın ve `eventDone`
+promise'ini bekleyin. Duyuru promise'i hâlâ beklerken
+etkinliğin görünür olduğunu ve duyurunun yükleniyor
+durumunda kaldığını denetleyin. Ancak bundan sonra duyuruyu
+sonuçlandırın ve `noticeDone` promise'ini bekleyin. Artık
+iki bilgi de görünmelidir. İki sonucu birlikte bekleyen
+bir sürüm, son denetimden geçse bile ara denetimde başarısız
+olur.
+
+## Yanıt 80
+
+Duyuruyu başarıyla sonuçlandırıp `noticeDone` promise'ini
+bekleyin. Etkinliğin beklemede, görünümdeki duyuru
+durumunun ise gizli olduğunu denetleyin. Ardından etkinlik
+promise'ini reddedin ve `eventDone` promise'ini bekleyin.
+Etkinlik hatasını ve duyurunun hâlâ gizli olduğunu
+doğrulayın. Son başlık doğru olsa bile erken gelen duyuru
+bir süre etkinliksiz görünmüş olabilir. Bu durumu ara
+denetim yakalar.
+
+## Yanıt 81
+
+İstenen süreyi kaydeden ve testin tamamlayabileceği bir
+promise döndüren gecikme işlevi verin. İlk hatadan sonra
+istenen sürenin 3.000 milisaniye olduğunu ve o ana dek
+yalnızca bir denemenin başladığını denetleyin. Gecikme
+promise'ini sonuçlandırıp ikinci denemenin başlamasını veya
+tamamlanmasını bekleyin ve sonraki çağrıyı doğrulayın.
+Gerçek yanıtın doğru sınıflandırıldığını ve iptalin gerçek
+isteğe veya gövde okumaya ulaştığını denetlemek için yerel
+sunucuyla ayrı bir bütünleştirme testi çalıştırın.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -2673,6 +2876,17 @@ bölümü bu daha uzun aralıkta bulmanızı sağlar.
     ve görevlerin içindeki işlemler bulunur. İki satırı
     karşılaştırarak hangi görevin bir işarete veya ölçüm aralığına
     denk geldiğini görebilirsiniz.**
+67. Gerekli etkinliğin duyuru beklenirken göründüğü ne zaman
+    denetlenir?
+    **Etkinliği sonuçlandırıp `eventDone` promise'ini
+    bekledikten sonra, duyuru promise'i hâlâ beklemedeyken.
+    Yalnızca sonuca bakan bir denetim bu durumu kaçırır.**
+68. Test neden `resolve` çağrısından sonra `eventDone`
+    promise'ini bekler?
+    **Girdinin sonuçlanması, bekleyen kodun devam etmesini
+    sağlar. Tamamlanma promise'i, panelin yeni görünümü
+    ne zaman yayımladığını bildirir. Böylece denetim
+    güncellenmiş durumu okur.**
 
 ---
 
@@ -2714,6 +2928,8 @@ sır veya sunucu yetkisi değildir.
 | storage quota | origin verisi için tarayıcının yönettiği yaklaşık depolama sınırı |
 | performans işareti | uygulamadaki bir anı kaydeden adlandırılmış zaman damgası |
 | performans ölçümü | belirlenen iki sınır arasında geçen adlandırılmış süre |
+| kontrollü promise | ne zaman ve nasıl sonuçlanacağını testin belirlediği girdi |
+| regresyon testi | bir kusurun ortaya çıktığı koşulları yeniden sınamak için saklanan test |
 
 ## Öğretim elemanı rehberi
 
@@ -2738,6 +2954,13 @@ kabul edin. Öğrencinin başlangıç ve sonuç işaretlerinin neyi
 kaydettiğini ve her denemede zamanlayıcının neden farklı bir anda
 çalıştığını açıklamasını değerlendirin. Sayısal değerler cihazdan
 cihaza değişebilir.
+
+Kontrollü sonuçlanma atölyesinde öğrencilerden, son durumda
+geçecek ama bir ara durumda başarısız olacak bir denetim
+önermelerini isteyin. Sonuçların sırasını değiştirdiklerinde
+hangi girdilerin ve denetimlerin değişmesi gerektiğini
+açıklamalarını isteyin. Açıklamalarını görünüm kaydı ve
+ilgili test üzerinden değerlendirin.
 
 ## Standartlar ve ileri okuma
 

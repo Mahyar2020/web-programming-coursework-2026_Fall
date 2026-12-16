@@ -2034,12 +2034,145 @@ runs separately, since an average can hide occasional long tasks.
 
 ## 9.7 Test time, failure, and ordering as controlled inputs
 
-Reliable asynchronous tests do not wait for the public Internet or depend on
-real wall-clock delays. Inject `fetch`, timers, or a delay function; return
-controlled promises; and settle them in the order the test needs. A stale-result
-test should deliberately resolve request B before request A. A retry test should
-record requested delays rather than sleep for seconds. This turns concurrency
-from an intermittent accident into a reproducible input.
+An asynchronous test can give the application a result while another
+result is still pending. That makes it possible to inspect what users
+see in between. If a test waits for everything to finish and checks
+only the final page, it can miss a long stretch when information was
+available but the page still showed a spinner. Test the order,
+individual failures, and the visible states that matter to the
+visitor. Once a test exposes a defect, keep that sequence as a
+*regression test* so future edits run the same check.
+[MIT OpenCourseWare, Testing](https://ocw.mit.edu/ans7870/6/6.005/s16/classes/03-testing/).
+
+### 9.7.1 Controlled completion workshop - test intermediate states
+
+Campus Hub shows the name of an event and may add a practical note
+about the room. Here the event is required. The room notice depends
+on it for context. Both sources start together, and either source can
+finish first. Once the event is available, show its name immediately.
+If its notice is still pending, show that the notice is loading. If
+the notice fails, leave the event in place and show a message about
+the notice. When the event itself fails, show the event error and keep
+any notice hidden.
+
+Figure 6.43 follows two orders from left to right. The cell after the
+first completion is a checkpoint. In the event-first case, the visitor
+sees **Web Studio** before the notice settles. In the notice-first
+case, the input can contain a successful notice while the view still
+waits for the event. A test that checks only a final successful event
+cannot distinguish when it appeared. If the product contract gives
+each source a different role, test those roles at the first completion
+as well as at the end.
+
+<!-- figure:panel-order -->
+
+The panel accepts the functions `loadEvent` and `loadNotice` as inputs.
+Passing those functions into the panel is *dependency injection*.
+In an application the supplied functions might call Fetch, inspect
+the Hypertext Transfer Protocol (HTTP) status, and decode a response.
+In this workshop the supplied functions return promises the test
+controls. `Promise.withResolvers()` gives each test a new promise
+and the functions `resolve` and `reject` that belong to it. A plain
+value passed to `resolve` fulfills the promise. Calling `reject`
+with an error rejects it. The handler runs asynchronously after
+settlement. Create fresh promises for each trial and attach the
+panel's handlers before triggering a failure.
+[ECMAScript, Promise.withResolvers](https://tc39.es/ecma262/#sec-promise.withresolvers).
+
+Read the following checkpoint from `panel.test.mjs`. The `arrange()`
+function creates both promises, starts the panel, and saves the
+published snapshots. The test resolves the event's promise.
+`eventDone` belongs to the panel. It completes after the panel has
+read the event and published the new view.
+
+```javascript
+trial.event.resolve(title);
+await trial.eventDone;
+assert.deepEqual(trial.snapshots.at(-1), {
+  event: { status: "ready", text: title },
+  notice: { status: "pending" },
+});
+```
+
+At the assertion, the test has done nothing to the notice promise.
+It is still pending, even on a fast machine. `assert.deepEqual()`
+checks both nested states and the event text. The browser workshop
+uses the same `panel.js` logic. Figures 6.44–6.46 show its visible
+checkpoints. In the automated test, await `eventDone` or
+`noticeDone` before checking the corresponding update. Returning
+or awaiting the test's work lets the Node.js test runner observe
+assertion failures that occur after the asynchronous step.
+[Node.js test runner](https://nodejs.org/api/test.html).
+
+If a developer combines the two sources with `Promise.all()` and
+publishes only the resulting array, the early-ready checkpoint fails.
+The array can be produced only after both inputs fulfill. Rejecting
+the optional promise also rejects the combined promise. Waiting for
+`Promise.allSettled()` gives access to both outcomes and still holds
+the combined result until both inputs finish. This interface needs
+separate updates. It uses `Promise.all()` in the test page only to
+enable a new trial once both handlers have finished publishing.
+
+**Laboratory.** From the coursework folder that contains `package.json`,
+run `npm run serve:response-workshop`. Leave that terminal running
+and open [the local testing workshop](http://127.0.0.1:8086/panel.html).
+The code and directions are in
+[the response workshop folder](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response).
+The local server delivers the files. The two simulated sources run
+entirely in the page and issue no API requests.
+
+1. Click **Start a trial**. In **Controlled inputs**, both sources
+   should be pending. The visitor view waits for the event and
+   hides the notice. Click **Deliver event** and stop there.
+   Figure 6.44 shows the checkpoint. The event title is visible
+   even though the notice is still loading.
+2. Click **Fail notice**. Compare with Figure 6.45. Both inputs
+   have settled, but only the notice has an error. **Web Studio**
+   stays on the page. The last two entries in the trace show how
+   the visitor view changed after each outcome.
+3. Start a new trial and click **Deliver notice** before touching
+   the event buttons. Figure 6.46 shows the notice fulfilled on
+   the input side and hidden on the visitor side. Click
+   **Deliver event**. Now both the event and the notice appear.
+4. Repeat the notice-first trial, then click **Fail event**.
+   Expect the event error and a hidden notice. For one more
+   variation, start again, fail the notice first, then deliver
+   the event. The notice error becomes visible alongside the
+   event when the event arrives.
+5. Open a second terminal in the same coursework folder. Run
+   `node --test labs/week-06-response/panel.test.mjs`. The
+   focused run reports four tests, four passes, and zero
+   failures. Find the test that checks the exact intermediate
+   state from step 1. Point to the assertion and the later line
+   that settles the notice promise.
+
+<!-- media:panel-event-first -->
+
+<!-- media:panel-notice-failed -->
+
+<!-- media:panel-notice-first -->
+
+**Expected evidence.** Submit a trace for the event-first failure
+scenario and the notice-first success scenario. For the first,
+the visible states are waiting, event ready with notice loading,
+and event ready with the notice error. For the second, the view
+still shows waiting after the notice finishes, then displays
+both pieces when the event arrives. The two middle states show
+why the tests must wait for one specific update and inspect the
+view before releasing the second promise.
+
+**Choose the test boundary.** A controlled promise isolates the
+application's interpretation of a result. A retry policy test can
+similarly inject a delay function and record the requested delay
+instead of sleeping for it. Check actual response headers, body
+reading, and cancellation with a local HTTP fixture like the
+earlier response workshop. Add a real browser test for user
+actions, focus, and visible states. In that test, wait for an
+observable state or event and use a bounded test timeout to
+detect a hang. A fixed sleep guesses when the browser will be
+ready. A controlled input or an observable completion gives the
+assertion a reason to run.
+[Playwright, test isolation and web-first assertions](https://playwright.dev/docs/best-practices#use-web-first-assertions).
 
 ---
 
@@ -2212,6 +2345,15 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
     A developer reports the measured interval as the time from
     physical click to painted pixels. What evidence would you
     collect before making that claim?
+79. The event and notice both eventually fulfill. Write the exact
+    sequence of actions and assertions that would expose a version
+    that waits for both before showing the event.
+80. The notice succeeds before the event rejects. What should a
+    test assert after each completion? Explain why testing only
+    the final title could miss a defect.
+81. A retry test sleeps for three seconds and then counts calls
+    to `fetch()`. Explain how to replace the sleep in a unit test
+    and which behavior needs a separate integration test.
 
 ---
 
@@ -2867,6 +3009,36 @@ An interaction trace lets you account for input delay, event
 processing, and the time until the next paint. Use the custom marks
 to locate the application's portion of that longer interval.
 
+## Answer 79
+
+Start the panel with two pending controlled promises. Fulfill the
+event with **Web Studio** and await `eventDone`. Assert that the
+event is visible and the notice is pending, while the test still
+holds the notice promise. Only then fulfill the notice and await
+`noticeDone`. Both fields should now appear. A version that waits
+for the two results together fails the middle assertion, even
+though it can pass the final one.
+
+## Answer 80
+
+Fulfill the notice and await `noticeDone`. Check that the event
+is still pending and that the visible notice state is hidden.
+Reject the event and await `eventDone`. Check the event error
+and confirm that the notice remains hidden. A final title check
+could pass even if an early notice briefly appeared without an
+event. The intermediate assertion detects that state.
+
+## Answer 81
+
+Inject a replacement delay function that records the duration
+and returns a promise the test can finish. After the first
+failure, assert that the requested delay is 3,000 milliseconds
+and that only one attempt has started. Complete the delay
+promise, await the second attempt's start or completion, and
+assert the next call. Use a separate integration test with a
+local server to check that a real response is classified correctly
+and that an abort reaches the actual request or body read.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -2981,6 +3153,15 @@ to locate the application's portion of that longer interval.
     and measures. Main shows tasks and their child activities.
     Aligning the two lets you see which task overlapped a mark or
     a measured interval.**
+67. When should the test check that a required event is visible
+    while the notice is pending?
+    **After resolving the event and awaiting `eventDone`,
+    while the notice promise is still pending. That is the state a
+    final-only assertion would miss.**
+68. Why does the test await `eventDone` after calling `resolve`?
+    **Resolving the input lets its waiting continuation resume.
+    The completion promise tells the test when the panel has
+    published the resulting view, so the assertion sees the update.**
 
 ---
 
@@ -3024,6 +3205,8 @@ authoritative server data.
 | storage quota | browser-managed approximate limit on an origin's stored data |
 | performance mark | named timestamp that records a point in the application |
 | performance measure | named elapsed interval between specified boundaries |
+| controlled promise | test input whose fulfillment or rejection is chosen by the test |
+| regression test | retained check that reproduces conditions under which a defect occurred |
 
 ## Instructor guide
 
@@ -3051,6 +3234,12 @@ and a written explanation of when the callback ran if a student
 cannot use the Performance panel. Grade the explanation of what
 the start and ready marks capture and how each workload changes
 the probe's position. The absolute time can vary across devices.
+
+For the controlled completion workshop, ask students for one
+assertion that would pass at the end but fail at an intermediate
+checkpoint. Have them change the arrival order and explain which
+inputs and assertions should change. Evaluate that explanation
+using the view trace and the focused test.
 
 ## Standards and further study
 

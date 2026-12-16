@@ -182,6 +182,33 @@ birbirine yakındır. Ağ ve dilimli çalışma denemelerinde zamanlayıcı
 `timing-event`, uzun görevin işaretlerini `campus-continuous`
 adıyla bulun.
 
+### Controlled completion / Kontrollü sonuçlanma
+
+With the response workshop server running, open the
+[English testing page](http://127.0.0.1:8086/panel.html).
+Start a trial and deliver the required event. The page shows **Web Studio**
+while the optional notice is pending. Fail the notice and verify that the event
+stays visible. Start again, deliver the notice first, and pause before delivering
+the event. The notice is hidden while the event is pending. If the event
+then fails, the notice remains hidden. The buttons settle local promises.
+The app and the automated tests both use `panel.js`.
+
+Yanıt atölyesi sunucusu çalışırken
+[Türkçe test sayfasını](http://127.0.0.1:8086/panel-tr.html) açın.
+Denemeyi başlatıp önce etkinliği getirin. Duyuru beklenirken
+**Web Studio** görünür. Duyuruyu hatayla bitirin ve etkinliğin
+görünür kaldığını doğrulayın. Yeni denemede önce duyuruyu getirin.
+Etkinlik beklenirken duyuru gizli kalır. Etkinlik alınamazsa duyuru
+gösterilmez. Düğmeler sayfadaki promise'leri sonuçlandırır.
+Atölye ve otomatik testler aynı `panel.js` dosyasını kullanır.
+
+Run the four focused tests from the repository root. Dört odak testini
+deponun ana klasöründen çalıştırın.
+
+```text
+node --test labs/week-06-response/panel.test.mjs
+```
+
 ### Tests / Testler
 
 ```text

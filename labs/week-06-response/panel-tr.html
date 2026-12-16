@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İki geliş sırasını da sınayın · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="panel.html" lang="en" hreflang="en">English</a>
+      <h1>İki geliş sırasını da sınayın</h1>
+      <p>Kampüs Portalı · Etkinliğin ve isteğe bağlı salon duyurusunun ne zaman sonuçlanacağını siz belirleyin.</p>
+    </header>
+    <div class="bench panel-workshop">
+      <section class="panel" aria-labelledby="controls-title">
+        <h2 id="controls-title">Kontrollü girdiler</h2>
+        <button id="start" type="button">Denemeyi başlat</button>
+        <div class="input-strip">
+          <h3>Gerekli etkinlik</h3>
+          <p id="event-input" data-pending="Bekliyor" data-ready="Başarıyla sonuçlandı"
+             data-failed="Reddedildi" data-value="Web Studio">Başlatılabilir</p>
+          <div class="controls">
+            <button id="event-pass" type="button" disabled>Etkinliği getir</button>
+            <button id="event-fail" type="button" disabled>Etkinliği hatayla bitir</button>
+          </div>
+        </div>
+        <div class="input-strip">
+          <h3>İsteğe bağlı salon duyurusu</h3>
+          <p id="notice-input" data-pending="Bekliyor" data-ready="Başarıyla sonuçlandı"
+             data-failed="Reddedildi" data-value="Basamaksız giriş doğu tarafındadır.">Başlatılabilir</p>
+          <div class="controls">
+            <button id="notice-pass" type="button" disabled>Duyuruyu getir</button>
+            <button id="notice-fail" type="button" disabled>Duyuruyu hatayla bitir</button>
+          </div>
+        </div>
+        <p class="hint">Denemeyi başlatın, ardından her girdiyi bir kez sonuçlandırın. Düğmeler bu sayfadaki promise'leri denetler.</p>
+      </section>
+      <section class="panel visible-panel" aria-labelledby="visitor-title">
+        <h2 id="visitor-title">Ziyaretçinin gördüğü</h2>
+        <div role="status">
+          <p id="event-output" data-pending="Etkinlik bekleniyor"
+             data-failed="Etkinlik alınamadı">Görünümü görmek için denemeyi başlatın.</p>
+          <p id="notice-output" data-hidden="Salon duyurusu gösterilmiyor" data-pending="Salon duyurusu yükleniyor"
+             data-failed="Salon duyurusu alınamadı"></p>
+        </div>
+        <h3>Yayımlanan görünüm durumları</h3>
+        <ol id="panel-trace"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

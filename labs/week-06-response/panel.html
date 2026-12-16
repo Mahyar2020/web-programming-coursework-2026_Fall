@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test both arrival orders · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="panel-tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Test both arrival orders</h1>
+      <p>Campus Hub · Control when the event and its optional room notice settle.</p>
+    </header>
+    <div class="bench panel-workshop">
+      <section class="panel" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controlled inputs</h2>
+        <button id="start" type="button">Start a trial</button>
+        <div class="input-strip">
+          <h3>Required event</h3>
+          <p id="event-input" data-pending="Pending" data-ready="Fulfilled"
+             data-failed="Rejected" data-value="Web Studio">Ready to start</p>
+          <div class="controls">
+            <button id="event-pass" type="button" disabled>Deliver event</button>
+            <button id="event-fail" type="button" disabled>Fail event</button>
+          </div>
+        </div>
+        <div class="input-strip">
+          <h3>Optional room notice</h3>
+          <p id="notice-input" data-pending="Pending" data-ready="Fulfilled"
+             data-failed="Rejected" data-value="Step-free entrance on the east side.">Ready to start</p>
+          <div class="controls">
+            <button id="notice-pass" type="button" disabled>Deliver notice</button>
+            <button id="notice-fail" type="button" disabled>Fail notice</button>
+          </div>
+        </div>
+        <p class="hint">Start a trial, then settle each input once. The buttons control promises in this page.</p>
+      </section>
+      <section class="panel visible-panel" aria-labelledby="visitor-title">
+        <h2 id="visitor-title">What the visitor sees</h2>
+        <div role="status">
+          <p id="event-output" data-pending="Waiting for the event"
+             data-failed="The event is unavailable">Start a trial to see the view.</p>
+          <p id="notice-output" data-hidden="Room notice is hidden" data-pending="Room notice is still loading"
+             data-failed="Room notice is unavailable"></p>
+        </div>
+        <h3>Published view states</h3>
+        <ol id="panel-trace"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

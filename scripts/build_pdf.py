@@ -329,6 +329,18 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-06-timing-comparison-en.png",
         "Figure 6.42. The network and sliced trials let the probe run well before the event is ready. The continuous task delays the probe until completion.",
     ),
+    "panel-event-first": (
+        ROOT / "assets" / "images" / "week-06-panel-event-first-en.png",
+        "Figure 6.44. The event has arrived. The visitor sees Web Studio while the optional notice is still pending.",
+    ),
+    "panel-notice-failed": (
+        ROOT / "assets" / "images" / "week-06-panel-notice-failed-en.png",
+        "Figure 6.45. The optional notice rejects after the event succeeds. The local notice error leaves the event visible.",
+    ),
+    "panel-notice-first": (
+        ROOT / "assets" / "images" / "week-06-panel-notice-first-en.png",
+        "Figure 6.46. The notice has arrived first. Its input is fulfilled while the visitor view keeps it hidden.",
+    ),
     "week-07-browser-output": (
         ROOT / "assets" / "images" / "week-07-browser-output.png",
         "Figure 7.10. The tested TypeScript Campus Hub displays validated events, typed category filtering, remaining-seat calculations, and an explicit ready state.",
@@ -419,6 +431,9 @@ MEDIA_MAX_HEIGHT_MM = {
     "pagination-complete": 91,
     "cache-fresh": 87,
     "timing-blocked": 96,
+    "panel-event-first": 90,
+    "panel-notice-failed": 90,
+    "panel-notice-first": 90,
     "timing-comparison": 96,
     "cache-validated": 87,
     "cache-updated": 87,
@@ -503,6 +518,9 @@ TURKISH_MEDIA_CAPTIONS = {
     "pagination-stopped": "Şekil 6.33. Üç etkinliklik önizleme iki sayfa isteği yapar. İşlem izi, erken bitişten sonra yineleyicinin kapandığını gösterir.",
     "cache-fresh": "Şekil 6.37. İkinci okuma saklanan A salonunu kullanır. Fetch 200 alırken etkinlik için GET sayısı birde kalır.",
     "timing-blocked": "Şekil 6.41. Etkinlik yaklaşık 630 ms'de hazır olur. 100 ms gecikmeyle kurulan zamanlayıcı, ana iş parçacığındaki görev bitince çalışır.",
+    "panel-event-first": "Şekil 6.44. Etkinlik geldi. Duyuru beklenirken ziyaretçi Web Studio adını görür.",
+    "panel-notice-failed": "Şekil 6.45. Etkinlik geldikten sonra duyuru reddedilir. Duyuru hatasına rağmen etkinlik görünür kalır.",
+    "panel-notice-first": "Şekil 6.46. Duyuru önce geldi. Girdi başarıyla sonuçlanır, ziyaretçi görünümünde duyuru gizli kalır.",
     "timing-comparison": "Şekil 6.42. Ağ ve dilimli iş denemelerinde zamanlayıcı sonuçtan önce çalışır. Tek uzun görev, zamanlayıcıyı işin bitimine kadar geciktirir.",
     "cache-validated": "Şekil 6.38. Sunucu koşullu GET ve 304 durumunu kaydeder. Fetch, A salonunu içeren saklanmış 200 yanıtını döndürür.",
     "cache-updated": "Şekil 6.39. Üçüncü GET eski etiketi taşır. Sunucu B salonu ve yeni etiketle 200 yanıtı verir.",
@@ -562,6 +580,9 @@ TURKISH_MEDIA_FILES = {
     "pagination-stopped": ROOT / "assets" / "images" / "week-06-pagination-stopped-tr.png",
     "cache-fresh": ROOT / "assets" / "images" / "week-06-cache-fresh-tr.png",
     "timing-blocked": ROOT / "assets" / "images" / "week-06-timing-blocked-tr.png",
+    "panel-event-first": ROOT / "assets" / "images" / "week-06-panel-event-first-tr.png",
+    "panel-notice-failed": ROOT / "assets" / "images" / "week-06-panel-notice-failed-tr.png",
+    "panel-notice-first": ROOT / "assets" / "images" / "week-06-panel-notice-first-tr.png",
     "timing-comparison": ROOT / "assets" / "images" / "week-06-timing-comparison-tr.png",
     "cache-validated": ROOT / "assets" / "images" / "week-06-cache-validated-tr.png",
     "cache-updated": ROOT / "assets" / "images" / "week-06-cache-updated-tr.png",
@@ -1047,6 +1068,7 @@ class ConceptFigure(Flowable):
         "pagination-demand": "Figure 6.32. The preview consumes two events from page one and one from page two. The early break closes the iterator after two requests.",
         "http-cache-workshop": "Figure 6.36. For one event address, three reads can reuse a response, validate the saved copy, or fetch its replacement.",
         "timing-workshop": "Figure 6.40. The probe can run during the response wait or between short slices. One continuous task delays the probe until the end. The timing is schematic.",
+        "panel-order": "Figure 6.43. Inspect the middle column while one source is still pending. Each row is a different trial.",
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
@@ -1129,6 +1151,7 @@ class ConceptFigure(Flowable):
         "pagination-demand": "Şekil 6.32. Önizleme ilk sayfadan iki, ikinci sayfadan bir etkinlik alır. Erken bitiş iki isteğin ardından yineleyiciyi kapatır.",
         "http-cache-workshop": "Şekil 6.36. Aynı etkinlik adresinde tarayıcı saklanan yanıtı kullanabilir, doğrulayabilir veya yeni yanıtı alabilir.",
         "timing-workshop": "Şekil 6.40. Zamanlayıcı yanıt beklenirken veya kısa dilimlerin arasında çalışabilir. Tek uzun görev zamanlayıcıyı son ana kadar geciktirir. Süreler şematiktir.",
+        "panel-order": "Şekil 6.43. Kaynaklardan biri hâlâ beklenirken ortadaki sütunu inceleyin. Her satır ayrı bir denemeyi gösterir.",
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
@@ -1326,6 +1349,7 @@ class ConceptFigure(Flowable):
             "pagination-demand": 73,
             "http-cache-workshop": 79,
             "timing-workshop": 94,
+            "panel-order": 89,
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
@@ -3392,6 +3416,56 @@ class ConceptFigure(Flowable):
         c.circle(start, 12 * mm, 1.3 * mm, stroke=0, fill=1)
         c.setFont("BookSans", 7.4)
         c.drawString(start + 3 * mm, 12 * mm - 2.4, ready_label)
+
+    def _draw_panel_order(self, c):
+        if self.language == "tr":
+            headings = ("Deneme başlar", "İlk sonuç", "İkinci sonuç")
+            trials = (
+                ("Etkinlik önce gelir", (
+                    ("İki girdi bekliyor", "Duyuru gizli"),
+                    ("Etkinlik geldi", "Etkinlik görünür"),
+                    ("Duyuru reddedildi", "Etkinlik görünür kalır"),
+                )),
+                ("Duyuru önce gelir", (
+                    ("İki girdi bekliyor", "Duyuru gizli"),
+                    ("Duyuru geldi", "Duyuru hâlâ gizli"),
+                    ("Etkinlik geldi", "İki bilgi de görünür"),
+                )),
+            )
+        else:
+            headings = ("Trial begins", "First completion", "Second completion")
+            trials = (
+                ("Event arrives first", (
+                    ("Both inputs pending", "Notice hidden"),
+                    ("Event arrives", "Event appears"),
+                    ("Notice rejects", "Event stays visible"),
+                )),
+                ("Notice arrives first", (
+                    ("Both inputs pending", "Notice hidden"),
+                    ("Notice arrives", "Notice stays hidden"),
+                    ("Event arrives", "Both appear"),
+                )),
+            )
+        xs, widths = self._horizontal_layout([43, 47, 43], left_mm=8, right_mm=8)
+        c.setFillColor(MUTED)
+        c.setFont("BookSans-Bold", 8)
+        for x, w, heading in zip(xs, widths, headings):
+            c.drawCentredString(x + w / 2, 79 * mm, heading)
+        fills = (PALE_BLUE, PALE_GOLD, PALE_TEAL)
+        strokes = (BLUE, HexColor("#B06A2F"), TEAL)
+        for (trial, stages), base in zip(trials, (52, 21)):
+            c.setFillColor(INK)
+            c.setFont("BookSans-Bold", 8.2)
+            c.drawString(xs[0], (base + 16) * mm, trial)
+            for index, (x, w, (stage, visible)) in enumerate(zip(xs, widths, stages)):
+                self._box(c, x, base * mm, w, 12 * mm, stage,
+                          fill=fills[index], stroke=strokes[index], size=8)
+                if index:
+                    middle = (base + 6) * mm
+                    self._arrow(c, xs[index - 1] + widths[index - 1], middle, x, middle)
+                c.setFillColor(MUTED)
+                c.setFont("BookSans", 7.8)
+                c.drawCentredString(x + w / 2, (base - 4.5) * mm, visible)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)
