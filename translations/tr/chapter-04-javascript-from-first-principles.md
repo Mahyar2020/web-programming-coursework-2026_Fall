@@ -2864,6 +2864,127 @@ kullanılabilmesi için sayfa ve özet modülü sayacı içe aktarır.
 Sayaç modülü bu iki tüketiciye bağımlı değildir. 7. bölüm, paket
 belirteçleri ve derleme araçları için bu ilişkiyi ayrıntılandırır.
 
+## 15.4 Modül döngüsünü izleyin ve değerin sahibini belirleyin
+
+Campus Hub etkinlik planı, üç boş yer olduğunu gösterecek.
+Plan, sekiz kişilik kapasiteyi tutuyor. Özet modülü bu
+sayıdan beş kaydı çıkarıyor. Geliştirici özeti plana,
+kapasiteyi de özete içe aktarıyor. Şekil 4.62'deki okları
+izleyin. Plan özete, özet de plana bağımlıdır. Bir modülden
+başlayıp bağımlılıkları izlediğinizde aynı modüle dönüyorsanız
+bir **döngü** oluşmuştur.
+
+### Erken okumayı bulun
+
+Aşağıdaki dosyalar `labs/week-04-state/module-order/`
+dizininde bulunur. Atölye önce `eager-plan.js` modülünü
+içe aktarır.
+
+```js
+// eager-plan.js
+import { remaining } from "./eager-summary.js";
+
+export const capacity = 8;
+export const plannedSeats = remaining;
+```
+
+```js
+// eager-summary.js
+import { capacity } from "./eager-plan.js";
+
+export const remaining = capacity - 5;
+```
+
+Çalışma ortamı istenen iki dışa aktarımı bağlayabilir.
+`capacity` ve `remaining` adlarını, ilk değerlerini
+veren ifadeler çalışmadan önce bulur. Planın
+değerlendirilmesi özet modülüne uğrar. Özet kendi içe
+aktarımını izleyip plana döndüğünde plan zaten
+değerlendirme yolundadır. Özet, `capacity - 5`
+ifadesini çalıştırmaya başlar. Planda `capacity`
+değerini veren satır henüz çalışmamıştır. Erken okuma
+bu yüzden `ReferenceError` üretir. Bölüm 10.1'deki
+geçici ölü bölge burada modül sınırının ötesinden görülür.
+
+Hata iletisinin yazımı çalışma ortamına göre değişebilir.
+Hatanın türüne ve kaynak satırına bakın. Ağ panelinde
+iki dosyanın da başarılı bir yanıtla gelmesi, dosyaların
+iletildiğini gösterir. Bu örnekte `ReferenceError`,
+değerlendirme sırasında bir bağlamanın erken okunduğunu
+bildirir. Bağımlılık oklarını izleyip yol üzerindeki
+ilk üst düzey okumayı bulun.
+[MDN JavaScript modülleri ve döngüler](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules/Module_graph#cyclic_imports) ·
+[ECMAScript döngüsel modül kayıtları](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-cyclic-module-records)
+
+### Okumayı daha sonra yapılacak bir çağrıya taşıyın
+
+İkinci dosya çiftinde karşılıklı bağımlılık aynı kalır.
+`deferred-summary.js`, hesabı işlevin içine alır.
+İşlev tanımlanırken gövdesi çalışmaz. Hesap çağrı
+yapıldığında yürütülür.
+
+```js
+// deferred-summary.js
+import { capacity } from "./deferred-plan.js";
+
+export function readRemaining() {
+  return capacity - 5;
+}
+```
+
+```js
+// deferred-plan.js
+import { readRemaining } from "./deferred-summary.js";
+
+export const capacity = 8;
+
+export function buildPlan() {
+  return readRemaining();
+}
+```
+
+Atölye, plan başarıyla içe aktarıldıktan sonra
+`buildPlan()` çağırır. O anda `capacity` değeri 8'dir.
+`readRemaining()` 3 döndürür. Sonucu belirleyen
+şey çağrının zamanıdır. `readRemaining()` özet
+dosyasının üst düzeyinde çağrılsaydı ilk örnekteki gibi
+henüz ilk değerini almamış bağlama okunurdu.
+
+### Ortak değeri kendi modülüne taşıyın
+
+Son örnekte `capacity.js` sayıyı tutar ve değeri
+kullanan modüllerin hiçbirini içe aktarmaz.
+`independent-summary.js` önce değerlendirmesi biten
+bağımlılıktan bağlamayı okur. Böylece özet dışa
+aktardığı değeri üst düzeyde hesaplayabilir.
+
+```js
+// capacity.js
+export const capacity = 8;
+```
+
+```js
+// independent-summary.js
+import { capacity } from "./capacity.js";
+
+export const remaining = capacity - 5;
+```
+
+İki modül aynı girdiye ihtiyaç duyduğunda bu değeri hangi
+modülün tutacağını belirleyin. Plan ile özet, kapasiteyi
+tutan küçük bir modülden içe aktarım yapabilir. Bağımlılık
+yönü, kapasite değişirse hangi dosyaya bakılacağını
+gösterir. Kapasite zaten çağıran modüldeyse hesaplama
+işlevine bağımsız değişken olarak da verilebilir.
+
+Tarayıcı atölyesi, her örneği gerektiğinde `import()`
+ile kendi modül ağı üzerinden çalıştırır. İlk içe
+aktarım değerlendirme hatasıyla reddedilir. Diğer
+ikisi tamamlanıp sonuçlarını aynı sayfada gösterebilir.
+Bölüm 6'da promise sonuçlarını, Bölüm 7'de ise dinamik
+yüklemenin uygulama tasarımındaki yerini inceleyeceksiniz.
+[MDN dinamik içe aktarım](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import)
+
 ---
 
 # 16. Dil temeli sonraki tarayıcı katmanlarını hazırlar
@@ -3711,6 +3832,44 @@ sonuçlarda `$&` yerine eşleşen metnin yazılacağını tahmin edin.
 Geri çağırım bu dizgeyi olduğu gibi ekler. Sayıya
 dönüşüm yapılmadığı için sıfır korunur.
 
+## Modül sırası atölyesi - Erken çalışan okumayı bulun
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Terminali açık bırakıp yazan adresi
+tarayıcıda açın. Adresin yolunu
+`/module-order-workshop.html?lang=tr` olarak
+değiştirin. Şekil 4.62'de her oku içe aktaran
+modülden bağımlılığına doğru izleyin.
+
+<!-- figure:javascript-module-order -->
+
+1. Hangi örneklerin boş yer sayısını göstereceğini
+   tahmin edin. **Üç modül örneğini çalıştır** düğmesine
+   basın. Şekil 4.63'te ilk panelde `ReferenceError`,
+   diğer iki panelde 3 boş yer görünür.
+2. `labs/week-04-state/module-order/` dizininde
+   `eager-plan.js` ile `eager-summary.js` dosyalarını
+   açın. Plan ilk değerini vermeden `capacity` okuyan
+   ifadeyi bulun. `deferred-summary.js` dosyasındaki
+   işlev gövdesiyle karşılaştırın.
+3. `independent-summary.js` ve `capacity.js`
+   dosyalarını açın. Tek bağımlılık okunu izleyip üst
+   düzeydeki çıkarma işleminin neden çalıştığını açıklayın.
+4. Depo kökünde açık ikinci bir terminalde
+   `node --test labs/week-04-state/module-order.test.js`
+   komutunu çalıştırın. Üç sınama geçmelidir. Beklenen
+   çalışma zamanı hatasını boş yer sayısından ayıran
+   doğrulamayı bulun.
+
+<!-- media:week-04-module-order-workshop -->
+
+İlk sınama, planın içe aktarımının `ReferenceError`
+ile reddedildiğini denetler. İkinci sınama,
+`buildPlan()` çağrısından önce değerlendirmenin
+bitmesini bekler. Son sınama hesaplanmış dışa aktarımı
+doğrudan okur. Çünkü kapasiteyi tutan dosya özetten
+önce değerlendirilebilir.
+
 # Alıştırmalar
 
 ## Temeller
@@ -4325,6 +4484,30 @@ işleve verilen konumu etkiler mi?
 yazın. Geri çağırımda `Number(room)` kullanmak ilk
 oda çıktısını neden değiştirir? Aynı desenden `g`
 bayrağı çıkarılıp `replaceAll()` kullanılırsa ne olur?
+
+### Alıştırma 104 - İlk geçersiz okumayı bulun
+
+`eager-plan.js` ile başlayın. İzlenen içe aktarımı
+ve bağımlı dosyanın okumaya çalıştığı bağlamayı
+yazın. Dışa aktarımın bağlama aşamasında bulunmasına
+karşın değerlendirme hatasının neden oluşabildiğini açıklayın.
+
+### Alıştırma 105 - Ertelenen hesabın ne zaman çalıştığını inceleyin
+
+Sayfa içe aktarımdan sonra `buildPlan()` çağırdığında
+ikinci örnek 3 döndürür. `deferred-summary.js`
+dosyasının üst düzeyine
+`export const early = readRemaining();` eklenirse
+planın içe aktarımı nasıl sonuçlanır? Çağrının ne
+zaman çalıştığını açıklayın.
+
+### Alıştırma 106 - Değerin sahibine giden okları çizin
+
+Sayfa ve özeti kapasiteye ihtiyaç duyuyor. Değeri
+`capacity.js` dosyası tuttuğunda iki modülün
+içe aktarım oklarını çizin. Ardından özetin
+kapasiteyi işlev bağımsız değişkeni olarak aldığı
+bir düzeni tarif edin.
 
 # Gerekçeli yanıtlar
 
@@ -5058,6 +5241,38 @@ tutmak özgün yazımı korur. `g` bayrağı olmayan
 bir düzenli ifade `replaceAll()` yöntemine
 verilirse değiştirme yapılmadan `TypeError` oluşur.
 
+## Yanıt 104
+
+Plan, `remaining` adını `eager-summary.js`
+dosyasından içe aktarır. Özet de `capacity`
+adını plandan alır. `remaining` değerini hesaplayan
+ifade, plandaki `export const capacity = 8`
+satırı çalışmadan o bağlamayı okumaya çalışır.
+Bağlama aşaması adın hangi dışa aktarıma karşılık
+geldiğini belirler. İlk değer, değerlendirme
+sırasında atanır ve okuma anında bu adım henüz gerçekleşmemiştir.
+
+## Yanıt 105
+
+Değerlendirme özetteki üst düzey satıra ulaştığı
+anda işlev çağrılır. `readRemaining()`, plan
+`capacity` değerini vermeden okumaya çalışır.
+İçe aktarım `ReferenceError` ile reddedilir.
+Daha sonraki bir çağrı ancak modüllerin değerlendirilmesi
+önce tamamlanırsa çalışır.
+
+## Yanıt 106
+
+`page.js → capacity.js` ve
+`summary.js → capacity.js` oklarını çizin. Her
+ok `capacity` içe aktarımını gösterir. Kapasite
+modülü iki tüketiciyi de içe aktarmaz. Diğer
+düzende sayfa kapasiteyi içe aktarır ve özetteki
+`remainingSeats(capacity, registered)` gibi
+bir işleve verir. Özet hesabı aldığı değerlerle
+yapar. Bu durumda sayfadan özet modülüne bir
+içe aktarım oku vardır. Özetten sayfaya ok yoktur.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -5189,6 +5404,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 102. Aranan değer bir dizgeyse `replace()` kaç eşleşmeyi değiştirir?
 103. Yeni metindeki `$&` dizisi ne ekler?
 104. Atölye `$&` karakterlerini olduğu gibi nasıl ekleyebilir?
+105. İçe aktarımlar sorunsuz bağlandıktan sonra değerlendirme yine de hata verebilir mi?
+106. Atölyedeki ertelenmiş okumanın başarılı olmasını ne sağlar?
+107. Şekil 4.62'de oklar hangi yöne bakar?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -5323,6 +5541,13 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 103. Eşleşen alt dizgenin tamamını bulunduğu konuma ekler.
 104. `"$&"` döndüren bir geri çağırım verin. Dönen
      metin aynen eklenir.
+105. Evet. Bağlama adların karşılığını bulur. Değerlendirme
+     sırasında henüz ilk değeri verilmemiş bir bağlama okunabilir.
+106. Sayfa işlevi iki modül de değerlendirildikten sonra
+     çağırır. O anda kapasite bağlaması 8 değerini taşır.
+107. İçe aktaran modülden içe aktardığı bağımlılığa doğru
+     bakar. Aynı iki modül arasındaki karşılıklı oklar bir
+     döngü gösterir.
 
 # Oturum özeti
 

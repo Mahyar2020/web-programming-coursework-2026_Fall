@@ -108,6 +108,7 @@ def refresh_contents(writer, generated, refresh_opening_link):
             "Etkinlik düzenleme atölyesi",
             "Başlık uzunluğu atölyesi",
             "Metin değiştirme atölyesi",
+            "Modül sırası atölyesi",
         ))
     ]
     chapter_details = [(title, dest) for title, dest in chapter if re.match(r"^\d+\.\d+ ", title)]

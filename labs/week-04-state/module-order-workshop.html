@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Module order workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./module-order-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Module order workshop</h1>
+      <p id="intro">Compare three dependency layouts for an eight-seat event with five registrations.</p>
+      <button id="run" type="button">Run the three module examples</button>
+      <p id="status" class="workshop-output" role="status"></p>
+      <div class="results">
+        <section>
+          <h2 id="eager-heading">Read during evaluation</h2>
+          <dl>
+            <dt id="eager-entry-label">Entry module</dt>
+            <dd>eager-plan.js</dd>
+            <dt id="eager-result-label">Result</dt>
+            <dd id="eager-result"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="deferred-heading">Read after evaluation</h2>
+          <dl>
+            <dt id="deferred-entry-label">Entry module</dt>
+            <dd>deferred-plan.js</dd>
+            <dt id="deferred-result-label">Result</dt>
+            <dd id="deferred-result"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="independent-heading">Use a shared dependency</h2>
+          <dl>
+            <dt id="independent-entry-label">Entry module</dt>
+            <dd>independent-summary.js</dd>
+            <dt id="independent-result-label">Result</dt>
+            <dd id="independent-result"></dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

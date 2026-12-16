@@ -205,6 +205,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-replacement-en.png",
         "Figure 4.61. The string replacements expand the match token. The callback inserts the entered characters directly.",
     ),
+    "week-04-module-order-workshop": (
+        ROOT / "assets" / "images" / "week-04-module-order-en.png",
+        "Figure 4.63. The early read fails. The later call and the shared dependency each produce three seats left.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -336,6 +340,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-edit-workshop": "Şekil 4.57. Geçerli düzenleme boş yer sayısını üçten sıfıra indirir ve notu null olarak saklar.",
     "week-04-length-workshop": "Şekil 4.59. Üç grafemlik önizleme üç simgeyi korur. Üç kod birimlik kesim bir kod noktasını yarıda bırakır.",
     "week-04-replacement-workshop": "Şekil 4.61. Şablon, işaretin yerine eşleşen etiketi yazar. Geri çağırım girilen karakterleri aynen ekler.",
+    "week-04-module-order-workshop": "Şekil 4.63. Erken okuma hata verir. Sonraki çağrı ve ortak bağımlılık üç boş yer sonucunu üretir.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -384,6 +389,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-edit-workshop": ROOT / "assets" / "images" / "week-04-edit-tr.png",
     "week-04-length-workshop": ROOT / "assets" / "images" / "week-04-length-tr.png",
     "week-04-replacement-workshop": ROOT / "assets" / "images" / "week-04-replacement-tr.png",
+    "week-04-module-order-workshop": ROOT / "assets" / "images" / "week-04-module-order-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -835,6 +841,7 @@ class ConceptFigure(Flowable):
         "javascript-event-edit": "Figure 4.56. An omitted note keeps the current value. Sending null clears it. A string sets its new value.",
         "javascript-title-length": "Figure 4.58. Four grapheme clusters contain seven code points, ten UTF-16 code units, and nineteen UTF-8 bytes.",
         "javascript-text-replacement": "Figure 4.60. A replacement template expands a match token. A callback inserts its return value directly.",
+        "javascript-module-order": "Figure 4.62. The first two graphs have the same cycle. The third gives capacity an independent owner.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -907,6 +914,7 @@ class ConceptFigure(Flowable):
         "javascript-event-edit": "Şekil 4.56. Anahtar gönderilmezse not korunur. null notu kaldırır, metin ise yeni değeri belirler.",
         "javascript-title-length": "Şekil 4.58. Dört grafem kümesi yedi kod noktası, on UTF-16 kod birimi ve on dokuz UTF-8 baytı içerir.",
         "javascript-text-replacement": "Şekil 4.60. Şablon eşleşme işaretini yorumlar. Geri çağırım dönen değeri doğrudan ekler.",
+        "javascript-module-order": "Şekil 4.62. İlk iki ağda aynı döngü vardır. Üçüncü ağ kapasiteyi bağımsız bir modüle verir.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -1094,6 +1102,7 @@ class ConceptFigure(Flowable):
             "javascript-event-edit": 83,
             "javascript-title-length": 87,
             "javascript-text-replacement": 88,
+            "javascript-module-order": 110,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2750,6 +2759,40 @@ class ConceptFigure(Flowable):
             self._box(c, x, 34 * mm, width, 14 * mm, action, fill=PALE_GOLD, size=8)
             self._arrow(c, middle, 34 * mm, middle, 27 * mm)
             self._box(c, x, 13 * mm, width, 14 * mm, result, fill=PALE_TEAL, size=9)
+
+    def _draw_javascript_module_order(self, c):
+        turkish = self.language == "tr"
+        titles = ("Erken okuma", "Sonraki çağrı", "Ortak bağımlılık") if turkish else (
+            "Early read", "Later call", "Shared dependency"
+        )
+        rows = (
+            ("eager-plan.js", "eager-summary.js", "remaining", True),
+            ("deferred-plan.js", "deferred-summary.js", "readRemaining", True),
+            ("independent-summary.js", "capacity.js", "capacity", False),
+        )
+        xs, widths = self._horizontal_layout([48, 48])
+        middle = self.width / 2
+        x_left = xs[0] + widths[0]
+        x_right = xs[1]
+        for title, (left, right, name, cycle), bottom in zip(titles, rows, (79, 47, 15)):
+            c.setFillColor(NAVY)
+            c.setFont("BookSans-Bold", 8.1)
+            c.drawCentredString(middle, (bottom + 21) * mm, title)
+            self._box(c, xs[0], bottom * mm, widths[0], 15 * mm, left, size=7.9)
+            self._box(c, xs[1], bottom * mm, widths[1], 15 * mm, right,
+                      fill=PALE_GOLD if cycle else PALE_TEAL, size=7.9)
+            top_y = (bottom + 11) * mm
+            self._arrow(c, x_left, top_y, x_right, top_y)
+            if cycle:
+                lower_y = (bottom + 3) * mm
+                self._arrow(c, x_right, lower_y, x_left, lower_y, color=BLUE)
+            c.setFillColor(MUTED)
+            c.setFont("BookSans", 7.1)
+            c.drawCentredString(middle, (bottom + 13) * mm,
+                                f"{name} içe aktarılır" if turkish else f"imports {name}")
+            if cycle:
+                c.drawCentredString(middle, (bottom + 5) * mm,
+                                    "capacity içe aktarılır" if turkish else "imports capacity")
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

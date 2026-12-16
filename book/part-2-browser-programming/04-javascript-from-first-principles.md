@@ -4290,6 +4290,121 @@ To keep the pool reusable, let the page and summary import the pool. Give
 the pool no dependency on either consumer. Chapter 7 develops these ideas
 for package specifiers and build tools.
 
+## 15.4 Trace a module cycle and choose an owner
+
+Campus Hub's event plan needs to display three seats left.
+The plan owns the capacity of eight, and its summary subtracts
+five registrations. A developer imports the summary into the
+plan and imports the capacity into the summary. Follow the
+arrows in Figure 4.62. The plan depends on the summary, and
+the summary depends on the plan. A dependency path that returns
+to its starting module is a **cycle**.
+
+### Diagnose the early read
+
+Here are the two files in `labs/week-04-state/module-order/`.
+The workshop starts by importing `eager-plan.js`.
+
+```js
+// eager-plan.js
+import { remaining } from "./eager-summary.js";
+
+export const capacity = 8;
+export const plannedSeats = remaining;
+```
+
+```js
+// eager-summary.js
+import { capacity } from "./eager-plan.js";
+
+export const remaining = capacity - 5;
+```
+
+The runtime can link the two requested export names. It finds
+both `capacity` and `remaining` before executing their
+initializers. Evaluation of the plan visits the summary. When
+the summary follows the import back to the plan, the plan is
+already on the evaluation path. The summary then tries to
+evaluate `capacity - 5`. The line that initializes
+`capacity` in the plan has yet to run. The attempted read
+therefore raises a `ReferenceError`. This is the temporal
+dead zone from Section 10.1 applied across a module boundary.
+
+The exact error message can differ between runtimes. Use the
+error type and the source line. A successful request for both
+files in the Network panel confirms delivery. A `ReferenceError`
+here points to an evaluation step that reached a binding too
+early. Check the dependency arrows and find the first
+top-level read on the path. [MDN JavaScript modules and cyclic imports](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules/Module_graph#cyclic_imports) ·
+[ECMAScript cyclic module records](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-cyclic-module-records)
+
+### Move the read to a call that runs later
+
+The second pair keeps the same two-way dependency.
+`deferred-summary.js` wraps the calculation in a function.
+Defining the function leaves its body for a later call.
+
+```js
+// deferred-summary.js
+import { capacity } from "./deferred-plan.js";
+
+export function readRemaining() {
+  return capacity - 5;
+}
+```
+
+```js
+// deferred-plan.js
+import { readRemaining } from "./deferred-summary.js";
+
+export const capacity = 8;
+
+export function buildPlan() {
+  return readRemaining();
+}
+```
+
+The lab calls `buildPlan()` after importing the plan
+successfully. By that point `capacity` holds 8 and
+`readRemaining()` returns 3. The important condition is
+when the call runs. Calling `readRemaining()` at the top
+level of the summary would reach the same uninitialized
+binding as the first example.
+
+### Put the shared value in its own module
+
+In the last variant, `capacity.js` owns the number and
+imports no consumers. `independent-summary.js` reads a
+binding from a dependency that finishes evaluating first.
+The summary can compute its export at the top level.
+
+```js
+// capacity.js
+export const capacity = 8;
+```
+
+```js
+// independent-summary.js
+import { capacity } from "./capacity.js";
+
+export const remaining = capacity - 5;
+```
+
+When two consumers need the same input, ask which module
+should own it. A plan and a summary can both import a small
+module that owns capacity. Its dependency direction tells
+a reader where to make the next change. A calculation can
+also take the capacity as a parameter if the caller already
+owns it.
+
+The browser workshop uses `import()` on demand to run
+each example in its own module graph. An import of the
+first graph rejects with an evaluation error. The other
+two imports can still finish and show their results beside
+it. You will work with promise settlement in Chapter 6 and
+with dynamic loading as an application design choice in
+Chapter 7. [MDN dynamic import](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import)
+
 ---
 
 # 16. Language mastery prepares later browser layers
@@ -5246,6 +5361,40 @@ For `EN-203`, the third group is the string `"03"`.
 The callback inserts that string directly. It never
 converts it to the number 3.
 
+## Module order workshop - Find the read that runs too early
+
+Run `npm run serve:state-workshop` from the repository root.
+Keep the terminal open and open its printed address in a browser.
+Set the path to `/module-order-workshop.html`. In Figure 4.62,
+follow each arrow from the importer to its dependency.
+
+<!-- figure:javascript-module-order -->
+
+1. Predict which examples will produce a seat count.
+   Click **Run the three module examples**. Figure 4.63 shows
+   a `ReferenceError` in the first panel and 3 seats in each
+   of the other two.
+2. Open `eager-plan.js` and `eager-summary.js` under
+   `labs/week-04-state/module-order/`. Locate the
+   initializer that reads `capacity` before the plan
+   initializes it. Compare it with the function body in
+   `deferred-summary.js`.
+3. Open `independent-summary.js` and `capacity.js`.
+   Trace the single arrow and explain why the top-level
+   subtraction works there.
+4. In a second terminal at the repository root, run
+   `node --test labs/week-04-state/module-order.test.js`.
+   Three tests should pass. Identify the assertion that
+   distinguishes an expected runtime error from a seat count.
+
+<!-- media:week-04-module-order-workshop -->
+
+The first test checks that importing the eager plan
+rejects with `ReferenceError`. The deferred test waits
+for module evaluation before calling `buildPlan()`.
+The last test reads the computed export directly because
+the capacity provider can evaluate before the summary.
+
 # Exercises
 
 ## Foundation
@@ -5902,6 +6051,28 @@ Predict `formatRoomLabels("EN-203 then SC-114")`. Why
 does using `Number(room)` in the callback change the
 first result? What happens if you use `replaceAll()`
 with the same pattern after removing `g`?
+
+### Exercise 104 - Find the first invalid read
+
+Start at `eager-plan.js`. Name the import it follows,
+then name the binding the dependency tries to read.
+Explain why finding that export during linking leaves
+the evaluation error possible.
+
+### Exercise 105 - Check when a deferred calculation executes
+
+The deferred graph returns 3 when the page calls
+`buildPlan()` after import. Suppose `deferred-summary.js`
+also adds `export const early = readRemaining();` at the
+top level. What happens when the page imports the deferred
+plan? Explain the timing.
+
+### Exercise 106 - Draw ownership arrows
+
+A page and its summary both need capacity. Draw both
+modules' imports when `capacity.js` owns that value.
+Then describe an alternative in which the summary
+receives capacity as a function argument.
 
 # Worked answers
 
@@ -6829,6 +7000,37 @@ preserves its spelling. A regular expression without
 `g` passed to `replaceAll()` throws a `TypeError`
 before replacing any text.
 
+## Answer 104
+
+The plan imports `remaining` from `eager-summary.js`.
+The summary imports `capacity` from the plan. Its
+initializer for `remaining` tries to read that binding
+before the plan executes `export const capacity = 8`.
+Linking resolves which export the name refers to.
+Evaluation initializes its value, and that step has
+yet to occur when the summary reads it.
+
+## Answer 105
+
+The top-level initializer calls the function as soon
+as evaluation reaches that line in the summary.
+`readRemaining()` then reads `capacity` before the
+plan initializes it. The import rejects with a
+`ReferenceError`. A later function call works only if
+the graph finishes evaluating first.
+
+## Answer 106
+
+Draw `page.js → capacity.js` and
+`summary.js → capacity.js`, with each arrow labeled
+“imports capacity.” The capacity module imports neither
+consumer. Alternatively, the page imports the capacity
+and passes it to a function such as
+`remainingSeats(capacity, registered)` exported by the
+summary. That summary uses its arguments to calculate
+the result. The diagram needs an arrow from the page
+to the summary function and no summary-to-page import.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -6970,6 +7172,9 @@ execution order.
 102. How many matches does `replace()` change when its search is a string?
 103. What does `$&` insert when it appears in a replacement string?
 104. How can the workshop insert the literal characters `$&`?
+105. Can two module imports link successfully and still fail during evaluation?
+106. What makes the deferred read in the workshop succeed?
+107. Which direction do the arrows in Figure 4.62 point?
 
 ## Quiz answers and misconception notes
 
@@ -7101,6 +7306,12 @@ execution order.
 103. It inserts the entire matched substring in that position.
 104. Supply a callback that returns `"$&"`. Its return value
      is inserted directly as text.
+105. Yes. Linking resolves names. Evaluation can still encounter
+     a binding whose initializer has yet to execute.
+106. The page calls the function after both modules have evaluated.
+     The imported capacity binding then holds 8.
+107. From the importing module to the dependency it imports.
+     Opposite arrows between the same pair show a cycle.
 
 ---
 
