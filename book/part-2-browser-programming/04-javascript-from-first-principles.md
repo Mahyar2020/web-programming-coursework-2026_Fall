@@ -3566,6 +3566,94 @@ workshop uses `formatToParts()` so its test can check the day, hour, and
 minute separately. This avoids depending on the punctuation and
 spacing choices of the runtime. Figure 4.25 shows a real browser run.
 
+### Explain skipped hours, repeated hours, and elapsed time
+
+Two Campus Hub participants arrive for a partner event in New York.
+Both report 01:30 on the same date. The registration system recorded
+their arrivals an hour apart. To understand how both reports can be
+right, distinguish three pieces of information.
+
+**Local date and time.** This is what the calendar and clock show,
+such as 01:30 on 1 November 2026. It can describe what a person typed
+before the system has enough information to place the event on a timeline.
+
+**Offset.** A value such as `-04:00` says the local clock is four
+hours behind Coordinated Universal Time (UTC). To recover UTC from
+the local reading, subtract the offset. Thus 01:30 with `-04:00` is
+05:30 UTC, and 01:30 with `-05:00` is 06:30 UTC.
+
+**Named time zone.** `America/New_York` identifies a set of rules
+from the Internet Assigned Numbers Authority (IANA) Time Zone
+Database. The applicable offset depends on the instant. U.S. daylight
+saving time in New York began on 8 March and ended on 1 November
+in 2026. Keep the zone name when the requirement depends on local
+time, such as “09:00 in New York every Monday.” [IANA Time Zone Database](https://www.iana.org/time-zones) ·
+[National Institute of Standards and Technology daylight saving time rules](https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst)
+
+Compare the two transitions in Figure 4.54. In March, 01:59 at
+`-05:00` is followed one elapsed minute later by 03:00 at
+`-04:00`. The local times from 02:00 through 02:59 are skipped.
+An appointment for 02:30 that day falls in a **gap**. In November,
+the clock returns from the end of the first 01:00 hour to the start
+of another 01:00 hour. An appointment for 01:30 falls in an
+**overlap** and can refer to either of two instants.
+
+These are properties of the clock rules in the chosen zone. The lab
+begins with explicit UTC timestamps, so each instant is already
+known. It uses `Intl.DateTimeFormat` to show the local reading with
+its offset. The formatter can print labels such as `GMT-4`, where
+GMT stands for Greenwich Mean Time. Subtract the stored millisecond
+values to measure elapsed time. Dividing by 60,000 converts
+milliseconds to minutes.
+
+```js
+import { parseUtcSeconds } from "./schedule-model.js";
+
+export function describeInterval(startText, endText, locale, timeZone) {
+  const start = parseUtcSeconds(startText);
+  const end = parseUtcSeconds(endText);
+  const clock = new Intl.DateTimeFormat(locale, {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "shortOffset",
+  });
+  return {
+    startParts: clock.formatToParts(start),
+    endParts: clock.formatToParts(end),
+    elapsedMinutes: (end.getTime() - start.getTime()) / 60_000,
+  };
+}
+```
+
+Use calendar rules when the requirement is “the same local time
+tomorrow.” In New York, 09:00 on 7 March 2026 is 14:00 UTC.
+At 09:00 on 8 March, it is 13:00 UTC. The subtraction yields
+23 elapsed hours. Adding a fixed 24-hour duration to the first
+instant would instead land at 10:00 on the second date. Preserve
+the intended calendar operation or the intended elapsed duration
+as part of the feature's contract.
+
+Entering a new appointment reverses the problem. Start with a
+local date, local time, and named zone. A gap needs a decision
+about moving the appointment or requesting a valid time. An
+overlap needs a choice of the earlier or later instant. A
+`Date` constructed from local components uses the host's time
+zone. It moves a skipped time forward by the gap and chooses
+the earlier instant in an overlap. For a Campus Hub form, make
+the policy and chosen offset visible. Where your supported
+runtimes provide Temporal, `Temporal.ZonedDateTime` can apply
+an explicit disambiguation policy, including rejecting either
+case so the interface can ask the user. The lab's formatter
+works in the forward direction, from a known instant to its
+display. [MDN Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) ·
+[MDN Intl.DateTimeFormat options](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat) ·
+[MDN Temporal.ZonedDateTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime)
+
 ## 14.4 JSON is text at a trust boundary
 
 JavaScript Object Notation (JSON) resembles object-literal syntax, but JSON is a
@@ -4766,6 +4854,37 @@ stop at the same matches as before, examining one, two, and one room
 respectively. The final search examines three rooms instead of two.
 The counts add up to `1 + 2 + 1 + 3 = 7`.
 
+## Clock transition workshop - Compare local readings and elapsed time
+
+From the repository root, run `npm run serve:state-workshop`. Leave
+the server terminal open. Open the printed address and set the path
+to `/transition-workshop.html`. Figure 4.54 connects local readings
+to the UTC timeline. Identify which shift skips an hour and which
+one repeats an hour.
+
+<!-- figure:javascript-clock-transition -->
+
+1. Read **Autumn overlap** in the example selector. Figure 4.55 shows
+   05:30 and 06:30 UTC. Both local readings are 01:30, with offsets
+   `-04:00` and `-05:00`. The elapsed time is 60 minutes.
+2. Select **Spring gap**. The local clock goes from 01:59 to 03:00.
+   Exactly one minute elapsed. Work out whether any instant in
+   that interval could display as 02:30 in New York.
+3. Select **09:00 on two calendar dates**. Both readings show 09:00
+   on successive dates. Divide the displayed 1,380 minutes by 60
+   to get 23 hours.
+4. In a second terminal at the repository root, run
+   `node --test labs/week-04-state/transition-model.test.js`.
+   Five tests should pass. Find the test that formats the same
+   pair of instants in two zones. Explain what stayed the same.
+
+<!-- media:week-04-transition-workshop -->
+
+On the spring transition there is no 02:30 in New York, because
+the display jumps directly across it. In the two-zone test,
+the clock readings change while the elapsed time stays at
+60 minutes. The calculation depends on the stored instants.
+
 # Exercises
 
 ## Foundation
@@ -5334,6 +5453,28 @@ Suppose 30 events all reference a room missing from a directory of
 12 distinct rooms. Count the scan comparisons and the Map build
 entries and lookups. Then explain why the comparison counts alone
 cannot establish how fast either version runs.
+
+### Exercise 92 - Distinguish two identical clock readings
+
+On 1 November 2026 in New York, one arrival is stored as
+`05:30Z` and a second as `06:30Z`. Both display 01:30.
+Identify the offset for each, decide which arrival came first,
+and calculate the difference in elapsed minutes.
+
+### Exercise 93 - Choose the meaning of tomorrow
+
+An event starts at 09:00 in New York on 7 March 2026.
+Give the UTC time of the same local reading on 8 March.
+If a job should instead run exactly 24 hours after the first
+event, what local time should it show?
+
+### Exercise 94 - Specify a form policy for a gap
+
+A student enters 02:30 on 8 March 2026 for a New York event.
+Describe the result if the form rejects nonexistent times.
+Compare it with a policy that moves the appointment forward
+by the one-hour gap. State what the form should show after
+applying each policy.
 
 # Worked answers
 
@@ -6146,6 +6287,30 @@ comparison, a Map insertion, and a Map lookup do different work.
 Time them on the target runtime and decide whether the index can
 be reused across multiple requests before comparing performance.
 
+## Answer 92
+
+05:30 UTC becomes 01:30 with `-04:00`, and 06:30 UTC becomes
+01:30 with `-05:00`. The first arrival came an hour earlier.
+The difference is 60 minutes. Displaying the offset gives
+the reader a way to distinguish the two rows.
+
+## Answer 93
+
+At 09:00 on 7 March the offset is `-05:00`, so the event starts at
+14:00 UTC. The next day's 09:00 has offset `-04:00` and lands at
+13:00 UTC. An elapsed delay of 24 hours ends at 14:00 UTC instead.
+That instant displays as 10:00 on 8 March in New York.
+
+## Answer 94
+
+Rejection leaves the appointment incomplete. Explain that the
+clock skips 02:30 on that date in New York and keep the input
+visible so the student can select an available time. Moving
+forward by the gap means adding one hour to the wall time.
+The result is 03:30 at `-04:00`, which is 07:30 UTC. Display
+03:30 and the New York zone and explain that a one-hour
+adjustment was applied before confirming the appointment.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -6274,6 +6439,9 @@ execution order.
     room codes cannot be resolved?
 91. Why check `has()` before inserting each room into the index?
 92. What needs to be rebuilt if the room directory replaces a room object?
+93. Can the same local clock reading in one time zone refer to two instants?
+94. Which values does the workshop subtract to compute elapsed time?
+95. Does adding exactly 24 hours always give the same local reading tomorrow?
 
 ## Quiz answers and misconception notes
 
@@ -6381,6 +6549,12 @@ execution order.
     ambiguous records before a later insertion overwrites the earlier one.
 92. Rebuild the index from the current directory and join the event list
     again. The previous index and output rows hold the old reference.
+93. Yes. During the autumn overlap, 01:30 happens with two
+    different offsets. Each maps to its own UTC timestamp.
+94. It subtracts the underlying millisecond values of the end and
+    start instants, then divides the difference by 60,000.
+95. The local reading can change when the zone's offset changes.
+    Use the intended local date and zone to place a calendar appointment.
 
 ---
 

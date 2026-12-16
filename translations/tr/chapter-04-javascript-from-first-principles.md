@@ -2162,6 +2162,99 @@ alanlarını ayrı ayrı sınamak için `formatToParts()` kullanır. Böylece
 sınama çalışma ortamının noktalama ve boşluk seçimlerine bağımlı
 kalmaz. Şekil 4.25, gerçek bir tarayıcı çalıştırmasını gösterir.
 
+### Atlanan saati, tekrarlanan saati ve geçen süreyi ayırt edin
+
+İki Campus Hub katılımcısı, New York'taki bir ortak etkinliğe
+varış saati olarak aynı tarihte 01.30'u bildiriyor. Kayıt
+sistemine göre varışlar arasında bir saat var. İki bildirimin
+de nasıl doğru olabildiğini anlamak için üç bilgiyi birbirinden
+ayırın.
+
+**Yerel tarih ve saat.** Takvimin ve saatin gösterdiği
+değerdir. Örneğin 1 Kasım 2026 günü saat 01.30, katılımcının
+yazdığı bilgiyi verir. Sistemin bu bilgiyi zaman çizelgesinde
+bir ana yerleştirmek için ek veriye ihtiyacı olabilir.
+
+**UTC farkı.** `-04:00` değeri yerel saatin Eşgüdümlü Evrensel
+Zaman'dan (UTC) dört saat geride olduğunu gösterir. UTC'yi bulmak
+için yerel saatten bu farkı çıkarın. `-04:00` farkıyla 01.30,
+UTC'de 05.30'a karşılık gelir. `-05:00` farkıyla 01.30 ise
+06.30'a karşılık gelir.
+
+**Adlandırılmış saat dilimi.** `America/New_York`, İnternet
+Tahsisli Sayılar Kurumunun (IANA) Saat Dilimi Veritabanı'ndaki
+bir kural kümesini belirtir. Geçerli UTC farkı zaman anına göre
+değişir. New York'ta yaz saati 2026'da 8 Mart'ta başladı ve
+1 Kasım'da bitti. “Her pazartesi New York saatiyle 09.00”
+gibi yerel saate bağlı bir kuralınız varsa saat diliminin
+adını saklayın. [IANA Saat Dilimi Veritabanı](https://www.iana.org/time-zones) ·
+[ABD Ulusal Standartlar ve Teknoloji Enstitüsünün yaz saati kuralları](https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst)
+
+Şekil 4.54'teki iki geçişi karşılaştırın. Martta yerel saat,
+`-05:00` farkıyla 01.59'u gösterdikten bir dakika sonra
+`-04:00` farkıyla 03.00'ı gösterir. 02.00 ile 02.59 arası
+atlanır. O gün 02.30'a konan bir randevu bu **saat boşluğuna**
+düşer. Kasımda ise saat, ilk 01.00 diliminin sonundan ikinci
+bir 01.00 diliminin başına döner. Bu **tekrar aralığında**
+01.30 randevusu iki farklı ana karşılık gelebilir.
+
+Bu durumlar seçilen dilimin saat kurallarına bağlıdır. Atölye
+açıkça belirtilen UTC zaman damgalarıyla başlar. Böylece her
+zaman anı baştan bellidir. `Intl.DateTimeFormat`, yerel saati
+UTC farkıyla birlikte gösterir. Biçimlendirici `GMT-4` gibi
+etiketler yazabilir. GMT, Greenwich Ortalama Zamanı anlamına
+gelir. Geçen süreyi bulmak için kayıttaki milisaniye değerlerini
+birbirinden çıkarın. Farkı 60.000'e bölerek dakikayı bulun.
+
+```js
+import { parseUtcSeconds } from "./schedule-model.js";
+
+export function describeInterval(startText, endText, locale, timeZone) {
+  const start = parseUtcSeconds(startText);
+  const end = parseUtcSeconds(endText);
+  const clock = new Intl.DateTimeFormat(locale, {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "shortOffset",
+  });
+  return {
+    startParts: clock.formatToParts(start),
+    endParts: clock.formatToParts(end),
+    elapsedMinutes: (end.getTime() - start.getTime()) / 60_000,
+  };
+}
+```
+
+“Yarın aynı yerel saatte” koşulu için takvim kurallarını
+izleyin. New York'ta 7 Mart 2026 günü saat 09.00,
+UTC'de 14.00'tür. 8 Mart günü 09.00 ise UTC'de 13.00'tür.
+Bu iki an arasında 23 saat vardır. İlk ana sabit 24 saat
+eklerseniz ertesi gün yerel saat 10.00 olur. Özelliği
+tasarlarken takvime göre mi yoksa geçen süreye göre mi
+ilerleyeceğinizi belirleyin.
+
+Yeni bir randevu girerken işlem ters yönde yürür. Yerel
+tarih, yerel saat ve saat dilimi adıyla başlayın. Saat
+atlanmışsa randevuyu kaydırmaya veya geçerli bir saat
+istemeye karar verin. Saat tekrarlanıyorsa önceki ya da
+sonraki anı seçin. Yerel bileşenlerle oluşturulan bir `Date`,
+çalışma ortamının saat dilimini kullanır. Atlanan saati
+boşluğun uzunluğu kadar ileri alır ve tekrarlanan saatte
+önceki anı seçer. Campus Hub formunda uygulanan kuralı
+ve seçilen UTC farkını gösterin. Desteklenen çalışma ortamı
+Temporal sağlıyorsa `Temporal.ZonedDateTime` ile açık bir
+seçim kuralı belirleyebilirsiniz. Örneğin iki durumu da
+reddedip arayüzün kullanıcıdan seçim istemesini sağlayın.
+Atölyedeki biçimlendirici, bilinen bir zaman anını yerel
+saate çevirir. [MDN Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) ·
+[MDN Intl.DateTimeFormat seçenekleri](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat) ·
+[MDN Temporal.ZonedDateTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime)
+
 ## 14.4 JSON güven sınırındaki metindir
 
 JSON (JavaScript Object Notation), yapılandırılmış veri değişiminde
@@ -3198,6 +3291,41 @@ eşleşmelerde durur ve sırasıyla bir, iki ve bir salonu inceler.
 Son arama iki yerine üç salonu inceler. Toplam sayı
 `1 + 2 + 1 + 3 = 7` olur.
 
+## Saat değişimi atölyesi - Yerel saat ile geçen süreyi karşılaştırın
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Sunucuyu açık bırakıp terminalde yazan adresi
+tarayıcıda açın. Adresin yolunu `/transition-workshop.html?lang=tr`
+olarak değiştirin. Şekil 4.54, yerel gösterimleri UTC zaman
+çizelgesine bağlar. Hangi geçişte saatin atlandığını,
+hangisinde tekrarlandığını belirleyin.
+
+<!-- figure:javascript-clock-transition -->
+
+1. Örnek listesindeki **Sonbaharda tekrarlanan saat** seçeneğine
+   bakın. Şekil 4.55, UTC'de 05.30 ve 06.30'u gösterir.
+   İki yerel okuma da 01.30'dur. UTC farkları `-04:00` ve
+   `-05:00`, geçen süre 60 dakikadır.
+2. **İlkbaharda atlanan saat** seçeneğini açın. Yerel saat
+   01.59'dan 03.00'a geçerken bir dakika geçer. Aradaki
+   herhangi bir anın New York'ta 02.30 olarak gösterilip
+   gösterilemeyeceğini düşünün.
+3. **İki takvim gününde saat 09.00** seçeneğini açın.
+   Ardışık iki tarihte saat 09.00 görünür. Ekrandaki 1.380
+   dakikayı 60'a bölerek 23 saati bulun.
+4. Depo kökünde açık ikinci bir terminalde
+   `node --test labs/week-04-state/transition-model.test.js`
+   komutunu çalıştırın. Beş sınama geçmelidir. Aynı iki zaman
+   anını iki farklı dilimde gösteren sınamayı bulun. Hangi
+   sonucun aynı kaldığını açıklayın.
+
+<!-- media:week-04-transition-workshop -->
+
+İlkbahar geçişinde New York saati 02.30'u atlar. İki saat
+dilimini karşılaştıran sınamada yerel gösterimler değişir,
+geçen süre 60 dakika olarak kalır. Hesap kayıtlardaki
+zaman anlarına dayanır.
+
 # Alıştırmalar
 
 ## Temeller
@@ -3719,6 +3847,28 @@ bulunmayan bir koda başvuruyor. Tarama karşılaştırmalarını,
 `Map` girdilerini ve aramalarını sayın. İşlem sayılarının
 tek başına hangi yaklaşımın daha hızlı olduğunu neden
 göstermediğini açıklayın.
+
+### Alıştırma 92 - Aynı görünen iki saati ayırt edin
+
+New York'ta 1 Kasım 2026 günü bir varış `05:30Z`, ikincisi
+`06:30Z` olarak kaydediliyor. İki yerel saat de 01.30.
+Her varışın UTC farkını bulun, hangisinin önce geldiğini
+belirleyin ve aradaki süreyi dakika olarak hesaplayın.
+
+### Alıştırma 93 - Yarının ne anlama geldiğini belirleyin
+
+Bir etkinlik 7 Mart 2026 günü New York'ta saat 09.00'da
+başlıyor. 8 Mart'ta aynı yerel saatin UTC karşılığını bulun.
+Bir iş ilk etkinlikten tam 24 saat sonra çalışacaksa
+yerel saat kaç olur?
+
+### Alıştırma 94 - Atlanan bir saat için form kuralı belirleyin
+
+Bir öğrenci New York'taki etkinlik için 8 Mart 2026 günü
+02.30'u giriyor. Form mevcut olmayan saatleri reddederse
+sonucu açıklayın. Randevuyu boşluğun uzunluğu kadar ileri
+alan kuralla karşılaştırın. Her kuraldan sonra formun
+ne göstermesi gerektiğini belirtin.
 
 # Gerekçeli yanıtlar
 
@@ -4336,6 +4486,32 @@ Süreyi hedef çalışma ortamında ölçün. Karşılaştırmada
 dizinin sonraki isteklerde yeniden kullanılıp kullanılamayacağını
 da hesaba katın.
 
+## Yanıt 92
+
+UTC'de 05.30, `-04:00` farkıyla yerel saatte 01.30'dur.
+UTC'de 06.30 da `-05:00` farkıyla 01.30'u gösterir.
+İlk varış bir saat öncedir. Aradaki süre 60 dakikadır.
+İki satıra UTC farkını eklemek, okuyucunun onları ayırt
+etmesini sağlar.
+
+## Yanıt 93
+
+7 Mart günü 09.00'da fark `-05:00` olduğu için UTC'de
+14.00'tür. Ertesi gün 09.00'da fark `-04:00` olur ve saat
+UTC'de 13.00'e karşılık gelir. Tam 24 saatlik bekleme ise
+UTC'de 14.00'te sona erer. Bu an New York'ta 8 Mart günü
+10.00 olarak görünür.
+
+## Yanıt 94
+
+Reddetme kuralı randevuyu tamamlamaz. Form, New York
+saatinin o gün 02.30'u atladığını açıklar. Öğrencinin
+geçerli bir saat seçebilmesi için girdi ekranda kalır.
+İleri alma kuralında yerel saate bir saat eklenir.
+Sonuç `-04:00` farkıyla 03.30'dur. UTC karşılığı
+07.30'dur. Form onaydan önce 03.30'u, New York saat
+dilimini ve bir saatlik düzeltmeyi gösterir.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -4455,6 +4631,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 91. Bir salonu dizine eklemeden önce neden `has()` çağırırız?
 92. Salon listesinde bir salon nesnesi yenisiyle değiştirilirse
     hangi sonuçları yeniden oluşturmak gerekir?
+93. Aynı yerel saat, aynı saat diliminde iki farklı ana karşılık gelebilir mi?
+94. Atölye geçen süreyi bulmak için hangi değerleri birbirinden çıkarır?
+95. Tam 24 saat eklemek her zaman ertesi gün aynı yerel saati verir mi?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -4564,6 +4743,13 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
     sonraki ekleme önceki değeri değiştirmeden yinelenen kaydı yakalar.
 92. Güncel salon listesinden dizini kurun ve etkinlikleri yeniden
     eşleyin. Önceki dizin ve sonuçlar eski nesneye başvurur.
+93. Evet. Sonbaharda tekrarlanan 01.30, iki ayrı UTC farkıyla
+    görülür. Her fark ayrı bir UTC zaman damgasına karşılık gelir.
+94. Bitiş anının milisaniye değerinden başlangıcın milisaniye
+    değerini çıkarır. Dakikayı bulmak için farkı 60.000'e böler.
+95. Saat diliminin UTC farkı değişirse yerel saat de değişebilir.
+    Takvimdeki bir randevuyu belirlerken yerel tarihi ve saat dilimini
+    kullanın.
 
 # Oturum özeti
 

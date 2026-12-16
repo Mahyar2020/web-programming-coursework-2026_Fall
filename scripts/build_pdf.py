@@ -189,6 +189,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-lookup-en.png",
         "Figure 4.53. The schedule keeps Design Studio visible even though ART-201 is missing from the room directory.",
     ),
+    "week-04-transition-workshop": (
+        ROOT / "assets" / "images" / "week-04-transition-en.png",
+        "Figure 4.55. The two local readings show 01:30 with different offsets. Their UTC timestamps are 60 minutes apart.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -316,6 +320,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-cache-workshop": "Şekil 4.49. Yerinde güncellemeden sonra önbellekte 3 değeri durur. Güncel kayıtta 2 boş yer vardır.",
     "week-04-grouping-workshop": "Şekil 4.51. Salon nesnesi kopyalanınca başvuruya göre üçüncü bir grup oluşur. Kod grupları ve kayıt toplamları aynı kalır.",
     "week-04-lookup-workshop": "Şekil 4.53. ART-201 salon listesinde bulunmasa da Tasarım Atölyesi çizelgede görünür.",
+    "week-04-transition-workshop": "Şekil 4.55. Yerel saat iki kez 01.30'u gösterir. UTC farkları ayrıdır ve zaman damgaları arasında 60 dakika vardır.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -360,6 +365,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-cache-workshop": ROOT / "assets" / "images" / "week-04-cache-tr.png",
     "week-04-grouping-workshop": ROOT / "assets" / "images" / "week-04-grouping-tr.png",
     "week-04-lookup-workshop": ROOT / "assets" / "images" / "week-04-lookup-tr.png",
+    "week-04-transition-workshop": ROOT / "assets" / "images" / "week-04-transition-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -807,6 +813,7 @@ class ConceptFigure(Flowable):
         "javascript-seat-cache": "Figure 4.48. Editing an object preserves its cache key. Replacing it gives the reader a new key.",
         "javascript-room-grouping": "Figure 4.50. The same schedule forms different groups when the selector returns a name, an object, or a code.",
         "javascript-room-lookup": "Figure 4.52. Repeated scans make six code comparisons. An index built from two rooms answers four lookups.",
+        "javascript-clock-transition": "Figure 4.54. New York skips an hour in spring and repeats the 01:00 hour in autumn.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -875,6 +882,7 @@ class ConceptFigure(Flowable):
         "javascript-seat-cache": "Şekil 4.48. Nesne yerinde düzenlenince önbellek anahtarı korunur. Yeni nesne, okuyucuya yeni bir anahtar verir.",
         "javascript-room-grouping": "Şekil 4.50. Aynı çizelge, seçilen anahtar salon adı, nesnesi veya kodu olduğunda farklı gruplar oluşturur.",
         "javascript-room-lookup": "Şekil 4.52. Tekrarlanan taramalarda altı kod karşılaştırması yapılır. İki salonla kurulan dizin dört aramayı yanıtlar.",
+        "javascript-clock-transition": "Şekil 4.54. New York saati ilkbaharda bir saati atlar, sonbaharda 01.00 dilimini tekrarlar.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -1058,6 +1066,7 @@ class ConceptFigure(Flowable):
             "javascript-seat-cache": 91,
             "javascript-room-grouping": 95,
             "javascript-room-lookup": 89,
+            "javascript-clock-transition": 92,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2606,6 +2615,30 @@ class ConceptFigure(Flowable):
         c.drawCentredString(self.width / 2, 12 * mm,
                             "ART-201 · Eşleşme yok, etkinlik korunur" if turkish
                             else "ART-201 · No match, event stays in the result")
+
+    def _draw_javascript_clock_transition(self, c):
+        rows = (
+            ("8 Mart 2026 · Atlanan saat", "06:59Z · 01.59 (−05:00)",
+             "07:00Z · 03.00 (−04:00)", "1 dakika geçti"),
+            ("1 Kasım 2026 · Tekrarlanan saat", "05:30Z · 01.30 (−04:00)",
+             "06:30Z · 01.30 (−05:00)", "60 dakika geçti"),
+        ) if self.language == "tr" else (
+            ("8 March 2026 · Spring gap", "06:59Z · 01:59 (−05:00)",
+             "07:00Z · 03:00 (−04:00)", "1 elapsed minute"),
+            ("1 November 2026 · Autumn overlap", "05:30Z · 01:30 (−04:00)",
+             "06:30Z · 01:30 (−05:00)", "60 elapsed minutes"),
+        )
+        xs, widths = self._horizontal_layout([56, 56])
+        for (title, start, end, elapsed), bottom in zip(rows, (53, 18)):
+            c.setFillColor(NAVY)
+            c.setFont("BookSans-Bold", 8.3)
+            c.drawCentredString(self.width / 2, (bottom + 24) * mm, title)
+            self._box(c, xs[0], bottom * mm, widths[0], 14 * mm, start, size=7.8)
+            self._box(c, xs[1], bottom * mm, widths[1], 14 * mm, end, fill=PALE_TEAL, size=7.8)
+            self._arrow(c, xs[0] + widths[0], (bottom + 5) * mm, xs[1], (bottom + 5) * mm)
+            c.setFillColor(MUTED)
+            c.setFont("BookSans", 7.3)
+            c.drawCentredString(self.width / 2, (bottom + 9) * mm, elapsed)
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

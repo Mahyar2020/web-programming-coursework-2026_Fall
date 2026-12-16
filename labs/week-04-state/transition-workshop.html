@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clock transition workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./transition-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Clock transition workshop</h1>
+      <p id="intro">A Campus Hub partner in New York reports the same clock time for two arrivals. Compare their stored times.</p>
+      <p>
+        <label id="case-label" for="case">Example</label>
+        <select id="case">
+          <option id="overlap-option" value="overlap">Autumn overlap</option>
+          <option id="gap-option" value="gap">Spring gap</option>
+          <option id="day-option" value="day">09:00 on two calendar dates</option>
+        </select>
+      </p>
+      <div class="results" aria-live="polite">
+        <section>
+          <h2 id="start-heading">Start</h2>
+          <dl>
+            <dt>UTC</dt>
+            <dd id="start-utc"></dd>
+            <dt>America/New_York</dt>
+            <dd id="start-local"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="end-heading">End</h2>
+          <dl>
+            <dt>UTC</dt>
+            <dd id="end-utc"></dd>
+            <dt>America/New_York</dt>
+            <dd id="end-local"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="elapsed-heading">Elapsed time</h2>
+          <p id="elapsed"></p>
+          <p class="workshop-output" id="observation"></p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
