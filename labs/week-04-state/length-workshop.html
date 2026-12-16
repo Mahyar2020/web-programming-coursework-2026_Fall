@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title length workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./length-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Title length workshop</h1>
+      <p id="intro">Measure the same Campus Hub title in bytes, code units, code points, and visible characters.</p>
+      <div class="results">
+        <section>
+          <h2 id="input-heading">Draft title</h2>
+          <label id="title-label" for="title-text">Text to measure</label>
+          <input id="title-text" type="text">
+          <label id="limit-label" for="limit">Preview limit</label>
+          <input id="limit" type="range" min="0" max="12" value="3">
+          <output id="limit-value" for="limit"></output>
+          <p>
+            <button id="cafe" type="button">Try decomposed café</button>
+            <button id="reset" type="button">Reset</button>
+          </p>
+        </section>
+        <section>
+          <h2 id="counts-heading">Four measurements</h2>
+          <dl>
+            <dt id="bytes-label">UTF-8 bytes</dt>
+            <dd id="bytes"></dd>
+            <dt id="units-label">UTF-16 code units</dt>
+            <dd id="units"></dd>
+            <dt id="points-label">Unicode code points</dt>
+            <dd id="points"></dd>
+            <dt id="clusters-label">Grapheme clusters</dt>
+            <dd id="clusters"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="preview-heading">Two previews</h2>
+          <dl>
+            <dt id="safe-label">Cut at a grapheme boundary</dt>
+            <dd id="safe"></dd>
+            <dt id="raw-label">Code-unit cut shown as JSON</dt>
+            <dd id="raw"></dd>
+          </dl>
+          <p id="observation" class="workshop-output"></p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

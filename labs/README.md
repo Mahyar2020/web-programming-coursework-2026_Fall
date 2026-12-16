@@ -123,6 +123,8 @@ Open `/transition-workshop.html` to trace a skipped hour, a repeated
 hour, and the elapsed time between 09:00 on consecutive dates.
 Open `/edit-workshop.html` to compare omitted keys, explicit clear
 instructions, and replacement values in a partial JSON update.
+Open `/length-workshop.html` to measure a title in bytes, code units,
+code points, and grapheme clusters and compare two preview cuts.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),

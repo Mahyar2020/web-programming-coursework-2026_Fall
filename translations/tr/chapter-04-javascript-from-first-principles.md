@@ -2123,6 +2123,103 @@ uygun yerel ayarla kurulan bir `Intl.Collator` karşılaştırma işlevi
 sağlar. Bu işlev dizgeleri bütün olarak karşılaştırır. Şekil 4.24,
 sorgudan ekrandaki özgün başlığa kadar arama yolunu gösterir.
 
+### Başlık uzunluğu sınırının neyi ölçtüğünü belirleyin
+
+Bir Campus Hub kartı, etkinlik başlığının ilk üç
+karakterini gösterebilir. Başlık aksanlı bir harfle veya
+birkaç öğeden oluşan bir emojiyle başladığında “ilk üç”
+ifadesini açmak gerekir. Sınırın ekrandaki karakterlere,
+JavaScript dizgesine ya da kodlanmış veriye uygulanacağını
+belirleyin. Her biri farklı bir uzunluk verebilir.
+
+Atölye aşağıdaki başlığı kullanır. Klavyeniz aksanlı harfi
+tek parça olarak yazsa bile kaçış dizileriyle aynı girdiyi
+elde edebilirsiniz.
+
+```js
+const title = "A\u0301\u{1F469}\u200D\u{1F4BB}\u{1F39F}!";
+```
+
+Şekil 4.58'deki grupları inceleyin. İlk görünen harf,
+birleştirici akut aksan taşıyan A'dır. Ardından kadın
+teknoloji uzmanı emojisi gelir. Bu emoji kadın simgesini,
+sıfır genişlikli birleştiriciyi (ZWJ) ve dizüstü bilgisayar
+simgesini içerir. Bilet ve ünlem işareti başlığı tamamlar.
+Satır, okuyucunun karakter olarak algıladığı birimlere
+yakın dört **grafem kümesi** içerir.
+
+**Kod noktası.** Unicode'da bir öğeyi belirten sayısal
+değerdir. Dizgeyi yayma sözdizimiyle bir diziye açmak, kod
+noktalarını tek tek dolaşır. Aksan ve birleştirici birer
+kod noktası sayılır. Bu yüzden `[...title].length`
+**7** sonucunu verir. Alttaki Unicode dizisini incelemek
+istediğinizde bu ölçü işe yarar.
+
+**Kod birimi.** JavaScript, dizge uzunluğunu ve kesim konumunu
+16 bitlik Unicode Dönüşüm Biçimi (UTF-16) kod birimleriyle
+ölçer. Bazı kod noktaları iki kod birimi kullanır.
+Bu örnekte harf ile aksan birlikte 2, uzman emojisi 5,
+bilet 2, ünlem ise 1 birim kullanır. `title.length`
+**10** döndürür. Hiper Metin İşaretleme Dili'ndeki (HTML)
+`maxlength` özelliği de kod birimlerini sayar. Bu nedenle
+`maxlength="3"`, üç grafemlik bir önizlemeden farklı bir
+sınır koyar. [MDN maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength)
+
+**Bayt.** Metnin 8 bitlik Unicode Dönüşüm Biçiminde (UTF-8)
+kapladığı yeri ölçmek için `TextEncoder` ile kodlayın.
+Sonuç, her bayt için bir öğe içeren `Uint8Array` olur.
+Şekildeki dört grup sırasıyla 3, 11, 4 ve 1 bayt kullanır.
+Toplam **19** bayttır. Bu sayı yalnızca kodlanmış başlığı
+ölçer. Başlığı taşıyan JSON kaydının bayt sayısı ayrıca
+hesaplanır. [MDN TextEncoder.encode()](https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder/encode)
+
+**Grafem sınırı.** `Intl.Segmenter` kurucusuna
+`granularity: "grapheme"` verildiğinde metin grafemlere
+ayrılır. Her parçanın `segment` dizgesini alın. Kartın
+gösterebileceği kadar tam parça seçip araya ayırıcı koymadan
+birleştirin. Atölye bu önizlemeyi, aynı sayıyla kod birimi
+konumundan kesilen metinle karşılaştırır.
+[Unicode metin bölümleme kuralları](https://www.unicode.org/reports/tr29/) ·
+[MDN Intl.Segmenter](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter)
+
+```js
+const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const encoder = new TextEncoder();
+
+export function measureTitle(text, limit) {
+  if (!Number.isSafeInteger(limit) || limit < 0) {
+    throw new RangeError("The preview limit must be a nonnegative safe integer.");
+  }
+  const clusters = Array.from(segmenter.segment(text), part => part.segment);
+  return {
+    bytes: encoder.encode(text).length,
+    codeUnits: text.length,
+    codePoints: [...text].length,
+    clusters,
+    preview: clusters.slice(0, limit).join(""),
+    codeUnitCut: text.slice(0, limit),
+  };
+}
+```
+
+Sınır üç olduğunda grafem önizlemesi aksanlı harfi, uzman
+emojisini ve bileti içerir. Kod birimi kesimi, harf ve
+aksandan sonra kadın kod noktasını oluşturan iki birimin
+arasına denk gelir. Çiftin tek kalan ilk birimi, tanı için
+yazdırılan JSON dizgesinde `\ud83d` olarak görünür.
+Ayrışık `"Cafe\u0301"` örneğinde dört birimden kesmek
+başka bir farkı gösterir. Kesim e harfini alır, aksanı
+dışarıda bırakır. Dört grafem seçilince aksan harfle kalır.
+
+Önizleme, başlığın özgün değerini korur. Düzenleme için
+özgün değeri saklayın. Daha kısa görünümü gerektiği yerde
+oluşturun. Depolama sözleşmesi bir bayt sınırı koyuyorsa
+kodlanmış veriyi o kurala göre ölçün. Form bir grafem
+sınırı belirtiyorsa kayıt nerede kabul ediliyorsa orada
+bu ölçüyü doğrulayın. Normalleştirme kod noktası ve bayt
+sayısını değiştirebilir. Sözleşme normalleştirilmiş girdi
+istiyorsa ölçümden önce belirlenen kuralı uygulayın.
+
 ## 14.3 Zaman anı ve yerel gösterim
 
 `Date` bir zaman değerini tutar. Saat dilimi, o anın ekranda nasıl
@@ -3449,6 +3546,43 @@ Sayfa güncel kaydı koruyup hatanın nedenini gösterir.
 Düzenleyici önerdiği değişiklikleri düzelttikten sonra
 yeniden deneyebilir.
 
+## Başlık uzunluğu atölyesi - Karakter sınırlarını sayıp metni kesin
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Sunucuyu açık bırakıp terminalde yazan adresi
+tarayıcıda açın. Adresin yolunu `/length-workshop.html?lang=tr`
+olarak değiştirin. Tarayıcıdaki sonucu okumadan önce
+Şekil 4.58'den yararlanıp dört ölçümü tahmin edin.
+
+<!-- figure:javascript-title-length -->
+
+1. **Önizleme sınırı** 3 iken özgün başlığı inceleyin.
+   Şekil 4.59'da 19 UTF-8 baytı, 10 UTF-16 kod birimi,
+   7 kod noktası ve 4 grafem kümesi görünür. Grafem
+   önizlemesi üç simgeyi bütün olarak korur. JSON gösteriminde
+   kod birimi kesiminin bıraktığı yarım kod noktası görünür.
+2. **Önizleme sınırı** kaydırıcısını 0'a getirin. İki
+   önizleme de boşalır. Dört sayaç hâlâ özgün başlığı ölçer.
+3. **Ayrışık café örneğini dene** düğmesine basın. Sınır
+   4 olur. Grafem önizlemesinde aksan kalır, kod birimi
+   kesiminin JSON karşılığı ise `"Cafe"` olur.
+4. Metni tek kod noktalı é içeren `Café` ile değiştirin.
+   Sınırı aynı tutun. Grafem sayısı 4 kalır. Son harfin
+   gösterimi değiştiği için UTF-8 uzunluğu altı bayttan
+   beş bayta iner.
+5. Depo kökünde açık ikinci bir terminalde
+   `node --test labs/week-04-state/length-model.test.js`
+   komutunu çalıştırın. Beş sınama geçmelidir. Kesilen
+   dizgenin, bir çiftin tek kalan kod birimini içerip
+   içermediğini denetleyen doğrulamayı bulun.
+
+<!-- media:week-04-length-workshop -->
+
+Sınama iki önizleme için de `isWellFormed()` çağırır.
+İlk üç kod birimiyle kesilen metin, bir vekil çiftinin
+yalnızca ilk birimini içerdiği için sonuç `false` olur.
+Grafem sınırından kesilen metinde sonuç `true` olur.
+
 # Alıştırmalar
 
 ## Temeller
@@ -4017,6 +4151,28 @@ koruyacak biçimde iki seçimi yeniden yazın.
 çalıştırın. İki metni ve özgün kayda etkilerini yazın.
 Alıcı koda doğrudan `{"note":undefined}` metni
 verilirse ne olacağını açıklayın.
+
+### Alıştırma 98 - Aksanın uzunluğunu hesaplayın
+
+`"Caf\u00E9"` ile `"Cafe\u0301"` dizgelerini
+karşılaştırın. İkisinin de UTF-8 bayt, UTF-16 kod
+birimi, Unicode kod noktası ve grafem kümesi sayısını
+yazın. Sayılar farklı olsa da metinlerin neden aynı
+görünebildiğini açıklayın.
+
+### Alıştırma 99 - Üçüncü kod birimini bulun
+
+Atölyedeki başlığın ilk üç UTF-16 kod birimi nedir?
+`slice(0, 3)` neden bir çiftin yalnızca ilk birimini
+bırakır? Üç grafemlik kesimin aldığı grafemleri yazın.
+
+### Alıştırma 100 - Tek başlığa iki ayrı sınır koyun
+
+Kart üç grafemlik bir önizleme kullanıyor. Depolama hizmeti
+başlık alanında en fazla 12 UTF-8 baytı kabul ediyor.
+Atölyedeki ilk üç grafem, önizleme ayrı bir alana kaydedilirse
+bu bayt sınırına sığar mı? Her iki kuralı nasıl denetleyeceğinizi
+açıklayın.
 
 # Gerekçeli yanıtlar
 
@@ -4694,6 +4850,34 @@ Kabul edilen iki düzenlemede de boş yer sıfırlanır.
 `{"note":undefined}` metni ise geçersiz JSON sözdizimi
 içerir. Alanlar değişmeden ayrıştırma başarısız olur.
 
+## Yanıt 98
+
+Birleşik biçim 5 UTF-8 baytı, 4 UTF-16 kod birimi,
+4 kod noktası ve 4 grafem kümesi kullanır. İlk üç
+harf birer bayt, tek parçalı é iki bayt kullanır.
+Ayrışık biçimde 6 bayt, 5 kod birimi, 5 kod noktası
+ve 4 küme vardır. İlk dört harf dört bayt, birleştirici
+aksan iki bayt kullanır. Ayrışık biçimde e ve aksan
+iki kod noktasıdır, fakat tek grafem oluşturur.
+
+## Yanıt 99
+
+İlk üç kod birimi `0x0041` (A), `0x0301`
+(birleştirici akut aksan) ve `0xD83D` (kadın kod
+noktasının ilk birimi) olur. Kesim, son kod noktasının
+ikinci biriminden önce biter. İlk üç grafem ise
+aksanlı A, teknoloji uzmanı emojisi ve bilettir.
+Şekil 4.59'da iki önizleme yan yana görünür.
+
+## Yanıt 100
+
+İlk üç küme `3 + 11 + 4 = 18` bayt kullanır.
+Önizleme üç grafemlik gösterim kuralına uyar ve
+12 baytlık depolama sınırını aşar. Kart için grafemleri
+ayırıp ilk üçünü alın. Hizmetin gerçekten saklayacağı
+alanı kodlayıp bayt sayısını denetleyin. Hizmet özgün
+başlığı saklarsa 19 baytlık değer de sınırı aşar.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -4819,6 +5003,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 96. `Object.hasOwn({note: null}, "note")` hangi değeri döndürür?
 97. Düzenleme metni bir anahtarı içermezse mevcut alanın değeri ne olur?
 98. Atölye `{"note":null,"seats":"0"}` girdisini alırsa not ne olur?
+99. JavaScript'te bir dizgenin `.length` özelliği neyi sayar?
+100. İki dizgenin grafem sayısı aynı, bayt sayısı nasıl farklı olabilir?
+101. İlk üç grafemin bütün olarak kalacağı bir önizleme nasıl oluşturulur?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -4941,6 +5128,13 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
     talimatı olmadığı anlamına gelir.
 98. Mevcut not kalır. Boş yer türü doğrulamadan geçmez ve
     sayfa kaydı değiştirmeden düzenlemenin tamamını reddeder.
+99. UTF-16 kod birimlerini sayar. Bir kod noktası bir çift
+    kod birimiyle, bir grafem de birden çok kod noktasıyla temsil edilebilir.
+100. Grafemler kod noktalarını görünür karakterler halinde birleştirir.
+     Bir harfin birleşik ve ayrışık biçimi aynı sayıda grafem
+     oluşturabilir. Kodlamalarının kapladığı bayt sayısı farklı olabilir.
+101. Metni grafemlere ayırın, ilk üç parçanın dizgesini alın
+     ve araya ayırıcı koymadan birleştirin.
 
 # Oturum özeti
 

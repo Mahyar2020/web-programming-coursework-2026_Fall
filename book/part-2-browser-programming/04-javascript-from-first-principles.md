@@ -3514,6 +3514,95 @@ the intended locale gives a comparison function. Its whole-string
 comparison does not perform substring searches. Figure 4.24 follows the
 search path from the input to the original title on screen.
 
+### Count what a title limit actually measures
+
+A Campus Hub card can show the first three characters of a title.
+That requirement sounds precise until the title begins with an
+accented letter or an emoji made from several characters. Decide
+whether the limit belongs to the interface, the JavaScript string,
+or the encoded data. Each gives a different answer to “how long?”
+
+The workshop uses the title below. The escapes let you reproduce the
+exact input even when your keyboard gives you a precomposed letter.
+
+```js
+const title = "A\u0301\u{1F469}\u200D\u{1F4BB}\u{1F39F}!";
+```
+
+Read the groups in Figure 4.58. The first visible letter is A with a
+combining acute accent. The next group is the woman technologist
+emoji, a sequence of a woman, a zero-width joiner (ZWJ), and a
+laptop. A ticket symbol and an exclamation mark complete the title.
+The line has four **grapheme clusters**, the units that approximate
+the characters a reader perceives.
+
+**Code points.** A code point is a number assigned by Unicode.
+Spreading the string into an array visits one code point at a time.
+The accent and the joiner each count as one, so `[...title].length`
+is **7**. This count is useful when the code needs to inspect the
+underlying Unicode sequence.
+
+**Code units.** JavaScript string lengths and slice positions use
+16-bit Unicode Transformation Format (UTF-16) code units. Several
+of the code points in this title use a pair of code units. The
+letter and accent use 2 units together, the technologist uses 5,
+the ticket uses 2, and the punctuation uses 1. `title.length`
+is **10**. The Hypertext Markup Language (HTML) `maxlength`
+attribute also measures code units, so `maxlength="3"`
+sets a different limit from a three-grapheme preview. [MDN maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength)
+
+**Bytes.** To measure the space used by this text in 8-bit Unicode
+Transformation Format (UTF-8), encode it with `TextEncoder`.
+The result is a `Uint8Array` with one entry per byte. The four
+groups in the figure use 3, 11, 4, and 1 bytes, for a total of
+**19**. This counts the encoded title alone. An enclosing JSON
+record has its own byte count. [MDN TextEncoder.encode()](https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder/encode)
+
+**Grapheme boundaries.** `Intl.Segmenter` with
+`granularity: "grapheme"` produces segments. Collect their
+`segment` strings, take as many whole segments as the card
+can show, and join them without a separator. The lab compares
+this preview with a cut at the same numeric code-unit index.
+[Unicode Text Segmentation](https://www.unicode.org/reports/tr29/) ·
+[MDN Intl.Segmenter](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter)
+
+```js
+const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const encoder = new TextEncoder();
+
+export function measureTitle(text, limit) {
+  if (!Number.isSafeInteger(limit) || limit < 0) {
+    throw new RangeError("The preview limit must be a nonnegative safe integer.");
+  }
+  const clusters = Array.from(segmenter.segment(text), part => part.segment);
+  return {
+    bytes: encoder.encode(text).length,
+    codeUnits: text.length,
+    codePoints: [...text].length,
+    clusters,
+    preview: clusters.slice(0, limit).join(""),
+    codeUnitCut: text.slice(0, limit),
+  };
+}
+```
+
+At a limit of three, the whole-cluster preview contains the
+accented letter, the technologist, and the ticket. A code-unit
+cut consumes the letter and accent, then stops halfway through
+the woman code point. The remaining lone surrogate is visible in
+the diagnostic JSON string as `\ud83d`. A limit of four in the
+decomposed `"Cafe\u0301"` example illustrates a different boundary.
+The simple slice keeps the base e and leaves the accent behind.
+Taking four clusters keeps the accent attached.
+
+This preview preserves the source title. Keep that original value
+for editing and generate a shorter display where needed. If a
+storage contract sets a byte limit, measure the encoded data
+using that contract. If the form promises a grapheme limit, validate
+that measurement wherever the record is accepted. Normalization
+may change code-point and byte counts, so apply a documented policy
+before measuring when a contract calls for normalized input.
+
 ## 14.3 Dates represent instants; presentation uses context
 
 A `Date` stores a time value relative to the Unix epoch. Its display depends on
@@ -4998,6 +5087,41 @@ event. When the seat value fails, no new event is returned. The
 page keeps the same current record and shows the reason. This
 lets an organiser correct the whole proposed edit and try again.
 
+## Title length workshop - Count and cut at character boundaries
+
+From the repository root run `npm run serve:state-workshop`.
+Keep the server terminal open. Open the printed address and
+change its path to `/length-workshop.html`. Use Figure 4.58
+to predict the four counts before reading the browser output.
+
+<!-- figure:javascript-title-length -->
+
+1. Read the original title with the preview limit at **3**.
+   Figure 4.59 shows 19 UTF-8 bytes, 10 UTF-16 code units,
+   7 code points, and 4 grapheme clusters. The grapheme
+   preview keeps three whole symbols. The diagnostic JSON
+   shows the partial code point from the code-unit cut.
+2. Move **Preview limit** to **0**. Both previews become empty.
+   The four counts still measure the original title.
+3. Choose **Try decomposed café**. The preview limit returns
+   to 4. Compare the preview with the diagnostic JSON.
+   The first keeps the accent and the second shows `"Cafe"`.
+4. Replace the text with precomposed `Café` and keep the
+   same limit. The cluster count stays 4. The UTF-8 count
+   falls from six to five bytes because the final letter's
+   representation changes.
+5. In a second terminal at the repository root, run
+   `node --test labs/week-04-state/length-model.test.js`.
+   Five tests should pass. Find the assertion that checks whether
+   the cut string contains a lone surrogate.
+
+<!-- media:week-04-length-workshop -->
+
+The test calls `isWellFormed()` on both previews. For the
+initial three-unit cut it returns `false` because the cut
+contains just the first half of a surrogate pair. For
+the grapheme preview it returns `true`.
+
 # Exercises
 
 ## Foundation
@@ -5611,6 +5735,27 @@ Run `JSON.stringify({note: undefined, seats: 0})` and
 and describe their effect on the original event. Then explain
 what happens if the receiving code is given the literal text
 `{"note":undefined}`.
+
+### Exercise 98 - Count an accent without guessing
+
+Compare `"Caf\u00E9"` with `"Cafe\u0301"`. For each
+string, give the number of UTF-8 bytes, UTF-16 code units,
+Unicode code points, and grapheme clusters. Explain why the
+two labels can look the same despite different counts.
+
+### Exercise 99 - Trace the third code unit
+
+In the workshop title, what are its first three UTF-16 code
+units? Why does `slice(0, 3)` produce a lone surrogate?
+Name the three graphemes selected by a three-grapheme cut.
+
+### Exercise 100 - Specify two limits for one title
+
+A card has a three-grapheme preview. A storage service
+accepts at most 12 UTF-8 bytes of title text. Would the
+workshop's first three graphemes fit under that byte limit
+if a separate field stored that preview? Explain how you
+would enforce each rule.
 
 # Worked answers
 
@@ -6480,6 +6625,35 @@ to clear the note. Both accepted edits set the seat count to
 zero. The literal text `{"note":undefined}` has invalid JSON
 syntax. Parsing fails before either field can change.
 
+## Answer 98
+
+The precomposed form uses 5 UTF-8 bytes, 4 UTF-16 code
+units, 4 code points, and 4 grapheme clusters. The
+three ASCII letters use one byte each and the precomposed
+é uses two. The decomposed form uses 6 bytes, 5 code units,
+5 code points, and 4 clusters. Its four ASCII letters use
+four bytes and the combining accent uses two. The two
+code points e and combining acute form a single cluster.
+
+## Answer 99
+
+The first three code units are `0x0041` (A), `0x0301`
+(combining acute), and `0xD83D` (the first unit of the
+woman code point). The slice ends before the second unit
+of that last code point. The three grapheme clusters are
+A with acute, the technologist emoji, and the ticket.
+Figure 4.59 shows the two previews side by side.
+
+## Answer 100
+
+The first three clusters use `3 + 11 + 4 = 18` bytes.
+The preview meets the three-grapheme display rule and would
+exceed the 12-byte storage limit. Generate the card preview
+by slicing grapheme segments. For the field the service
+actually stores, encode the chosen value and check its
+byte count. If the service stores the original title, that
+value takes 19 bytes and also exceeds its limit.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -6615,6 +6789,9 @@ execution order.
 97. What happens to a current field when the edit omits its key?
 98. What happens to the note when this lab receives
     `{"note":null,"seats":"0"}`?
+99. What does JavaScript's string `.length` count?
+100. How can two strings have equal grapheme counts and different byte counts?
+101. Which operation gives a preview of the first three whole graphemes?
 
 ## Quiz answers and misconception notes
 
@@ -6733,6 +6910,14 @@ execution order.
     no instruction to change it.
 98. It stays at its current value. The seat type fails validation,
     so the entire edit is rejected before the page replaces the record.
+99. It counts UTF-16 code units. One code point may require a pair
+    of code units, and one grapheme may contain several code points.
+100. Grapheme segmentation groups code points into visible characters.
+     Different code-point sequences, such as a composed letter and
+     its decomposed form, can occupy the same number of graphemes
+     while their encodings use different numbers of bytes.
+101. Segment with grapheme granularity, take the first three segment
+     strings, and join them with an empty separator.
 
 ---
 
