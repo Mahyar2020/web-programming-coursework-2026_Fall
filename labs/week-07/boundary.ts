@@ -6,6 +6,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isEventRecord(value: unknown): value is EventRecord {
   // TODO 1: Explain why the parameter is unknown, then verify every required field.
+  // unknown kullanıyoruz çünkü dışarıdan gelen verinin tipini önceden bilmiyoruz.
+// Bu nedenle veriyi kullanmadan önce her alanın tipini ve geçerliliğini kontrol ediyoruz.
+// Böylece hatalı verilerin EventRecord olarak kabul edilmesini engelliyoruz.
   if (!isRecord(value)) return false;
   const capacity = value.capacity;
   const registered = value.registered;
