@@ -145,6 +145,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-modules-en.png",
         "Figure 4.31. After one reservation, the live reads show one seat and the opening count shows two.",
     ),
+    "week-04-tree-workshop": (
+        ROOT / "assets" / "images" / "week-04-tree-en.png",
+        "Figure 4.33. The browser shows the nested programme and the same visit order and seat total for both algorithms.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -261,6 +265,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-import-workshop": "Şekil 4.27. Tarayıcı başarılı aktarımı, ayrıştırma hatasını ve alan hatasını gösterir. İki hata da son kabul edilen kimlikleri korur.",
     "week-04-room-workshop": "Şekil 4.29. Tarayıcı seçilen dersliği, nottaki adayları ve aynı genel desenle yapılan üç çağrının sonuçlarını gösterir.",
     "week-04-module-workshop": "Şekil 4.31. Bir yer ayrıldıktan sonra canlı okumalar bir, başlangıç sayısı iki yer gösterir.",
+    "week-04-tree-workshop": "Şekil 4.33. Tarayıcı, iç içe programı ve iki algoritmanın aynı ziyaret sırasıyla bulduğu yer toplamını gösterir.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -294,6 +299,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-import-workshop": ROOT / "assets" / "images" / "week-04-import-tr.png",
     "week-04-room-workshop": ROOT / "assets" / "images" / "week-04-rooms-tr.png",
     "week-04-module-workshop": ROOT / "assets" / "images" / "week-04-modules-tr.png",
+    "week-04-tree-workshop": ROOT / "assets" / "images" / "week-04-tree-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -730,6 +736,7 @@ class ConceptFigure(Flowable):
         "javascript-import-flow": "Figure 4.26. An import replaces the current list after parsing and validation succeed. A failure leaves the current list available.",
         "javascript-room-pattern": "Figure 4.28. Named groups capture the building, floor, and room. Campus rules check the captured fields.",
         "javascript-live-import": "Figure 4.30. Two modules read the updated seat count. The entry also keeps the number it read at startup.",
+        "javascript-programme-tree": "Figure 4.32. Each group returns the sum of its children's seats. The Campus Hub root returns five.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -787,6 +794,7 @@ class ConceptFigure(Flowable):
         "javascript-import-flow": "Şekil 4.26. Ayrıştırma ve doğrulama tamamlanınca güncel liste değiştirilir. Hata oluşursa önceki liste kullanılabilir.",
         "javascript-room-pattern": "Şekil 4.28. Adlandırılmış gruplar bina, kat ve derslik alanlarını yakalar. Kampüs kuralları bu alanları denetler.",
         "javascript-live-import": "Şekil 4.30. İki modül güncel yer sayısını okur. Giriş modülü açılışta okuduğu sayıyı da saklar.",
+        "javascript-programme-tree": "Şekil 4.32. Her grup çocuklarının boş yer toplamını döndürür. Campus Hub kökü beş yer döndürür.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -959,6 +967,7 @@ class ConceptFigure(Flowable):
             "javascript-import-flow": 77,
             "javascript-room-pattern": 76,
             "javascript-live-import": 74,
+            "javascript-programme-tree": 90,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2197,6 +2206,30 @@ class ConceptFigure(Flowable):
             c.setFillColor(INK)
             c.setFont("BookMono", 7.4)
             c.drawCentredString(x + width / 2, 11 * mm, value)
+
+    def _draw_javascript_programme_tree(self, c):
+        turkish = self.language == "tr"
+        labels = ("Mühendislik", "Sanat", "Robotik Gecesi", "Web Atölyesi", "Kampüs Orkestrası") if turkish else (
+            "Engineering", "Arts", "Robotics Night", "Web Clinic", "Campus Orchestra"
+        )
+        leaf_xs, leaf_widths = self._horizontal_layout([45, 45, 45], left_mm=8, right_mm=8)
+        leaf_centers = [x + width / 2 for x, width in zip(leaf_xs, leaf_widths)]
+        group_centers = ((leaf_centers[0] + leaf_centers[1]) / 2, leaf_centers[2])
+        root_center = sum(group_centers) / 2
+        self._box(c, root_center - 25 * mm, 69 * mm, 50 * mm, 12 * mm,
+                  "Campus Hub · 5", fill=PALE_TEAL, size=8.2)
+        for center, name, count in zip(group_centers, labels[:2], (5, 0)):
+            self._box(c, center - 23 * mm, 43 * mm, 46 * mm, 12 * mm,
+                      f"{name} · {count}", fill=PALE_BLUE, size=7.8)
+            self._arrow(c, root_center, 69 * mm, center, 55 * mm)
+        for i, (x, width, name, count) in enumerate(zip(leaf_xs, leaf_widths, labels[2:], (3, 2, 0))):
+            self._box(c, x, 19 * mm, width, 12 * mm, f"{name} · {count}", fill=PALE_GOLD, size=7.2)
+            self._arrow(c, group_centers[i // 2], 43 * mm, leaf_centers[i], 31 * mm)
+        c.setFillColor(MUTED)
+        c.setFont("BookSans", 6.9)
+        c.drawCentredString(self.width / 2, 11 * mm,
+                            "Kutulardaki sayılar çağrıların döndürdüğü boş yerlerdir." if turkish else
+                            "Each box shows the seat count returned by that call.")
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

@@ -97,6 +97,8 @@ Open `/import.html` to validate a JSON event list and see what happens when
 a later record fails. Open `/rooms.html` to validate a room code, scan a
 note, and trace a global regular expression. Open `/module-workshop.html` to
 compare a live import and a captured number after reserving a seat.
+Open `/tree-workshop.html` to count seats in a nested programme using
+recursive calls and an explicit stack.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),

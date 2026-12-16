@@ -2213,6 +2213,121 @@ methods returned by a single factory can share one private binding. Draw
 the links between returned functions and the retained bindings before
 predicting the next call.
 
+## 10.3 Walk a tree with recursive calls or an explicit stack
+
+The Campus Hub event list can be grouped by faculty. Engineering lists
+Robotics Night and a Web Clinic. Arts lists the Campus Orchestra. A group
+can also contain another group. If you want to know how many seats remain
+across the whole programme, you can add the seats for each event inside
+Engineering, do the same for Arts, and add the two subtotals. The rule
+works even if Engineering creates another group for workshops next week.
+
+This structure is a **tree**. Its first record, Campus Hub, is the
+**root**. Every record is a **node**. A group points to its **children**
+through an array. An event is a **leaf** with an available seat count
+and no children. Figure 4.32 in the programme tree workshop shows
+the groups, the events, and the totals returned as calls finish.
+The example assumes a finite tree. Each event occurs once and every seat
+count is a nonnegative safe integer small enough for the total to be exact.
+
+### Trace a call from its input to its return
+
+The function below takes one node. The second parameter is an optional
+callback. The lab supplies a function that records each visited identifier.
+When the callback is omitted, the default arrow function takes no action.
+Passing the same callback to each child lets the page record visits across
+all levels of the tree. The function ignores the return value from
+`visit(node.id)`. Its own return value is the sum of the available
+seats in the events it visited.
+
+```js
+function countSeats(node, visit = () => {}) {
+  visit(node.id);
+  if ("seats" in node) return node.seats;
+
+  let total = 0;
+  for (const child of node.children) {
+    total += countSeats(child, visit);
+  }
+  return total;
+}
+```
+
+A call that receives an event returns its seat count immediately. That
+branch is the **base case**. An event with zero seats reaches the same
+branch as one with three. The expression `"seats" in node` checks for
+the field. A test such as `if (node.seats)` would send zero to the group
+branch because zero is falsy. An empty group returns zero too. Its loop
+runs zero times, so its local total stays at the initial value.
+
+In the **recursive case**, the function delegates each child to a new
+call of itself. Start with Campus Hub. Its call pauses at the Engineering
+child, and the Engineering call pauses at Robotics Night. The Robotics
+call returns 3 to Engineering, which adds it to its own total. The
+Web Clinic call returns 2. Engineering returns 5, and the Campus Hub
+call adds it to its own total. Arts returns 0 from the orchestra.
+The root returns 5 after both groups have contributed.
+
+During the robotics call, three `countSeats` calls are active.
+Each has its own parameter bindings and the group calls have separate
+local totals. Returning from Robotics removes that call's frame.
+Engineering can then visit the Web Clinic. The traversal is
+**depth-first** because it follows a branch before visiting the next
+sibling. It is **preorder** because the optional callback records a
+node on entry, before its children. The subtotals are computed on
+the way back from those calls.
+
+### Store pending work in an array
+
+In a finite tree, each recursive call descends toward a leaf or an
+empty group. A path that leads back to an ancestor can keep the calls
+going. A valid tree can also be deep enough to exhaust the runtime's
+call stack. The maximum call depth varies by runtime and context.
+When input depth is outside your control, an explicit stack lets the
+function keep the pending nodes in an ordinary array.
+
+```js
+function countSeatsWithStack(root, visit = () => {}) {
+  const pending = [root];
+  let total = 0;
+  while (pending.length > 0) {
+    const node = pending.pop();
+    visit(node.id);
+    if ("seats" in node) {
+      total += node.seats;
+    } else {
+      for (let index = node.children.length - 1; index >= 0; index -= 1) {
+        pending.push(node.children[index]);
+      }
+    }
+  }
+  return total;
+}
+```
+
+`pop()` removes the last item in the array. At the root, push Arts
+first and then Engineering, so Engineering comes off first. Processing
+Engineering pushes Web Clinic and then Robotics Night. At that moment
+`pending` contains Arts, Web Clinic, and Robotics Night in that order.
+The next `pop()` visits Robotics Night. Inserting children from right
+to left preserves the left-to-right order of the recursive visit.
+
+With `n` nodes, both algorithms visit each node once and take
+`O(n)` time when each visit does constant work. The recursive
+function has at most one active frame per node on a root-to-leaf path,
+so its stack space is `O(h)` for tree height `h` measured in nodes.
+The explicit stack can hold up to `O(n)` pending nodes in a wide tree.
+These bounds exclude the input tree and the optional visit log. Saving
+every visit adds `O(n)` space to either run.
+
+The workshop passes trees created in its own module. Data received from
+outside the application needs validation. A graph with shared nodes or
+cycles requires a separate decision about what counts once. For example,
+if two groups link to the same event record, should the total count the
+event per group or once for the whole campus? A visited set can prevent
+repeated visits when each event should count once. Changing from calls
+to an array alone leaves the counting rule and cycle behavior unchanged.
+
 ---
 
 # 11. Functions are values as well as procedures
@@ -3411,6 +3526,32 @@ The exporter declares `remaining`, so the loader cannot link
 Restore the original name, reload, and verify the initial count before
 committing your work.
 
+## Programme tree workshop - Count seats on the way down and back
+
+From the repository root, run `npm run serve:state-workshop`.
+Open the printed address and change its path to `/tree-workshop.html`.
+Before reading the totals, follow the tree in Figure 4.32 and write
+the value returned by each event and then by each group. The arrows
+point from a group to the children it calls.
+
+<!-- figure:javascript-programme-tree -->
+
+Compare your calculation with the two runs in Figure 4.33. Both show
+five seats and visit all six nodes. The orchestra still appears in the
+visit log because the algorithm visited that event and read zero.
+
+<!-- media:week-04-tree-workshop -->
+
+Select **Empty programme**. Both runs visit only Campus Hub and
+report zero. Open `labs/week-04-state/programme-tree.js` and change
+the Web Clinic's `seats` from 2 to 4. Predict the new total, save
+and reload, then compare the visit logs. Both totals become 7
+because only one leaf contribution changed. The order stays the same
+because the child arrays kept their original order. Restore the
+value to 2 and run `npm run test:state-workshop` from a second terminal
+in the repository root. One test also builds a chain of 12,001 nodes
+and walks it with the explicit stack.
+
 # Exercises
 
 ## Foundation
@@ -3759,6 +3900,24 @@ The browser receives `seat-pool.js` successfully, but the Console reports
 that it does not provide an export named `available`. Repair the import so
 that the entry module can use `available` as its local name. Which stage
 failed, and which evidence tells you the file path worked?
+
+### Exercise 59 - Trace the call stack
+
+During the visit to Web Clinic in the campus programme, which
+`countSeats` calls are active? Give the Engineering subtotal before
+the Web Clinic returns and after Engineering has added its result.
+
+### Exercise 60 - Change the explicit stack's order
+
+Suppose the iterative function starts at child index 0 and pushes
+children in increasing index order. Which root child is visited first
+and why? Will the total still be five for the workshop tree?
+
+### Exercise 61 - Choose a traversal for deep input
+
+A valid programme might contain several thousand nested groups.
+Which implementation would you use, and which input property must
+still be checked if groups can refer back to other groups?
 
 # Worked answers
 
@@ -4275,6 +4434,31 @@ page needs the local name `available`. Use `available` in the entry
 module and keep the exporter unchanged. After reloading, the initial
 count and the updated count should both appear when expected.
 
+## Answer 59
+
+From bottom to top, the active calls are Campus Hub, Engineering,
+and Web Clinic. Robotics Night has already returned and Engineering
+has accumulated 3. The Web Clinic returns 2 to Engineering, which
+then holds 5. The Campus Hub frame receives that subtotal only when
+the Engineering call returns.
+
+## Answer 60
+
+Engineering is pushed first and Arts is pushed last. Since `pop()`
+removes the last item, Arts is visited first. The traversal still
+visits every node exactly once, so the integer seat total remains
+`0 + 2 + 3 = 5`. The new order changes the trace even though the
+sum is the same.
+
+## Answer 61
+
+Use the explicit stack to avoid an additional JavaScript call frame
+at every level of nesting. If links can lead back to an ancestor,
+the input may contain a cycle. A cycle can keep a loop running even
+with an explicit stack. Validate the tree contract first or define
+graph traversal rules that mark visited nodes and say how to count
+shared events.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -4364,6 +4548,9 @@ execution order.
 57. Why is a pattern match for `EN-299` insufficient for acceptance?
 58. Which module can assign to the exported `remaining` binding?
 59. Why can two imports read the same count while a second tab starts at two?
+60. Why does an event with `seats: 0` reach the base case?
+61. Why does the explicit stack push the last child first?
+62. What determines the maximum number of active recursive calls in a tree?
 
 ## Quiz answers and misconception notes
 
@@ -4426,6 +4613,9 @@ execution order.
 57. The code follows the expected spelling. The campus room rule restricts the final two digits to 01 through 30.
 58. `seat-pool.js` declares the binding and can change it. A caller uses `reserveSeat()` to request a change. Its imported name is read-only.
 59. Both consumers in one tab resolve their specifiers to one instance of the pool. The second tab loads its own document and module graph and evaluates `remaining = 2` there.
+60. The test checks whether the `seats` field exists. A zero value still belongs to an event and contributes zero to the total.
+61. The last pushed item is popped first. Pushing from last to first leaves the first child on top, matching the recursive visit order.
+62. The number of nodes on the longest root-to-leaf path determines the peak number of active traversal calls. Sibling visits happen one after the other.
 
 ---
 
@@ -4525,6 +4715,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 27. [JSON data interchange format](https://www.rfc-editor.org/rfc/rfc8259) and [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Compare what the interchange format can express with the values JavaScript serializes.
 28. [Named capturing groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), [matchAll()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll), and [lastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/lastIndex). Use these to compare a single extraction with a sequence of searches.
 29. [MDN JavaScript modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) and [ECMAScript scripts and modules](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html). Compare browser loading and import syntax with the language's linking and evaluation rules.
+30. [Harvard CS50, Algorithms](https://cs50.harvard.edu/x/notes/3/#recursion), [Eloquent JavaScript, Functions](https://eloquentjavascript.net/03_functions.html), and [MDN's call-stack error reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion). Compare base cases and recursive progress, then examine the errors produced by excessive call depth.
 
 ## What changes often?
 

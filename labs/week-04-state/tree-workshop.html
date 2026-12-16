@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Programme tree workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./tree-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Programme tree workshop</h1>
+      <p id="intro">Count the available seats in a nested event programme.</p>
+      <div class="results">
+        <section>
+          <h2 id="tree-title">Input tree</h2>
+          <label id="case-label" for="case">Programme</label>
+          <select id="case">
+            <option id="full-label" value="full">Campus programme</option>
+            <option id="empty-label" value="empty">Empty programme</option>
+          </select>
+          <ul id="tree" class="workshop-output"></ul>
+        </section>
+        <section>
+          <h2 id="recursive-title">Recursive calls</h2>
+          <dl>
+            <dt id="recursive-count-label">Total available seats</dt>
+            <dd id="recursive-count" aria-live="polite"></dd>
+            <dt id="recursive-visits-label">Visit order</dt>
+            <dd><ol id="recursive-visits"></ol></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="stack-title">Explicit stack</h2>
+          <dl>
+            <dt id="stack-count-label">Total available seats</dt>
+            <dd id="stack-count" aria-live="polite"></dd>
+            <dt id="stack-visits-label">Visit order</dt>
+            <dd><ol id="stack-visits"></ol></dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

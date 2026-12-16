@@ -885,6 +885,141 @@ Dönüşte alınan işlev o çağrının bağlamasına bağlıdır. Bir sayaç n
 bir değişkenden diğerine atarsanız aynı işlevi paylaşırsınız. Sayaç
 üreticisini yeniden çağırırsanız ayrı durum elde edersiniz.
 
+## 10.3 Bir ağacı özyinelemeli çağrılarla veya açık yığınla gezin
+
+Campus Hub, etkinliklerini fakültelere göre gruplandırabilir.
+Mühendislik grubunda Robotik Gecesi ve Web Atölyesi bulunur.
+Sanat grubunda Kampüs Orkestrası vardır. Bir grup, başka bir
+grubu da içerebilir. Programın tamamında kaç boş yer olduğunu
+öğrenmek için Mühendislik etkinliklerindeki yerleri toplayın.
+Sanat için de aynı hesabı yapıp iki ara toplamı birleştirin.
+Mühendislik gelecek hafta atölyeler için yeni bir alt grup açsa
+da aynı hesaplama kuralı geçerli olur.
+
+Bu yapıya **ağaç** denir. En üstteki Campus Hub kaydı ağacın
+**köküdür**. Her kayıt bir **düğümdür**. Bir grup, bir dizi
+aracılığıyla **çocuk düğümlerine** bağlanır. Etkinlik, boş yer
+sayısını taşıyan bir **yaprak düğümdür** ve alt düğümü yoktur.
+Program ağacı atölyesindeki Şekil 4.32, grupları, etkinlikleri
+ve çağrılar tamamlandıkça dönen toplamları gösterir. Örnekte
+ağaç sonludur. Her etkinlik bir kez yer alır. Boş yer sayıları
+negatif olmayan güvenli tamsayılardır ve toplam tam olarak
+temsil edilebilecek büyüklüktedir.
+
+### Bir çağrıyı girdisinden dönüş değerine kadar izleyin
+
+Aşağıdaki işlev bir düğüm alır. İkinci parametre isteğe bağlı bir
+geri çağırım işlevidir. Atölye, ziyaret edilen her kimliği
+kaydeden bir işlev gönderir. Bu parametre verilmezse
+varsayılan ok işlevi herhangi bir işlem yapmaz. Aynı işlevi
+her alt çağrıya ileterek ağacın tüm düzeylerindeki ziyaretleri
+tek bir sırayla kaydedebiliriz. `visit(node.id)` çağrısının
+dönüş değeri kullanılmaz. `countSeats()` işlevinin sonucu,
+ziyaret edilen etkinliklerdeki boş yerlerin toplamıdır.
+
+```js
+function countSeats(node, visit = () => {}) {
+  visit(node.id);
+  if ("seats" in node) return node.seats;
+
+  let total = 0;
+  for (const child of node.children) {
+    total += countSeats(child, visit);
+  }
+  return total;
+}
+```
+
+Çağrı bir etkinlik aldığında boş yer sayısını hemen döndürür.
+Bu dal **temel durumdur**. Üç boş yeri olan etkinlik de hiç boş
+yeri olmayan etkinlik de bu dala girer. `"seats" in node` ifadesi
+alanın varlığını sınar. `if (node.seats)` gibi bir sınama sıfırı
+yanlış değer olarak yorumlar ve etkinliği hatalı biçimde grup
+dalına yönlendirir. Boş grup da sıfır döndürür. Döngü hiç
+çalışmadığı için yerel toplam başlangıç değerinde kalır.
+
+**Özyinelemeli durumda** işlev, her çocuk için kendisini yeniden
+çağırır. Campus Hub ile başlayın. Bu çağrı Mühendislik
+düğümünde, Mühendislik çağrısı da Robotik Gecesi düğümünde
+bekler. Robotik Gecesi çağrısı Mühendislik'e 3 döndürür.
+Mühendislik bu sayıyı kendi toplamına ekler. Web Atölyesi
+çağrısı 2 döndürür. Mühendislik 5 değerini döndürür ve
+Campus Hub çağrısı bu değeri kendi toplamına ekler. Sanat
+grubu orkestradan 0 alıp 0 döndürür. Kök, iki grubun
+katkısını aldıktan sonra 5 döndürür.
+
+Robotik Gecesi çağrısı sırasında üç `countSeats` çağrısı
+etkindir. Her çağrının parametreleri kendisine aittir.
+Grup çağrılarının yerel toplamları da ayrıdır. Robotik
+Gecesi çağrısı döndüğünde kendi çerçevesi yığından çıkar.
+Mühendislik bundan sonra Web Atölyesi'ni ziyaret eder.
+Bir dalı izleyip sonra kardeş düğüme geçmeye **derinlik
+öncelikli gezinme** denir. Geri çağırım düğümü çocuklarından
+önce kaydettiği için ziyaret sırası **ön sıra** düzenindedir.
+Ara toplamlar ise çağrılardan dönülürken hesaplanır.
+
+### Bekleyen düğümleri bir dizide tutun
+
+Sonlu bir ağaçta her alt çağrı bizi bir yaprağa veya boş
+gruba yaklaştırır. Bir bağlantı üst düğümlerden birine
+geri dönerse çağrılar sürebilir. Geçerli bir ağaç da çağrı
+yığınını dolduracak kadar derin olabilir. En yüksek çağrı
+derinliği çalışma ortamına ve bağlama bağlıdır. Girdinin
+derinliğini kontrol edemediğinizde bekleyen düğümleri
+normal bir dizide tutan açık bir yığın kullanabilirsiniz.
+
+```js
+function countSeatsWithStack(root, visit = () => {}) {
+  const pending = [root];
+  let total = 0;
+  while (pending.length > 0) {
+    const node = pending.pop();
+    visit(node.id);
+    if ("seats" in node) {
+      total += node.seats;
+    } else {
+      for (let index = node.children.length - 1; index >= 0; index -= 1) {
+        pending.push(node.children[index]);
+      }
+    }
+  }
+  return total;
+}
+```
+
+`pop()` dizinin son öğesini çıkarır. Kökte önce Sanat'ı,
+sonra Mühendislik'i ekleyin. Böylece çıkarılan ilk öğe
+Mühendislik olur. Mühendislik işlenirken önce Web Atölyesi,
+sonra Robotik Gecesi eklenir. Bu anda `pending` dizisinde
+sırayla Sanat, Web Atölyesi ve Robotik Gecesi bulunur.
+Sonraki `pop()` çağrısı Robotik Gecesi'ni çıkarır.
+Çocukları sağdan sola eklemek, özyinelemeli çağrının
+soldan sağa ziyaret sırasını korur.
+
+Ağaçta `n` düğüm varsa iki algoritma da her düğümü bir
+kez ziyaret eder. Her ziyarette yapılan iş sabitse
+çalışma süresi `O(n)` olur. Özyinelemeli işlevde kökten
+yaprağa uzanan bir yol üzerindeki her düğüm için en fazla
+bir çağrı çerçevesi etkindir. Ağacın düğüm sayısıyla
+ölçülen yüksekliği `h` ise yığın alanı `O(h)` olur.
+Geniş bir ağaçta açık yığında `O(n)` bekleyen düğüm
+bulunabilir. Bu hesaplar girdi ağacını ve isteğe bağlı
+ziyaret kaydını kapsamaz. Her ziyareti kaydetmek iki
+yöntemde de `O(n)` ek alan gerektirir.
+
+Atölye kendi modülünde oluşturduğu ağaçlarla çalışır.
+Uygulama dışından gelen veriyi doğrulamak gerekir.
+Paylaşılan düğümler veya çevrimler içeren bir graf için
+hangi düğümlerin bir kez sayılacağına karar verin. Örneğin
+iki grup aynı etkinlik kaydına bağlanırsa etkinliğin yerleri
+her grup için mi, tüm kampüs için bir kez mi sayılmalı?
+Her etkinliği bir kez saymak istiyorsanız ziyaret edilen
+düğümleri bir kümede tutabilirsiniz. Çağrıları diziyle
+değiştirmek tek başına sayma kuralını ve çevrim davranışını
+değiştirmez.
+
+---
+
 # 11. İşlevler çağrılabilen değerlerdir
 
 İşlev bir değişkene atanabilir, başka işleve argüman olarak verilebilir
@@ -1701,6 +1836,38 @@ modülü tıklama işleyicisini kuramaz. Değişikliği geri alın.
 Çalışmanızı kaydetmeden önce sayfayı yenileyip başlangıç sayısını
 doğrulayın.
 
+## Program ağacı atölyesi - Çocukları ziyaret edin ve toplamları izleyin
+
+Depo kökünde `npm run serve:state-workshop` komutunu çalıştırın.
+Terminalde yazan adresi açın ve yolu `/tree-workshop.html?lang=tr`
+olarak değiştirin. Toplamlara bakmadan önce Şekil 4.32'deki
+ağacı izleyin. Önce her etkinliğin, sonra her grubun
+döndürdüğü değeri yazın. Oklar gruptan, çağrının gittiği
+çocuk düğümlere doğru ilerler.
+
+<!-- figure:javascript-programme-tree -->
+
+Hesabınızı Şekil 4.33'teki iki sonuçla karşılaştırın.
+İki yöntem de beş yer bulur ve altı düğümün tamamını
+ziyaret eder. Orkestranın boş yeri sıfırdır. Algoritma
+etkinliğin kaydını okuyup bu sayıyı aldığı için orkestra
+ziyaret sırasına girer.
+
+<!-- media:week-04-tree-workshop -->
+
+**Boş program** seçeneğini seçin. İki yöntem de yalnızca
+Campus Hub düğümünü ziyaret eder ve toplamı sıfır gösterir.
+`labs/week-04-state/programme-tree.js` dosyasını açıp Web
+Atölyesi'nin `seats` değerini 2'den 4'e çıkarın. Yeni
+toplamı tahmin edin. Dosyayı kaydedip sayfayı yenileyin
+ve ziyaret sıralarını karşılaştırın. Yalnızca bir yaprak
+düğümün katkısı değiştiği için iki toplam da 7 olur.
+Çocuk dizilerinin sırası korunduğundan ziyaret sırası
+aynı kalır. Değeri tekrar 2 yapın ve depo kökünde açtığınız
+ikinci terminalde `npm run test:state-workshop` komutunu
+çalıştırın. Sınamalardan biri 12.001 düğümlük bir zinciri
+açık yığınla gezer.
+
 # Alıştırmalar
 
 ## Temeller
@@ -1974,6 +2141,27 @@ Tarayıcı `seat-pool.js` dosyasını alıyor, ancak Konsol dosyanın
 modülü yerel ad olarak `available` kullanacak biçimde içe aktarımı
 düzeltin. Hata hangi aşamada oluştu? Dosya yolunun çalıştığını
 hangi kanıt gösteriyor?
+
+### Alıştırma 59 - Çağrı yığınını izleme
+
+Kampüs programında Web Atölyesi ziyaret edilirken hangi
+`countSeats` çağrıları etkindir? Web Atölyesi dönmeden önce
+ve Mühendislik bu sonucu ekledikten sonra Mühendislik'in
+ara toplamlarını yazın.
+
+### Alıştırma 60 - Açık yığındaki sırayı değiştirme
+
+Döngülü işlevin 0 dizininden başlayıp çocukları artan
+dizin sırasıyla yığına eklediğini düşünün. Kökün hangi
+çocuğu önce ziyaret edilir? Neden? Atölye ağacında toplam
+yine beş olur mu?
+
+### Alıştırma 61 - Derin bir girdi için gezinme yöntemi seçme
+
+Geçerli bir program binlerce iç içe grup içerebilir.
+Hangi uygulamayı seçersiniz? Gruplar başka gruplara geri
+bağlanabiliyorsa girdinin hangi özelliğini ayrıca
+denetlemeniz gerekir?
 
 # Gerekçeli yanıtlar
 
@@ -2268,6 +2456,33 @@ modüle dokunmadan giriş modülünde `available` adını kullanın.
 Sayfayı yenileyin. Bir yer ayırmadan önce başlangıç sayısını,
 ayırdıktan sonra güncellenen sayıyı doğrulayın.
 
+## Yanıt 59
+
+Etkin çağrılar yığının altından üstüne doğru Campus Hub,
+Mühendislik ve Web Atölyesi'dir. Robotik Gecesi çağrısı
+dönmüş ve Mühendislik 3 değerini toplamına eklemiştir.
+Web Atölyesi 2 döndürünce Mühendislik'in toplamı 5 olur.
+Campus Hub bu ara toplamı Mühendislik çağrısı tamamlandığında alır.
+
+## Yanıt 60
+
+Önce Mühendislik, sonra Sanat eklenir. `pop()` son
+öğeyi çıkardığı için önce Sanat ziyaret edilir. Gezinme
+yine her düğümü bir kez ziyaret eder. Tamsayı yer toplamı
+`0 + 2 + 3 = 5` olarak kalır. Toplam aynı olsa da ziyaret
+sırası değişir.
+
+## Yanıt 61
+
+Her iç içe düzeyde ek bir JavaScript çağrı çerçevesi
+kullanmamak için açık yığını seçin. Bağlantılar üst
+düğümlerden birine geri dönebiliyorsa girdide çevrim
+olabilir. Açık yığın kullanıldığında bile çevrim döngünün
+sürmesine yol açabilir. Önce ağaç sözleşmesini doğrulayın
+veya ziyaret edilen düğümleri işaretleyen, ortak
+etkinliklerin nasıl sayılacağını belirleyen graf kuralları
+tanımlayın.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -2347,6 +2562,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 57. `EN-299` desenle eşleştiği hâlde neden kabul edilmez?
 58. Dışa aktarılan `remaining` bağlamasına hangi modül atama yapabilir?
 59. İki içe aktarım aynı sayıyı okurken ikinci sekme neden iki boş yerle başlar?
+60. `seats: 0` değerini taşıyan etkinlik neden temel duruma girer?
+61. Açık yığın neden son çocuğu önce ekler?
+62. Bir ağaçta aynı anda etkin olan özyinelemeli çağrıların en yüksek sayısını ne belirler?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -2409,6 +2627,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 57. Kodun yazımı geçerlidir. Kampüs kuralı son iki rakamın 01 ile 30 arasında olmasını ister.
 58. Bağlamayı `seat-pool.js` tanımlar ve değiştirebilir. Çağıran modül `reserveSeat()` ile değişiklik ister. İçe aktardığı ad salt okunurdur.
 59. Aynı sekmedeki iki modülün yolu yer sayacının tek örneğine çıkar. İkinci sekme kendi belgesini ve modül ağını yükler. `remaining = 2` ifadesi o ağda yeniden çalışır.
+60. Sınama `seats` alanının varlığına bakar. Sıfır da bir etkinliğin geçerli boş yer sayısıdır ve toplama sıfır katar.
+61. Son eklenen öğe ilk çıkar. Son çocuktan başlayarak eklemek ilk çocuğu yığının tepesinde bırakır ve özyinelemeli ziyaret sırasını korur.
+62. Kökten yaprağa uzanan en uzun yoldaki düğüm sayısı, aynı anda etkin olan gezinme çağrılarının en yüksek sayısını belirler. Kardeş düğümler art arda ziyaret edilir.
 
 # Oturum özeti
 
@@ -2467,6 +2688,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [Adlandırılmış yakalama grupları](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), [matchAll()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll) ve [lastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/lastIndex). Tek eşleşmeden alan çıkarmayı arka arkaya yapılan aramalarla karşılaştırın.
 - [The Modern JavaScript Tutorial](https://javascript.info/) ve [GeeksforGeeks JavaScript kılavuzu](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Ek örneklerle pratik yapın. Kesin yürütme kurallarını dil standardından denetleyin.
 - [MDN JavaScript modülleri rehberi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) ve [ECMAScript betik ve modül kuralları](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html). Tarayıcıda yüklemeyi ve içe aktarım sözdizimini dilin bağlama ve yürütme kurallarıyla karşılaştırın.
+- [Harvard CS50 algoritma notları](https://cs50.harvard.edu/x/notes/3/#recursion), [Eloquent JavaScript işlevler bölümü](https://eloquentjavascript.net/03_functions.html) ve [MDN çağrı yığını hata başvurusu](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion). Temel durumları ve özyinelemeli ilerlemeyi karşılaştırın. Ardından aşırı çağrı derinliğinin ürettiği hataları inceleyin.
 
 ## Sık değişen bilgiler
 
