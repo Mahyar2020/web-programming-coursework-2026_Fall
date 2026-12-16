@@ -2313,6 +2313,91 @@ ayrıştırdığınızda bu dizgenin anlamını etkinlik sözleşmesi belirler.
 Alıcı programın eksik bir alanı açıkça verilen bir değerden
 ayırabilmesi için dışarı yazılan alanları belirleyin.
 
+### Alanı göndermemekle değerini kaldırmayı ayırt edin
+
+Robotik Gecesi'nde üç boş yer var. Etkinliğin notunda
+“Dizüstü bilgisayar getirin.” yazıyor. Düzenleyici, yalnızca
+değiştirmek istediği alanları içeren bir nesne gönderebilir.
+Bu işleme **kısmi güncelleme** denir. `{"seats":0}` gönderirse
+Campus Hub boş yer sayısını sıfıra indirir ve notu saklar.
+`{"note":null}` gönderirse notu kaldırır ve boş yer sayısını
+korur. İki alanın güncelleme talimatı birbirinden bağımsızdır.
+
+**Gönderilmeyen alan.** `{}` nesnesi iki alanı da içermez.
+Uygulama mevcut değerleri korur. JavaScript nesnesinde bir
+alana `undefined` atanırsa `JSON.stringify()` o alanı
+çıktıya yazmaz. Karşı taraf bu durumda anahtarı hiç görmez.
+
+**Açık kaldırma talimatı.** `{"note":null}` içinde anahtar
+vardır ve değeri JSON'da temsil edilebilir. Atölyenin kuralına
+göre `null`, notun bulunmadığını gösterir. `seats` alanı ise
+yalnızca negatif olmayan güvenli tam sayıları kabul eder.
+Bu yüzden `{"seats":null}` doğrulamadan geçmez.
+
+**Açık değer ataması.** `{"note":"","seats":0}` içinde iki
+alan da vardır. Boş metin, uzunluğu sıfır olan bir metin
+değeridir. Atölye bu değeri saklar. Sıfır, hiç boş yer
+kalmadığını bildirir. Başka bir uygulama boş notları reddetmeyi
+seçebilir. Böyle bir kuralı veri sözleşmesine yazın ve sınayın.
+Şekil 4.56, anahtar gönderilmediğinde, `null` ile gönderildiğinde
+ve bir metinle gönderildiğinde ne olduğunu gösterir.
+
+`Object.hasOwn(edit, "note")` çağrısı anahtarın nesnenin kendi
+özelliği olup olmadığını sınar. Değer `null` ya da `undefined`
+olsa bile var olan bir anahtar için `true` döner.
+`if (edit.seats)` koşulu sıfır değerini atlar.
+`edit.note ?? current.note` ifadesi, gelen talimat `null`
+olduğunda eski notu korur. Bu işlemler değerle ilgili farklı
+sorulara yanıt verir. Güncellemede önce anahtarın varlığını
+sınamak gerekir. [MDN Object.hasOwn()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn) ·
+[MDN JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)
+
+```js
+const failure = reason => ({ ok: false, reason });
+
+export function applyEventEdit(current, text) {
+  if (typeof text !== "string") return failure("syntax");
+  let edit;
+  try {
+    edit = JSON.parse(text);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return failure("syntax");
+  }
+  if (edit === null || typeof edit !== "object" || Array.isArray(edit)) {
+    return failure("shape");
+  }
+  if (Object.keys(edit).some(key => key !== "note" && key !== "seats")) {
+    return failure("field");
+  }
+
+  const seats = Object.hasOwn(edit, "seats") ? edit.seats : current.seats;
+  const note = Object.hasOwn(edit, "note") ? edit.note : current.note;
+  if (!Number.isSafeInteger(seats) || seats < 0) return failure("seats");
+  if (note !== null && typeof note !== "string") return failure("note");
+
+  return { ok: true, event: { ...current, seats, note } };
+}
+```
+
+Mevcut kayıt önceden doğrulanmıştır. İşlev gelen metni okur,
+beklenen biçimde bir nesne olup olmadığına bakar ve yalnızca
+düzenlenebilir iki alanı kabul eder. Yeni etkinliği döndürmeden
+önce aday değerleri yerel değişkenlerde hesaplar.
+`{"note":null,"seats":"0"}` içinde not talimatı geçerlidir,
+ancak boş yer talimatı metindir. İşlev boş yer hatasını
+bildirir ve çağıran kod mevcut kaydın tamamını korur. Yanlış
+yazılan alan adı da reddedilir. Böylece düzenleyici hatayı
+fark edip düzeltebilir.
+
+Başarılı sonuç mevcut başlığı ve kimliği korur. Çağıran kod,
+işlem başarılı olduğunda etkinliği yeni kayıtla değiştirir.
+Böylece **doğrulama** ile **değişikliği uygulama** ayrı
+adımlardır. Tarayıcı atölyesinde sayfa etkinliği taslak olarak
+tutar. İleride sunucu tarafında kayıt yapılırken hangi
+kaydın düzenleneceği, kullanıcının yetkisi ve eşzamanlı
+değişikliklerin nasıl ele alınacağı da belirlenir.
+
 ## 14.5 Düzenli ifadeler metin biçimini tanımlar
 
 `/^[0-9]+$/` ifadesi, metnin başından başlayıp bir veya daha fazla
@@ -3326,6 +3411,44 @@ dilimini karşılaştıran sınamada yerel gösterimler değişir,
 geçen süre 60 dakika olarak kalır. Hesap kayıtlardaki
 zaman anlarına dayanır.
 
+## Etkinlik düzenleme atölyesi - Alanı koruyun, kaldırın veya değiştirin
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırıp sunucuyu açık bırakın. Terminalde yazan adresi
+tarayıcıda açın ve yolu `/edit-workshop.html?lang=tr` olarak
+değiştirin. Düzenleme göndermeden önce Şekil 4.56'ya bakın.
+Önerilen her not değerinin mevcut metni nasıl etkileyeceğini
+tahmin edin.
+
+<!-- figure:javascript-event-edit -->
+
+1. **İki alanı da gönderme** seçiliyken **Düzenlemeyi uygula**
+   düğmesine basın. JSON metni `{}` olur. Etkinlikte hâlâ
+   üç boş yer ve dizüstü bilgisayar notu görünür.
+2. **Notu kaldır ve boş yeri sıfırla** seçeneğini açıp
+   uygulayın. Şekil 4.57, eski kayıtla yeni kaydı yan yana
+   gösterir. Güncel not `null`, boş yer sayısı 0'dır.
+3. **Notu boş metin yap** seçeneğini açıp uygulayın. Not
+   artık `""` görünür. Girdide `seats` anahtarı olmadığı
+   için boş yer sayısı 0'da kalır.
+4. **Etkinliği başa al** düğmesiyle notu ve üç boş yeri
+   geri getirin. Ardından **Boş yer sayısını metin olarak gönder**
+   seçeneğini açıp uygulayın. Sayfa boş yer hatasını gösterir.
+   Önerilen not `null` olsa da dizüstü bilgisayar notu kalır.
+5. Depo kökünde açık ikinci bir terminalde
+   `node --test labs/week-04-state/edit-model.test.js`
+   komutunu çalıştırın. Beş sınama geçmelidir. Geçerli bir
+   not kaldırma talimatının, bir düzenlemenin parçası olarak
+   neden reddedilebileceğini açıklayın.
+
+<!-- media:week-04-edit-workshop -->
+
+İşlev, yeni etkinliği döndürmeden önce iki aday değeri de
+doğrular. Boş yer değeri geçersizse yeni etkinlik dönmez.
+Sayfa güncel kaydı koruyup hatanın nedenini gösterir.
+Düzenleyici önerdiği değişiklikleri düzelttikten sonra
+yeniden deneyebilir.
+
 # Alıştırmalar
 
 ## Temeller
@@ -3869,6 +3992,31 @@ Bir öğrenci New York'taki etkinlik için 8 Mart 2026 günü
 sonucu açıklayın. Randevuyu boşluğun uzunluğu kadar ileri
 alan kuralla karşılaştırın. Her kuraldan sonra formun
 ne göstermesi gerektiğini belirtin.
+
+### Alıştırma 95 - Üç düzenlemenin sonucunu sırayla bulun
+
+Üç boş yer ve `"Dizüstü bilgisayar getirin."` notuyla
+başlayın. Sırasıyla `{"seats":0}`, `{"note":null}` ve
+`{"note":""}` düzenlemelerini uygulayın. Her adımdan
+sonra iki alanın değerini yazın. Son iki adımda boş yer
+sayısının neden sıfır kaldığını açıklayın.
+
+### Alıştırma 96 - Varsayılan değer işlemlerindeki iki hatayı bulun
+
+Geliştirici `edit.seats || current.seats` ve
+`edit.note ?? current.note` ifadelerini kullanıyor.
+Mevcut kayıtta üç boş yer ve dizüstü bilgisayar notu var.
+`{"seats":0,"note":null}` girdisiyle iki ifade hangi
+sonucu üretir? Gönderilen alanları değerleriyle birlikte
+koruyacak biçimde iki seçimi yeniden yazın.
+
+### Alıştırma 97 - Gönderilen metindeki değeri izleyin
+
+`JSON.stringify({note: undefined, seats: 0})` ve
+`JSON.stringify({note: null, seats: 0})` ifadelerini
+çalıştırın. İki metni ve özgün kayda etkilerini yazın.
+Alıcı koda doğrudan `{"note":undefined}` metni
+verilirse ne olacağını açıklayın.
 
 # Gerekçeli yanıtlar
 
@@ -4512,6 +4660,40 @@ Sonuç `-04:00` farkıyla 03.30'dur. UTC karşılığı
 07.30'dur. Form onaydan önce 03.30'u, New York saat
 dilimini ve bir saatlik düzeltmeyi gösterir.
 
+## Yanıt 95
+
+İlk düzenleme sonunda 0 boş yer ve dizüstü bilgisayar
+notu bulunur. İkinci düzenleme 0 boş yeri korur ve notu
+`null` yapar. Üçüncü düzenleme 0 boş yeri korur ve notu
+`""` yapar. Yalnızca ilk metin `seats` anahtarını içerir.
+Anahtar gönderilmediğinde en son değer olan sıfır korunur.
+
+## Yanıt 96
+
+Mantıksal VEYA, sıfırı yanlış saydığı için boş yer
+ifadesi 3 üretir. `??` işleci, sol taraf `null`
+olduğunda sağ değeri aldığı için not ifadesi dizüstü
+bilgisayar notunu korur. Değerleri anahtarın varlığına
+göre seçin.
+
+```js
+const seats = Object.hasOwn(edit, "seats") ? edit.seats : current.seats;
+const note = Object.hasOwn(edit, "note") ? edit.note : current.note;
+```
+
+Aday değerleri uygulamadan önce doğrulayın. Şekil 4.57,
+sonucu sıfır boş yer ve kaldırılmış notla gösterir.
+
+## Yanıt 97
+
+İlk metin `{"seats":0}` olur. Serileştirme `undefined`
+alanını yazmadığı için alıcı işlev dizüstü bilgisayar notunu
+korur. İkinci metin `{"note":null,"seats":0}` olur.
+`null` değeri alıcıya notu kaldırma talimatı verir.
+Kabul edilen iki düzenlemede de boş yer sıfırlanır.
+`{"note":undefined}` metni ise geçersiz JSON sözdizimi
+içerir. Alanlar değişmeden ayrıştırma başarısız olur.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -4634,6 +4816,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 93. Aynı yerel saat, aynı saat diliminde iki farklı ana karşılık gelebilir mi?
 94. Atölye geçen süreyi bulmak için hangi değerleri birbirinden çıkarır?
 95. Tam 24 saat eklemek her zaman ertesi gün aynı yerel saati verir mi?
+96. `Object.hasOwn({note: null}, "note")` hangi değeri döndürür?
+97. Düzenleme metni bir anahtarı içermezse mevcut alanın değeri ne olur?
+98. Atölye `{"note":null,"seats":"0"}` girdisini alırsa not ne olur?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -4750,6 +4935,12 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 95. Saat diliminin UTC farkı değişirse yerel saat de değişebilir.
     Takvimdeki bir randevuyu belirlerken yerel tarihi ve saat dilimini
     kullanın.
+96. `true` döndürür. Değeri `null` olsa da anahtar nesnenin
+    kendi özelliğidir.
+97. Mevcut değer korunur. Anahtarın gönderilmemesi değişiklik
+    talimatı olmadığı anlamına gelir.
+98. Mevcut not kalır. Boş yer türü doğrulamadan geçmez ve
+    sayfa kaydı değiştirmeden düzenlemenin tamamını reddeder.
 
 # Oturum özeti
 

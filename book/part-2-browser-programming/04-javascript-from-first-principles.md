@@ -3725,6 +3725,85 @@ parse it again, the string's meaning comes from the event contract.
 Decide which fields to export explicitly so the receiving program can
 tell the difference between a missing entry and an explicit value.
 
+### Preserve the difference between omission and clearing
+
+Robotics Night has three seats left and a note that says “Bring a laptop.”
+An organiser can send a **partial update**, an object that carries only
+the fields they want to change. If the organiser sends `{"seats":0}`,
+Campus Hub should show zero seats and keep the laptop note. If they
+send `{"note":null}`, it should clear the note and keep the seat count.
+The two fields have independent instructions.
+
+**Omitted field.** In `{}`, neither field is present. The application keeps
+both current values. A JavaScript property assigned `undefined` also
+disappears when its enclosing object is serialized with `JSON.stringify()`.
+The receiving side sees an omitted field in that case.
+
+**Explicit clear.** In `{"note":null}`, the field is present and has a
+JSON value. This lab's contract stores `null` to mean that no note is
+provided. The `seats` field has a different contract and accepts only
+nonnegative safe integers. `{"seats":null}` therefore fails validation.
+
+**Explicit value.** In `{"note":"","seats":0}`, both fields are present.
+An empty string is a string of length zero. The lab keeps it as an
+explicit note value. Zero means no seats remain. Other applications can
+choose a stricter rule for blank notes. Write that choice into the
+contract and test it. Figure 4.56 shows how the note instruction changes
+when the key is absent, present with `null`, or present with a string.
+
+Check presence with `Object.hasOwn(edit, "note")`. The method tests
+whether a property belongs to the object, even when its value is
+`null` or `undefined`. A condition such as `if (edit.seats)` falls
+through on zero. `edit.note ?? current.note` keeps the old note when
+the explicit instruction is `null`. Those operations answer different
+questions about the value. The edit requires a question about the key.
+[MDN Object.hasOwn()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn) ·
+[MDN JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)
+
+```js
+const failure = reason => ({ ok: false, reason });
+
+export function applyEventEdit(current, text) {
+  if (typeof text !== "string") return failure("syntax");
+  let edit;
+  try {
+    edit = JSON.parse(text);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return failure("syntax");
+  }
+  if (edit === null || typeof edit !== "object" || Array.isArray(edit)) {
+    return failure("shape");
+  }
+  if (Object.keys(edit).some(key => key !== "note" && key !== "seats")) {
+    return failure("field");
+  }
+
+  const seats = Object.hasOwn(edit, "seats") ? edit.seats : current.seats;
+  const note = Object.hasOwn(edit, "note") ? edit.note : current.note;
+  if (!Number.isSafeInteger(seats) || seats < 0) return failure("seats");
+  if (note !== null && typeof note !== "string") return failure("note");
+
+  return { ok: true, event: { ...current, seats, note } };
+}
+```
+
+The current record has already been validated. The function reads
+the incoming text, checks for an object of the expected shape, and
+allows only the two editable fields. It calculates candidate values
+in local variables before returning a new event. For
+`{"note":null,"seats":"0"}`, the note instruction is valid, but the
+seat instruction is a string. The function reports the seat error
+and the caller keeps the entire current record. A misspelled field
+also fails so the organiser can correct it.
+
+The successful result retains the current title and identifier.
+The caller replaces its current record only after success. That
+separates **validation** from **applying the change**. In the browser
+workshop, the current event is a draft held by the page. A server-side
+edit later in the course will need to identify the record, check
+permissions, and handle concurrent edits before saving it.
+
 ## 14.5 Regular expressions describe text patterns
 
 A regular expression can search, split, or validate strings.
@@ -4885,6 +4964,40 @@ the display jumps directly across it. In the two-zone test,
 the clock readings change while the elapsed time stays at
 60 minutes. The calculation depends on the stored instants.
 
+## Event edit workshop - Keep, clear, or replace a field
+
+At the repository root, run `npm run serve:state-workshop` and
+leave it running. Open the printed address in a browser and change
+the path to `/edit-workshop.html`. Check Figure 4.56 before applying
+an edit. Predict what each proposed note value will do to the
+existing text.
+
+<!-- figure:javascript-event-edit -->
+
+1. With **Leave both fields out** selected, choose **Apply edit**.
+   The JSON text is `{}`. The current event still shows three
+   seats and the laptop note.
+2. Select **Clear the note and set zero seats**, then apply it.
+   Figure 4.57 shows the original event beside the new one.
+   The current note is `null` and the seat count is 0.
+3. Select **Set an empty note** and apply it. The note now shows
+   `""`. The seat count stays 0 because the input omits `seats`.
+4. Choose **Reset the event** to restore the laptop note and
+   three seats. Select **Send a seat count as text** and apply
+   it. The page reports the seat error and keeps the laptop
+   note even though the proposed note was `null`.
+5. In a second terminal at the repository root, run
+   `node --test labs/week-04-state/edit-model.test.js`.
+   Five tests should pass. Explain why a valid clear operation
+   can still be rejected as part of an edit.
+
+<!-- media:week-04-edit-workshop -->
+
+The function validates both candidate values before returning a new
+event. When the seat value fails, no new event is returned. The
+page keeps the same current record and shows the reason. This
+lets an organiser correct the whole proposed edit and try again.
+
 # Exercises
 
 ## Foundation
@@ -5475,6 +5588,29 @@ Describe the result if the form rejects nonexistent times.
 Compare it with a policy that moves the appointment forward
 by the one-hour gap. State what the form should show after
 applying each policy.
+
+### Exercise 95 - Predict three edits in sequence
+
+Start with three seats and the note `"Bring a laptop."`.
+Apply `{"seats":0}`, then `{"note":null}`, then `{"note":""}`.
+State both field values after each edit. Explain why the seat
+count stays at zero in the last two steps.
+
+### Exercise 96 - Catch two mistakes in a default
+
+A developer computes `edit.seats || current.seats` and
+`edit.note ?? current.note`. The current event has three seats
+and a laptop note. What does this code produce for
+`{"seats":0,"note":null}`? Rewrite both selections so that
+present fields keep their values.
+
+### Exercise 97 - Trace a value across the wire
+
+Run `JSON.stringify({note: undefined, seats: 0})` and
+`JSON.stringify({note: null, seats: 0})`. Give the two texts
+and describe their effect on the original event. Then explain
+what happens if the receiving code is given the literal text
+`{"note":undefined}`.
 
 # Worked answers
 
@@ -6311,6 +6447,39 @@ The result is 03:30 at `-04:00`, which is 07:30 UTC. Display
 03:30 and the New York zone and explain that a one-hour
 adjustment was applied before confirming the appointment.
 
+## Answer 95
+
+After the first edit, the event has 0 seats and the laptop
+note. The second edit keeps 0 seats and stores `null`.
+The third edit keeps 0 seats and stores `""`. Only the first
+text includes the `seats` key. Leaving out that key preserves
+the latest value, which is already zero.
+
+## Answer 96
+
+The seat expression produces 3 because logical OR treats 0
+as falsy. The note expression keeps the laptop note because
+the nullish coalescing operator uses its right operand for
+`null`. Select the values by presence instead.
+
+```js
+const seats = Object.hasOwn(edit, "seats") ? edit.seats : current.seats;
+const note = Object.hasOwn(edit, "note") ? edit.note : current.note;
+```
+
+Validate those candidates before applying them. Figure 4.57 shows
+the corrected result with zero seats and a cleared note.
+
+## Answer 97
+
+The first string is `{"seats":0}`. Serialization omits the
+`undefined` property, so the server or receiving function
+keeps the laptop note. The second string is
+`{"note":null,"seats":0}`. Its `null` instructs the receiver
+to clear the note. Both accepted edits set the seat count to
+zero. The literal text `{"note":undefined}` has invalid JSON
+syntax. Parsing fails before either field can change.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -6442,6 +6611,10 @@ execution order.
 93. Can the same local clock reading in one time zone refer to two instants?
 94. Which values does the workshop subtract to compute elapsed time?
 95. Does adding exactly 24 hours always give the same local reading tomorrow?
+96. Does `Object.hasOwn({note: null}, "note")` return true or false?
+97. What happens to a current field when the edit omits its key?
+98. What happens to the note when this lab receives
+    `{"note":null,"seats":"0"}`?
 
 ## Quiz answers and misconception notes
 
@@ -6555,6 +6728,11 @@ execution order.
     start instants, then divides the difference by 60,000.
 95. The local reading can change when the zone's offset changes.
     Use the intended local date and zone to place a calendar appointment.
+96. True. The key is an own property even though its value is `null`.
+97. It stays at its current value because the omitted key conveys
+    no instruction to change it.
+98. It stays at its current value. The seat type fails validation,
+    so the entire edit is rejected before the page replaces the record.
 
 ---
 

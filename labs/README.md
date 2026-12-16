@@ -121,6 +121,8 @@ Open `/lookup-workshop.html` to match event codes to a room directory,
 compare scan work with indexed lookups, and inspect unresolved codes.
 Open `/transition-workshop.html` to trace a skipped hour, a repeated
 hour, and the elapsed time between 09:00 on consecutive dates.
+Open `/edit-workshop.html` to compare omitted keys, explicit clear
+instructions, and replacement values in a partial JSON update.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Event edit workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./edit-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Event edit workshop</h1>
+      <p id="intro">Edit the remaining seats and organiser note for Robotics Night.</p>
+      <p>
+        <label id="example-label" for="example">Example</label>
+        <select id="example">
+          <option id="keep-option" value="keep">Leave both fields out</option>
+          <option id="clear-option" value="clear">Clear the note and set zero seats</option>
+          <option id="empty-option" value="empty">Set an empty note</option>
+          <option id="invalid-option" value="invalid">Send a seat count as text</option>
+        </select>
+        <button id="apply" type="button">Apply edit</button>
+        <button id="reset" type="button">Reset the event</button>
+      </p>
+      <div class="results">
+        <section>
+          <h2 id="edit-heading">Proposed edit</h2>
+          <label id="payload-label" for="payload">JSON text</label>
+          <textarea id="payload" rows="4" cols="26" spellcheck="false">{}</textarea>
+          <p id="status" class="workshop-output" role="status"></p>
+        </section>
+        <section>
+          <h2 id="before-heading">Before the last attempt</h2>
+          <dl>
+            <dt id="before-seats-label">Remaining seats</dt>
+            <dd id="before-seats"></dd>
+            <dt id="before-note-label">Note value</dt>
+            <dd id="before-note"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="after-heading">Current event</h2>
+          <dl>
+            <dt id="after-seats-label">Remaining seats</dt>
+            <dd id="after-seats"></dd>
+            <dt id="after-note-label">Note value</dt>
+            <dd id="after-note"></dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
