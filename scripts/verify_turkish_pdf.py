@@ -115,6 +115,8 @@ def verify() -> None:
         "Şekil 5.11",
         "Şekil 5.12",
         "Şekil 5.13",
+        "Şekil 5.15. Odak çizgisi",
+        "Şekil 5.16. Kaydedilen kart",
         "npm run test:submit-trace",
         "Tablo 5.6",
         "Oturum 6 - Eşzamansız JavaScript ve Web API'leri",

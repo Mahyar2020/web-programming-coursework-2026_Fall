@@ -217,6 +217,8 @@ def main() -> None:
         "npm run test:seat-check",
         "Figure 5.12. The blank field",
         "Figure 5.13. The form receives",
+        "Figure 5.15. The keyboard focus outline",
+        "Figure 5.16. The saved card leaves",
         "npm run test:submit-trace",
         "Figure 6.13. The workshop holds",
         "npm run test:response-workshop",

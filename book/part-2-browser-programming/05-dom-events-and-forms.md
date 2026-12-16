@@ -1635,6 +1635,116 @@ that case before you add the filter.
 
 <!-- figure:dom-focus-restoration -->
 
+## 11.1 Keyboard focus workshop - Rebuild a list without losing your place
+
+Imagine you have opened Campus Hub without a mouse. You press Tab until
+**Save Robotics Night** has a visible outline. That outline marks the
+control that will receive your next keystroke. Press Enter and the browser
+activates the native button. The event is now saved. If the renderer
+rebuilds the entire list, however, the old button leaves the Document
+Object Model (DOM). A new button with the same words can appear in its
+place while the browser has no focused control in the list. This is why
+an update can look correct and still interrupt someone using the keyboard.
+
+At the moment before replacement, `document.activeElement` lets us read
+which node holds focus. The event ID `robotics` identifies the event
+represented by that node. A reference to the old button still points to
+the same object after replacement. Reading its `isConnected` property
+now gives `false`. The new button is a separate object for the same event.
+The distinction matters whenever a list can move, shrink, or change order.
+An event's position can change while its identifier stays the same.
+
+### Decide where the next keystroke belongs
+
+Figure 5.14 gives the decision in outline. Start by checking whether the
+active element belongs to the part of the page you will replace. If focus
+is already on a filter above the list, let it stay there. If the focus
+was on a card's Save button, remember that event's identity before
+rebuilding. While creating the new list, store the new buttons in a
+`Map` keyed by event identifier. After the fragment is inserted, look
+up the event whose button had focus.
+
+- **The same event is visible.** Focus its new button. The user can press
+  Space or Enter again or Tab to the next item.
+- **The event was filtered out.** Focus **Show unsaved only**. The user
+  can change the filter there or Tab into the remaining events. This
+  destination is available even if the list is empty.
+- **Focus was outside the replaced list.** Leave it where it is. Moving
+  focus into new results after every update would interrupt someone
+  working with the controls above them.
+
+The workshop uses the normal `focus()` behavior, so the browser can
+scroll the destination into view when needed. On a longer page, scroll
+preservation with `focus({ preventScroll: true })` is appropriate only
+when the target is already visible or the application takes care of
+revealing it. The visible outline comes from the `:focus-visible` style.
+The button's `aria-pressed` attribute conveys the saved state independently
+of the focus outline. The status line reports the action while focus
+stays on a useful control. These are three different signals for the
+user. [W3C keyboard-interface guidance](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
+and the [MDN reference for focus()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus)
+explain the keyboard and scrolling behavior.
+
+### Read the rendering code
+
+Open `labs/week-05-focus/focus.js`. This excerpt brings together the
+parts of `render()` that handle focus. Between the two ends of the
+excerpt, the loop fills `next` and `buttonsById` from the visible events.
+
+```javascript
+const active = document.activeElement;
+const focusedId = list.contains(active) ? active.dataset.eventId : undefined;
+
+// Build the fragment and index the buttons for visible events.
+
+list.replaceChildren(next);
+if (preserve.checked && focusedId) {
+  const destination = buttonsById.get(focusedId) ?? filter;
+  destination.focus();
+}
+```
+
+The first two lines read focus while the current button is still
+connected. `replaceChildren()` inserts the new cards, so a destination
+in `buttonsById` now belongs to the document. The nullish coalescing
+operator `??` chooses the filter when the lookup yields `undefined`.
+The guard matters because a render can start while focus is on one
+of the permanent controls. In that case `focusedId` is `undefined`
+and the renderer leaves focus alone.
+
+### Laboratory - Record the active element before and after
+
+In the repository root, the directory containing `package.json`, run
+`node scripts/serve-static.mjs labs/week-05-focus 8187`. Keep the terminal
+running and open [the local workshop](http://localhost:8187/). Expect three
+Campus Hub cards, two checkboxes, and an evidence panel beneath the cards.
+The saved set is in memory and reload clears it.
+
+1. With **Restore focus** checked and **Show unsaved only** clear, use Tab to reach **Save Robotics Night**. Press Enter. In Figure 5.15 the same event identifier appears under **Before replacement** and **After replacement**. The filled button reports the saved state and the outline shows where the next keystroke goes.
+2. From that button, use Shift+Tab twice to reach **Restore focus**. Press Space to clear it, Tab twice to return to the button, then press Enter. In Chrome, **After replacement** now reports the document body. The action succeeded and the card is still visible. The control that previously received keystrokes was removed.
+3. Reenable **Restore focus** and check **Show unsaved only**. Tab from the filter to the first unsaved card. Press Enter. In Figure 5.16 the saved card has disappeared and **Current focus** identifies the filter. Save the remaining cards and confirm that the filter still has focus when there are zero results.
+4. While the filter has focus, press Space to show all events. All three appear again and the filter keeps focus. Write down which of the first three branches ran in this trial. It was the third branch because the focused checkbox was outside the list being replaced.
+
+<!-- media:focus-restored -->
+
+<!-- media:focus-filtered -->
+
+For a second way to check the result, open the **Console** panel in the
+browser developer tools after a trial. Evaluate `document.activeElement`
+to see the browser's current focused node. Opening developer tools can
+take keyboard focus away from the web page, so use the workshop's
+**Before replacement** and **After replacement** fields for the original
+moment. The [workshop files](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-05-focus)
+include instructions for both editions.
+
+**Instructor checkpoint.** Ask what would happen if the events were
+sorted immediately after saving. Students should be able to explain why
+an identifier still locates the correct button after a move. If a
+renderer can update a button in place, keep that node and change its
+pressed state. The browser can then retain its focus naturally. Test
+both approaches with Tab, Shift+Tab, and Enter because pointer activation
+and keyboard navigation can expose different focus behavior.
+
 ---
 
 ## Foundations clinic 5 - Separate control state, data state, and rendered output
@@ -1743,6 +1853,12 @@ boundary.
     submit callback never run? Explain what to read and when to update the rule.
 50. A component is moved and its connection callback runs again. Explain one way to make
     its listeners and observer follow the component's lifetime.
+51. Three events are reordered immediately after saving the middle event. Compare
+    restoring focus by old list index with restoring it by event identifier.
+52. An unsaved-only list loses its final card when the user saves it. Explain why the
+    filter is a useful focus destination and give the expected evidence after restoration.
+53. A user changes the filter while it has focus. The renderer makes fresh buttons.
+    What evidence would show that it left the filter alone?
 
 # 13. Worked answers
 
@@ -2169,6 +2285,31 @@ On disconnect, abort the listeners and disconnect the observer. On reconnect, th
 controller and observer establish a fresh lifetime. Check the result by moving the
 component and verifying that one activation causes one response.
 
+## Answer 51
+
+The old index identifies a position. After reordering, the button at that
+index can represent another event, so the next keystroke could change the
+wrong saved item. Record the original event identifier before replacement.
+Find the new button under that identifier. The two nodes differ, while
+both evidence fields name the same event.
+
+## Answer 52
+
+There is no remaining event button. The checkbox is still visible and lets
+the user show saved events again. Expect an empty list, a message explaining
+the empty result, and focus on **Show unsaved only**. The previous event
+identifier belongs in the before field. The after field should name the
+filter. Press Space and the saved cards should return with focus still on
+the checkbox.
+
+## Answer 53
+
+Both evidence fields should name the filter. The active element after
+replacement should still be the same checkbox object, and the old card
+nodes should be detached. The checkbox was outside the replaced list,
+so the renderer captured no card identifier and made no focus transfer.
+Press Tab afterwards to check that navigation continues into the new list.
+
 # 14. Retrieval quiz
 
 1. What does DOM stand for? **Document Object Model.**
@@ -2243,6 +2384,10 @@ component and verifying that one activation causes one response.
     **Before the controls are reset, so the handler can still see the prior values.**
 45. What identity survives recreation of a Campus Hub card? **Its application event
     identifier. The previous and replacement buttons are distinct DOM objects.**
+46. When should the renderer read the active card's event identifier? **Before the
+    replacement, while the active button still belongs to the document.**
+47. Why can focus and saved state change independently? **Focus belongs to a browser
+    node, while the saved set records which event identifiers the user saved.**
 
 ---
 

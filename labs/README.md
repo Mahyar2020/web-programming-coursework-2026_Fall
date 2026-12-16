@@ -153,6 +153,9 @@ The [bilingual submission trace workshop](week-05-submit-trace/README.md)
 compares native validation, in-page handling and document navigation.
 Run `npm run serve:submit-trace` on port 8085.
 
+The [bilingual keyboard-focus workshop](week-05-focus/README.md) uses real
+keyboard input to trace focus during list replacement and filtering.
+
 - [Student laboratory](week-05/index.html)
 - [Maintainer starter](starters/week-05/index.html)
 - [Reference solution](solutions/week-05/index.html)

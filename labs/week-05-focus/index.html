@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyboard focus after rendering · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="focus.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Follow keyboard focus</h1>
+      <p>Campus Hub · Activate a Save button with Enter and watch what happens when the list is rebuilt.</p>
+    </header>
+    <noscript><p>Enable JavaScript and reload to run the workshop.</p></noscript>
+    <section id="workshop" hidden aria-labelledby="events-heading">
+      <h2 id="events-heading">Campus events</h2>
+      <div class="controls">
+        <label><input type="checkbox" id="preserve" checked> Restore focus</label>
+        <label><input type="checkbox" id="unsaved"> Show unsaved only</label>
+      </div>
+      <ul id="events"></ul>
+      <p id="empty" hidden>All events are saved. Clear the filter to see them.</p>
+      <p id="status" role="status"></p>
+      <dl class="evidence">
+        <div><dt>Before replacement</dt><dd id="before"></dd></div>
+        <div><dt>After replacement</dt><dd id="after"></dd></div>
+        <div><dt>Current focus</dt><dd id="current"></dd></div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

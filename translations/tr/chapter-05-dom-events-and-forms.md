@@ -1670,6 +1670,119 @@ görünümü eklerseniz kaydı kaldırmak eylemi de görünümden çıkarabilir.
 
 <!-- figure:dom-focus-restoration -->
 
+## 11.1 Klavye odağı atölyesi - Liste yenilenirken yerinizi koruyun
+
+Campus Hub'ı fare kullanmadan açtığınızı düşünün. Tab tuşuyla **Robotik
+Gecesi · Kaydet** düğmesine geldiğinizde düğmenin çevresinde bir çizgi
+belirir. Bu çizgi, bir sonraki tuş vuruşunu alacak denetimi gösterir.
+Enter'a bastığınızda tarayıcı düğmeyi çalıştırır ve etkinlik kaydedilir.
+Liste baştan oluşturulursa eski düğme Belge Nesne Modeli (DOM) ağacından
+çıkar. Yerine üzerinde aynı yazı bulunan bir düğme gelebilir. Ancak
+tarayıcıda artık liste içindeki hiçbir denetim odakta olmayabilir.
+Böylece ekrandaki sonuç doğru görünse bile klavyeyle gezinme kesintiye uğrar.
+
+Listeyi değiştirmeden hemen önce `document.activeElement` özelliğinden
+hangi düğümün odakta olduğunu öğreniriz. `robotics` kimliği, o düğümün
+temsil ettiği etkinliği belirtir. Eski düğmeye ait bir başvuru,
+değiştirme işleminden sonra da aynı nesneyi gösterir. Ancak nesnenin
+`isConnected` özelliği artık `false` değerindedir. Yeni düğme, aynı
+etkinliği temsil eden ayrı bir nesnedir. Liste yeniden sıralandığında
+veya kısaldığında bu ayrım önem kazanır. Etkinliğin sıradaki konumu
+değişebilir, kimliği ise aynı kalır.
+
+### Bir sonraki tuş vuruşunun nereye gideceğini belirleyin
+
+Şekil 5.14 bu kararı özetler. Önce etkin öğenin sayfada yenileyeceğiniz
+bölüme ait olup olmadığına bakın. Odak listenin üstündeki filtredeyse orada
+kalsın. Bir kartın Kaydet düğmesi odaktaysa listeyi yenilemeden önce
+etkinliğin kimliğini saklayın. Yeni listeyi oluştururken düğmeleri bir
+`Map` içinde saklayın ve anahtar olarak etkinlik kimliğini kullanın.
+Belge parçasını ağaca yerleştirdikten sonra düğmesi odakta olan etkinliği
+bu eşlemede arayın.
+
+- **Aynı etkinlik görünür durumda.** Odağı o etkinliğin yeni düğmesine verin.
+  Kullanıcı Boşluk veya Enter tuşuna yeniden basabilir ya da Tab ile bir sonraki denetime geçebilir.
+- **Etkinlik filtre nedeniyle görünmüyor.** Odağı **Yalnızca kaydedilmemişleri göster**
+  kutusuna verin. Kullanıcı filtreyi değiştirebilir veya Tab ile kalan
+  etkinliklere geçebilir. Liste boşalsa bile bu kutu görünür kalır.
+- **Odak, yenilenen listenin dışında.** Odağı olduğu yerde bırakın.
+  Her yenilemede odağı sonuçlara taşımak, üstteki denetimlerle çalışan
+  kullanıcının işini kesintiye uğratır.
+
+Atölye `focus()` yöntemini varsayılan davranışıyla çağırır. Gerekirse
+tarayıcı, hedefi görünür kılacak şekilde sayfayı kaydırabilir. Uzun bir
+sayfada `focus({ preventScroll: true })` kullanacaksanız hedef zaten
+görünür olmalı veya uygulama hedefi görünür kılmalıdır. Odak çizgisini
+`:focus-visible` stili çizer. Düğmenin `aria-pressed` özniteliği kayıt
+durumunu odak çizgisinden bağımsız olarak bildirir. Durum satırı ise
+odağı yararlı bir denetimde tutarken yapılan işlemi bildirir. Klavye ve
+kaydırma davranışları [W3C klavye arayüzü rehberinde](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
+ve [MDN focus() başvurusunda](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus)
+açıklanır.
+
+### Listeyi yenileyen kodu okuyun
+
+`labs/week-05-focus/focus.js` dosyasını açın. Aşağıdaki parça,
+`render()` işlevinin odakla ilgili satırlarını bir araya getirir. Aradaki
+döngü, görünür etkinliklerden `next` belge parçasını ve `buttonsById`
+eşlemesini oluşturur.
+
+```javascript
+const active = document.activeElement;
+const focusedId = list.contains(active) ? active.dataset.eventId : undefined;
+
+// Build the fragment and index the buttons for visible events.
+
+list.replaceChildren(next);
+if (preserve.checked && focusedId) {
+  const destination = buttonsById.get(focusedId) ?? filter;
+  destination.focus();
+}
+```
+
+İlk iki satır, düğme hâlâ belgeye bağlıyken odağı okur.
+`replaceChildren()` yeni kartları yerleştirir. Böylece `buttonsById`
+içindeki hedefler de belgeye bağlanır. Arama sonucu `undefined` ise
+`??` işleci filtreyi seçer. Yenileme başladığında kalıcı denetimlerden
+biri odakta olabilir. Bu durumda `focusedId` değeri `undefined` olur
+ve koşul sağlanmadığı için kod odağı olduğu yerde bırakır.
+
+### Laboratuvar - Yenilemeden önce ve sonra odaktaki öğeyi kaydedin
+
+Depo kökünde, yani `package.json` dosyasının bulunduğu dizinde
+`node scripts/serve-static.mjs labs/week-05-focus 8187` komutunu
+çalıştırın. Terminal çalışmaya devam ederken tarayıcıda
+[yerel atölyeyi](http://localhost:8187/tr.html) açın. Üç Campus Hub kartı,
+iki onay kutusu ve kartların altında bir gözlem alanı görmelisiniz.
+Kaydedilen etkinlikler bellekte tutulur. Sayfayı yeniden yükleyince
+bu kayıtlar silinir.
+
+1. **Odağı geri yükle** işaretli, **Yalnızca kaydedilmemişleri göster** işaretsiz olsun. Tab ile **Robotik Gecesi · Kaydet** düğmesine gelin ve Enter'a basın. Şekil 5.15'te **Yenilemeden önce** ve **Yenilemeden sonra** alanlarında aynı etkinlik kimliği görülür. Düğmenin rengi kayıt durumunu, çevresindeki çizgi ise bir sonraki tuş vuruşunun nereye gideceğini gösterir.
+2. Düğmedeyken iki kez Shift+Tab ile **Odağı geri yükle** kutusuna dönün. Boşluk tuşuyla işareti kaldırın. İki kez Tab tuşuna basarak düğmeye dönün ve Enter'a basın. Chrome'da **Yenilemeden sonra** alanı belge gövdesini gösterir. İşlem gerçekleşti ve kart hâlâ görünür, ancak daha önce klavye girdisini alan denetim ağaçtan çıkarıldı.
+3. **Odağı geri yükle** kutusunu yeniden işaretleyin ve filtreyi açın. Filtreden Tab ile ilk kaydedilmemiş karta geçin ve Enter'a basın. Şekil 5.16'da kayıtlı kart görünümden çıkmıştır ve **Şu anki odak** alanında filtre görünür. Kalan etkinlikleri de kaydedin. Liste boşaldığında odağın hâlâ filtrede olduğunu doğrulayın.
+4. Filtre odaktayken Boşluk tuşuna basarak tüm etkinlikleri yeniden gösterin. Üç kart da geri gelir ve odak filtrede kalır. Yukarıdaki üç olasılıktan hangisinin gerçekleştiğini yazın. Odaktaki kutu yenilenen listenin dışında bulunduğu için üçüncü olasılık gerçekleşti.
+
+<!-- media:focus-restored -->
+
+<!-- media:focus-filtered -->
+
+İkinci bir denetim için denemenin ardından tarayıcı geliştirici araçlarında
+**Console** panelini açın. Tarayıcının o anda odakta tuttuğu düğümü görmek
+için `document.activeElement` ifadesini çalıştırın. Geliştirici araçlarını
+açmak klavye odağını web sayfasından uzaklaştırabilir. Yenileme anını
+incelerken atölyenin **Yenilemeden önce** ve **Yenilemeden sonra**
+alanlarını kullanın. [Atölye dosyalarında](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-05-focus)
+her iki dil için yönerge bulunur.
+
+**Öğretim elemanı için kontrol noktası.** Etkinlikler kaydedildikten
+hemen sonra yeniden sıralansaydı ne olacağını sorun. Öğrenciler, sırası
+değişen bir etkinliğin yeni düğmesinin kimliğiyle nasıl bulunacağını
+açıklayabilmelidir. Düğmeyi yerinde güncellemek mümkünse o düğümü ağaçta
+tutun ve basılı durumunu değiştirin. Tarayıcı böylece odağı kendiliğinden
+koruyabilir. Her iki yaklaşımı da Tab, Shift+Tab ve Enter ile deneyin.
+Fareyle çalıştırma ve klavyeyle gezinme sırasında farklı odak
+davranışları görülebilir.
+
 ---
 
 ## Temeller laboratuvarı 5 - Girdi, veri ve ekrandaki sonucu ayırın
@@ -1782,6 +1895,14 @@ Gözlemler arasındaki farkları kullanarak her sınırda neyin değiştiğini a
     güncelleyeceğinizi açıklayın.
 50. Bir bileşen taşınır ve bağlanma geri çağrısı yeniden çalışır. Dinleyicilerin ve
     gözlemcinin ömrünü bileşenin bağlantı süresine bağlamanın bir yolunu açıklayın.
+51. Ortadaki etkinlik kaydedilir kaydedilmez üç etkinliğin sırası
+    değişiyor. Odağı eski liste diziniyle ve etkinlik kimliğiyle
+    geri yüklemenin sonuçlarını karşılaştırın.
+52. Kullanıcı yalnızca kaydedilmemişleri gösteren listedeki son kartı
+    kaydediyor. Odağı filtreye vermenin neden yararlı olduğunu açıklayın
+    ve işlem sonrasında hangi gözlemleri beklediğinizi yazın.
+53. Kullanıcı odaktaki filtreyi değiştiriyor. Liste yeni düğmelerle
+    oluşturuluyor. Odağın filtrede kaldığını hangi gözlem doğrular?
 
 ---
 
@@ -2192,6 +2313,33 @@ başlatın. Bağlantı kesilince dinleyicileri iptal edin ve gözlemcinin bağla
 Yeniden bağlantıda yeni denetleyici ve gözlemciyle yeni bir yaşam döngüsü başlar. Bileşeni
 taşıyıp tek bir etkinleştirmenin tek bir tepki oluşturduğunu doğrulayın.
 
+## Yanıt 51
+
+Eski dizin yalnızca listedeki bir konumu gösterir. Sıralama değiştiğinde
+o konumdaki düğme başka bir etkinliği temsil edebilir. Kullanıcının bir
+sonraki tuş vuruşu bu durumda yanlış etkinliği etkiler. Listeyi
+yenilemeden önce etkinlik kimliğini kaydedin ve o kimliğe karşılık gelen
+yeni düğmeyi bulun. Düğümler ayrı nesnelerdir, ancak gözlem alanları
+aynı etkinliği gösterir.
+
+## Yanıt 52
+
+Listede odaklanabilecek etkinlik düğmesi kalmamıştır. Filtre görünür
+kaldığı için kullanıcı bu kutuyla kayıtlı etkinlikleri yeniden
+gösterebilir. Boş liste, boşluğun nedenini açıklayan bir ileti ve
+**Yalnızca kaydedilmemişleri göster** kutusunda bir odak çizgisi
+beklenir. İlk gözlem alanı önceki etkinliği, ikinci alan ise filtreyi
+göstermelidir. Boşluk tuşuna basınca kayıtlı kartlar geri gelmeli
+ve odak kutuda kalmalıdır.
+
+## Yanıt 53
+
+Her iki gözlem alanında da filtre görünmelidir. Liste yenilendikten
+sonra da aynı kutu nesnesi odakta kalır. Eski kart düğümleri ise
+belgeden ayrılır. Filtre listenin dışında olduğu için kod bir kart
+kimliği kaydetmez ve odağı taşımaz. Son olarak Tab tuşuna basıp
+gezinmenin yeni listeye doğru devam ettiğini doğrulayın.
+
 # 14. Kısa sınav
 
 1. DOM neyin kısaltmasıdır? **Document Object Model.**
@@ -2245,6 +2393,11 @@ taşıyıp tek bir etkinleştirmenin tek bir tepki oluşturduğunu doğrulayın.
     **Denetimler sıfırlanmadan önce. İşleyici önceki değerleri görebilir.**
 45. Campus Hub kartı yeniden oluşturulduğunda hangi kimlik korunur? **Uygulamadaki etkinlik
     kimliği. Önceki ve yeni düğmeler farklı DOM nesneleridir.**
+46. Kod, odaktaki kartın etkinlik kimliğini ne zaman okumalı? **Liste
+    yenilenmeden önce, odaktaki düğme hâlâ belgeye bağlıyken.**
+47. Odak ve kayıt durumu neden bağımsız değişebilir? **Odak bir tarayıcı
+    düğümüne aittir. Kayıt kümesi ise kullanıcının kaydettiği etkinliklerin
+    kimliklerini tutar.**
 
 ---
 
