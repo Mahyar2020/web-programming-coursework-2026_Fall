@@ -1038,6 +1038,91 @@ Laboratuvarda karşılaştırmayı doğrudan yinelemek yerine gerçekten
 kullandığınız işlevi içe aktarın. Böylece üretim kodundaki yanlış
 karşılaştırma sınamayı etkiler.
 
+## 9.1 Kapanış anı sınamasını tekrarlanabilir kılın
+
+Campus Hub, kayıtların `2026-12-18T15:00:00.000Z` anında
+kapanacağını ilan etsin. Sondaki `Z`, Eşgüdümlü Evrensel
+Zamanı (UTC, Coordinated Universal Time) gösterir. Duyuruda
+yazılı ana gelindiğinde kayıtlar kapanmış olmalıdır.
+Bitiş anı, kabul edilen zaman aralığının dışında kalan
+**üst sınırdır**. Bu andan önce başvuru kabul edilebilir.
+Bitiş anındaki bir başvuru reddedilir. Şekil 4.44,
+sınayacağımız üç anı işaretler.
+
+JavaScript bu anları, UTC ile 1 Ocak 1970'in başlangıcından
+itibaren geçen tamsayı milisaniye sayısıyla gösterebilir.
+Atölye, ilan edilen zaman damgasını `Date.parse()` ile
+okuyup bitiş değerini elde eder. Uygulama gerçek bir
+etkinliği denetlerken geçerli zamanı `Date.now()` ile
+okuyup sayıyı karar işlevine verebilir. Karar işlevi
+zamanı argüman olarak aldığı için bir sınama, beklemeden
+ve bilgisayarın saatini değiştirmeden istediği anı seçebilir.
+
+```js
+function canRegisterAt(now, deadline) {
+  if (!Number.isSafeInteger(now) || !Number.isSafeInteger(deadline)) {
+    throw new RangeError("Both instants must be safe integer millisecond values.");
+  }
+  return now < deadline;
+}
+```
+
+`now` sınanan andır. O anki gerçek zaman veya sınama
+için seçilmiş sabit bir değer olabilir. `deadline`,
+etkinlik için ilan edilen bitiş anıdır. İki argüman
+aynı birimi kullanır. Denetim, geçersiz sayısal
+değerleri ve zaman damgası dizgelerini karşılaştırmadan
+önce reddeder. Böylece JavaScript'in karşılaştırma
+sırasında örtük dönüşüm yapması önlenir. İşlev, çağıran
+kodun önceden zaman değeri olarak yorumladığı değerleri
+karşılaştırır. Tarih çözümleme ve saat dilimi seçimi
+çağıran koda aittir. Yayındaki hizmet, etkinliğin bitiş
+anını kendi saatini kullanarak uygular. Tarayıcıdaki
+atölye, kuralı yerel bir hesap olarak incelemenizi sağlar.
+
+### Durumları gereksinimden çıkarın
+
+Sabit bir bitiş anı için üç durum yazın. Bir milisaniye
+önce `true` bekleyin. Tam bitiş anında `false`,
+bir milisaniye sonrasında yine `false` bekleyin. Bu
+komşu değerler geçişin iki yanını ve tam sınırdaki
+kararı sınar. Ayrı bir geçersiz girdi sınamasına
+`NaN` gibi bir argüman verin. Bu durumda denetimin
+hata fırlatması gerekir. Böylece kapanmış kayıtla
+kullanılamayan zaman değerini ayırırsınız.
+
+Sınama dosyası beklenen üç kararı örnek veri olarak
+saklar ve her satıra ayrı bir sınama adı verir.
+`assert.equal(canRegisterAt(deadline + offset, deadline), expected)`
+ifadesi kuralı sabit bir girdiyle çağırır. Boole
+sonucunu yazılı gereksinimden alınan değerle
+karşılaştırır. Beklenen değerler de uygulamadaki aynı
+karşılaştırmayla hesaplansaydı kural değiştiğinde iki
+taraf birlikte değişebilirdi. Kodu çalıştırmadan önce
+beklenen değerleri gereksinime göre belirleyin.
+
+### Sınamanın olası hatayı yakaladığını doğrulayın
+
+Atölyede bilerek hatalı yazılmış bir `<=` kuralı
+vardır. Bu kural bitişten bir milisaniye önce ve
+sonra doğru kuralla aynı sonucu verir. Yalnızca
+eşitlikte farklı karar verir. Hatalı kural seçildiğinde
+ortadaki satırda beklenen sonuç **Kapalı**, gözlenen
+sonuç **Açık** olur. Şekil 4.45 bu tek uyuşmazlığı
+gösterir. Geçen diğer iki satır, sıradan erken ve geç
+örneklerin tek başına bu hatayı neden yakalayamadığını
+açıklar.
+
+Sonraki sınır sınamalarında da aynı yöntemi kullanın.
+Gereksinimi belirleyin, yapılması olası bir karşılaştırma
+hatası seçin ve yazdığınız durumun bu hatayı yakaladığını
+doğrulayın. Sınamayı gerçek saatten bağımsız kurun ve
+her durumu temsil ettiği anla adlandırın. Geçen
+sınamalar, seçtiğiniz durumlarda kuralın nasıl çalıştığını
+belgeler. Saat bilgisinin nereden geldiği veya sunucunun
+son isteği hangi anda kabul ettiği ayrı bir gereksinimse
+onu ayrıca inceleyin.
+
 # 10. Yürütme, hazırlık, çağrılar ve dönüşler
 
 Bir işlev çağrıldığında çalışma zamanı o çağrıya ait parametreleri ve yerel
@@ -2563,6 +2648,33 @@ komutunu çalıştırın. `null` gönderen sınamayı bulun.
 Argümanın yapısından kaynaklanan hata sınamaya
 kadar iletilir ve iz kaydı temizlemeyi gösterir.
 
+## Son kayıt sınırı atölyesi - Eşitlik hatasını yakalayın
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Terminalde yazan adresi açıp yolu
+`/deadline-workshop.html?lang=tr` olarak değiştirin.
+Şekil 4.44'teki zaman doğrultusunu izleyin ve ilan
+edilen kapanış kuralına göre üç kararı tahmin edin.
+Tarayıcı ilk açılışta üç durumun da geçtiğini gösterir.
+
+<!-- figure:javascript-deadline-boundary -->
+
+**Hatalı kural (<=)** seçeneğini seçin. Şekil 4.45
+hangi satırın kaldığını gösterir. Beklenen ve gözlenen
+hücreleri okuyun. İki komşu satırın geçmeye devam ettiğini
+doğrulayın.
+
+<!-- media:week-04-deadline-workshop -->
+
+Doğru karşılaştırmaya dönmek için **Bitiş anında kapanır (<)**
+seçeneğini seçin. Depo kökünde açtığınız ikinci terminalde
+`node --test labs/week-04-state/deadline-model.test.js`
+komutunu çalıştırın. Çalıştırıcı üç adlandırılmış sınır
+durumunu ve geçersiz zaman damgası sınamasını bildirir.
+Sınama dosyasını açıp her satırın zaman damgasının
+nerede hesaplandığını bulun. Bitiş anı sabit olduğu için
+sınamalar yarın da aynı yanıtları üretir.
+
 # Alıştırmalar
 
 ## Temeller
@@ -2965,6 +3077,27 @@ Bir çalışma arkadaşınız `finally` bloğunda
 ekliyor. Önizleme başarıyla oluşturulduktan sonra
 çağıran kod ne alır? Nedenini açıklayın ve başarı
 sonucunu koruyan sürümü yazın.
+
+### Alıştırma 77 - Üç zaman değerini sınıflandırma
+
+İlan edilen kurala göre bitiş anında kayıt kapanmıştır.
+`now = deadline - 1`, `now = deadline` ve
+`now = deadline + 1` için sonuçları tahmin edin.
+Hatalı bir `<=` karşılaştırmasını hangi durum yakalar?
+
+### Alıştırma 78 - Zamana bağlı sınamayı sabitleme
+
+Bir sınama `canRegisterAt(Date.now(), deadline)`
+çağrısını yapıp `true` bekliyor. Sabah geçiyor,
+kayıt kapandıktan sonra kalıyor. Bilgisayarın saatine
+bağlanmadan açık olan tarafı sınayacak çağrıyı yazın.
+
+### Alıştırma 79 - Reddedilen isteği geçersiz girdiden ayırma
+
+`false` döndüren bir argüman çifti ve `RangeError`
+üreten başka bir çift seçin. Arayüzde bu iki
+sonuca neden farklı yanıtlar verilmesi gerektiğini
+açıklayın.
 
 # Gerekçeli yanıtlar
 
@@ -3423,6 +3556,31 @@ Bloğu `finally { setBusy(false); }` olarak yazın.
 Temizleme normal biçimde tamamlandığında çağıran
 kod, `try` içinde hazırlanan başarı kaydını alır.
 
+## Yanıt 77
+
+Sonuçlar sırasıyla `true`, `false` ve `false`
+olur. `<=` eşitliği kabul ettiği için yalnızca
+ortadaki durum değişir. Komşu durumlar da kuralın
+daha erken anı kabul edip daha geç anı reddettiğini
+doğrular.
+
+## Yanıt 78
+
+`assert.equal(canRegisterAt(deadline - 1, deadline), true)`
+yazın. Geçerli ve sabit bir bitiş anı seçin, sonra
+ondan bir milisaniye önceki anı verin. Her çalıştırmada
+girdi ile sınır arasındaki ilişki aynı kalır.
+
+## Yanıt 79
+
+Geçerli bir bitiş anıyla `canRegisterAt(deadline, deadline)`
+çağrısı `false` döndürür. Kayıt o anda kapanmıştır.
+`canRegisterAt(NaN, deadline)` çağrısı ise ilk argüman
+kullanılamadığı için `RangeError` fırlatır. Sayfa ilk
+durumda kaydın kapandığını bildirebilir. İkinci durumda
+isteği gerçekten geç gelmiş gibi ele almak yerine
+geçersiz zaman damgasının kaynağını araştırın.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -3520,6 +3678,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 75. `PreviewError` nesnesindeki `cause` özelliği neyi korur?
 76. `try` bloğundaki bir dönüşe göre temizleme ne zaman çalışır?
 77. Dıştaki `catch` tanımadığı hatayı neden yeniden fırlatır?
+78. Kapanış anının kabul edilen aralığın dışında kalması, o andaki istek için ne anlama gelir?
+79. Sınama neden `Date.now()` çağırmak yerine bir zaman damgası verir?
+80. `<` yerine `<=` yazıldığında hangi sınır satırı değişir?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -3600,6 +3761,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 75. Kayıt defterindeki ilk `RangeError` nesnesini, doğrulama iletisiyle birlikte korur.
 76. Dönüş değeri hazırlandıktan sonra ve değer çağırana verilmeden önce temizleme çalışır.
 77. Dış katman `PreviewError` hatasını nasıl bildireceğini bilir. Başka hataları yeniden fırlatmak tanı bilgilerini korur ve onları geçersiz kapasite olarak sınıflandırmayı önler.
+78. İstek, açık kayıt aralığının dışında kalır. Karar `false` olur.
+79. Sabit girdi sonucu tekrarlanabilir kılar ve sınamanın beklemeden tam sınır anına ulaşmasını sağlar.
+80. `now` ile `deadline` eşit olduğu satır değişir. `<=` eşitliği kapsadığı için kapalı kararını açığa çevirir.
 
 # Oturum özeti
 
@@ -3664,6 +3828,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [Harvard CS50 algoritma notları](https://cs50.harvard.edu/x/notes/3/), [MDN sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) ve [MDN toSorted()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted). Sıralama problemini JavaScript'in karşılaştırıcı ve dönüş değeri kurallarıyla birlikte inceleyin.
 - [MDN Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) ve [ECMAScript anahtarlı koleksiyon kuralları](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-set-objects). Küme üyeliğini, farkın yönünü ve kesişimin yineleme sırasını inceleyin.
 - [MDN hata nedenleri](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause), [MDN try, catch ve finally](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch) ve [Eloquent JavaScript, Bugs and Errors](https://eloquentjavascript.net/08_error.html). Bir hatanın ele alınmasını, yeniden fırlatılmasını ve işlem sonundaki temizlemeyi izleyin.
+- [MIT Software Construction sınama ders notu](https://web.mit.edu/6.031/www/sp21/classes/03-testing/) ve [Node.js sınama çalıştırıcısı](https://nodejs.org/api/test.html). Girdi gruplarını ve sınır değerlerini inceleyip sözleşmeyi adlandırılmış durumlarla sınayın.
 
 ## Sık değişen bilgiler
 

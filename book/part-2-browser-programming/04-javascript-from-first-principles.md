@@ -2307,6 +2307,87 @@ scratch copy. A test that still passes may be exercising a different path.
 Restore the intended code and run the test runner again. This exercise
 connects a test name to the defect it can detect.
 
+## 9.1 Make a closing-time test repeatable
+
+Campus Hub announces that registration closes at
+`2026-12-18T15:00:00.000Z`. The suffix `Z` marks Coordinated
+Universal Time (UTC). At the exact instant printed in the
+announcement, the form should already be closed. This
+deadline is an **exclusive upper bound**. An instant before
+the bound can be accepted. The instant equal to it is the
+first to be refused. Figure 4.44 marks the three places we
+will test.
+
+JavaScript can represent these instants as whole millisecond
+counts from the start of 1 January 1970 in UTC. The lab uses
+`Date.parse()` on the published timestamp to obtain the
+deadline. When a real event is checked, the application can
+read the current time with `Date.now()` and pass the number
+to its decision function. The decision itself receives the
+time as an argument, so a test can choose any instant without
+waiting or changing the computer's clock.
+
+```js
+function canRegisterAt(now, deadline) {
+  if (!Number.isSafeInteger(now) || !Number.isSafeInteger(deadline)) {
+    throw new RangeError("Both instants must be safe integer millisecond values.");
+  }
+  return now < deadline;
+}
+```
+
+Read `now` as the instant being tested, which could be an
+actual current time or a fixed fixture. Read `deadline` as
+the event's stated closing time. Both arguments use the same
+unit. The guard rejects invalid numeric values and timestamp
+strings before JavaScript can coerce them during comparison.
+The function compares values that the caller has already
+interpreted as instants. It does not parse dates or choose a
+time zone. The deployed service would apply the event's
+deadline using its own clock. The browser demonstration lets
+students inspect the rule as a local calculation.
+
+### Derive the cases from the requirement
+
+Write three cases against a fixed deadline. One millisecond
+before it, expect `true`. At the exact deadline, expect
+`false`. One millisecond afterward, still expect `false`.
+These neighboring values test both sides of the transition
+and the decision at the edge. A separate invalid-input test
+checks an argument such as `NaN`. It expects the guard to
+throw. This distinguishes a closed registration from an
+unusable time value.
+
+The actual test file stores the three expected decisions
+in a data fixture and registers one named test per row.
+`assert.equal(canRegisterAt(deadline + offset, deadline), expected)`
+calls the rule with a fixed input and compares its Boolean
+result with a value taken from the written requirement.
+If the expected values were calculated with the same
+comparison used by the implementation, a change to that
+comparison could move both sides together. Set the expected
+values before exercising the code.
+
+### Check that the test detects a likely defect
+
+The workshop offers a deliberately faulty `<=` rule. It
+agrees with the intended rule one millisecond before and
+one millisecond after the deadline. It gives the wrong answer
+only on equality. With the faulty rule selected, the middle
+row therefore reads `Closed` as expected and `Open` as observed.
+Figure 4.45 shows that one disagreement. The other two passing
+rows explain why ordinary early and late examples alone
+would miss the defect.
+
+Use the same approach with future boundary tests. Identify
+the requirement, choose a nearby mistake to check, then verify
+that the intended case detects it. Keep the test independent
+of the wall clock and give each case a name that identifies
+the instant it represents. Passing tests document the cases
+you chose. Investigate any separate requirement about where
+the clock reading comes from or when a server accepts the
+final request.
+
 ---
 
 # 10. Execution has preparation, calls, and returns
@@ -4182,6 +4263,31 @@ run `npm run test:state-workshop`. Find the test that passes
 `null`. The shape error propagates to the test, while the
 busy trace still records cleanup.
 
+## Deadline testing workshop - Catch the equality mistake
+
+From the repository root, run `npm run serve:state-workshop`.
+Open the printed address and change the path to
+`/deadline-workshop.html`. Follow the time axis in Figure 4.44
+and predict the three decisions under the published closing
+rule. The initial browser view reports three passing cases.
+
+<!-- figure:javascript-deadline-boundary -->
+
+Select **Faulty rule (<=)**. Figure 4.45 shows which row now
+fails. Read the expected and observed cells aloud. Confirm
+that both neighboring rows still pass.
+
+<!-- media:week-04-deadline-workshop -->
+
+Select **Closes at deadline (<)** to restore the intended
+comparison. In a second terminal in the repository root run
+`node --test labs/week-04-state/deadline-model.test.js`.
+The runner reports the three named boundary cases and the
+invalid timestamp test. Open the test source and find where
+the timestamp for each row is calculated. The same fixed
+deadline lets the cases run again tomorrow with the same
+answers.
+
 # Exercises
 
 ## Foundation
@@ -4645,6 +4751,26 @@ A colleague adds `return false` after `setBusy(false)` in the
 `finally` block. What would the caller receive after a
 successful preview and why? Write the version that preserves
 the successful result.
+
+### Exercise 77 - Classify the three instants
+
+The published policy excludes the deadline itself. Predict
+the results for `now = deadline - 1`, `now = deadline`,
+and `now = deadline + 1`. Identify the case that detects a
+mistaken `<=`.
+
+### Exercise 78 - Stabilize a time-dependent test
+
+A test calls `canRegisterAt(Date.now(), deadline)` and expects
+`true`. It passes in the morning and fails once registration
+closes. Rewrite the call to test the open side without
+depending on the computer's clock.
+
+### Exercise 79 - Distinguish refusal from invalid input
+
+Choose one pair of arguments that gives `false` and another
+that raises `RangeError`. Explain why these results call for
+different responses at the interface.
 
 # Worked answers
 
@@ -5309,6 +5435,30 @@ replaces the earlier planned return. Keep the block as
 normally, the caller receives the success record prepared
 inside `try`.
 
+## Answer 77
+
+The results are `true`, `false`, and `false`.
+Only the middle case changes under `<=`, which includes
+equality. The neighboring cases remain useful because they
+verify that the rule accepts the earlier side and rejects the
+later side.
+
+## Answer 78
+
+Use `assert.equal(canRegisterAt(deadline - 1, deadline), true)`.
+Choose a valid fixed deadline and supply the instant one
+millisecond before it. The assertion now checks an input
+whose relationship to the bound is the same every time it runs.
+
+## Answer 79
+
+With a valid deadline, `canRegisterAt(deadline, deadline)`
+returns `false` because the registration window has closed.
+`canRegisterAt(NaN, deadline)` throws `RangeError` because
+the first argument is unusable. The page can report closure in
+the first case. In the second, diagnose the source of the
+invalid timestamp instead of treating it as a real late request.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -5416,6 +5566,9 @@ execution order.
 75. What does the `cause` property preserve in `PreviewError`?
 76. When does the cleanup run relative to a return from the `try` block?
 77. Why does the outer catch throw an unrecognized error again?
+78. What does an exclusive deadline mean for a request at that instant?
+79. Why does the test pass a timestamp instead of calling `Date.now()`?
+80. Which boundary row changes when `<` is replaced by `<=`?
 
 ## Quiz answers and misconception notes
 
@@ -5496,6 +5649,9 @@ execution order.
 75. It preserves the original `RangeError` object from the registration ledger, including its validation message.
 76. Cleanup runs after the return value is prepared and before that value is delivered to the caller.
 77. The outer layer knows how to report a `PreviewError`. Rethrowing other failures preserves their diagnostic information and avoids classifying them as invalid capacity.
+78. The request is already outside the open registration window. The decision returns `false`.
+79. A fixed input gives a repeatable result and lets the test reach a precise boundary without waiting.
+80. The row where `now` equals `deadline`. It changes from closed to open because `<=` includes equality.
 
 ---
 
@@ -5601,6 +5757,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 33. [Harvard CS50, Algorithms](https://cs50.harvard.edu/x/notes/3/) and [MDN on sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) and [toSorted](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted). Compare the sorting problem with the JavaScript callback and return-value contracts.
 34. [MDN on Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) and the [ECMAScript keyed collections specification](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-set-objects). Check set membership, directional differences, and the iteration order of intersections.
 35. [MDN on error causes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause), [MDN on try, catch, and finally](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch), and [Eloquent JavaScript, Bugs and Errors](https://eloquentjavascript.net/08_error.html). Follow a failure through recovery, rethrowing, and cleanup.
+36. [MIT Software Construction, Testing](https://web.mit.edu/6.031/www/sp21/classes/03-testing/) and the [Node.js test runner](https://nodejs.org/api/test.html). Review input partitions and boundary values, then use named test cases to exercise the contract.
 
 ## What changes often?
 

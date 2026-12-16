@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Deadline testing workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./deadline-workshop.js"></script>
+    <style>
+      .deadline-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-block: .8rem;
+        font-size: .88rem;
+      }
+      .deadline-table th,
+      .deadline-table td {
+        padding: .55rem .35rem;
+        text-align: left;
+        border-bottom: 1px solid #b6cfd2;
+      }
+      .deadline-table [data-result="fail"] {
+        background-color: #fbefe2;
+        color: #69380f;
+      }
+      #rule {
+        max-width: 100%;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Deadline testing workshop</h1>
+      <p id="intro">Registration closes at the published deadline.</p>
+      <section>
+        <h2 id="test-title">Three boundary cases</h2>
+        <p class="workshop-output"><span id="deadline-label">Deadline (UTC)</span>
+          <code id="deadline"></code>
+        </p>
+        <label for="rule" id="rule-label">Comparison rule</label>
+        <select id="rule">
+          <option value="reference" id="reference">Closes at deadline (&lt;)</option>
+          <option value="fault" id="fault">Faulty rule (&lt;=)</option>
+        </select>
+        <table class="deadline-table" aria-labelledby="test-title">
+          <thead>
+            <tr>
+              <th scope="col" id="case-heading">Case</th>
+              <th scope="col" id="expected-heading">Expected</th>
+              <th scope="col" id="observed-heading">Observed</th>
+              <th scope="col" id="result-heading">Result</th>
+            </tr>
+          </thead>
+          <tbody id="cases"></tbody>
+        </table>
+        <p id="summary" class="workshop-output" role="status"></p>
+      </section>
+    </main>
+  </body>
+</html>

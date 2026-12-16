@@ -109,6 +109,8 @@ Open `/roster-workshop.html` to reconcile registrations and completed
 training with set operations and a separate display order.
 Open `/preview-workshop.html` to trace an event preview's error cause
 and verify that cleanup runs after both success and failure.
+Open `/deadline-workshop.html` to test a closing-time comparison before,
+at, and after the boundary.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),

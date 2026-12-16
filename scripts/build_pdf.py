@@ -169,6 +169,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-preview-error-en.png",
         "Figure 4.43. A failed preview keeps both error names visible in the lab and clears the busy flag.",
     ),
+    "week-04-deadline-workshop": (
+        ROOT / "assets" / "images" / "week-04-deadline-en.png",
+        "Figure 4.45. The faulty comparison passes the two neighboring cases and fails at the deadline.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -291,6 +295,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-ranking-workshop": "Şekil 4.39. Yalnızca boş yere göre sıralama B'yi A'nın önünde tutar. Kimlik ölçütü A'yı öne alır.",
     "week-04-roster-workshop": "Şekil 4.41. Tarayıcı benzersiz kayıtları, iki farkı ve katılabilecek kişileri kayıt sırasıyla gösterir.",
     "week-04-preview-workshop": "Şekil 4.43. Önizleme başarısız olunca laboratuvarda iki hata adı görünür ve meşgul durumu temizlenir.",
+    "week-04-deadline-workshop": "Şekil 4.45. Hatalı karşılaştırma iki komşu durumda geçer ve bitiş anında kalır.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -330,6 +335,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-ranking-workshop": ROOT / "assets" / "images" / "week-04-ranking-tr.png",
     "week-04-roster-workshop": ROOT / "assets" / "images" / "week-04-roster-tr.png",
     "week-04-preview-workshop": ROOT / "assets" / "images" / "week-04-preview-error-tr.png",
+    "week-04-deadline-workshop": ROOT / "assets" / "images" / "week-04-deadline-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -772,6 +778,7 @@ class ConceptFigure(Flowable):
         "javascript-ranking-tie": "Figure 4.38. Both events have two seats. The second comparison changes the order of the tied pair.",
         "javascript-roster-overlap": "Figure 4.40. The overlap contains eligible participants. The two outer regions answer different follow-up questions.",
         "javascript-preview-cause": "Figure 4.42. The preview error keeps the constructor failure as its cause. Cleanup runs before the result reaches the page.",
+        "javascript-deadline-boundary": "Figure 4.44. The deadline is the first instant at which registration is closed.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -835,6 +842,7 @@ class ConceptFigure(Flowable):
         "javascript-ranking-tie": "Şekil 4.38. İki etkinliğin de iki boş yeri vardır. İkinci ölçüt eşit ikilinin sırasını değiştirir.",
         "javascript-roster-overlap": "Şekil 4.40. Kesişimde atölyeye katılabilecek kişiler vardır. Dış bölgeler iki ayrı takip listesi oluşturur.",
         "javascript-preview-cause": "Şekil 4.42. Önizleme hatası yapıcının hatasını neden olarak saklar. Sonuç sayfaya ulaşmadan temizleme çalışır.",
+        "javascript-deadline-boundary": "Şekil 4.44. Bitiş anı, kaydın kapalı olduğu ilk andır.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -1013,6 +1021,7 @@ class ConceptFigure(Flowable):
             "javascript-ranking-tie": 79,
             "javascript-roster-overlap": 88,
             "javascript-preview-cause": 83,
+            "javascript-deadline-boundary": 70,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2416,6 +2425,33 @@ class ConceptFigure(Flowable):
         self._box(c, xs[0], 12 * mm, x + widths[-1] - xs[0], 13 * mm,
                   "finally   setBusy(false)", fill=PALE_TEAL, size=7.5)
         self._arrow(c, center, 33 * mm, center, 25 * mm)
+
+    def _draw_javascript_deadline_boundary(self, c):
+        turkish = self.language == "tr"
+        titles = ("1 ms önce", "Bitiş anı", "1 ms sonra") if turkish else (
+            "1 ms before", "At the deadline", "1 ms after"
+        )
+        states = ("Açık", "Kapalı", "Kapalı") if turkish else ("Open", "Closed", "Closed")
+        notes = ("now < deadline", "now === deadline", "now > deadline")
+        xs, widths = self._horizontal_layout([42, 45, 42], left_mm=8, right_mm=8)
+        axis_y = 22 * mm
+        self._arrow(c, 11 * mm, axis_y, self.width - 11 * mm, axis_y)
+        for x, width, title, state, note, fill in zip(
+            xs, widths, titles, states, notes, (PALE_TEAL, PALE_GOLD, PALE_BLUE),
+        ):
+            center = x + width / 2
+            c.setFillColor(NAVY)
+            c.setFont("BookSans-Bold", 7.8)
+            c.drawCentredString(center, 58 * mm, title)
+            self._box(c, x, 37 * mm, width, 15 * mm, state, fill=fill, size=8.2)
+            c.setStrokeColor(TEAL)
+            c.setLineWidth(.65)
+            c.line(center, 37 * mm, center, axis_y)
+            c.setFillColor(TEAL)
+            c.circle(center, axis_y, 1.25 * mm, fill=1, stroke=0)
+            c.setFillColor(MUTED)
+            c.setFont("BookMono", 6.7)
+            c.drawCentredString(center, 12 * mm, note)
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)
