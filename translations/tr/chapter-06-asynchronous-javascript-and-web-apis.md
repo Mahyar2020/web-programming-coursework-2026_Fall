@@ -1678,22 +1678,150 @@ kullandığınızı denetleyin.
 
 ## 9.6 Eşzamansız işi zaman çizelgesinde ölçün
 
-Console zamanları ilk iz için yararlıdır; ancak ana iş parçacığı engelini,
-çizimi veya ağ evrelerini açıklamaz. Performance paneli long task, promise
-callback, çizim ve kullanıcı girdisini aynı zaman çizelgesine; Network paneli
-bağlantı ve aktarım sürelerini yerleştirir. `performance.mark()` ve
-`performance.measure()` algoritmayı değiştirmeden uygulamaya özgü sınırlar ekler:
+Kampüs Portalı'nda bir etkinliğin ekranda görünmesi yaklaşık
+0,7 saniye sürüyor. Sayfa bu sırada bir tıklamaya
+yanıt verebilir mi? Sürenin nerede geçtiğine bakmak gerekir.
+Uygulama sunucudan yanıt beklerken tarayıcının ana iş parçacığı
+başka görevleri çalıştırabilir. Aynı iş parçacığını bir JavaScript
+döngüsü meşgul ediyorsa kullanıcı girdilerini işleyen kod ve ekranı
+çizen işlemler beklemek zorunda kalabilir. Geçen süre, sonucun ne
+kadar zamanda hazırlandığını söyler. Beklerken neler olduğunu
+anlamak için zaman çizelgesine bakarız.
 
-```js
-performance.mark("events:start");
-const events = await fetchEvents();
-performance.mark("events:ready");
-performance.measure("events request", "events:start", "events:ready");
+### 9.6.1 Performans atölyesi - bekleme ve ana iş parçacığı
+
+Atölye, **Web Studio, B salonu** etkinliğini üç yolla hazırlar.
+İlkinde yerel sunucu yaklaşık 700 milisaniye (ms) bekler ve
+etkinliği gönderir. İkincisinde sınırlı süre çalışan bir döngü,
+ana iş parçacığında 630 ms'lik işi canlandırır. Üçüncüsünde kod
+bu işi 30 ms'lik 21 dilime böler. Her iki dilim arasında kod,
+daha sonraki bir görevde zamanlayıcının sonuçlandıracağı bir
+promise'i bekler. Böylece başka işlere fırsat doğar. Sırada
+hangi görevin çalışacağına ve ekranın ne zaman çizileceğine
+tarayıcı karar verir. Döngü her adımda `await Promise.resolve()`
+çalıştırırsa sonraki dilime bir mikro görevle geçer ve aynı
+mikro görev denetim noktasını meşgul tutabilir. Girdilere ve
+çizime fırsat vermek istediğinizde dilimleri ayrı görevlere bölün.
+[HTML Standardı, olay döngüleri](https://html.spec.whatwg.org/multipage/webappapis.html#event-loops).
+
+Şekil 6.40 üç zaman çizelgesini karşılaştırır. Uygulama her
+denemenin başında ölçüm amacıyla 100 ms'lik bir zamanlayıcı
+kurar. Bu süre dolduğunda geri çağrı çalıştırılmaya uygun hâle
+gelir. Tarayıcı, uygun bir göreve sıra geldiğinde geri çağrıyı
+çalıştırabilir. Tek uzun görevde zamanlayıcı sonuç hazırlanana
+kadar bekler. Dilimlere ayrılan denemede toplam süre uzasa bile
+zamanlayıcının geri çağrısı iki dilim arasında çalışabilir.
+Bu ölçüm, zamanlayıcının geri çağrısına ne kadar çabuk sıra
+geldiğini gösterir. Gerçek bir kullanıcı girdisini ve onu
+izleyen çizimi ölçmek için o etkileşimi kaydetmek gerekir.
+Chrome, ana iş parçacığında 50 ms'yi aşan görevleri uzun görev
+olarak işaretler. Daha kısa dilimler tarayıcıya yanıt vermek
+için daha çok fırsat tanır. Cihazın hızı ve eşzamanlı işler
+sonucu etkileyebilir.
+[web.dev, uzun görevleri iyileştirme](https://web.dev/articles/optimize-long-tasks).
+
+<!-- figure:timing-workshop -->
+
+Tarayıcı başlangıcı, zamanlayıcının geri çağrısını ve etkinlik
+bilgisinin Belge Nesne Modeli'ne (DOM, *Document Object Model*)
+yazıldığı anı kaydeder. `timing-app.js` dosyasında zamanlayıcının
+geri çağrısındaki işaretin yanı sıra başlangıç ve sonuç için
+birer `performance.mark()` çağrısı vardır. Ölçüm, başlangıç ve
+sonuç işaretleri arasındaki süreyi verir. `run` denemenin adını,
+`startName` ve `readyName` ise bu iki işaretin adını taşır.
+Şekil 6.41, tek uzun görev denemesinin ürettiği sayıları gösterir.
+
+```javascript
+const start = performance.mark(startName);
+const probeTime = new Promise(resolve => {
+  timer = setTimeout(() => resolve(performance.mark(probeName).startTime), 100);
+});
+
+const event = await readEvent(mode);
+eventTitle.textContent = event.title;
+eventRoom.textContent = event.room;
+performance.mark(readyName);
+const interval = performance.measure(run, startName, readyName);
 ```
 
-Temsilî etkileşimi ölçün, sürenin neyi içerdiğini açıklayın ve iyileştirme iddiası
-öncesinde ölçümü tekrarlayın. Daha hızlı ağ yanıtı daha hızlı çizimi kanıtlamaz;
-kısa ortalama zararlı yavaş uç değerleri gizleyebilir.
+`interval.duration` milisaniye cinsindendir. Zamanlayıcı için
+gösterilen değer, geri çağrı işaretinin `startTime` değerinden
+`start.startTime` çıkarılarak bulunur. Böylece iki sayı da
+aynı başlangıca göre hesaplanır. Sayfa değerleri ekranda
+yuvarlayarak gösterir. Performans saati, sistem saatindeki
+düzeltmelerden etkilenmeden geçen süreyi ölçtüğü için bu
+karşılaştırmaya uygundur. Sonuç işareti, tarayıcı DOM'u
+güncelledikten sonra kaydedilir. Ekran bu güncellemeyi henüz
+çizmemiştir. İlk tıklamanın girdi kuyruğunda beklemiş
+olabileceği süre de ölçüme girmez. İşaret adlarını gerçekten
+kaydettiğiniz aşamalara göre seçin.
+[W3C User Timing](https://www.w3.org/TR/user-timing/).
+[W3C High Resolution Time, monoton saat](https://www.w3.org/TR/hr-time-3/#sec-monotonic-clock).
+
+**Laboratuvar.** Ders deposunda `package.json` dosyasını içeren
+klasörde bir terminal açın. `npm run serve:response-workshop`
+komutunu çalıştırın ve terminali açık bırakın. Chrome'da
+[yerel zamanlama atölyesini](http://127.0.0.1:8086/timing-tr.html)
+açın. Dosyalar ve yönerge
+[yanıt atölyesi klasöründedir](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response).
+Sekmeyi görünür tutun ve denemeler sırasında yavaşlatma
+ayarlarını aynı bırakın.
+
+1. **Tek uzun görev çalıştır** düğmesine basın. Düğme yeniden
+   etkinleştiğinde **Sonucu hazırlama süresi** ile
+   **100 ms'lik zamanlayıcının çalıştığı an** değerlerini
+   karşılaştırın. Şekil 6.41'de zamanlayıcı, çalışmaya uygun
+   hâle geldikten yüzlerce milisaniye sonra, sonuç hazırlanırken
+   geçen sürenin sonunda çalışır. Bu kipte etkinlik bellekte
+   hazır bulunduğu için sunucuya etkinlik isteği gönderilmez.
+2. Önce **Sunucuyu bekle**, sonra **Kısa dilimler çalıştır**
+   düğmesine basın. Her iki denemede de zamanlayıcının
+   sonuçtan çok önce çalışması beklenir. Şekil 6.42'de sunucuyu
+   bekleme ve dilimli çalışma, tek döngüye yakın sürelerde
+   tamamlanır. Zamanlayıcı ise çok daha erken çalışır. Kendi
+   ölçümlerinizi kaydedin. Tarayıcı, cihaz ve çalışan diğer
+   işlemler süreleri değiştirebilir.
+3. Windows'ta `F12`, macOS'ta `Command+Option+I` ile Chrome
+   Geliştirici Araçları'nı açın. **Performance** sekmesine
+   geçin. **Record** düğmesine basıp üç denemeyi yeniden
+   çalıştırın ve **Stop** ile kaydı bitirin. Kaydın genel
+   görünümünde denemeleri sırayla seçin. **Timings** satırında
+   `campus-network`, `campus-continuous` ve `campus-sliced`
+   ölçümlerini bulun. Satır kapalıysa genişletin. Başlangıç,
+   sonuç ve zamanlayıcı işaretleri, her denemeyi aşağıdaki
+   tarayıcı etkinliğiyle aynı zaman ekseninde incelemenizi sağlar.
+4. **Network** satırında `timing-event` isteğini seçip sürelerini
+   inceleyin. Bekleme bölümünün geniş, aktarımın kısa olması ve
+   bu sırada **Main** satırında az iş görünmesi, canlandırılan
+   sunucu gecikmesine işaret eder. `campus-continuous` aralığını
+   yakınlaştırıp **Main** satırındaki uzun görevi bulun. Sonra
+   `campus-sliced` aralığındaki kısa görevleri ve aralarındaki
+   boşlukları inceleyin. İsteği tek başına incelemek için ayrı
+   **Network** panelinden `timing-event` isteğini seçip **Timing**
+   sekmesini de açabilirsiniz.
+   [Chrome Geliştirici Araçları, Performance başvurusu](https://developer.chrome.com/docs/devtools/performance/reference).
+5. Denemeleri tekrarlayıp farkları açıklayın. Bir ölçüm kümesini
+   ve gecikmenin kaynağını gösteren bir kaydı saklayın. Ağ
+   denemesinde zamanlayıcı geç çalışırsa sekmenin ön planda
+   olduğunu doğrulayın. Beklenen zamanlayıcı anının çevresinde
+   başka işlerin çalışıp çalışmadığına **Main** satırından bakın.
+
+<!-- media:timing-blocked -->
+
+<!-- media:timing-comparison -->
+
+**Beklenen kanıt.** Ağ denemesinde istek, ölçülen aralığın
+büyük bölümünü kaplar ve zamanlayıcı sonuç işaretinden önce
+çalışır. Tek uzun görevde ana iş parçacığı, zamanlayıcının
+çalışmaya uygun hâle geldiği anda meşguldür. Zamanlayıcı
+sonuç işaretinin hemen ardından çalışır. Dilimli denemede
+birkaç kısa görev vardır ve zamanlayıcı bu görevlerin arasında
+çalışır. Denemeler arasında bu ilişkileri karşılaştırın.
+Bir değişiklik zamanlayıcının gecikmesini azaltırken toplam
+süreyi biraz artırıyorsa yanıt verebilirliği ve tamamlanma
+süresini ayrı ayrı değerlendirebilirsiniz. Temsilî denemeleri
+karşılaştırın ve yavaş denemelere ayrıca bakın. Ortalama değer,
+ara sıra ortaya çıkan uzun görevleri gizleyebilir.
 
 ## 9.7 Zaman, hata ve sıralamayı kontrollü girdi olarak test edin
 
@@ -1855,6 +1983,18 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
     değişikliği duyurusunun ise her okumadan önce doğrulanması
     gerekir. İkisi için birer önbellek politikası seçin. İkinci
     politikada varlık etiketinin nasıl işe yaradığını açıklayın.
+76. İki deneme yaklaşık 700 ms'de bitiyor. A denemesinde
+    zamanlayıcı 105. milisaniyede çalışıyor ve Network satırında
+    yanıt bekleyen bir istek var. B denemesinde zamanlayıcı
+    700. milisaniyede çalışıyor ve Main satırında tek bir uzun
+    görev görülüyor. Her iki durumda neyi araştırırsınız?
+77. Bir geliştirici dilimlerin arasında `await Promise.resolve()`
+    kullanıyor. Zamanlayıcıya ne olabileceğini tahmin edin ve iki
+    yaklaşım arasındaki zamanlama farkını açıklayın.
+78. `ready` işareti, `textContent` değerine atama yapıldıktan
+    sonra kaydediliyor. Bir geliştirici ölçülen aralığı, fiziksel
+    tıklamadan ekrana çizime kadar geçen süre olarak sunuyor.
+    Bu sonuca varmadan önce hangi kanıtı toplarsınız?
 
 ---
 
@@ -2390,6 +2530,43 @@ Tarayıcının elinde önceki kopya varsa etiketle koşullu istek
 gönderebilir. Duyuru değişmediyse doğrulama için bir gidiş dönüş
 yeterli olur ve sunucu gövdeyi tekrar göndermez.
 
+## Yanıt 76
+
+A denemesinde Fetch yanıtı beklerken ana iş parçacığı zamanlayıcıyı
+çalıştırabilir. İsteğin **Timing** sekmesini açıp yanıt baytları
+gelene kadar ne kadar beklendiğine ve aktarımın ne kadar
+sürdüğüne bakın. Sunucu işlemlerini ağ ve aracı sistemlerden
+kaynaklanan gecikmelerden ayırmak gerekiyorsa sunucudan da
+zamanlama verisi toplayın. B denemesinde uzun görev,
+zamanlayıcının çalışabileceği zamanı da kapsar. Ana iş parçacığını
+neyin meşgul ettiğini görmek için **Main** satırındaki görevin
+çağrı yığınını inceleyin. Ardından aynı işin küçültülmüş veya
+dilimlere ayrılmış hâlini yeniden ölçün. Toplam sürelerin benzer
+olması, hangi çözümü seçeceğinizi göstermez.
+
+## Yanıt 77
+
+Tamamlanmış bir promise'i bekleyen kod, çalışmasına mikro görev
+olarak devam eder. Her dilim bir sonrakini kuyruğa ekleyerek aynı
+mikro görev denetim noktasını döngü sonuna kadar meşgul tutabilir.
+Zamanlayıcının geri çağrısı bir görev gerektirdiği için son
+dilimin bitmesini bekleyebilir. Atölyedeki promise ise bir
+zamanlayıcı göreviyle sonuçlanır. Sonraki dilim daha sonraki bir
+turda çalışır ve uygun diğer görevlere fırsat doğar. Tahmininizi
+sınamak için zamanlayıcı süresini ve **Main** satırını inceleyin.
+
+## Yanıt 78
+
+Başlangıç işareti tıklama işleyicisi çalışmaya başladıktan
+sonra yazılır. Tıklamanın işleyiciyi beklediği süre ölçüme
+girmez. Sonuç işareti DOM değişikliğini kaydeder. Değişikliğin
+ekranda görünmesi için tarayıcının çizim yapması gerekir.
+**Performance** panelinde gerçek bir tıklamayı kaydedip
+etkileşim ve çizim olaylarını inceleyin. Bu kayıttan girdi
+gecikmesini, olayın işlenmesini ve bir sonraki çizime kadar
+geçen zamanı ayırabilirsiniz. Özel işaretler, uygulamaya ait
+bölümü bu daha uzun aralıkta bulmanızı sağlar.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -2483,6 +2660,19 @@ yeterli olur ve sunucu gövdeyi tekrar göndermez.
     **Doğrulama ister. Tarayıcı etiketi koşullu GET'te kullanabilir.
     `304` geldiğinde saklanan gövdeyi kullanabilir. Yeni bir
     `200` geldiğinde değişen yanıtı saklayabilir.**
+65. 100 ms'lik zamanlayıcı neden yaklaşık 630. milisaniyede
+    çalışabilir?
+    **Tarayıcı, süre dolduktan sonra geri çağrıyı çalıştırabilir.
+    Kesintisiz bir görev ana iş parçacığını yaklaşık 630.
+    milisaniyeye kadar meşgul ederse geri çağrı kendisine sıra
+    gelene kadar bekler.**
+66. Atölyenin işaretleri hangi satırda, uzun JavaScript görevi
+    hangi satırda görünür?
+    **Chrome'daki Performance panelinde Timings satırı User Timing
+    işaretlerini ve ölçümlerini gösterir. Main satırında görevler
+    ve görevlerin içindeki işlemler bulunur. İki satırı
+    karşılaştırarak hangi görevin bir işarete veya ölçüm aralığına
+    denk geldiğini görebilirsiniz.**
 
 ---
 
@@ -2522,6 +2712,8 @@ sır veya sunucu yetkisi değildir.
 | `unhandledrejection` | rejection'ın amaçlanan sahiplik sınırından kaçtığını bildiren host tanı olayı |
 | `bodyUsed` | response gövdesinin tüketilmeye başlandığını gösteren bayrak |
 | storage quota | origin verisi için tarayıcının yönettiği yaklaşık depolama sınırı |
+| performans işareti | uygulamadaki bir anı kaydeden adlandırılmış zaman damgası |
+| performans ölçümü | belirlenen iki sınır arasında geçen adlandırılmış süre |
 
 ## Öğretim elemanı rehberi
 
@@ -2537,6 +2729,15 @@ Yaygın yanılgılar: async ana thread'i paralelleştirir; sıfır timer hemen �
 abort sunucuyu geri alır; local storage güvenli veritabanıdır. Laboratuvarı test,
 Network kanıtı, klavye davranışı, durum geçişleri, hata deneyleri ve sınır
 açıklamasıyla değerlendirin; yalnız ekran görüntüsüyle değerlendirmeyin.
+
+Zamanlama atölyesinde her sonucu göstermeden önce öğrencilerden
+zamanlayıcının ne zaman çalışacağını tahmin etmelerini isteyin.
+Performance panelini kullanamayan öğrencilerin sayfadaki ölçümleri
+ve geri çağrının ne zaman çalıştığına ilişkin yazılı açıklamalarını
+kabul edin. Öğrencinin başlangıç ve sonuç işaretlerinin neyi
+kaydettiğini ve her denemede zamanlayıcının neden farklı bir anda
+çalıştığını açıklamasını değerlendirin. Sayısal değerler cihazdan
+cihaza değişebilir.
 
 ## Standartlar ve ileri okuma
 

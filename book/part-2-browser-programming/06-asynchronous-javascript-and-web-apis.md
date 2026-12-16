@@ -1901,23 +1901,136 @@ same trial within its freshness window.
 
 ## 9.6 Measure asynchronous work on a timeline
 
-Console timestamps are useful for a first trace but do not explain main-thread
-blocking, rendering, or network phases. The Performance panel can place long
-tasks, promise callbacks, rendering, and user input on one timeline; the Network
-panel supplies connection and transfer timing. `performance.mark()` and
-`performance.measure()` add application-specific boundaries without changing
-the algorithm:
+A Campus Hub event takes about seven tenths of a second to appear.
+During that interval, can the page respond to a click? It depends on
+where the time went. While the application awaits a server response,
+the browser's main thread can run other tasks. When a JavaScript loop
+occupies that thread, input callbacks and rendering work may have to
+wait. An elapsed time tells us how long the result took. A timeline
+helps explain what happened while we waited.
 
-```js
-performance.mark("events:start");
-const events = await fetchEvents();
-performance.mark("events:ready");
-performance.measure("events request", "events:start", "events:ready");
+### 9.6.1 Performance workshop - waiting and blocking
+
+The workshop prepares the same event, **Web Studio, room B**, three
+ways. The first asks the local server to wait about 700 milliseconds
+(ms) before returning the event. The second uses one bounded loop to
+simulate 630 ms of work on the main thread. The third divides the
+simulation into 21 slices of 30 ms. Between slices the code awaits a
+promise that a timer resolves in a later task. This creates
+opportunities for other work, though the browser decides which task
+to run and when to render. A loop that awaits `Promise.resolve()`
+at every step resumes through microtasks and can keep the same
+microtask checkpoint busy. Use a genuine task boundary when the
+goal is to give input and rendering a chance to run.
+[HTML Standard, event loops](https://html.spec.whatwg.org/multipage/webappapis.html#event-loops).
+
+Figure 6.40 compares the three timelines. At the start of each trial,
+the application schedules the same 100 ms timer as a *probe*. Its
+delay is the time before the callback becomes eligible. The browser
+can run the callback once a suitable task can execute. In the
+continuous trial, the long task keeps the probe waiting until after
+the result is prepared. In the sliced trial the probe can run
+between slices, even if the result takes longer overall. The
+probe shows how promptly this timer callback gets its turn.
+Measuring real input and the next paint requires a trace of the
+actual interaction. Chrome flags main-thread tasks that exceed 50 ms
+as long tasks. Shorter slices give the browser more opportunities
+to respond. Device speed and other work can still affect the result.
+[web.dev, Optimize long tasks](https://web.dev/articles/optimize-long-tasks).
+
+<!-- figure:timing-workshop -->
+
+The browser records the start, the probe callback, and the moment
+when the event has been written into the Document Object Model
+(DOM). The calls to `performance.mark()` in `timing-app.js`
+record these three milestones. The measure gives the interval from
+start to ready. Here `run` holds the trial name and `startName` and
+`readyName` hold its two mark names. Figure 6.41 shows the numbers
+produced by the continuous trial.
+
+```javascript
+const start = performance.mark(startName);
+const probeTime = new Promise(resolve => {
+  timer = setTimeout(() => resolve(performance.mark(probeName).startTime), 100);
+});
+
+const event = await readEvent(mode);
+eventTitle.textContent = event.title;
+eventRoom.textContent = event.room;
+performance.mark(readyName);
+const interval = performance.measure(run, startName, readyName);
 ```
 
-Measure a representative interaction, explain what the interval includes, and
-repeat before claiming an improvement. A faster network response does not prove
-that rendering is faster, and a short average can hide a harmful slow tail.
+`interval.duration` is measured in milliseconds. The probe value
+is the callback mark's `startTime` minus `start.startTime`, so both
+numbers use the same starting point. The page rounds them for display.
+The performance clock measures elapsed time independently of
+wall-clock corrections, which makes it appropriate for this
+comparison. The ready mark follows the browser-side DOM update.
+It precedes any paint of that update and excludes the time the
+original click may have spent waiting in the input queue. Name
+your marks after the boundaries you actually recorded.
+[W3C User Timing](https://www.w3.org/TR/user-timing/).
+[W3C High Resolution Time, monotonic clock](https://www.w3.org/TR/hr-time-3/#sec-monotonic-clock).
+
+**Laboratory.** Open a terminal in the coursework folder that
+contains `package.json`. Run `npm run serve:response-workshop` and
+keep the terminal open. In Chrome, open
+[the local timing workshop](http://127.0.0.1:8086/timing.html).
+The files and handout are in
+[the response workshop folder](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response).
+Keep the tab visible and use the same throttling settings across
+trials.
+
+1. Click **Run one long task**. When the control becomes available
+   again, compare **Time to prepare result** and **100 ms timer
+   actually ran at**. In Figure 6.41 the timer runs around the time
+   the result is ready, hundreds of milliseconds after it became
+   eligible. No event request is needed because this mode has the event
+   in memory.
+2. Click **Wait for the server**, then **Run short slices**. The
+   probe should run well before the result in both trials. In
+   Figure 6.42 the server wait and sliced work take roughly as
+   long as the continuous loop, yet the timer runs much sooner.
+   Record your own timings, which will vary with the browser,
+   device, and other running work.
+3. Open Chrome Developer Tools with `F12` on Windows or
+   `Command+Option+I` on macOS. Select **Performance**. Click
+   **Record**, run the three trials again, and click **Stop**.
+   Use the recording overview to select one trial at a time.
+   In **Timings**, locate the `campus-network`, `campus-continuous`,
+   and `campus-sliced` measures. Expand the track if its entries
+   are collapsed. The start, ready, and probe marks let you align
+   each operation with the browser activity below it.
+4. In the **Network** track select `timing-event` and inspect its
+   request timing. A wide waiting segment, short transfer, and little
+   activity in **Main** during the delay point toward the simulated
+   server wait. Zoom in on `campus-continuous` and identify the
+   long task in **Main**. Then inspect `campus-sliced` and find the
+   shorter tasks and intervening gaps. In the separate **Network**
+   panel you can also select `timing-event` and open its **Timing**
+   tab to inspect the request alone.
+   [Chrome DevTools Performance reference](https://developer.chrome.com/docs/devtools/performance/reference).
+5. Repeat the runs and explain any differences. Keep one set of
+   measurements and one trace showing the bottleneck. If your
+   probe fires late during the network trial, verify that the tab
+   is in the foreground. Check **Main** near the expected probe
+   time to see whether other work ran there.
+
+<!-- media:timing-blocked -->
+
+<!-- media:timing-comparison -->
+
+**Expected evidence.** The network trial has a request spanning most
+of the measured interval and a probe before the ready mark. The
+continuous trial has a long main-thread task spanning the intended
+probe time, with the probe just after the ready mark. The sliced
+trial has several smaller main-thread tasks and a probe between
+them. Compare those relationships across runs. If a revision cuts
+the probe's delay but slightly increases total duration, you can
+reason about responsiveness and completion time as two separate
+outcomes. Compare a representative set of runs and inspect slow
+runs separately, since an average can hide occasional long tasks.
 
 ## 9.7 Test time, failure, and ordering as controlled inputs
 
@@ -2088,6 +2201,17 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
 75. A directory may be reused for 60 seconds, while a room-change notice
     must be checked before every read. Choose a cache policy for each.
     Explain how keeping an entity tag helps the second policy.
+76. Two runs both finish in about 700 ms. In run A the probe fires
+    at 105 ms and the Network track shows a request waiting for a
+    response. In run B the probe fires at 700 ms and the Main track
+    shows one long task. What should you investigate in each?
+77. A developer changes the sliced-work loop to use
+    `await Promise.resolve()` between slices. Predict what can happen
+    to the probe and explain the scheduling difference.
+78. The `ready` mark follows an assignment to `textContent`.
+    A developer reports the measured interval as the time from
+    physical click to painted pixels. What evidence would you
+    collect before making that claim?
 
 ---
 
@@ -2709,6 +2833,40 @@ reuse. Keep an `ETag` that changes when the notice changes. It gives the
 browser a conditional request when it has an earlier copy. An unchanged
 notice then costs a validation round trip while saving a body transfer.
 
+## Answer 76
+
+In run A the main thread can run the probe while Fetch is awaiting
+the response. Open the request's **Timing** tab to check how much
+time passed before response bytes arrived and how much the transfer
+took. If the application needs to distinguish server processing from
+transport and intermediary delays, collect server-side timing as
+well. In run B the task spans the probe's eligible time. Inspect
+the call stack for that task in **Main** to find the work consuming
+the thread, then measure a smaller or sliced version of that work.
+The matching total durations alone give no basis to select a fix.
+
+## Answer 77
+
+Awaiting a fulfilled promise schedules the continuation as a
+microtask. Each continuation can queue another one and keep the
+same checkpoint busy until the loop finishes. The timer's callback
+requires a task, so it may wait until after the last slice. In the
+workshop the promise resolves from a timer task. That moves the
+next slice to a later turn and gives other eligible tasks an
+opportunity to run. Check the probe time and the **Main** track to
+test your prediction.
+
+## Answer 78
+
+The start mark is written after the click handler begins, so the
+measure excludes any time the click spent waiting for the handler.
+The ready mark records a DOM change. The browser still needs a
+rendering opportunity to display it. Record a real click in
+**Performance** and inspect its interaction and rendering events.
+An interaction trace lets you account for input delay, event
+processing, and the time until the next paint. Use the custom marks
+to locate the application's portion of that longer interval.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -2813,6 +2971,16 @@ notice then costs a validation round trip while saving a body transfer.
     **It requests validation. The browser can use that tag in a
     conditional GET, reuse the stored body after a `304`, or store a
     changed response after a new `200`.**
+65. Why can the 100 ms probe fire around 630 ms?
+    **The browser can schedule the timer callback after its delay
+    has elapsed. A continuous task can keep the main thread occupied
+    until around 630 ms, so the eligible callback waits for a turn.**
+66. Which track contains the workshop's marks, and which shows a
+    long JavaScript task?
+    **In Chrome Performance, Timings contains the User Timing marks
+    and measures. Main shows tasks and their child activities.
+    Aligning the two lets you see which task overlapped a mark or
+    a measured interval.**
 
 ---
 
@@ -2854,6 +3022,8 @@ authoritative server data.
 | `unhandledrejection` | host diagnostic event indicating a rejection escaped its intended ownership boundary |
 | `bodyUsed` | response flag showing that body consumption has started |
 | storage quota | browser-managed approximate limit on an origin's stored data |
+| performance mark | named timestamp that records a point in the application |
+| performance measure | named elapsed interval between specified boundaries |
 
 ## Instructor guide
 
@@ -2874,6 +3044,13 @@ keyboard behavior, visible state transitions, failure experiments, and the
 student's explanation of boundaries. Do not grade from a final screenshot alone.
 Offer a prerecorded Network-panel demonstration and textual request/response
 transcript for students who cannot use the standard visual tooling.
+
+For the timing workshop, ask students to predict when the probe
+will run before showing each result. Accept the on-page readings
+and a written explanation of when the callback ran if a student
+cannot use the Performance panel. Grade the explanation of what
+the start and ready marks capture and how each workload changes
+the probe's position. The absolute time can vary across devices.
 
 ## Standards and further study
 

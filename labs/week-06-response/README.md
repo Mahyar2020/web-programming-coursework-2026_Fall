@@ -155,6 +155,33 @@ yayımlayıp normal okumayı ve doğrulamayı yineleyin. Normal okuma taze
 önbellek kaydından A salonunu gösterebilir. Doğrulama yeni varlık etiketini
 saptar ve B salonunu getirir. **Yeni deneme** ile başa dönün.
 
+### Performance timeline / Performans zaman çizelgesi
+
+With the response workshop server running, open the
+[English timing page](http://127.0.0.1:8086/timing.html).
+Keep the tab visible and run **Wait for the server**, **Run one long task**,
+and **Run short slices**. Each trial prepares the same event. Compare the
+time to prepare the result with the actual firing time of the 100 ms probe
+timer. For one long task they are close together. In the network and sliced
+trials the probe normally runs well before the result is ready.
+Record the three trials in Chrome Developer Tools on **Performance**, then
+compare the **Timings**, **Network**, and **Main** tracks. Search for
+`timing-event` to find the request and `campus-continuous` to find the
+long-task trial's marks.
+
+Yanıt atölyesi sunucusu çalışırken
+[Türkçe zamanlama sayfasını](http://127.0.0.1:8086/timing-tr.html)
+açın. Sekmeyi görünür tutun ve **Sunucuyu bekle**, **Tek uzun görev
+çalıştır**, **Kısa dilimler çalıştır** seçeneklerini deneyin. Her deneme
+aynı etkinliği hazırlar. Sonucun hazırlanma süresini 100 ms'lik
+zamanlayıcının çalıştığı anla karşılaştırın. Uzun görevde bu değerler
+birbirine yakındır. Ağ ve dilimli çalışma denemelerinde zamanlayıcı
+çoğu zaman sonuçtan önce çalışır. Chrome Geliştirici Araçları'nda
+**Performance** sekmesinden üç denemeyi kaydedin. **Timings**,
+**Network** ve **Main** satırlarını karşılaştırın. İsteği
+`timing-event`, uzun görevin işaretlerini `campus-continuous`
+adıyla bulun.
+
 ### Tests / Testler
 
 ```text

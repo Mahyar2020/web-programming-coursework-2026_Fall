@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where did the time go? · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="timing.css">
+  <script type="module" src="timing-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="timing-tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Where did the time go?</h1>
+      <p>Campus Hub · Measure three ways to prepare the same event.</p>
+    </header>
+    <section class="panel" aria-labelledby="control-title">
+      <h2 id="control-title">Choose a trial</h2>
+      <div class="timing-controls">
+        <button type="button" data-mode="network">Wait for the server</button>
+        <button type="button" data-mode="continuous">Run one long task</button>
+        <button type="button" data-mode="sliced">Run short slices</button>
+      </div>
+    </section>
+    <p class="event-output">
+      Event shown <strong id="event-title">—</strong>
+      Room <strong id="event-room">—</strong>
+    </p>
+    <p id="timing-status" role="status"
+       data-running="Measuring the selected trial…"
+       data-complete="Trial complete. Compare the result and the timer."
+       data-error="The trial failed. Check that the response workshop server is running.">Run each trial once to compare the measurements.</p>
+    <div class="timing-grid">
+      <section id="result-network" class="panel" aria-labelledby="title-network">
+        <h2 id="title-network">Network wait</h2>
+        <dl>
+          <div><dt>Time to prepare result</dt><dd data-total>—</dd></div>
+          <div><dt>100 ms timer actually ran at</dt><dd data-probe>—</dd></div>
+        </dl>
+      </section>
+      <section id="result-continuous" class="panel" aria-labelledby="title-continuous">
+        <h2 id="title-continuous">One long task</h2>
+        <dl>
+          <div><dt>Time to prepare result</dt><dd data-total>—</dd></div>
+          <div><dt>100 ms timer actually ran at</dt><dd data-probe>—</dd></div>
+        </dl>
+      </section>
+      <section id="result-sliced" class="panel" aria-labelledby="title-sliced">
+        <h2 id="title-sliced">Work in slices</h2>
+        <dl>
+          <div><dt>Time to prepare result</dt><dd data-total>—</dd></div>
+          <div><dt>100 ms timer actually ran at</dt><dd data-probe>—</dd></div>
+        </dl>
+      </section>
+    </div>
+    <p class="reading-note">Times start when the trial begins. The timer shows when its callback could run.</p>
+  </main>
+</body>
+</html>

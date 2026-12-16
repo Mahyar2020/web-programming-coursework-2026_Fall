@@ -1,0 +1,32 @@
+.timing-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
+.timing-controls button { flex: 1 1 auto; }
+.event-output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .8rem;
+  margin-block: .75rem;
+  padding: .7rem 1rem;
+  background: #e3eff3;
+  border-inline-start: .25rem solid #16617d;
+}
+#timing-status { margin-block: .65rem; }
+#timing-status[data-phase="error"] { color: #7a2e23; }
+.timing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem;
+}
+.timing-grid .panel { border-block-start-width: .27rem; }
+#result-network { border-block-start-color: #17627d; }
+#result-continuous { border-block-start-color: #946025; }
+#result-sliced { border-block-start-color: #1b6259; }
+.timing-grid dl { margin: 0; }
+.timing-grid dl div { padding-block: .35rem; border-top: 1px solid #d5e2e8; }
+.timing-grid dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+.reading-note { margin-block-start: .65rem; color: #375467; }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zaman nerede geçti? · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="timing.css">
+  <script type="module" src="timing-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="timing.html" lang="en" hreflang="en">English</a>
+      <h1>Zaman nerede geçti?</h1>
+      <p>Kampüs Portalı · Aynı etkinliği hazırlamanın üç yolunu ölçün.</p>
+    </header>
+    <section class="panel" aria-labelledby="control-title">
+      <h2 id="control-title">Bir deneme seçin</h2>
+      <div class="timing-controls">
+        <button type="button" data-mode="network">Sunucuyu bekle</button>
+        <button type="button" data-mode="continuous">Tek uzun görev çalıştır</button>
+        <button type="button" data-mode="sliced">Kısa dilimler çalıştır</button>
+      </div>
+    </section>
+    <p class="event-output">
+      Görünen etkinlik <strong id="event-title">—</strong>
+      Salon <strong id="event-room">—</strong>
+    </p>
+    <p id="timing-status" role="status"
+       data-running="Seçilen deneme ölçülüyor…"
+       data-complete="Deneme tamamlandı. Sonuç ve zamanlayıcı sürelerini karşılaştırın."
+       data-error="Deneme başarısız oldu. Yanıt atölyesi sunucusunun çalıştığını denetleyin.">Ölçümleri karşılaştırmak için her denemeyi bir kez çalıştırın.</p>
+    <div class="timing-grid">
+      <section id="result-network" class="panel" aria-labelledby="title-network">
+        <h2 id="title-network">Ağ yanıtını bekleme</h2>
+        <dl>
+          <div><dt>Sonucu hazırlama süresi</dt><dd data-total>—</dd></div>
+          <div><dt>100 ms'lik zamanlayıcının çalıştığı an</dt><dd data-probe>—</dd></div>
+        </dl>
+      </section>
+      <section id="result-continuous" class="panel" aria-labelledby="title-continuous">
+        <h2 id="title-continuous">Tek uzun görev</h2>
+        <dl>
+          <div><dt>Sonucu hazırlama süresi</dt><dd data-total>—</dd></div>
+          <div><dt>100 ms'lik zamanlayıcının çalıştığı an</dt><dd data-probe>—</dd></div>
+        </dl>
+      </section>
+      <section id="result-sliced" class="panel" aria-labelledby="title-sliced">
+        <h2 id="title-sliced">Dilimlere ayrılmış iş</h2>
+        <dl>
+          <div><dt>Sonucu hazırlama süresi</dt><dd data-total>—</dd></div>
+          <div><dt>100 ms'lik zamanlayıcının çalıştığı an</dt><dd data-probe>—</dd></div>
+        </dl>
+      </section>
+    </div>
+    <p class="reading-note">Süreler denemenin başlangıcına göredir. İkinci değer, zamanlayıcının geri çağrısının ne zaman çalışabildiğini gösterir.</p>
+  </main>
+</body>
+</html>

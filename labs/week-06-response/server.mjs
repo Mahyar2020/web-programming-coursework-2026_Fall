@@ -105,6 +105,17 @@ export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
     if (["/api/cache-events", "/api/cache-observation", "/api/cache-revision"].includes(url.pathname)) {
       return serveCacheTrial(request, response, url);
     }
+    if (url.pathname === "/api/timing-event") {
+      if (request.method !== "GET") return send(response, 405, "Method not allowed", { Allow: "GET" });
+      // Simulate a slow reply without occupying either process with a busy loop.
+      const timer = setTimeout(() => {
+        send(response, 200, '{"title":"Web Studio","room":"B"}', {
+          "Content-Type": "application/json; charset=utf-8",
+        });
+      }, 700);
+      response.once("close", () => clearTimeout(timer));
+      return;
+    }
     if (url.pathname === "/api/event-pages") {
       if (request.method !== "GET") return send(response, 405, "Method not allowed", { Allow: "GET" });
       const cursor = url.searchParams.get("cursor");
