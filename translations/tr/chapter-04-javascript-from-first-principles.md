@@ -1048,6 +1048,34 @@ ayırabilirsiniz. Eşdeğer yazımları aramada aynı kabul etmek
 istiyorsanız normalleştirme biçimini seçip test edin. Görsel başlığın
 yazımını koruyun.
 
+### Başlığı koruyup bir arama anahtarı hazırlayın
+
+Bir öğrencinin `İLETİŞİM Atölyesi` adlı etkinliği bulmak için
+`iletişim` yazdığını düşünün. Kartta özgün başlık gösterilir.
+Geçici arama anahtarı için ayrı bir kural uygulanır. Atölyede baştaki ve
+sondaki boşluklar alınır ve metin Unicode Normalleştirme Biçimi C'ye
+(NFC, Normalization Form C) dönüştürülür. Ardından `tr-TR` yerel
+ayarıyla küçük harfe çevrilip yeniden normalleştirilir. Aynı adımlar
+hem sorguya hem başlığa uygulanır.
+
+Normalleştirme, eşdeğer karakter dizilerini aynı gösterime getirir.
+Örneğin `I\u0307`, büyük I harfinden sonra birleşen bir üst nokta
+içerir. NFC bunu `İ` biçiminde birleştirebilir. Büyük ve küçük
+harf ilişkisi ise ayrı bir kuraldır. Türkçede `İ` harfinin küçüğü
+`i`, `I` harfinin küçüğü `ı` olur. Varsayılan
+`toLowerCase()`, `İ` için `i\u0307` üretir. Araya giren üst
+nokta, anahtarın `iletişim` ile bire bir alt dizge olarak eşleşmesini
+engelleyebilir. Ekranda özgün yazımı koruyun ve aramalarda aynı anahtar
+üretme kuralını uygulayın.
+
+`includes()` bir alt dizgeyi karakterleriyle arar. Bu atölyede
+sorgudaki nokta gerçek bir noktadır. Boşluklar alındıktan sonra sorgu
+boşsa tüm kayıtlar görünür. Aksanları yok sayma, birden fazla sözcükle
+arama ve sıralama ayrı tasarım kararlarıdır. Başlıkları sıralamak için
+uygun yerel ayarla kurulan bir `Intl.Collator` karşılaştırma işlevi
+sağlar. Bu işlev dizgeleri bütün olarak karşılaştırır. Şekil 4.24,
+sorgudan ekrandaki özgün başlığa kadar arama yolunu gösterir.
+
 ## 14.3 Zaman anı ve yerel gösterim
 
 `Date` bir zaman değerini tutar. Saat dilimi, o anın ekranda nasıl
@@ -1057,6 +1085,35 @@ görüntüleneceğini etkiler. `2026-12-14T09:00:00Z` ifadesindeki
 an başka bir biçimde gösterilebilir. Bir dersin “her pazartesi 09.00”
 kuralı ise takvim ve saat dilimi bilgisi gerektirir. Bir kez gerçekleşen
 anı ve yinelenen yerel takvim kuralını ayrı modelleyin.
+
+### Zaman damgasını girişte okuyup gösterimde biçimlendirin
+
+Bir kayıtta `2026-12-16T22:30:00Z` değeri geldiğini düşünün.
+Parçaları sırayla okuyun. Tarih 16 Aralık, saat 22.30, `Z` ise
+Eşgüdümlü Evrensel Zamanı (UTC, Coordinated Universal Time) belirtir.
+JavaScript'teki `Date` nesnesi zamanı milisaniye cinsinden bir
+sayı olarak saklar. Aynı an UTC'de 16 Aralık saat 22.30, İstanbul'da
+17 Aralık saat 01.30 olarak gösterilebilir. Şekil 4.24 iki gösterimin
+aynı değerden nasıl türediğini gösterir.
+
+Atölye `YYYY-MM-DDTHH:mm:ssZ` biçimini kabul eder. İlk denetim
+yazımı doğrular. İkinci denetim değeri ayrıştırır ve
+`toISOString()` ile geri dönüştürerek takvim alanlarının aynı
+kaldığını doğrular. `2026-02-30T22:30:00Z` gibi görünüşte uygun bir
+tarih, çalışma ortamı onu Mart ayına aktarsa bile denetimden geçmez.
+`+03:00` gibi bir fark geçerli bir anı ifade edebilir. Bu atölyenin
+girdi sözleşmesi ise `Z` ile biten biçimi kabul eder. Saat içermeyen
+bir son teslim tarihi veya her hafta yerel saatle 09.00'da başlayan
+bir toplantı için ayrı bir temsil gerekir. Mevsime göre saatlerin
+değiştiği yerlerde bazı yerel saatler atlanabilir veya iki kez
+yaşanabilir. Randevu planlayan özellik bu durumları nasıl
+ele alacağını belirlemelidir.
+
+`Intl.DateTimeFormat` için yerel ayar dil ve sunum biçimini, saat
+dilimi ise gösterilecek saati belirler. Atölye, gün, saat ve dakika
+alanlarını ayrı ayrı sınamak için `formatToParts()` kullanır. Böylece
+sınama çalışma ortamının noktalama ve boşluk seçimlerine bağımlı
+kalmaz. Şekil 4.25, gerçek bir tarayıcı çalıştırmasını gösterir.
 
 ## 14.4 JSON güven sınırındaki metindir
 
@@ -1295,8 +1352,8 @@ sayfanın başlığıyla kaydedilmiş HTML'deki başlığı karşılaştırın.
 ## Durum atölyesi - Ortak veriyi, yinelemeyi ve baytları izleyin
 
 `package.json` dosyasını içeren depo klasöründe bir terminal açın.
-Aşağıdaki komutları sırayla çalıştırın. İlk komut dört denemenin
-başarılı olduğunu bildirir. İkinci komut sunucuyu başlatır ve
+Aşağıdaki komutları sırayla çalıştırın. İlk komut durum ve etkinlik
+planı sınamalarının sonucunu bildirir. İkinci komut sunucuyu başlatır ve
 atölyenin adresini yazar. Terminal açık kalırken o adresi tarayıcıda
 açın. Adresin sonuna `?lang=tr` ekleyerek Türkçe görünümü açabilirsiniz.
 
@@ -1332,6 +1389,39 @@ tüketici sonucu alınca durur, diğeri üretici tamamlanana kadar
 sıradaki öğeyi ister. İki izin de sonunda `closed` görünür.
 Her değişiklikten önce tahmininizi yazın. Sonuç farklıysa ilk
 beklenmeyen değeri kaydedin.
+
+## Etkinlik planı atölyesi - Başlığı arayın ve etkinlik saatini gösterin
+
+Bu sayfa durum atölyesiyle aynı yerel sunucuyu kullanır. Depo kökünde
+`npm run test:state-workshop` ve ardından `npm run serve:state-workshop`
+komutunu çalıştırın. Sunucu zaten açıksa yazdırdığı adresi kullanın.
+Tarayıcıda `/schedule.html?lang=tr` yolunu açın. Hesaplar
+`labs/week-04-state/schedule-model.js` dosyasındadır.
+`schedule.js` ise örnek girdileri sağlar ve sonucu ekrana yazar.
+
+Şekil 4.24, iki girdinin görünür sonuçlara dönüşmesindeki adımları
+gösterir. Arama için anahtar hazırlanırken özgün başlığı bir kenara
+yazın. Zaman damgası için gösterim saat dilimini seçmeden önce
+saklanan anı yazın. Ardından sunum değiştiğinde bu değerlerden
+hangilerinin korunduğunu belirleyin.
+
+<!-- figure:javascript-schedule-flow -->
+
+Tahminlerinizi Şekil 4.25 ile karşılaştırın. Sol panelde
+`iletişim` sorgusu `İLETİŞİM Atölyesi` kaydını bulmalıdır.
+`schedule.js` içinde sorguyu `ışık` yapın, kaydedin ve sayfayı
+yenileyin. Sorgu Türkçe harf kuralıyla `Işık Laboratuvarı`
+başlığını bulur. Sağ panelde önce yalnızca günü ve saati karşılaştırın.
+İstanbul'daki gösterimde tarih 17 Aralık'a geçer. İki satır aynı anı
+gösterir.
+
+<!-- media:week-04-schedule-workshop -->
+
+Sınama dosyasında 30 Şubat ve saat dilimi eksik olan girdileri bulun.
+31 Nisan tarihini ve `+03:00` ile biten bir girdiyi de ekleyin.
+İlk deneme takvim denetiminde, ikinci deneme bu atölyenin yazım
+denetiminde durur. Sayfayı incelerken değiştirdiğiniz sorguyu geri
+yükleyin ve sınamaları yeniden çalıştırın.
 
 # Alıştırmalar
 
@@ -1537,6 +1627,24 @@ neden `closed` ile bittiğini açıklayın.
 `[1, 2]` baytlarının büyük ve küçük uçlu düzende işaretsiz 16 bitlik
 değerlerini bulun. `bytes.subarray(0, 1)` üzerinden sıfır yazıldığında
 neyin değiştiğini ve önceki kopyanın neden etkilenmediğini açıklayın.
+
+### Alıştırma 48 - Türkçe başlığı yazımını değiştirmeden bulma
+
+Atölye kayıtlarında `ışık` arandığında sonucu tahmin edin.
+`tr-TR` ile küçük harfe çevirmenin neden önemli olduğunu ve
+dönen başlığın neden büyük harfle başladığını açıklayın.
+
+### Alıştırma 49 - Zaman damgasının biçimini takvimden ayırma
+
+`2026-04-31T10:00:00Z` ve `2026-04-30T13:00:00+03:00`
+girdilerini atölyenin kabul kurallarına göre sınıflandırın.
+Her girdinin hangi denetimde durduğunu ve nedenini belirtin.
+
+### Alıştırma 50 - Bir anı iki saat üzerinden karşılaştırma
+
+`2026-12-16T22:30:00Z` için UTC ve İstanbul'daki gün, saat ve
+dakikayı tahmin edin. İki etkinliği zaman sırasına koymak için
+hangi değeri kullanırsınız?
 
 # Gerekçeli yanıtlar
 
@@ -1745,6 +1853,29 @@ Sıfır yazınca kaynak baytlar `[0, 2]` olur. Büyük uçlu bir okuma
 artık 2 verir. Daha önce `slice()` ile bağımsız tampona kopyalanan
 ilk bayt ise 1 olarak kalır.
 
+## Yanıt 48
+
+`Işık Laboratuvarı` bulunur. Türkçe küçük harf dönüşümü baştaki
+`I` harfini `ı` yapar. Anahtarlar sorgudan ve başlıktan
+türetilir. Filtre özgün kaydı döndürdüğü için kullanıcının gördüğü
+başlık büyük harfle başlar.
+
+## Yanıt 49
+
+31 Nisan istenen biçime uyar, ancak takvim denetiminde durur.
+Ayrıştırıcı tarihi Mayıs ayına aktarırsa `toISOString()` ile
+geri dönüşüm farklı bir tarih üretir. İkinci girdi geçerli bir
+saat farkı içerir ve bu gösterimi kabul eden bir sözleşmeyle
+ayrıştırılabilir. Bu atölyede gerekli son ek `Z` olduğu için
+biçim denetiminden geçmez.
+
+## Yanıt 50
+
+UTC gösterimi 16 Aralık saat 22.30'dur. İstanbul'da bu anda üç
+saat eklenince gece yarısı geçilir. Yerel gösterim 17 Aralık
+saat 01.30 olur. Etkinliklerin anlarını sayısal zaman damgaları
+üzerinden karşılaştırın. Yerel ayar ve saat dilimi gösterimde kullanılır.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -1813,6 +1944,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 46. Tüketen `for...of` döngüsü kırılınca üreteci hangi işlem kapatır?
 47. Hangi türlendirilmiş dizi işlemi kaynak tamponu paylaşan görünüm üretir?
 48. İkili veri okuyan kodun bayt sırasını bilmesi neden gerekir?
+49. Türkçede `I` harfinin küçüğü nedir?
+50. Takvimde bulunmayan bir tarih biçim denetiminden neden geçebilir?
+51. Biçimlendiriciye verilen saat dilimi neyi değiştirir?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -1864,6 +1998,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 46. Varsa yineleyicinin `return()` yöntemi çağrılır. Atölyedeki üretecin `finally` bloğu çalışır.
 47. `subarray()` bir görünüm verir. `slice()` öğeleri yeni belleğe kopyalar.
 48. Aynı konumdaki baytlar farklı basamak ağırlığı taşıyabilir. Veri biçiminde belirtilen sıra okunan sayıyı belirler.
+49. Noktasız `ı` harfidir. Noktalı `İ` ise `i` olur.
+50. Biçim denetimi rakamların ve ayraçların konumuna bakar. Bu parçaların gerçek bir tarih oluşturup oluşturmadığını takvim denetimi belirler.
+51. Kaydedilen anda o saat dilimindeki saatin ne gösterdiğini belirler. Zaman damgası aynı kalır.
 
 # Oturum özeti
 
@@ -1916,11 +2053,13 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [Node.js test çalıştırıcısı](https://nodejs.org/docs/latest-v26.x/api/test.html). Komut satırı sınamalarının sonuçlarını ve yaşam döngüsünü inceleyin.
 - [Yapılandırılmış kopyalama algoritması](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm) ve [Object.defineProperty()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty). Bir anlık kopyanın neyi koruduğunu ve özelliğin hangi kurallara sahip olduğunu denetleyin.
 - [Exploring JavaScript, eşzamanlı yineleme](https://exploringjs.com/js/book/ch_sync-iteration.html) ve [MDN türlendirilmiş diziler rehberi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays). Yineleyiciyi adım adım izleyin ve aynı tamponu okuyan görünümleri karşılaştırın.
+- [Unicode normalleştirme biçimleri](https://www.unicode.org/reports/tr15/) ve [yerel ayara duyarlı küçük harf dönüşümü](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLocaleLowerCase). Karakter dizilerinin eşdeğerliğini ve harf dönüşümünü ayrı inceleyin.
+- [Tarih ve saat dizgesi biçimi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format) ve [formatToParts()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts). Girdide kabul edilen biçimlerle gösterilen çıktıyı karşılaştırın.
 - [The Modern JavaScript Tutorial](https://javascript.info/) ve [GeeksforGeeks JavaScript kılavuzu](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Ek örneklerle pratik yapın. Kesin yürütme kurallarını dil standardından denetleyin.
 
 ## Sık değişen bilgiler
 
-Teknik gözden geçirme 14 Aralık 2026'da yapıldı. Kurulum, Node.js sürümü, tarayıcı desteği ve yeni yerleşik yöntemler sürüme bağlıdır. Kursun sabitlediği sürüm için depo kökündeki `.nvmrc` değerini kullanın. Yerel saat işlemleri için yeni arayüzler gerektiğinde güncel uyumluluğu kontrol edin.
+Teknik gözden geçirme 16 Aralık 2026'da yapıldı. Kurulum, Node.js sürümü, tarayıcı desteği ve yeni yerleşik yöntemler sürüme bağlıdır. Kursun sabitlediği sürüm için depo kökündeki `.nvmrc` değerini kullanın. Yerel saat işlemleri için yeni arayüzler gerektiğinde güncel uyumluluğu kontrol edin.
 
 ## Öğretim elemanı rehberi
 

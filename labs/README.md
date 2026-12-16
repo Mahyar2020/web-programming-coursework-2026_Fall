@@ -91,6 +91,8 @@ The [bilingual state workshop](week-04-state/index.html) compares nested
 copies, early generator exit, and shared byte views. From the repository
 root, run `npm run test:state-workshop` and `npm run serve:state-workshop`.
 Open the printed address, or add `?lang=tr` for the Turkish view.
+The same server also serves the [schedule workshop](week-04-state/schedule.html).
+Open `/schedule.html` to compare Turkish search keys and two date displays.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),
   [a first browser page](starters/week-04/hello-browser.html), and

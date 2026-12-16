@@ -10,7 +10,7 @@
     "test:http-journey": "node scripts/check-http-journey.mjs",
     "test:week04": "node scripts/check-week04.mjs && npm run test:seat-check && npm run test:state-workshop",
     "test:seat-check": "node --test labs/week-04-seat-check/seat-check.test.js",
-    "test:state-workshop": "node --test labs/week-04-state/state.test.js",
+    "test:state-workshop": "node --test labs/week-04-state/*.test.js",
     "test:week05": "node scripts/check-week05.mjs && npm run test:submit-trace",
     "test:submit-trace": "node scripts/check-submit-trace.mjs",
     "test:week06": "node scripts/check-week06.mjs && npm run test:response-workshop",

@@ -36,6 +36,10 @@ h1 {
   grid-template-columns: 1.05fr 1.1fr .9fr;
 }
 
+.schedule-results {
+  grid-template-columns: 1fr 1fr;
+}
+
 section {
   min-width: 0;
   padding: .9rem 1.05rem;
@@ -76,7 +80,8 @@ dd {
 }
 
 @media (max-width: 44rem) {
-  .results {
+  .results,
+  .schedule-results {
     grid-template-columns: 1fr;
   }
 }

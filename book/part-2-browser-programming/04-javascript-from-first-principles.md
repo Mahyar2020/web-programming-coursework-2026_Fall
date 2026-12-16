@@ -2535,6 +2535,32 @@ is 2 UTF-16 code units, and `[..."\u{1F39F}"].length` is 1 code point.
 An extended grapheme can have multiple code points, so a character limit
 for visible labels can require segmentation as well.
 
+### Keep the displayed title and prepare a search key
+
+Imagine that a student types `iletişim` to find `İLETİŞİM Atölyesi`.
+The original title belongs on the card. A temporary search key can follow a
+different rule. The workshop trims leading and trailing whitespace,
+normalizes the text to Unicode Normalization Form C (NFC), lowercases it
+with the Turkish locale `tr-TR`, and normalizes the result again. It
+applies that sequence to both the query and the title.
+
+Normalization handles equivalent sequences. For example, `I\u0307`
+represents a capital I followed by a combining dot and NFC can compose
+it to `İ`. Casing answers a separate question. Turkish lowercasing maps
+`İ` to `i` and `I` to `ı`. The default `toLowerCase()` maps `İ`
+to `i\u0307`. The extra combining mark in the resulting key can
+prevent a literal substring match with `iletişim`. Keep the original
+spelling for display and use the same explicit indexing rule each time
+you search.
+
+`includes()` applies literal substring matching. In this lab a period
+in a query is a period, and an empty trimmed query shows all records.
+Accent-insensitive matching, search across words, and sorting are separate
+design choices. For sorting a list of titles, an `Intl.Collator` with
+the intended locale gives a comparison function. Its whole-string
+comparison does not perform substring searches. Figure 4.24 follows the
+search path from the input to the original title on screen.
+
 ## 14.3 Dates represent instants; presentation uses context
 
 A `Date` stores a time value relative to the Unix epoch. Its display depends on
@@ -2559,6 +2585,33 @@ near a time-zone transition. Ask whether the contract stores an
 instant, a date without a time, or a scheduled local time. Check
 compatibility for newer date facilities before relying on them across
 the course's supported environments.
+
+### Read a timestamp at the boundary and format it at the edge
+
+A record arrives with `2026-12-16T22:30:00Z`. Read the components in
+order. The date is 16 December, the time is 22:30, and `Z` marks
+Coordinated Universal Time (UTC). A JavaScript `Date` stores a numeric
+instant in milliseconds. It can represent that same instant as
+22:30 on 16 December in UTC and 01:30 on 17 December in Istanbul.
+Figure 4.24 shows the two displays branching from the same value.
+
+The workshop accepts one input shape, `YYYY-MM-DDTHH:mm:ssZ`.
+The first check enforces its spelling. The second parses it and
+round-trips through `toISOString()` to confirm that the calendar components
+were preserved. A plausible-looking date such as
+`2026-02-30T22:30:00Z` fails this check even if the runtime rolls it
+into March. An offset such as `+03:00` can represent a valid instant
+but falls outside this lab's input contract. A date-only deadline or a
+recurring meeting at 09:00 local time needs its own representation.
+For an appointment entered in a local time zone, clocks that move
+seasonally can produce an hour that never occurs or occurs twice. The
+scheduling feature must decide how it handles those cases.
+
+Choose a locale for language and presentation and a time zone for the
+clock. They are independent inputs to `Intl.DateTimeFormat`. The
+workshop uses `formatToParts()` so its test can check the day, hour, and
+minute separately. This avoids depending on the punctuation and
+spacing choices of the runtime. Figure 4.25 shows a real browser run.
 
 ## 14.4 JSON is text at a trust boundary
 
@@ -3038,8 +3091,8 @@ saved HTML to find the change.
 ## State workshop - Trace shared data, iteration, and bytes
 
 Open a terminal in the repository folder containing `package.json`. Run
-the following commands one at a time. The test command reports four passing
-cases. The server command prints the address for the workshop. Leave that
+the following commands one at a time. The test command reports the state
+and scheduling cases. The server command prints the address for the workshop. Leave that
 terminal open and use the printed address in your browser.
 
 ```powershell
@@ -3071,6 +3124,36 @@ yielding `hall`. One consumer stops at that result and the other asks
 for the next item until the producer completes. Both traces still include
 `closed`. Write your prediction before each change and record the first
 unexpected value if your result differs.
+
+## Schedule workshop - Search a title and show an event time
+
+The schedule page uses the same local server as the state workshop. From
+the repository root, run `npm run test:state-workshop` and then
+`npm run serve:state-workshop`. If that server is already running, use
+its printed address. Open the `/schedule.html` path in the browser. The
+calculation lives in `labs/week-04-state/schedule-model.js`, while
+`schedule.js` supplies the fixtures and draws the output.
+
+Figure 4.24 traces how the two inputs become visible results. For the
+search, write down the title before preparing its key. For the timestamp,
+write down the instant before choosing the display zone. Then identify
+which of those values remains the same when the presentation changes.
+
+<!-- figure:javascript-schedule-flow -->
+
+Compare your predictions with Figure 4.25. The left panel should return
+`İLETİŞİM Atölyesi` for `iletişim`. Try changing the query in
+`schedule.js` to `ışık`, save it, and reload the page. Turkish casing
+lets that query find `Işık Laboratuvarı`. In the right panel, compare only
+the day and hour first. Both labels represent the stored instant, even
+though the Istanbul date has moved forward to the 17th.
+
+<!-- media:week-04-schedule-workshop -->
+
+Find the February 30 and missing-zone cases in the test file. Add a case
+for April 31 and one with a `+03:00` offset. The first fails the
+calendar check. The second fails this lab's shape check. Restore the
+page query after experimenting and run the tests again.
 
 # Exercises
 
@@ -3358,6 +3441,22 @@ explain why the first-result trace skips `hall` but still ends with `closed`.
 Predict the unsigned 16-bit values of `[1, 2]` in big-endian and
 little-endian order. Explain what changes after writing zero through
 `bytes.subarray(0, 1)`, and why the earlier slice is unaffected.
+
+### Exercise 48 - Find a Turkish title without changing it
+
+Predict the result of searching for `ışık` in the workshop's records.
+Explain why casing with `tr-TR` matters and why the returned title
+still starts with a capital letter.
+
+### Exercise 49 - Separate timestamp format from calendar validity
+
+Classify `2026-04-31T10:00:00Z` and `2026-04-30T13:00:00+03:00`
+at the lab's date boundary. Which check rejects each input, and why?
+
+### Exercise 50 - Compare one instant across two clocks
+
+For `2026-12-16T22:30:00Z`, predict the day, hour, and minute in UTC
+and Istanbul. Which value would you use to compare two events in time?
 
 # Worked answers
 
@@ -3793,6 +3892,28 @@ writing zero changes the original bytes to `[0, 2]`. A big-endian
 read now gives 2. The earlier slice copied those two bytes into an
 independent buffer, so its first byte stays at 1.
 
+## Answer 48
+
+The title `Işık Laboratuvarı` matches because Turkish lowercasing
+maps its initial `I` to `ı`. The keys are derived from the query
+and the title. The filter returns the original record, so the title
+shown to the user retains its capital letter.
+
+## Answer 49
+
+April 31 passes the shape check and fails the calendar check. If the
+parser rolls it into May, formatting it back with `toISOString()`
+produces a different date. The second input gives a valid offset and
+could be parsed by a contract that accepts offsets. It fails this
+lab's shape check because the required suffix is `Z`.
+
+## Answer 50
+
+In UTC, the display reads day 16 at 22:30. In Istanbul, adding three
+hours at this instant crosses midnight, so the display reads day 17
+at 01:30. Compare the instants as numeric timestamps. Locale and
+time zone are inputs to display formatting.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -3871,6 +3992,9 @@ execution order.
 46. Which operation closes a generator when its `for...of` consumer breaks?
 47. Which typed-array operation returns a view that shares the source buffer?
 48. Why must a binary reader know the byte order?
+49. In Turkish, which lowercase letter corresponds to `I`?
+50. Why can an invalid calendar date pass a shape check?
+51. What does the time zone supplied to a formatter change?
 
 ## Quiz answers and misconception notes
 
@@ -3922,6 +4046,9 @@ execution order.
 46. The loop calls the iterator's `return()` method if provided. In the workshop the generator executes `finally`.
 47. `subarray()` returns a view. `slice()` copies elements into new storage.
 48. The same byte positions can have different significance. The order specified by the data format determines the decoded value.
+49. It corresponds to dotless `ı`. Dotted `İ` becomes `i`.
+50. A shape check reads the positions of digits and separators. It takes a calendar check to determine if those components make a real date.
+51. The formatter shows what a clock in that zone reads at the recorded instant. The timestamp stays the same.
 
 ---
 
@@ -4016,6 +4143,8 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 22. [The Modern JavaScript Tutorial](https://javascript.info/) and [GeeksforGeeks JavaScript tutorial](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Use their examples for further practice and consult the language specification for exact semantics.
 23. [The structured clone algorithm](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm) and [Object.defineProperty()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty). Check what a snapshot preserves and which rules an own property carries.
 24. [Exploring JavaScript, synchronous iteration](https://exploringjs.com/js/book/ch_sync-iteration.html) and [MDN's typed arrays guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays). Follow an iterator one step at a time and compare views over a byte buffer.
+25. [Unicode Normalization Forms](https://www.unicode.org/reports/tr15/) and [locale-sensitive lowercasing](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLocaleLowerCase). Check canonical equivalence separately from casing.
+26. [Date and time string format](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format) and [formatToParts()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts). Compare what is accepted at input with what gets displayed.
 
 ## What changes often?
 
@@ -4023,7 +4152,7 @@ Core value, control-flow, function, array, and object semantics are stable.
 New ECMAScript editions add capabilities, Node.js download versions, diagnostics,
 and test-runner features evolve, and browser or editor interfaces change. Always
 use the latest available Node.js 26 LTS patch compatible with the course engine
-constraint. Technical review date: **14 December 2026**.
+constraint. Technical review date: **16 December 2026**.
 
 ## Instructor teaching guide
 
