@@ -1,0 +1,18 @@
+.readings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .55rem;
+  margin: .55rem 0 0;
+}
+
+.readings div {
+  border: 1px solid #c4d8da;
+  border-radius: .45rem;
+  padding: .4rem .55rem;
+}
+
+.readings dt { color: #3c5661; font-size: .86rem; font-weight: 700; }
+.readings dd { margin: 0; overflow-wrap: anywhere; }
+.journal { margin-block-start: 1rem; }
+.journal #trace { columns: 2 20rem; }
+.journal #trace li { break-inside: avoid; }

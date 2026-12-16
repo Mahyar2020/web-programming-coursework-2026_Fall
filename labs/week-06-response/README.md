@@ -61,6 +61,30 @@ açın. Geliştirici araçlarında **Network** paneline geçin ve
 Tek istekle biten 429 ve 404 durumlarını, iki isteğin de 503 döndürdüğü
 durumla karşılaştırın.
 
+### Request ownership / İstek sahipliği
+
+With the same server running, open the
+[English ownership page](http://127.0.0.1:8086/ownership.html) or
+[Türkçe istek sahipliği sayfası](http://127.0.0.1:8086/ownership-tr.html).
+Start both requests. Wait until both release buttons are enabled.
+With **No ownership check**, release B before A and watch the earlier
+event replace the newer one. With **Protect outcomes only**, release
+A first and compare **Bodies still pending** with `aria-busy`.
+With **Protect outcomes and cleanup**, choose an invalid body for A.
+Release A before B. The trace records A's error and cleanup while
+B remains the owner and stays busy until its body is released.
+
+Aynı sunucu çalışırken [Türkçe sayfayı](http://127.0.0.1:8086/ownership-tr.html)
+açın ve iki isteği başlatın. Tamamlatma düğmelerinin etkinleşmesini
+bekleyin. **Sahiplik denetimi yok** seçeneğinde önce B'yi, sonra A'yı
+tamamlatın. Eski etkinlik yeni etkinliğin yerini alır. **Yalnızca
+sonuçları ve hataları koru** seçeneğinde önce A'yı tamamlatın ve
+bekleyen isteklerle `aria-busy` değerini karşılaştırın. Son olarak
+**Sonuçları, hataları ve temizliği koru** seçeneğini kullanıp A için
+geçersiz bir gövde seçin. A'yı önce tamamlatın. İşlem izi A'nın
+hatasını ve temizliğini kaydederken B'nin görünümü, gövdesi
+tamamlanana kadar meşgul kalır.
+
 ### Tests / Testler
 
 ```text

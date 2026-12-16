@@ -6,6 +6,7 @@ import { createStaticServer } from "../../scripts/serve-static.mjs";
 const directory = fileURLToPath(new URL(".", import.meta.url));
 const bodyTails = new Map([
   ["ready", '[{"id":"wc-01","title":"Web Studio"}]}'],
+  ["robotics", '[{"id":"rc-01","title":"Robotics Night"}]}'],
   ["empty", "[]}"],
   ["syntax", "[}"],
   ["shape", '"not an array"}'],

@@ -641,6 +641,8 @@ If request A is superseded, its late `catch` must not show an error over
 request B, and its late `finally` must not re-enable B's controls. Capture
 the controller and identity for each run. Compare the run with the current
 run after each await before changing visible state.
+Section 8.14 isolates these writes by letting both requests finish in
+an order you choose.
 
 ## 5.4 Retry only with a policy
 
@@ -1348,6 +1350,90 @@ The [workshop files](https://github.com/Mahyar2020/web-programming-coursework-20
 include both pages and the tests for delay parsing, cancellation, and
 the attempt and time boundaries.
 
+## 8.14 Response ownership workshop - Protect results, errors, and cleanup
+
+Imagine asking Campus Hub for Robotics Night, then immediately asking
+for Web Studio. The two requests can finish in either order. Call the
+earlier request A and the newer request B. If B finishes first, showing
+Web Studio is correct. A's response can still be valid data for A and
+outdated for the student's current selection. The view follows the
+latest request made for that view. Completion order alone cannot tell
+the application which selection the student meant to see.
+
+### Keep request order separate from completion order
+
+Figure 6.20 shows B taking ownership when it starts. A keeps its own
+identifier while suspended at `await`. When A eventually resumes, it
+compares that captured identifier with the latest identifier. B owns
+the view, so A's result is obsolete for this interaction. A background
+diagnostic trace can still record the result and explain why the page
+did not use it.
+
+<!-- figure:response-ownership-order -->
+
+The same decision applies to failures. If A receives invalid JavaScript
+Object Notation (JSON) while B is pending, A's error belongs to A.
+Publishing it would tell the student that the newer selection failed
+even though B is still in progress. Cleanup also has consequences for
+the view. An older `finally` can clear a busy indicator while B's
+response body is still being read. The workshop displays both the
+pending bodies and the actual `aria-busy` attribute on the results
+region so that you can see this disagreement. [MDN try…catch and finally](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch)
+and [MDN aria-busy](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy)
+
+### Give shared writes an owner
+
+The workshop's `ownership.js` allocates an identity with
+`const request = ++latest` before starting each load. It uses this
+comparison for success, error, and the shared part of cleanup. In the
+fully guarded mode, the cleanup branch from the source reduces to
+the following check.
+
+```javascript
+if (request === latest) {
+  update({ busy: false });
+}
+```
+
+The comparison reads the latest identity at the time of the write.
+Capturing the comparison into a Boolean before awaiting would preserve
+an earlier answer, so repeat the comparison after an asynchronous
+step whenever another action could have changed ownership. Apply it
+to shared interface state. Each operation can still release its own
+private resources, such as its timer or its entries in a pending-work
+map. The lab keeps both data requests alive so that you can inspect
+late success and late failure. In an application, cancel obsolete
+work too when the producer supports cancellation. [MDN AbortController.abort()](https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort)
+
+### Laboratory - Change the order of two real responses
+
+From the repository root, run `npm run serve:response-workshop`.
+Leave the server terminal running and open
+[the local ownership workshop](http://127.0.0.1:8086/ownership.html).
+The local server sends each response's headers, then holds its body.
+The two release buttons each send a separate control request so
+you can finish the chosen data response. A represents the earlier
+Robotics Night selection. B represents the newer Web Studio selection.
+
+1. Choose **No ownership check** and **Robotics Night**. Select **Start A, then B** and wait for both release buttons. Release B first and wait for **Web Studio**. Then release A. Figure 6.21 shows how **Robotics Night** replaces the newer selection when completion order controls publication.
+2. Choose **Protect outcomes only** and start both requests again. Release A while B is held. In Figure 6.22 the trace shows that A's result was ignored, but `aria-busy` is `false` while **Bodies still pending** lists B. Release B to finish the trial. The remaining bug was in shared cleanup.
+3. Choose **Protect outcomes and cleanup**. Set A to **Invalid JSON body**, start both requests, then release A first. Figure 6.23 shows A's error and cleanup being ignored. B stays the owner and `aria-busy` stays `true`. Release B. Only then should Web Studio appear and the busy attribute become `false`.
+4. Keep full protection, restore **Robotics Night**, and release B before A in a new trial. Compare the final view with trial 1. Web Studio remains visible even after A finishes successfully.
+
+<!-- media:ownership-overwritten -->
+
+<!-- media:ownership-premature -->
+
+<!-- media:ownership-protected -->
+
+**Instructor checkpoint.** Ask which evidence proves that B was still
+waiting in trial 2. A quiet result panel is inconclusive. The pending
+label shows B, while the trace shows A clearing the busy state and no
+completion for B. The automated tests in `ownership.test.mjs` control
+the settlement order with two promises and check the full interface
+state after each settlement. They can reproduce the bug without sleeps
+or unreliable network timing. [Workshop source and run instructions](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+
 # 9. Advanced asynchronous engineering
 
 ## 9.1 Timeout is a cancellation policy
@@ -1552,6 +1638,12 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
     for each and count the GET requests.
 60. Design a browser test that proves cancellation during the delay
     prevented a second request. Identify the evidence beyond the status text.
+61. A and B start in that order. B publishes Web Studio, then A resolves
+    with Robotics Night. Predict the final view with and without full protection.
+62. A's success is ignored while B waits, yet the busy attribute changes
+    to `false`. Identify the likely write and propose a deterministic test.
+63. Which cleanup actions may a superseded request still perform, and
+    which require ownership of the view? Give one example of each.
 
 ---
 
@@ -2040,6 +2132,31 @@ entry in the trace. As a comparison, let an identical run finish
 without canceling and confirm it sends the second GET. This tests the
 scheduled action as well as the cancellation message.
 
+## Answer 61
+
+Without the ownership check, A publishes after B and the view shows
+Robotics Night. With full protection, B's published Web Studio stays
+visible. The comparison uses request identity at the moment of
+publication, so A's later success has no authority to replace B.
+
+## Answer 62
+
+A's `finally` likely clears the shared busy attribute without
+checking whether A still owns the view. Start two controlled
+promises and keep B pending. Resolve A. Check that its data did not
+appear, that the owner is still B, and that the busy state remains
+`true`. Then settle B and confirm its cleanup clears the busy state.
+This test catches the error even if the event list itself looks right.
+
+## Answer 63
+
+A can clear its own timer or remove its own pending entry because
+those actions release resources belonging to A. Clearing the shared
+busy flag, replacing results, announcing an error, or enabling controls
+for the current operation requires the current request's identity.
+The distinction is what a write affects. A `finally` block can
+contain both kinds of cleanup, so check ownership for the shared changes.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -2113,6 +2230,11 @@ scheduled action as well as the cancellation message.
     the workshop retry? **It stops the automatic retry for this run.**
 54. Which two operations observe cancellation in the retry lab?
     **The HTTP fetch and the wait before the next attempt.**
+55. Why does A still need an ownership check in `finally` after
+    skipping publication? **Cleanup still runs and could change B's
+    shared state.**
+56. Which request owns a single results view after B starts?
+    **B, even while A is still working and regardless of which finishes first.**
 
 ---
 

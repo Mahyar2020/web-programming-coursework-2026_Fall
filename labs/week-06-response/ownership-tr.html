@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Görünümü hangi istek günceller? · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ownership.css">
+  <script type="module" src="ownership-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="ownership.html" lang="en" hreflang="en">English</a>
+      <h1>Görünümü hangi istek günceller?</h1>
+      <p>Campus Hub · İki GET isteği başlatın ve gövdelerinin hangi sırayla tamamlanacağını seçin.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="control-title">
+        <h2 id="control-title">Deney</h2>
+        <label for="protection">Koruma düzeyi</label>
+        <select id="protection">
+          <option value="none">Sahiplik denetimi yok</option>
+          <option value="outcome">Yalnızca sonuçları ve hataları koru</option>
+          <option value="full">Sonuçları, hataları ve temizliği koru</option>
+        </select>
+        <label for="earlier">Önceki istek A</label>
+        <select id="earlier">
+          <option value="robotics">Robotics Night</option>
+          <option value="syntax">Geçersiz JSON gövdesi</option>
+        </select>
+        <div class="controls">
+          <button id="start" type="button">Önce A, sonra B'yi başlat</button>
+          <button id="release-a" type="button" disabled>A'yı tamamlat</button>
+          <button id="release-b" type="button" disabled>B'yi tamamlat</button>
+        </div>
+      </section>
+      <section class="panel evidence" aria-labelledby="view-title">
+        <h2 id="view-title">Campus Hub görünümü</h2>
+        <p id="status" role="status">Görünümdeki değişiklikleri izlemek için deneyi başlatın.</p>
+        <dl class="readings" id="result" aria-busy="false">
+          <div><dt>Görünümün sahibi</dt><dd id="owner">—</dd></div>
+          <div><dt>Görünen etkinlik</dt><dd id="title">—</dd></div>
+        </dl>
+        <dl class="readings">
+          <div><dt>aria-busy</dt><dd id="busy">false</dd></div>
+          <div><dt>Gövdesi bekleyen istekler</dt><dd id="pending">—</dd></div>
+        </dl>
+      </section>
+    </div>
+    <section class="panel journal" aria-labelledby="trace-title">
+      <h2 id="trace-title">İsteklerin işlem izi</h2>
+      <ol id="trace"></ol>
+    </section>
+    <noscript><p>Deneyi çalıştırmak için JavaScript'i etkinleştirip sayfayı yenileyin.</p></noscript>
+  </main>
+</body>
+</html>

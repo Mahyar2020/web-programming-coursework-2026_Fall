@@ -261,6 +261,18 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-06-retry-canceled-en.png",
         "Figure 6.19. Cancellation stops the scheduled wait. The trace ends after the first GET without sending a second request.",
     ),
+    "ownership-overwritten": (
+        ROOT / "assets" / "images" / "week-06-ownership-overwritten-en.png",
+        "Figure 6.21. Without an ownership check, A finishes last and replaces Web Studio with Robotics Night.",
+    ),
+    "ownership-premature": (
+        ROOT / "assets" / "images" / "week-06-ownership-premature-en.png",
+        "Figure 6.22. A's result is ignored, but its cleanup clears aria-busy while B is still pending.",
+    ),
+    "ownership-protected": (
+        ROOT / "assets" / "images" / "week-06-ownership-protected-en.png",
+        "Figure 6.23. Full protection keeps B busy while its body is pending. A's earlier error and cleanup leave the view alone.",
+    ),
     "week-07-browser-output": (
         ROOT / "assets" / "images" / "week-07-browser-output.png",
         "Figure 7.10. The tested TypeScript Campus Hub displays validated events, typed category filtering, remaining-seat calculations, and an explicit ready state.",
@@ -338,6 +350,9 @@ MEDIA_MAX_HEIGHT_MM = {
     "storage-tabs-fresh": 88,
     "retry-workshop-recovered": 90,
     "retry-workshop-canceled": 90,
+    "ownership-overwritten": 97,
+    "ownership-premature": 97,
+    "ownership-protected": 97,
     "http-journey": 90,
     "orientation-check": 88,
     "clinic-ready": 90,
@@ -406,6 +421,9 @@ TURKISH_MEDIA_CAPTIONS = {
     "storage-tabs-fresh": "Şekil 6.16. B sekmesi A'nın yazmasından sonra okuduğunda iki kimliği de kaydeder. A, iki kimliğin de yer aldığı listeyi alır.",
     "retry-workshop-recovered": "Şekil 6.18. İlk GET, 503 ve Retry-After: 3 döndürür. İstemci 3000 milisaniye bekler ve ikinci yanıttaki etkinliği doğrular.",
     "retry-workshop-canceled": "Şekil 6.19. İptal, planlanan beklemeyi durdurur. İkinci istek gönderilmeden işlem izi ilk GET'ten sonra sona erer.",
+    "ownership-overwritten": "Şekil 6.21. Sahiplik denetlenmediğinde A daha geç biter ve Web Studio'nun yerine Robotics Night'ı gösterir.",
+    "ownership-premature": "Şekil 6.22. A'nın sonucu gösterilmez, ancak B hâlâ beklerken A'nın temizliği aria-busy değerini kapatır.",
+    "ownership-protected": "Şekil 6.23. Tam korumada B'nin gövdesi beklerken meşgul durumu korunur. A'nın hatası ve temizliği görünümü değiştirmez.",
     "week-07-browser-output": "Şekil 7.10. Test edilmiş TypeScript Campus Hub; doğrulanmış etkinlikleri, tür güvenli kategori süzmesini, kalan yer hesaplarını ve açık bir hazır durumunu gösterir.",
     "week-07-concepts-output": "Şekil 7.11. Test edilmiş kavram kanıtı sayfası; canlı bağları, literal yapılandırmayı, generic ilişkileri, eksiksiz durum işlemeyi ve kabul edilen ya da reddedilen çalışma zamanı verilerini görünür kılar.",
     "chapter-07-module-workshop": "Şekil 7.12. Modüler bir web projesi; tarayıcı yüklemesi, statik denetim, çalışma zamanı doğrulaması, otomatik testler, paket incelemesi ve üretim derlemesinden oluşan iş birliği içindeki istasyonlardan geçer.",
@@ -448,6 +466,9 @@ TURKISH_MEDIA_FILES = {
     "storage-tabs-fresh": ROOT / "assets" / "images" / "week-06-storage-fresh-tr.png",
     "retry-workshop-recovered": ROOT / "assets" / "images" / "week-06-retry-recovered-tr.png",
     "retry-workshop-canceled": ROOT / "assets" / "images" / "week-06-retry-canceled-tr.png",
+    "ownership-overwritten": ROOT / "assets" / "images" / "week-06-ownership-overwritten-tr.png",
+    "ownership-premature": ROOT / "assets" / "images" / "week-06-ownership-premature-tr.png",
+    "ownership-protected": ROOT / "assets" / "images" / "week-06-ownership-protected-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
     "orientation-check": ROOT / "assets" / "images" / "orientation-check-tr.png",
     "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",
@@ -922,6 +943,7 @@ class ConceptFigure(Flowable):
         "response-workshop-gate": "Figure 6.13. The workshop holds a 200 response open after headers. Release permits decoding and validation. Cancel stops the pending read.",
         "two-tab-storage-flow": "Figure 6.14. Tab B's empty snapshot predates Tab A's save. Writing a new list from that snapshot replaces the whole shared value.",
         "retry-workshop-gate": "Figure 6.17. A retry requires an eligible status, an available attempt, and time to wait. Cancellation can stop the operation before the next GET.",
+        "response-ownership-order": "Figure 6.20. B takes ownership when it starts. A still finishes later, but its result cannot replace B's view when ownership is checked.",
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
@@ -998,6 +1020,7 @@ class ConceptFigure(Flowable):
         "response-workshop-gate": "Şekil 6.13. Atölye 200 yanıtını başlıklardan sonra açık tutar. Gövde tamamlanınca çözümleme ve doğrulama yapılır. İptal bekleyen okumayı durdurur.",
         "two-tab-storage-flow": "Şekil 6.14. B sekmesinin boş kopyası A'nın kaydından önce alınmıştır. Bu kopyadan türetilen liste, ortak değerin tamamının üzerine yazılır.",
         "retry-workshop-gate": "Şekil 6.17. Yeniden deneme için uygun durum kodu, kalan deneme hakkı ve yeterli süre gerekir. İptal işlemi bir sonraki GET'ten önce durdurabilir.",
+        "response-ownership-order": "Şekil 6.20. B başlarken görünümün sahibi olur. A daha sonra tamamlansa bile sahiplik denetlendiğinde B'nin görünümünü değiştiremez.",
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
@@ -1189,6 +1212,7 @@ class ConceptFigure(Flowable):
             "response-workshop-gate": 76,
             "two-tab-storage-flow": 62,
             "retry-workshop-gate": 72,
+            "response-ownership-order": 73,
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
@@ -3074,6 +3098,35 @@ class ConceptFigure(Flowable):
                 c.drawCentredString((prev + x) / 2, 63.5 * mm, yes)
         self._box(c, 7 * mm, 11 * mm, self.width - 14 * mm, 8 * mm,
                   proceed, fill=PALE_TEAL, stroke=TEAL, size=7.6)
+
+    def _draw_response_ownership_order(self, c):
+        if self.language == "tr":
+            a_start, a_end = "A başlar", "A geç biter"
+            b_start, b_end = "B başlar", "B'nin sonucu yazılır"
+            note = "B başladıktan sonra görünüm B'ye aittir. İşlem izi A'nın tamamlandığını gösterir."
+            time = "Zaman"
+        else:
+            a_start, a_end = "A starts", "A finishes late"
+            b_start, b_end = "B starts", "Publish B's result"
+            note = "B owns the view after it starts. The trace still records A's completion."
+            time = "Time"
+
+        right = self.width / mm
+        nodes = [
+            (a_start, 11, 49, 32, PALE_BLUE, BLUE),
+            (a_end, right - 43, 49, 35, PALE_BLUE, BLUE),
+            (b_start, 49, 27, 31, PALE_TEAL, TEAL),
+            (b_end, 89, 27, 37, PALE_TEAL, TEAL),
+        ]
+        for label, x, y, width, fill, stroke in nodes:
+            self._box(c, x * mm, y * mm, width * mm, 12 * mm, label, fill=fill, stroke=stroke, size=7.6)
+        self._arrow(c, 43 * mm, 55 * mm, (right - 43) * mm, 55 * mm, color=BLUE)
+        self._arrow(c, 80 * mm, 33 * mm, 89 * mm, 33 * mm, color=TEAL)
+        c.setFillColor(MUTED)
+        c.setFont("BookSans", 7)
+        c.drawCentredString(self.width / 2, 64 * mm, time)
+        self._box(c, 9 * mm, 11 * mm, self.width - 18 * mm, 10 * mm, note,
+                  fill=WHITE, stroke=BLUE, size=7.5)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)

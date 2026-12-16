@@ -1095,6 +1095,96 @@ hesabın neden yanlış sonuç verdiğini tartışın.
 iki dildeki sayfalar ile süre hesabı, iptal, deneme sınırı ve süre
 bütçesini sınayan testler yer alır.
 
+## 8.14 İstek sahipliği atölyesi - Sonuçları, hataları ve temizliği koruyun
+
+Campus Hub'da Robotics Night etkinliğini açtığınızı, hemen ardından
+Web Studio'yu seçtiğinizi düşünün. İki istek farklı sıralarda
+tamamlanabilir. İlk isteğe A, sonraki isteğe B diyelim. Önce B biterse
+Web Studio'nun gösterilmesi doğrudur. A'nın yanıtı kendi isteği
+için geçerli veri taşıyabilir, ancak öğrencinin o anki seçimi için
+artık eskidir. Görünüm, kendisi için en son başlatılan isteği izler.
+İsteklerin bitiş sırası tek başına öğrencinin hangi etkinliği görmek
+istediğini belirlemez.
+
+### Başlama sırasıyla bitiş sırasını ayırın
+
+Şekil 6.20, B başladığında görünümün sahipliğini nasıl aldığını
+gösterir. A, `await` noktasında beklerken kendi kimliğini saklar.
+Çalışması devam ettiğinde sakladığı kimliği en güncel kimlikle
+karşılaştırır. Görünüm B'ye ait olduğu için A'nın sonucu artık bu
+seçimde kullanılmaz. Arka plandaki işlem izi yine de sonucu kaydedip
+sayfanın neden bu sonucu göstermediğini açıklayabilir.
+
+<!-- figure:response-ownership-order -->
+
+Aynı karar hatalar için de geçerlidir. B beklerken A, geçersiz
+JavaScript Nesne Gösterimi (JSON) alırsa hata A'ya aittir. Hatayı
+göstermek, B hâlâ sürerken öğrenciye yeni seçimin başarısız olduğunu
+bildirir. Temizlik işlemleri de görünümü etkileyebilir. Eski bir
+`finally` bloğu, B'nin gövdesi okunurken meşgul göstergesini
+kapatabilir. Atölye, bekleyen gövdeleri ve sonuç bölgesindeki
+`aria-busy` özniteliğinin gerçek değerini yan yana gösterir.
+Böylece bu uyumsuzluğu gözlemleyebilirsiniz.
+[MDN try…catch ve finally](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch)
+ve [MDN aria-busy](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy)
+
+### Ortak durumu değiştirmeden önce sahipliği denetleyin
+
+Atölyenin `ownership.js` dosyasında her yükleme başlamadan önce
+`const request = ++latest` satırıyla bir kimlik verilir. Başarı
+ve hata işlenirken, ayrıca temizliğin ortak durumu etkileyen
+bölümünde bu kimlik karşılaştırılır. Tam koruma seçildiğinde
+kaynak koddaki temizlik koşulu aşağıdaki denetime indirgenir.
+
+```javascript
+if (request === latest) {
+  update({ busy: false });
+}
+```
+
+Karşılaştırma, durumun değiştirileceği andaki en güncel kimliği
+okur. Sonucu `await` öncesinde bir mantıksal değere kaydederseniz
+önceki anın cevabını saklamış olursunuz. Eşzamansız bir adım sırasında
+başka bir eylem görünümün sahipliğini değiştirebiliyorsa yazmadan
+önce karşılaştırmayı tekrarlayın. Bu denetim ortak arayüz durumunu
+korur. Her işlem kendi zamanlayıcısını temizleyebilir veya bekleyen
+işler dizinindeki kendi kaydını silebilir. Atölye, geç gelen başarıyı
+ve hatayı inceleyebilmeniz için iki veri isteğini de sürdürür.
+Gerçek bir uygulamada, işlemi yürüten sistem destekliyorsa artık
+gerek kalmayan işi de iptal edin. [MDN AbortController.abort() başvurusu](https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort)
+
+### Laboratuvar - İki gerçek yanıtın tamamlanma sırasını değiştirin
+
+Depo kökünde `npm run serve:response-workshop` komutunu
+çalıştırın. Terminal açık kalsın. Tarayıcıda
+[yerel istek sahipliği atölyesini](http://127.0.0.1:8086/ownership-tr.html)
+açın. Yerel sunucu her yanıtın başlıklarını gönderir, ardından
+gövdeyi bekletir. Her tamamlatma düğmesi ayrı bir denetim isteği
+gönderir ve seçtiğiniz veri yanıtının gövdesini tamamlar. A,
+önceki Robotics Night seçimini, B ise sonraki Web Studio seçimini
+temsil eder.
+
+1. **Sahiplik denetimi yok** ve **Robotics Night** seçeneklerini seçin. **Önce A, sonra B'yi başlat** düğmesine basın ve iki tamamlatma düğmesinin etkinleşmesini bekleyin. Önce B'yi tamamlatıp **Web Studio** görünene kadar bekleyin. Ardından A'yı tamamlatın. Şekil 6.21'de **Robotics Night**, daha yeni seçimin yerini alır. Sonucun ekrana yazılmasını bitiş sırası belirlemiştir.
+2. **Yalnızca sonuçları ve hataları koru** seçeneğiyle deneyi yeniden başlatın. B beklerken önce A'yı tamamlatın. Şekil 6.22'de A'nın sonucu ekrana yazılmamıştır. Ancak `aria-busy` değeri `false` iken **Gövdesi bekleyen istekler** alanında B görünür. Deneyi bitirmek için B'yi tamamlatın. Kalan hata ortak temizlik adımındadır.
+3. **Sonuçları, hataları ve temizliği koru** seçeneğini seçin. A için **Geçersiz JSON gövdesi** seçin ve iki isteği yeniden başlatın. Önce A'yı tamamlatın. Şekil 6.23'te A'nın hatası ve temizliği görünümü değiştirmez. B görünümün sahibi olarak kalır ve `aria-busy` değeri `true` olur. B'yi tamamlatın. Web Studio ancak o zaman görünür ve meşgul değeri `false` olur.
+4. Tam korumayı açık tutun ve A için yeniden **Robotics Night** seçin. Yeni bir deneyde önce B'yi, sonra A'yı tamamlatın. Son görünümü birinci deneyle karşılaştırın. A başarıyla bitse bile Web Studio görünür kalır.
+
+<!-- media:ownership-overwritten -->
+
+<!-- media:ownership-premature -->
+
+<!-- media:ownership-protected -->
+
+**Öğretim elemanı için kontrol noktası.** İkinci deneyde B'nin hâlâ
+beklediğini hangi kanıtın gösterdiğini sorun. Sonuç alanında değişiklik
+olmaması tek başına yeterli bilgi vermez. Bekleyen istekler alanında B
+görünür. İşlem izi ise A'nın meşgul durumunu kapattığını ve B için bir
+bitiş kaydı olmadığını gösterir. `ownership.test.mjs` dosyasındaki
+testler iki promise'in sonuçlanma sırasını denetler ve her sonuçtan
+sonra arayüz durumunu sınar. Bu sayede gerçek zamanlı beklemeye veya
+ağdaki değişken gecikmeye gerek kalmadan hata yeniden üretilebilir.
+[Atölye kaynak kodu ve çalıştırma yönergesi](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+
 # 9. İleri eşzamansız mühendislik
 
 ## 9.1 Timeout bir iptal politikasıdır
@@ -1272,6 +1362,15 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
 60. Bekleme sırasında iptal edildiğinde ikinci isteğin gönderilmediğini
     kanıtlayan bir tarayıcı testi tasarlayın. Durum iletisi dışındaki
     kanıtı belirtin.
+61. Önce A, sonra B başlıyor. B, Web Studio'yu gösterdikten sonra A
+    Robotics Night verisiyle tamamlanıyor. Tam koruma olduğunda ve
+    olmadığında hangi etkinliğin ekranda kalacağını tahmin edin.
+62. B beklerken A'nın başarılı sonucu ekrana yazılmıyor, ancak
+    meşgul özniteliği `false` oluyor. Hangi yazmanın bu duruma yol
+    açmış olabileceğini ve hatayı yeniden üreten bir testi açıklayın.
+63. Eski bir istek hangi temizlik işlemlerini hâlâ yapabilir?
+    Hangileri görünümün sahibi olmayı gerektirir? Her biri için
+    bir örnek verin.
 
 ---
 
@@ -1663,6 +1762,36 @@ satırı görülmemelidir. Karşılaştırmak için aynı deneyi iptal
 etmeden tamamlayın ve ikinci GET isteğinin gönderildiğini doğrulayın.
 Böylece iptal iletisinin yanında planlanan isteğin sonucunu da sınarsınız.
 
+## Yanıt 61
+
+Sahiplik denetlenmezse A, B'den sonra yazar ve görünümde Robotics
+Night kalır. Tam koruma açıkken B'nin gösterdiği Web Studio
+görünür kalır. Karşılaştırma, sonucun yazılacağı anda istek
+kimliğiyle yapılır. A'nın geç gelen başarısı B'nin sonucunu
+değiştirme yetkisi vermez.
+
+## Yanıt 62
+
+A'nın `finally` bloğu, görünümün sahibi olup olmadığını
+denetlemeden ortak meşgul özniteliğini temizliyor olabilir. İki
+denetimli promise başlatın ve B'yi beklemede bırakın. A'yı
+başarıyla sonuçlandırın. A'nın verisinin görünmediğini, görünümün
+sahibinin B olduğunu ve meşgul durumunun `true` kaldığını
+doğrulayın. Ardından B'yi sonuçlandırın ve B'nin temizliğinin
+meşgul durumunu kapattığını görün. Bu test, etkinlik listesi
+doğru görünse de temizlikteki hatayı yakalar.
+
+## Yanıt 63
+
+A, kendisine ait zamanlayıcıyı temizleyebilir veya bekleyen işler
+arasındaki kendi kaydını silebilir. Bu işlemler A'nın kaynaklarını
+serbest bırakır. Ortak meşgul durumunu temizlemek, sonuçları
+değiştirmek, hata bildirmek ya da güncel işlem için kullanılan
+denetimleri etkinleştirmek ise güncel istek kimliğini gerektirir.
+Ayrım, yazmanın neyi etkilediğine bağlıdır. Bir `finally` bloğu
+iki tür işlemi de içerebilir. Ortak durumdaki değişikliklerden
+önce sahipliği denetleyin.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -1724,6 +1853,11 @@ Böylece iptal iletisinin yanında planlanan isteğin sonucunu da sınarsınız.
     yeniden dener? **Bu işlemde otomatik yeniden denemeyi durdurur.**
 54. Yeniden deneme atölyesinde hangi iki işlem iptal sinyalini izler?
     **HTTP isteği ve bir sonraki denemeden önceki bekleme.**
+55. A'nın sonucu gösterilmedikten sonra `finally` içinde sahiplik
+    denetimi neden gerekir? **Temizlik yine çalışır ve B'nin ortak
+    arayüz durumunu değiştirebilir.**
+56. B başladıktan sonra ortak sonuç görünümünün sahibi hangi istektir?
+    **A hâlâ çalışıyor olsa da önce hangi isteğin bittiğinden bağımsız olarak B.**
 
 ---
 
