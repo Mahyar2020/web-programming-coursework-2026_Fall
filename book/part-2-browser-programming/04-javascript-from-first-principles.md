@@ -2705,6 +2705,56 @@ and a valid prefix followed by unwanted text. Keep range rules in
 ordinary JavaScript. A pattern for decimal digits cannot establish
 that a converted value remains exact or fits the available seats.
 
+### Capture fields from a room code
+
+Campus Hub uses `EN-203` for building `EN`, floor 2, room `03`.
+The following pattern names those three parts. Each name appears between
+`?<` and `>` at the start of a capturing group.
+
+```js
+const room = /^(?<building>[A-Z]{2})-(?<floor>[0-9])(?<room>[0-9]{2})$/;
+const match = room.exec("EN-203");
+console.log(match.groups.building, match.groups.floor, match.groups.room);
+```
+
+The output is `EN 2 03`. The captured values are strings. The lab
+converts the floor to a number and preserves `03` as a room label. It
+checks whether the building exists and whether the floor and room fall
+within campus limits. `EN-299` follows the same pattern, yet its room
+number exceeds the permitted range. Figure 4.28 marks the captured
+parts and the checks that follow.
+
+Use `test()` when the caller needs a Boolean. Use `exec()` when the
+caller needs the text, capture groups, or match position. An unsuccessful
+`exec()` returns `null`, so check for a result before reading its
+`groups`. Parentheses can also group alternatives without saving a
+capture. For example, `(?:EN|SC)` selects either building abbreviation.
+The workshop uses a building set so the campus rules can be read and
+tested independently of the code's written form.
+
+### Scan a note and inspect the search position
+
+Room validation uses anchors around the input and leaves out the
+multiline flag `m`, which would give those anchors line-based behavior.
+A note can contain several room codes among ordinary words. In the
+workshop, the scanning pattern uses `\b` at both ends and `g` to
+find candidates throughout the note. These boundaries work for the
+lab's ASCII room codes and ordinary separators. The caller validates
+each candidate before displaying an accepted room. The `index`
+reported by each match counts UTF-16 code units from the start of the
+input, which connects this example to Section 14.2.
+
+`matchAll()` with a global regular expression gives an iterator over
+matches and preserves capture data. The workshop starts each scan with
+a fresh expression. If you reuse a global expression with `test()` or
+`exec()`, inspect its `lastIndex` before the next call. After
+`/EN-203/g` matches `"EN-203"`, the position is 6. A second
+`test()` on the same object and input starts there, fails, and resets
+the position to 0. The third call succeeds. The sticky flag `y`
+requires the match to start at `lastIndex`. A global search can
+continue looking farther ahead. Figure 4.29 shows the three successive
+results in the browser.
+
 ---
 
 # 15. Modules make dependencies explicit
@@ -3221,6 +3271,30 @@ new list before you look at the output. Next, give the two events in
 that batch the same ID and check which field the diagnostic names.
 Restore the demonstration inputs and run the tests again.
 
+## Room code workshop - Capture fields and trace repeated searches
+
+From the repository root, run `npm run test:state-workshop` and
+`npm run serve:state-workshop`. Use the printed address and open
+`/rooms.html`. Figure 4.28 follows `EN-203` into the model.
+Change the code in the first panel to `EN-299`. Then type
+`Room EN-203` and explain which check fails in each case.
+
+<!-- figure:javascript-room-pattern -->
+
+Figure 4.29 shows the initial page. Compare the candidates in the
+schedule note with the accepted rooms. Find the reason `EN-299`
+appears in the candidate list only. In the third panel, write the
+position before and after each test. Open
+`labs/week-04-state/room-model.js` and predict what would happen
+if the `g` flag were removed from `traceSearchPosition()`.
+
+<!-- media:week-04-room-workshop -->
+
+Run the tests again and find the one that checks all three search
+positions. Add an example with the valid boundary room `SC-430`
+and one with `SC-431`. Both inputs follow the room code pattern.
+Explain which part of the contract distinguishes them.
+
 # Exercises
 
 ## Foundation
@@ -3539,6 +3613,23 @@ Give the error location and the list displayed after the attempt.
 
 Predict the JSON text for `{ id: "0042", seats: 0, note: undefined }`.
 Why should a receiving program preserve the ID as a string?
+
+### Exercise 54 - Read named captures and preserve a label
+
+Given `SC-105`, predict the names and values of the three captures.
+Which captured value should remain a string when displayed, and why?
+
+### Exercise 55 - Compare a candidate with an accepted room
+
+The note contains `EN-203 / XY-105 / SC-299`. Which items appear
+in the search results? Which are accepted after applying the
+campus rules?
+
+### Exercise 56 - Trace a repeated global test
+
+The same `/EN-203/g` object is tested three times against
+`"EN-203"`. Predict each Boolean result and the value of
+`lastIndex` after each call.
 
 # Worked answers
 
@@ -4017,6 +4108,27 @@ spelling of the identifier, including the leading zeros, and the zero
 seat count is a numeric value. The property `note` is omitted because
 its value is `undefined`.
 
+## Answer 54
+
+The captures are `building: "SC"`, `floor: "1"`, and `room: "05"`.
+The floor can become the number 1 for a range comparison. Keep `05`
+as the room label so the printed code keeps both digits.
+
+## Answer 55
+
+The scan finds all three spellings because each has two uppercase
+letters, a hyphen, and three digits. Only `EN-203` satisfies the
+campus rules. `XY` is outside the building set and room `99`
+exceeds the limit of 30.
+
+## Answer 56
+
+The first call returns `true` and advances `lastIndex` to 6.
+The second starts at position 6, returns `false`, and resets
+`lastIndex` to 0. The third starts at 0 and returns `true` with
+`lastIndex` at 6 again. The trace depends on reusing the same
+expression object.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -4101,6 +4213,9 @@ execution order.
 52. What can a successful call to `JSON.parse()` establish about an event?
 53. What does `events[1].seats` identify?
 54. When does the caller publish a candidate list in the import workshop?
+55. What does `exec()` return when it cannot find a match?
+56. Which flag would let the two input anchors also recognize line boundaries?
+57. Why is a pattern match for `EN-299` insufficient for acceptance?
 
 ## Quiz answers and misconception notes
 
@@ -4158,6 +4273,9 @@ execution order.
 52. It establishes that the input was valid JSON. The event contract still checks the structure and fields.
 53. It identifies the `seats` field of the second event.
 54. The caller publishes the candidate only after all records pass, including the check for repeated IDs.
+55. It returns `null`. Check that result before reading a capture group.
+56. The multiline flag `m` changes the behavior of `^` and `$`.
+57. The code follows the expected spelling. The campus room rule restricts the final two digits to 01 through 30.
 
 ---
 
@@ -4255,6 +4373,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 25. [Unicode Normalization Forms](https://www.unicode.org/reports/tr15/) and [locale-sensitive lowercasing](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLocaleLowerCase). Check canonical equivalence separately from casing.
 26. [Date and time string format](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format) and [formatToParts()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts). Compare what is accepted at input with what gets displayed.
 27. [JSON data interchange format](https://www.rfc-editor.org/rfc/rfc8259) and [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Compare what the interchange format can express with the values JavaScript serializes.
+28. [Named capturing groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), [matchAll()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll), and [lastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/lastIndex). Use these to compare a single extraction with a sequence of searches.
 
 ## What changes often?
 

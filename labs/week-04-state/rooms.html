@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Room code workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./rooms.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Room code workshop</h1>
+      <div class="results">
+        <section>
+          <h2 id="validation-title">Validate one code</h2>
+          <label for="room-code" id="code-label">Room code</label>
+          <input id="room-code" value="EN-203" spellcheck="false">
+          <p id="validation-output" class="workshop-output" role="status"></p>
+        </section>
+        <section>
+          <h2 id="scan-title">Scan a schedule note</h2>
+          <p id="notes" class="workshop-output"></p>
+          <dl>
+            <dt id="candidates-label">Pattern matches</dt>
+            <dd id="candidates"></dd>
+            <dt id="accepted-label">Accepted rooms</dt>
+            <dd id="accepted"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="trace-title">Repeat a global search</h2>
+          <p class="workshop-output"><code>const pattern = /EN-203/g</code><br>
+            <code>pattern.test("EN-203")</code></p>
+          <dl id="trace"></dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

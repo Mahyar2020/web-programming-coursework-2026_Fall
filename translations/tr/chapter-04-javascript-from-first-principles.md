@@ -1184,6 +1184,59 @@ kurallarını ayrıca uygulayın. `g` veya `y` bayrağı kullanan bir
 desen, sonraki aramaya ilişkin `lastIndex` durumunu tutabilir.
 Aynı `test()` çağrısını iki kez yaptığınızda sonucu etkileyebilir.
 
+### Derslik kodundan alanları ayırın
+
+Campus Hub'da `EN-203` kodu `EN` binasını, 2. katı ve `03`
+numaralı dersliği belirtir. Aşağıdaki desen bu üç parçayı adlandırır.
+Her ad, yakalama grubunun başında `?<` ile `>` arasında yazılır.
+
+```js
+const room = /^(?<building>[A-Z]{2})-(?<floor>[0-9])(?<room>[0-9]{2})$/;
+const match = room.exec("EN-203");
+console.log(match.groups.building, match.groups.floor, match.groups.room);
+```
+
+Çıktı `EN 2 03` olur. Yakalanan değerler dizgedir. Atölye kat
+bilgisini sayıya çevirir ve derslik etiketi olan `03` değerini korur.
+Ardından binanın varlığını ve kat ile derslik numarasının kampüs
+sınırlarına uyup uymadığını denetler. `EN-299` aynı desene uyar,
+ancak derslik numarası izin verilen sınırı aşar. Şekil 4.28,
+yakalanan alanları ve ardından yapılan denetimleri gösterir.
+
+Çağıran kod yalnızca bir mantıksal değer istiyorsa `test()` kullanın.
+Eşleşen metin, yakalama grupları veya başlangıç konumu gerekiyorsa
+`exec()` kullanın. `exec()` eşleşme bulamazsa `null` döndürür.
+`groups` alanını okumadan önce sonucu denetleyin. Parantezler,
+yakalama yapmadan da seçenekleri gruplayabilir. Örneğin
+`(?:EN|SC)`, binayı belirten iki kısaltmadan birini seçer.
+Atölye, kampüs kurallarının kodun yazım biçiminden bağımsız
+okunup sınanabilmesi için bir bina kümesi kullanır.
+
+### Bir notu tarayıp arama konumunu izleyin
+
+Derslik doğrulamasında başlangıç ve bitiş işaretleri tüm girdiyi
+sınırlar. `m` bayrağı bu işaretlere satır temelli davranış
+kazandırdığı için doğrulama deseni onu kullanmaz. Bir notun
+sözcükleri arasında birkaç derslik kodu bulunabilir. Atölyedeki
+tarama deseni iki uçta `\b` kullanır, `g` bayrağıyla da notun
+tamamında aday arar. Bu sınırlar, örneğin ASCII derslik kodları ve
+olağan ayraçları için uygundur. Çağıran kod, adayları kabul edilen
+derslikler arasında göstermeden önce tek tek doğrular. Eşleşmenin
+`index` alanı, girdinin başından itibaren UTF-16 kod birimlerini
+sayar. Bu ölçüyü 14.2. bölümdeki metin örnekleriyle karşılaştırın.
+
+Genel arama bayrağıyla kullanılan `matchAll()`, eşleşmeler için
+bir yineleyici verir ve yakalama bilgilerini korur. Atölye her
+taramaya yeni bir desen nesnesiyle başlar. Aynı genel desen
+nesnesini `test()` veya `exec()` ile yeniden kullanırsanız
+sonraki çağrıdan önce `lastIndex` değerine bakın. `/EN-203/g`,
+`"EN-203"` girdisiyle eşleştiğinde konum 6 olur. Aynı nesne ve
+girdiyle ikinci `test()` çağrısı oradan başlar, eşleşme bulamaz
+ve konumu 0'a döndürür. Üçüncü çağrı başarılıdır. Yapışkan
+`y` bayrağı eşleşmenin tam `lastIndex` konumunda başlamasını
+ister. Genel arama ileride de eşleşme arayabilir. Şekil 4.29,
+tarayıcıda üç çağrının sonuçlarını gösterir.
+
 # 15. Modüller bağımlılıkları açıkça gösterir
 
 Modül, tanımları bir kapsamda toplar ve `export` ile başkalarının
@@ -1497,6 +1550,33 @@ tahmin edin. Ardından gruptaki iki etkinliğe aynı kimliği verin
 ve hatanın hangi alanı gösterdiğini denetleyin. Gösterim girdilerini
 geri yükleyip sınamaları yeniden çalıştırın.
 
+## Derslik kodu atölyesi - Alanları yakalayın ve aramayı izleyin
+
+Depo kökünde `npm run test:state-workshop` ve
+`npm run serve:state-workshop` komutlarını çalıştırın. Sunucunun
+yazdırdığı adreste `/rooms.html?lang=tr` yolunu açın. Şekil 4.28,
+`EN-203` kodunun model içinde izlediği adımları gösterir. İlk
+panelde kodu `EN-299` yapın. Ardından `Room EN-203` yazın ve
+her iki örneğin hangi denetimde durduğunu açıklayın.
+
+<!-- figure:javascript-room-pattern -->
+
+Şekil 4.29, sayfanın ilk açılışını gösterir. Program notundaki
+adayları kabul edilen dersliklerle karşılaştırın. `EN-299`
+kodunun neden yalnızca aday listesinde göründüğünü bulun. Üçüncü
+panelde her sınamanın öncesindeki ve sonrasındaki arama konumunu
+yazın. `labs/week-04-state/room-model.js` dosyasını açın ve
+`traceSearchPosition()` içindeki `g` bayrağı kaldırılırsa
+sonucun ne olacağını tahmin edin.
+
+<!-- media:week-04-room-workshop -->
+
+Sınamaları yeniden çalıştırın ve üç arama konumunu denetleyen
+örneği bulun. İzin verilen son numarayı içeren `SC-430` koduyla
+bir örnek, `SC-431` koduyla da bir örnek ekleyin. Her iki girdi
+derslik kodu desenine uyar. Sözleşmenin hangi kuralının bu iki
+girdiyi ayırdığını açıklayın.
+
 # Alıştırmalar
 
 ## Temeller
@@ -1738,6 +1818,23 @@ belirtin.
 `{ id: "0042", seats: 0, note: undefined }` nesnesinin JSON
 metnini tahmin edin. Alıcı uygulama kimliği neden dizge olarak
 saklamalıdır?
+
+### Alıştırma 54 - Adlandırılan alanları okuyup etiketi koruma
+
+`SC-105` için üç yakalama grubunun adlarını ve değerlerini
+tahmin edin. Hangi değer ekranda dizge olarak kalmalıdır? Neden?
+
+### Alıştırma 55 - Bir adayı kabul edilen derslikle karşılaştırma
+
+Notta `EN-203 / XY-105 / SC-299` metni geçiyor. Hangi öğeler
+arama sonucunda görünür? Kampüs kuralları uygulandığında
+hangileri kabul edilir?
+
+### Alıştırma 56 - Genel aramayı üç kez izleme
+
+Aynı `/EN-203/g` nesnesi `"EN-203"` girdisinde üç kez
+`test()` ile kullanılıyor. Her çağrının mantıksal sonucunu ve
+sonraki `lastIndex` değerini tahmin edin.
 
 # Gerekçeli yanıtlar
 
@@ -1991,6 +2088,28 @@ sıfırlar da dâhil olmak üzere kimliğin yazımını korur ve boş yer sayıs
 sayısal 0 olarak kalır. `note` özelliği `undefined` değerine sahip
 olduğu için yazılmaz.
 
+## Yanıt 54
+
+Yakalanan alanlar `building: "SC"`, `floor: "1"` ve
+`room: "05"` olur. Kat değeri aralık denetimi için 1 sayısına
+çevrilebilir. Yazılan kodun her iki rakamı da korunacaksa
+derslik etiketi `05` dizgesi olarak kalmalıdır.
+
+## Yanıt 55
+
+Üç yazım da iki büyük harf, bir kısa çizgi ve üç rakam içerdiği
+için taramada bulunur. Kampüs kurallarını yalnızca `EN-203`
+karşılar. `XY` bina kümesinde yoktur ve `99` derslik numarası
+30 sınırını aşar.
+
+## Yanıt 56
+
+İlk çağrı `true` döndürür ve `lastIndex` 6'ya ilerler.
+İkinci çağrı 6. konumdan başlar, `false` döndürür ve konumu
+0'a sıfırlar. Üçüncü çağrı 0. konumdan başlar, `true` döndürür
+ve konum yeniden 6 olur. Bu sıra aynı desen nesnesinin yeniden
+kullanılmasıyla oluşur.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -2065,6 +2184,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 52. Başarılı bir `JSON.parse()` çağrısı etkinlik verisi hakkında neyi kanıtlar?
 53. `events[1].seats` hangi alanı gösterir?
 54. İçe aktarma atölyesinde çağıran kod aday listeyi ne zaman yayımlar?
+55. `exec()` eşleşme bulamazsa ne döndürür?
+56. Hangi bayrak başlangıç ve bitiş işaretlerinin satır sınırlarını da tanımasını sağlar?
+57. `EN-299` desenle eşleştiği hâlde neden kabul edilmez?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -2122,6 +2244,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 52. Girdinin geçerli JSON olduğunu kanıtlar. Yapı ve alanlar etkinlik sözleşmesine göre ayrıca denetlenir.
 53. İkinci etkinliğin `seats` alanını gösterir.
 54. Yinelenen kimlik denetimi de dâhil olmak üzere tüm kayıtlar denetimden geçince listeyi yayımlar.
+55. `null` döndürür. Yakalama grubunu okumadan önce sonucu denetleyin.
+56. Çok satırlı arama bayrağı `m`, `^` ve `$` işaretlerinin davranışını değiştirir.
+57. Kodun yazımı geçerlidir. Kampüs kuralı son iki rakamın 01 ile 30 arasında olmasını ister.
 
 # Oturum özeti
 
@@ -2177,6 +2302,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [Unicode normalleştirme biçimleri](https://www.unicode.org/reports/tr15/) ve [yerel ayara duyarlı küçük harf dönüşümü](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLocaleLowerCase). Karakter dizilerinin eşdeğerliğini ve harf dönüşümünü ayrı inceleyin.
 - [Tarih ve saat dizgesi biçimi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format) ve [formatToParts()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts). Girdide kabul edilen biçimlerle gösterilen çıktıyı karşılaştırın.
 - [JSON veri değişimi biçimi](https://www.rfc-editor.org/rfc/rfc8259) ve [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Aktarım biçiminin temsil ettiği değerlerle JavaScript'in yazdığı değerleri karşılaştırın.
+- [Adlandırılmış yakalama grupları](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), [matchAll()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll) ve [lastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/lastIndex). Tek eşleşmeden alan çıkarmayı arka arkaya yapılan aramalarla karşılaştırın.
 - [The Modern JavaScript Tutorial](https://javascript.info/) ve [GeeksforGeeks JavaScript kılavuzu](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Ek örneklerle pratik yapın. Kesin yürütme kurallarını dil standardından denetleyin.
 
 ## Sık değişen bilgiler

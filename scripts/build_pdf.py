@@ -137,6 +137,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-import-en.png",
         "Figure 4.27. The browser shows a successful import, a parse failure, and a field error. Both failures preserve the last accepted event IDs.",
     ),
+    "week-04-room-workshop": (
+        ROOT / "assets" / "images" / "week-04-rooms-en.png",
+        "Figure 4.29. The browser shows the selected room, the candidates from a note, and three successive results from one global expression.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -251,6 +255,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-state-workshop": "Şekil 4.23. Atölye ortak odayı, üretecin ziyaret ettiği etkinlikleri ve bağımsız kalan baytları gösterir.",
     "week-04-schedule-workshop": "Şekil 4.25. Tarayıcı, özgün etkinlik başlığını ve aynı anın iki saat dilimindeki gösterimini sunar.",
     "week-04-import-workshop": "Şekil 4.27. Tarayıcı başarılı aktarımı, ayrıştırma hatasını ve alan hatasını gösterir. İki hata da son kabul edilen kimlikleri korur.",
+    "week-04-room-workshop": "Şekil 4.29. Tarayıcı seçilen dersliği, nottaki adayları ve aynı genel desenle yapılan üç çağrının sonuçlarını gösterir.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -282,6 +287,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-state-workshop": ROOT / "assets" / "images" / "week-04-state-tr.png",
     "week-04-schedule-workshop": ROOT / "assets" / "images" / "week-04-schedule-tr.png",
     "week-04-import-workshop": ROOT / "assets" / "images" / "week-04-import-tr.png",
+    "week-04-room-workshop": ROOT / "assets" / "images" / "week-04-rooms-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -716,6 +722,7 @@ class ConceptFigure(Flowable):
         "javascript-state-identity": "Figure 4.22. After the shallow copy writes Lab C, both shared references see it. The path copy retains Lab B and the snapshot retains Lab A.",
         "javascript-schedule-flow": "Figure 4.24. The search uses prepared keys and shows the original title. Both clocks format the stored instant.",
         "javascript-import-flow": "Figure 4.26. An import replaces the current list after parsing and validation succeed. A failure leaves the current list available.",
+        "javascript-room-pattern": "Figure 4.28. Named groups capture the building, floor, and room. Campus rules check the captured fields.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -771,6 +778,7 @@ class ConceptFigure(Flowable):
         "javascript-state-identity": "Şekil 4.22. Sığ kopya Lab C yazınca ortak iki başvuru bu değeri görür. Yol kopyası Lab B, anlık kopya Lab A değerini korur.",
         "javascript-schedule-flow": "Şekil 4.24. Arama hazırlanan anahtarlarla yapılır ve özgün başlık gösterilir. İki saat de saklanan anı biçimlendirir.",
         "javascript-import-flow": "Şekil 4.26. Ayrıştırma ve doğrulama tamamlanınca güncel liste değiştirilir. Hata oluşursa önceki liste kullanılabilir.",
+        "javascript-room-pattern": "Şekil 4.28. Adlandırılmış gruplar bina, kat ve derslik alanlarını yakalar. Kampüs kuralları bu alanları denetler.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -941,6 +949,7 @@ class ConceptFigure(Flowable):
             "javascript-state-identity": 71,
             "javascript-schedule-flow": 83,
             "javascript-import-flow": 77,
+            "javascript-room-pattern": 76,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2128,6 +2137,33 @@ class ConceptFigure(Flowable):
                 c.drawRightString(center + dx * mm, 39 * mm, label)
             else:
                 c.drawString(center + dx * mm, 39 * mm, label)
+
+    def _draw_javascript_room_pattern(self, c):
+        turkish = self.language == "tr"
+        headings = ("Bina", "Kat", "Derslik") if turkish else ("Building", "Floor", "Room")
+        limits = ("EN veya SC", "0–4", "01–30") if turkish else ("EN or SC", "0–4", "01–30")
+        positions, widths = self._horizontal_layout([47, 47, 47], left_mm=9, right_mm=9)
+        colors = (PALE_BLUE, PALE_GOLD, PALE_TEAL)
+        c.setFillColor(NAVY)
+        c.setFont("BookSans-Bold", 10)
+        c.drawCentredString(self.width / 2, 63 * mm, "EN-203")
+        for x, width, heading, fragment, part, limit, fill in zip(
+            positions, widths, headings, ("[A-Z]{2}", "[0-9]", "[0-9]{2}"),
+            ("EN", "2", "03"), limits, colors,
+        ):
+            center = x + width / 2
+            self._box(c, x, 33 * mm, width, 14 * mm, f"{heading} · {part}", fill=fill, size=8)
+            c.setFillColor(INK)
+            c.setFont("BookMono", 7.4)
+            c.drawCentredString(center, 52 * mm, fragment)
+            c.setFont("BookSans", 6.9)
+            c.drawCentredString(center, 24 * mm, limit)
+        c.setFillColor(MUTED)
+        c.setFont("BookSans", 6.6)
+        note = "Desen alanları ayırır. Alt satır kampüs sınırlarını gösterir." if turkish else (
+            "The pattern extracts each field. The bottom row gives the campus limits."
+        )
+        c.drawCentredString(self.width / 2, 14 * mm, note)
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)
