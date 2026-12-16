@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İstemci yeniden deneyecek mi? · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="retry-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="retry.html" lang="en" hreflang="en">English</a>
+      <h1>İstemci yeniden deneyecek mi?</h1>
+      <p>Campus Hub · Yerel GET isteğinin yanıtını, yeniden deneme kararını ve sonucunu izleyin.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="control-title">
+        <h2 id="control-title">Yeniden deneme deneyi</h2>
+        <label for="scenario">Sunucunun yanıt dizisi</label>
+        <select id="scenario">
+          <option value="recover">503, ardından başarı</option>
+          <option value="budget">429 ve 15 saniye bekleme</option>
+          <option value="missing">404, etkinlikler bulunamadı</option>
+          <option value="exhausted">Her iki denemede de 503</option>
+        </select>
+        <div class="controls">
+          <button id="start" type="button">Başlat</button>
+          <button id="cancel" type="button" disabled>Denemeyi durdur</button>
+        </div>
+        <p class="hint">İstemci en fazla iki GET isteği gönderir. Toplam süre bütçesi beş saniyedir.</p>
+      </section>
+      <section class="panel evidence" aria-labelledby="trace-title">
+        <h2 id="trace-title">İstemcinin işlem izi</h2>
+        <p id="status" role="status">Kararı görmek için deneyi başlatın.</p>
+        <ol id="trace" aria-label="Gözlenen adımlar"></ol>
+      </section>
+    </div>
+    <noscript><p>Deneyi çalıştırmak için JavaScript'i etkinleştirip sayfayı yenileyin.</p></noscript>
+  </main>
+</body>
+</html>

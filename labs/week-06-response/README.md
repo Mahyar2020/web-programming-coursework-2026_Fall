@@ -43,6 +43,26 @@ Senaryoyu değiştirmek bekleyen gövdeyi değil, sonraki isteği etkiler.
 
 ## Verify / Doğrulayın
 
+### Bounded retry / Sınırlı yeniden deneme
+
+With the same server, open the [English retry page](http://127.0.0.1:8086/retry.html)
+or [Türkçe yeniden deneme sayfası](http://127.0.0.1:8086/retry-tr.html).
+Open **Network** in browser developer tools and filter by `retry-events`.
+Start **503 then success** and look for 503 followed by 200. Repeat and
+click **Cancel run** while the client waits. Only the first request should
+appear in this run. Compare the one-request 429 and 404 cases with the
+two-request case where both attempts return 503.
+
+Aynı sunucu çalışırken [Türkçe sayfayı](http://127.0.0.1:8086/retry-tr.html)
+açın. Geliştirici araçlarında **Network** paneline geçin ve
+`retry-events` ile filtreleyin. **503, ardından başarı** denemesinde
+önce 503, sonra 200 görmelisiniz. Deneyi tekrarlayın ve istemci beklerken
+**Denemeyi durdur** düğmesine basın. Bu kez yalnızca ilk istek görünür.
+Tek istekle biten 429 ve 404 durumlarını, iki isteğin de 503 döndürdüğü
+durumla karşılaştırın.
+
+### Tests / Testler
+
 ```text
 npm run test:response-workshop
 ```

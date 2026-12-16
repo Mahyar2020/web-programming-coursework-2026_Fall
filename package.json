@@ -14,7 +14,7 @@
     "test:week05": "node scripts/check-week05.mjs && npm run test:submit-trace",
     "test:submit-trace": "node scripts/check-submit-trace.mjs",
     "test:week06": "node scripts/check-week06.mjs && npm run test:response-workshop",
-    "test:response-workshop": "node --test labs/week-06-response/lifecycle.test.mjs",
+    "test:response-workshop": "node --test labs/week-06-response/lifecycle.test.mjs labs/week-06-response/retry-policy.test.mjs",
     "test:week07": "node scripts/check-week07.mjs",
     "test:foundations": "node scripts/check-foundations.mjs && npm run test:form-receipt && npm run test:layout-context && npm run test:orientation && npm run test:clinic",
     "test:form-receipt": "node scripts/check-form-receipt.mjs",

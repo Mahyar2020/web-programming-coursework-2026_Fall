@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Will the client try again? · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="retry-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="retry-tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Will the client try again?</h1>
+      <p>Campus Hub · Follow a local GET through a response, a retry decision, and its outcome.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="control-title">
+        <h2 id="control-title">Retry experiment</h2>
+        <label for="scenario">Server response pattern</label>
+        <select id="scenario">
+          <option value="recover">503 then success</option>
+          <option value="budget">429 with a 15-second delay</option>
+          <option value="missing">404 missing events</option>
+          <option value="exhausted">503 on both attempts</option>
+        </select>
+        <div class="controls">
+          <button id="start" type="button">Start</button>
+          <button id="cancel" type="button" disabled>Cancel run</button>
+        </div>
+        <p class="hint">The client allows two GET attempts in total and has a five-second budget.</p>
+      </section>
+      <section class="panel evidence" aria-labelledby="trace-title">
+        <h2 id="trace-title">Client trace</h2>
+        <p id="status" role="status">Start a run to see the decision.</p>
+        <ol id="trace" aria-label="Observed steps"></ol>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript and reload to run this experiment.</p></noscript>
+  </main>
+</body>
+</html>

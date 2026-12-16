@@ -663,6 +663,8 @@ For `base = 250 ms`, attempts 0, 1, and 2 have raw delays of 250, 500, and
 1000 ms before the cap. Jitter prevents many clients from retrying at exactly the
 same instant. This formula is an engineering policy, not a universal protocol
 rule.
+Section 8.13 lets you observe the server's requested delay, the client budget,
+and cancellation in the browser's request log.
 
 ## 5.5 Compose cancellation reasons deliberately
 
@@ -1246,6 +1248,106 @@ transactional consistency are different guarantees. The
 [two-tab workshop files](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-storage-tabs)
 include the executable example in both languages.
 
+## 8.13 Retry workshop - Respect the server's delay and the user's time
+
+Suppose a student opens Campus Hub and the event service replies
+with Hypertext Transfer Protocol (HTTP) status 503 and
+`Retry-After: 3`. The response arrived successfully at the browser.
+It says the service is temporarily unavailable and suggests waiting
+three seconds before a follow-up request. An immediate retry would
+send more work to a service that has asked for time. An unbounded
+wait could leave the student wondering whether the page is still
+working. The client decides whether one more attempt fits the
+operation and the time it can spend. [RFC 9110, Retry-After](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3)
+
+### Make the retry decision in order
+
+Figure 6.17 follows one failed response through the policy. The
+workshop reads a list with `GET` and considers two temporary
+responses, 429 and 503. A 429 reports that the client has sent too
+many requests within a period, and it can include `Retry-After`.
+For a 404, the demonstration stops and reports the status. Retrying
+the same request on that outcome would hide a resource or routing
+problem. A booking request that changes server state requires a
+separate design. An automatic repeat is appropriate only when the
+operation is known to be safe to repeat or the client can determine
+that the original request was never applied. [RFC 6585, 429](https://www.rfc-editor.org/rfc/rfc6585.html#section-4)
+and [RFC 9110, idempotent methods](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
+
+<!-- figure:retry-workshop-gate -->
+
+The workshop's limit of two attempts includes the original request
+and at most one retry. It uses a five-second budget across both
+attempts and any waiting in between. For calculation, an integer
+`Retry-After: 3` means `3 × 1000 = 3000` milliseconds after the
+response arrives. An HTTP date can express the same target. If the
+value is `Wed, 16 Dec 2026 10:00:05 GMT` and the client clock reads
+10:00:02 Greenwich Mean Time (GMT), the computed interval is also
+3000 milliseconds. A date in the past contributes zero delay. The
+workshop accepts the standard GMT form shown here and treats an
+absent or invalid field as having no usable server delay.
+
+The excerpt from `retry-policy.js` makes the comparison visible.
+The client uses a 250-millisecond minimum in this demonstration.
+
+```javascript
+const serverDelay = retryAfterMs(retryAfter, now) ?? 0;
+const delay = Math.max(localDelayMs, serverDelay);
+if (delay >= remainingMs) return { action: "budget", delay };
+return { action: "wait", delay };
+```
+
+The larger of the local delay and valid server delay determines
+when the client may retry. If the server asks for 15 seconds,
+cutting that value down to five seconds would send the follow-up too
+early. Instead, the client explains that the retry cannot fit.
+The remaining budget is measured with `performance.now()`. The
+date conversion uses `Date.now()` because an HTTP date refers to
+a point on the wall clock. Once the delay finishes, the client checks
+the same deadline again before starting another request because a
+busy browser can run a timer callback late.
+
+### Cancel during the wait
+
+The fetch and the wait both receive the signal from the same
+`AbortController`. When a student presses **Cancel run**, the signal
+interrupts a pending fetch or rejects the pending retry wait.
+The wait helper also clears its timer. The enclosing operation stops
+before making another request. Cancellation affects the work still
+under the client's control. The first response remains in the
+Network log. The two-run comparison in Figures 6.18 and 6.19 shows
+exactly which request was sent in each case. [MDN AbortSignal reference](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)
+
+### Laboratory - Count requests and explain each stop
+
+From the repository root, run `npm run serve:response-workshop`.
+Leave that terminal open and visit
+[the local retry workshop](http://127.0.0.1:8086/retry.html).
+Open the browser's developer tools with F12 or the browser menu.
+Select **Network**, click its filter box, and type `retry-events`.
+Clear the request list before each trial so you can count requests for
+that run. The local server generates the selected outcome. The
+`attempt` query parameter tells the teaching fixture which response
+to send.
+
+1. Choose **503 then success** and press **Start**. Inspect the 503 response headers. Expect `Retry-After: 3`, a planned 3000-millisecond wait, then a second GET with status 200. Figure 6.18 shows the validated event after the second response.
+2. Run the same case again and press **Cancel run** while the page says it is waiting. Figure 6.19 shows the first GET and the cancellation. Wait at least three seconds and confirm that a second GET never appears for this trial.
+3. Choose **429 with a 15-second delay**. Expect one GET and a budget message. The policy preserves the requested delay by declining the retry. Then choose **404 missing events** and confirm that the client stops for a different reason.
+4. Choose **503 on both attempts**. The first response has no retry header, so the local delay is 250 milliseconds. The second 503 ends the run at the attempt limit. Count two GET requests in total.
+
+<!-- media:retry-workshop-recovered -->
+
+<!-- media:retry-workshop-canceled -->
+
+**Instructor checkpoint.** Have students predict whether a 4500-millisecond
+server delay fits after 700 milliseconds have already elapsed. The
+remaining budget is 4300 milliseconds, so they should stop before
+scheduling the wait. Ask them to explain why a calculation using
+the original five-second budget would lead to the wrong decision.
+The [workshop files](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+include both pages and the tests for delay parsing, cancellation, and
+the attempt and time boundaries.
+
 # 9. Advanced asynchronous engineering
 
 ## 9.1 Timeout is a cancellation policy
@@ -1442,6 +1544,14 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
     write helps in one order and fails to guarantee both saves.
 57. A tab removes the workshop key. Explain why the receiving tab can
     report `newValue === null` while showing `[]` in the interface.
+58. A 503 response arrives after 900 milliseconds. It carries
+    `Retry-After: 5`. Decide whether a five-second budget permits
+    a retry and explain how to report the result.
+59. Compare a 404, a 429 that requests a 15-second wait, and a second
+    consecutive 503 in the retry workshop. Name the earliest stopping rule
+    for each and count the GET requests.
+60. Design a browser test that proves cancellation during the delay
+    prevented a second request. Identify the evidence beyond the status text.
 
 ---
 
@@ -1903,6 +2013,33 @@ maps that absence to an empty array so it has a consistent in-memory
 representation. A stored string containing `[]` would be a present key
 with a value. The workshop evidence can distinguish these two cases.
 
+## Answer 58
+
+The header requests 5000 milliseconds after the response, but the original
+5000-millisecond budget has only 4100 milliseconds left. Stop after the
+first request and report that the requested delay exceeds the remaining
+budget. A shorter wait would disregard the server's guidance, and
+waiting the full five seconds would overshoot the user's budget.
+
+## Answer 59
+
+A 404 is outside the lab's eligible statuses, so that run uses one GET.
+The first 429 is eligible by status, but its 15000-millisecond delay
+exceeds the budget, so that run also uses one GET. In the last run the
+first 503 permits a retry. The second 503 reaches the two-attempt limit.
+The distinction comes from which rule stops the run, even when several
+cases end with a similar error message.
+
+## Answer 60
+
+Clear Network and start **503 then success**. Wait until the trace shows
+the 503 headers and the scheduled delay. Cancel before the delay ends.
+Keep observing after the three-second delay would have expired. There
+should be no request with `attempt=2` in Network and no second request
+entry in the trace. As a comparison, let an identical run finish
+without canceling and confirm it sends the second GET. This tests the
+scheduled action as well as the cancellation message.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -1972,6 +2109,10 @@ with a value. The workshop evidence can distinguish these two cases.
     present when the listener runs.**
 52. Does a fresh read before writing make the pair a transaction?
     **The two operations remain separate. Another tab can act between them.**
+53. A server requests a longer delay than the remaining budget. When should
+    the workshop retry? **It stops the automatic retry for this run.**
+54. Which two operations observe cancellation in the retry lab?
+    **The HTTP fetch and the wait before the next attempt.**
 
 ---
 

@@ -11,6 +11,7 @@ const bodyTails = new Map([
   ["shape", '"not an array"}'],
 ]);
 const scenarios = new Set([...bodyTails.keys(), "status", "media"]);
+const retryCases = new Set(["recover", "budget", "missing", "exhausted"]);
 
 function send(response, status, body = "", headers = {}) {
   response.writeHead(status, {
@@ -22,12 +23,26 @@ function send(response, status, body = "", headers = {}) {
 }
 
 export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
-  // Reuse the course static server for local pages. This listener handles
-  // only the two API routes, never proxying traffic to another network host.
+  // The same local server serves the pages and their teaching fixtures.
   const serveFiles = createStaticServer(directory).listeners("request")[0];
   const held = new Map();
   return http.createServer((request, response) => {
     const url = new URL(request.url, "http://localhost");
+    if (url.pathname === "/api/retry-events") {
+      if (request.method !== "GET") return send(response, 405, "Method not allowed", { Allow: "GET" });
+      const scenario = url.searchParams.get("case");
+      const attempt = url.searchParams.get("attempt");
+      if (!retryCases.has(scenario) || !["1", "2"].includes(attempt)) {
+        return send(response, 400, "Unknown retry case or attempt");
+      }
+      if (scenario === "missing") return send(response, 404, "Events not found");
+      if (scenario === "budget") return send(response, 429, "Too many requests", { "Retry-After": "15" });
+      if (scenario === "exhausted") return send(response, 503, "Still unavailable");
+      if (attempt === "1") return send(response, 503, "Temporarily unavailable", { "Retry-After": "3" });
+      return send(response, 200, '{"events":[{"id":"wc-01","title":"Web Studio"}]}', {
+        "Content-Type": "application/json; charset=utf-8",
+      });
+    }
     if (!["/api/events", "/api/release"].includes(url.pathname)) {
       return serveFiles(request, response);
     }

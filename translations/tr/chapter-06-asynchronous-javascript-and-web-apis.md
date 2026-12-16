@@ -989,6 +989,112 @@ farklı bir güvence verdiğini açıklayabilir.
 [İki sekmeli atölye dosyalarında](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-storage-tabs)
 çalıştırılabilir örneğin iki dildeki sürümü bulunur.
 
+## 8.13 Yeniden deneme atölyesi - Sunucunun istediği süreyi ve kullanıcıyı gözetin
+
+Bir öğrenci Campus Hub'ı açıyor. Etkinlik hizmeti, Hiper Metin
+Aktarım Protokolü (HTTP) durum kodu 503 ve `Retry-After: 3`
+başlığıyla yanıt veriyor. Yanıt tarayıcıya başarıyla ulaştı.
+Hizmetin geçici olarak kullanılamadığını ve yeni bir istekten önce
+üç saniye beklenmesini bildiriyor. Hemen yeniden denemek, süre
+isteyen hizmete ek iş yükü getirir. Sınırı olmayan bir bekleme
+ise öğrencinin sayfanın çalışıp çalışmadığını anlamasını
+zorlaştırır. İstemci, bir denemenin daha bu işleme ve ayırabileceği
+süreye uygun olup olmadığına karar verir.
+[RFC 9110, Retry-After](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3)
+
+### Yeniden deneme kararını adım adım verin
+
+Şekil 6.17, başarısız bir yanıtın hangi denetimlerden geçtiğini
+gösterir. Atölye etkinlik listesini `GET` ile okur ve geçici
+olabilecek 429 ile 503 yanıtlarını yeniden deneme açısından
+değerlendirir. 429, istemcinin belli bir sürede çok fazla istek
+gönderdiğini bildirir ve `Retry-After` başlığını içerebilir.
+404 durumunda atölye durur ve kodu gösterir. Aynı isteği
+yinelemek, kaynağın bulunamadığını veya yönlendirmedeki sorunu
+gizleyebilir. Sunucudaki durumu değiştiren bir rezervasyon
+isteği ayrı bir tasarım gerektirir. Otomatik tekrar ancak
+işlemin güvenle yinelenebildiği biliniyorsa veya istemci ilk
+işlemin uygulanmadığını belirleyebiliyorsa uygundur.
+[RFC 6585, 429](https://www.rfc-editor.org/rfc/rfc6585.html#section-4)
+ve [RFC 9110, eşgüçlü yöntemler](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
+
+<!-- figure:retry-workshop-gate -->
+
+Atölyedeki iki deneme sınırına ilk istek ve en fazla bir yeniden
+deneme dahildir. Beş saniyelik toplam süre bütçesi iki isteği ve
+aradaki beklemeyi kapsar. `Retry-After: 3`, yanıt geldikten sonra
+`3 × 1000 = 3000` milisaniye beklemek anlamına gelir. Bir HTTP
+tarihi aynı hedefi belirtebilir. Başlıkta
+`Wed, 16 Dec 2026 10:00:05 GMT` yazıyor ve istemci saati Greenwich
+Ortalama Zamanı (GMT) ile 10:00:02'yi gösteriyorsa aradaki fark
+yine 3000 milisaniyedir. Geçmişteki bir tarih, bu hesaba sıfır
+bekleme ekler. Atölye burada gösterilen standart GMT biçimini
+kabul eder. Eksik ya da geçersiz bir başlıktan sunucu gecikmesi
+hesaplamaz.
+
+`retry-policy.js` dosyasından alınan bu parça, sürelerin nasıl
+karşılaştırıldığını gösterir. İstemcinin bu örnekteki asgari
+bekleme süresi 250 milisaniyedir.
+
+```javascript
+const serverDelay = retryAfterMs(retryAfter, now) ?? 0;
+const delay = Math.max(localDelayMs, serverDelay);
+if (delay >= remainingMs) return { action: "budget", delay };
+return { action: "wait", delay };
+```
+
+İstemcinin bekleme süresiyle sunucunun bildirdiği geçerli süre
+arasından büyük olanı seçilir. Sunucu 15 saniye bekleme istemişse
+bu değeri beş saniyeye indirmek, yeni isteği erken gönderir.
+İstemci bunun yerine yeniden denemenin bütçeye sığmadığını
+bildirir. Kalan bütçe `performance.now()` ile ölçülür. HTTP tarihi
+takvim ve saat üzerinde bir anı gösterdiği için tarih dönüşümünde
+`Date.now()` kullanılır. Bekleme sona erince istemci yeni isteği
+göndermeden önce süre sınırını yeniden denetler. Yoğun çalışan bir
+tarayıcı, zamanlayıcının geri çağırımını daha geç çalıştırabilir.
+
+### Bekleme sırasında iptal edin
+
+Hem `fetch` hem de bekleme işlevi aynı `AbortController` nesnesinin
+sinyalini alır. Öğrenci **Denemeyi durdur** düğmesine bastığında
+sinyal, sürmekte olan ağ isteğini keser veya yeniden denemeden
+önceki beklemeyi reddeder. Bekleme işlevi zamanlayıcıyı da temizler.
+İşlem yeni bir istek göndermeden biter. İptal, istemcinin hâlâ
+denetleyebildiği işi durdurur. İlk yanıt Network kaydında kalır.
+Şekil 6.18 ile Şekil 6.19 hangi denemede hangi isteklerin
+gönderildiğini karşılaştırır. [MDN AbortSignal başvurusu](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)
+
+### Laboratuvar - İstekleri sayın ve işlemin neden durduğunu açıklayın
+
+Depo kökünde `npm run serve:response-workshop` komutunu
+çalıştırın. Terminal açık kalsın. Tarayıcıda
+[yerel yeniden deneme atölyesini](http://127.0.0.1:8086/retry-tr.html)
+açın. F12 tuşuyla ya da tarayıcı menüsüyle geliştirici araçlarını
+açın. **Network** panelinin filtre kutusuna `retry-events` yazın.
+Her denemeden önce istek listesini temizleyin. Böylece yalnızca
+o denemeye ait istekleri sayabilirsiniz. Yerel sunucu, seçilen
+durumun yanıtlarını üretir. `attempt` sorgu parametresi, örnek
+sunucuya hangi denemenin yanıtını göndereceğini bildirir.
+
+1. **503, ardından başarı** seçeneğini seçip **Başlat** düğmesine basın. 503 yanıtının başlıklarına bakın. `Retry-After: 3`, planlanan 3000 milisaniyelik bekleme ve ardından 200 döndüren ikinci GET isteğini görmelisiniz. Şekil 6.18 ikinci yanıttan sonra doğrulanan etkinliği gösterir.
+2. Aynı deneyi yeniden başlatın ve sayfa beklerken **Denemeyi durdur** düğmesine basın. Şekil 6.19'da ilk GET ve iptal görülür. En az üç saniye bekleyin ve bu deneme için ikinci bir GET isteği görünmediğini doğrulayın.
+3. **429 ve 15 saniye bekleme** seçeneğini deneyin. Bir GET isteği ve süre bütçesi iletisi bekleyin. İstemci, daha erken bir istek göndermek yerine yeniden denemeden vazgeçer. Ardından **404, etkinlikler bulunamadı** seçeneğini işaretleyin ve durma nedeninin farklı olduğunu doğrulayın.
+4. **Her iki denemede de 503** seçeneğini deneyin. İlk yanıtta yeniden deneme başlığı bulunmadığı için istemci 250 milisaniye bekler. İkinci 503 ile deneme sınırına ulaşılır. Toplam iki GET isteği saymalısınız.
+
+<!-- media:retry-workshop-recovered -->
+
+<!-- media:retry-workshop-canceled -->
+
+**Öğretim elemanı için kontrol noktası.** İlk 700 milisaniye
+geçtikten sonra sunucu 4500 milisaniye bekleme isterse işlemin
+bütçeye sığıp sığmayacağını sorun. Kalan süre 4300 milisaniyedir.
+Öğrenciler beklemeyi planlamadan durmanın gerekli olduğunu
+açıklayabilmelidir. Başlangıçtaki beş saniyeyi kullanarak yapılan
+hesabın neden yanlış sonuç verdiğini tartışın.
+[Atölye dosyalarında](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+iki dildeki sayfalar ile süre hesabı, iptal, deneme sınırı ve süre
+bütçesini sınayan testler yer alır.
+
 # 9. İleri eşzamansız mühendislik
 
 ## 9.1 Timeout bir iptal politikasıdır
@@ -1157,6 +1263,15 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
     açıklayın.
 57. Bir sekme atölye anahtarını siliyor. Olayı alan sekme neden
     `newValue === null` bildirirken arayüzde `[]` gösterir?
+58. 503 yanıtı 900 milisaniye sonra geliyor ve `Retry-After: 5`
+    başlığını taşıyor. Beş saniyelik bütçenin yeniden denemeye yetip
+    yetmediğini ve sonucun kullanıcıya nasıl bildirileceğini açıklayın.
+59. Atölyedeki 404 yanıtını, 15 saniye bekleme isteyen 429 yanıtını
+    ve art arda gelen iki 503 yanıtını karşılaştırın. Her birinde
+    işlemi ilk durduran kuralı yazın ve GET isteklerini sayın.
+60. Bekleme sırasında iptal edildiğinde ikinci isteğin gönderilmediğini
+    kanıtlayan bir tarayıcı testi tasarlayın. Durum iletisi dışındaki
+    kanıtı belirtin.
 
 ---
 
@@ -1518,6 +1633,36 @@ bu yokluğu bellekte boş bir diziyle temsil eder. Depolamada
 `[]` içeren bir dize olsaydı anahtar mevcut olacak ve bir değer
 taşıyacaktı. Atölyenin olay alanı bu iki durumu ayırt etmeyi sağlar.
 
+## Yanıt 58
+
+Başlık, yanıt geldikten sonra 5000 milisaniye bekleme ister.
+Başlangıçtaki 5000 milisaniyelik bütçeden ise 4100 milisaniye
+kalmıştır. İstemci ilk istekten sonra durur ve sunucunun istediği
+beklemenin kalan bütçeyi aştığını bildirir. Daha kısa bir bekleme
+sunucunun istediği süreye uymaz. Beş saniye daha beklemek ise
+kullanıcıya ayrılan toplam süreyi aşar.
+
+## Yanıt 59
+
+404, atölyenin yeniden deneyebileceği durum kodları arasında
+bulunmadığı için işlem tek GET isteğiyle biter. İlk 429, durum
+koduna göre yeniden denenebilir. Ancak 15000 milisaniyelik
+bekleme bütçeyi aştığı için o işlem de tek GET isteğiyle biter.
+İlk 503 bir yeniden denemeye izin verir. İkinci 503'te iki
+denemelik sınıra ulaşılır. Benzer görünen hata iletilerinin
+arkasındaki fark, işlemi ilk durduran kuraldır.
+
+## Yanıt 60
+
+Network listesini temizleyin ve **503, ardından başarı** deneyini
+başlatın. İşlem izinde 503 başlıkları ve planlanan bekleme
+göründüğünde, bekleme bitmeden iptal edin. Üç saniyelik sürenin
+bitmesi gereken andan sonrasına kadar gözleme devam edin.
+Network panelinde `attempt=2` isteği ve işlem izinde ikinci istek
+satırı görülmemelidir. Karşılaştırmak için aynı deneyi iptal
+etmeden tamamlayın ve ikinci GET isteğinin gönderildiğini doğrulayın.
+Böylece iptal iletisinin yanında planlanan isteğin sonucunu da sınarsınız.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -1575,6 +1720,10 @@ taşıyacaktı. Atölyenin olay alanı bu iki durumu ayırt etmeyi sağlar.
     dinleyici çalışırken orada bulunan değeri verir.**
 52. Yazmadan önce yeniden okumak, ikisini tek bir işlem hâline getirir mi?
     **Okuma ve yazma ayrı adımlardır. Arada başka bir sekme yazabilir.**
+53. Sunucunun istediği gecikme kalan bütçeyi aşıyorsa atölye ne zaman
+    yeniden dener? **Bu işlemde otomatik yeniden denemeyi durdurur.**
+54. Yeniden deneme atölyesinde hangi iki işlem iptal sinyalini izler?
+    **HTTP isteği ve bir sonraki denemeden önceki bekleme.**
 
 ---
 
