@@ -1785,6 +1785,116 @@ davranışları görülebilir.
 
 ---
 
+## 11.2 Formu sıfırlama atölyesi - Alanları ve sonuçları birlikte güncelleyin
+
+Campus Hub açıldığında arama alanında **Campus** yazılıdır ve **Yalnızca
+boş yer olanlar** kutusu işaretlidir. İki koşulu birden yalnızca **Campus
+Robotics** karşılar. Arama alanına **Web** yazın ve kutunun işaretini
+kaldırın. Sonuçlarda artık **Web Workshop** görünür. Filtreleri
+sıfırladığınızda arama alanının, onay kutusunun ve sonuç listesinin
+yeniden birbirini tutmasını beklersiniz. Ancak alan **Campus** değerine
+döndüğü hâlde listede **Web Workshop** kalabilir. Tarayıcı denetimleri
+sıfırlamış, liste ise daha önce okunan değerlere göre oluşturulmuştur.
+
+### Sıfırlama sırasında değerleri izleyin
+
+Tablo 5.6 sıfırlamayla ilişkili üç değer grubunu ayırır. Tabloyu okurken
+kullanıcının **Web** yazdığını ve kutunun işaretini kaldırdığını düşünün.
+
+**Tablo 5.6 - Varsayılanlar, denetimlerin güncel değerleri ve sonuçlara uygulanan filtreler**
+
+| Katman | Nerede incelenir? | Sıfırlama öncesindeki değerler |
+|---|---|---|
+| Sıfırlama varsayılanları | `query.defaultValue` ve `openOnly.defaultChecked` | `"Campus"` ve `true` |
+| Denetimlerin güncel durumu | `query.value` ve `openOnly.checked` | `"Web"` ve `false` |
+| Sonuçlara uygulanan filtreler | Listeyi oluşturan işlevin aldığı `appliedFilters` nesnesi | `{ query: "Web", openOnly: false }` |
+
+Varsayılanlar, işaretlemede `value="Campus"` ve `checked` öznitelikleriyle
+belirlenir. Yazı yazmak arama alanının güncel değerini, kutuyu
+işaretlemek ise kutunun güncel durumunu değiştirir. Bu işlemler
+varsayılanları korur. Sıfırlama, çalıştığı anda geçerli olan
+varsayılanlara döner. Bu nedenle kodla `defaultValue` ya da
+`defaultChecked` değerini değiştirirseniz bir sonraki sıfırlamanın
+sonucu da değişebilir. Arama alanını temizlemek için `value`
+özelliğine boş dize atanır. Bu formda sıfırlama, aramayı `"Campus"`
+değerine döndürür. [MDN defaultValue başvurusu](https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/defaultValue)
+varsayılan değerin işaretlemedeki öznitelikle ilişkisini açıklar.
+
+Şekil 5.17 uygulama `form.reset()` çağırdığında izlenen sırayı gösterir.
+Tarayıcı önce iptal edilebilir bir `reset` olayı gönderir. Bu sırada
+denetimleri okuyan dinleyici, kullanıcının değiştirdiği değerleri görür.
+Dinleyici `event.preventDefault()` çağırırsa değişiklikler korunur.
+Olay iptal edilmezse tarayıcı, yöntem tamamlanmadan önce denetimleri
+varsayılanlarına döndürür. Uygulama bundan sonra güncel değerleri
+okuyup sonuçları yenileyebilir. Tarayıcı bu geri yükleme işlemi için
+`input` ya da `change` olayı göndermez. Listeyi yalnızca bu olaylarla
+yenileyen bir uygulama, sıfırlamanın ardından güncellemeyi ayrıca
+çalıştırmalıdır. [HTML Standardı'nın sıfırlama bölümü](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#resetting-a-form)
+ve [MDN reset() başvurusu](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/reset)
+işlem sırasını açıklar.
+
+<!-- figure:form-reset-order -->
+
+### Sonuçları sıfırlamadan sonra oluşturun
+
+Atölyedeki iki düğmenin türü de `type="button"` olarak belirlenmiştir.
+İkisi aynı `form.reset()` çağrısını kullanır. Böylece değerlerin ne
+zaman okunduğunu karşılaştırabilirsiniz. Erken okuma seçeneği listeyi
+`reset` dinleyicisinin içinde oluşturur. Düzeltilen seçenek çağrının
+tamamlanmasını bekler. Aşağıdaki parça `labs/week-05-reset/reset.js`
+dosyasındandır.
+
+```javascript
+form.reset();
+const restored = readFilters();
+after.textContent = describe(restored);
+if (!readEarly && !cancelled) render(restored);
+```
+
+`readFilters()` arama alanının ve kutunun güncel değerlerini birlikte
+okur. `render()` işlevi bu iki değerden görünür etkinlikleri belirler.
+İptal bilgisini atölyenin kendi dinleyicisi kaydeder. `form.reset()`
+yöntemi her iki durumda da `undefined` döndürür. Bu nedenle dönüş
+değeri iptali göstermez. Atölyede **Bir sonraki sıfırlamayı iptal et**
+kutusu formun dışında durur. Dinleyici kutunun işaretini bir kullanımdan
+sonra kaldırır. Sıfırlamayı uygulamanın yönettiği durumlarda bu sıra
+modelle görünümü eşitlemek için kullanılabilir. Normal bir
+`type="reset"` düğmesini incelerken de dinleyici, varsayılan eylem
+gerçekleşmeden önce formu okur.
+
+### Laboratuvar - Değerlerin ilk kez nerede ayrıldığını bulun
+
+Depo kökünde `node scripts/serve-static.mjs labs/week-05-reset 8188`
+komutunu çalıştırın. Terminal açıkken tarayıcıda
+[yerel atölyeyi](http://localhost:8188/tr.html) açın. Filtre formu,
+etkinlik listesi ve sıfırlama sırasında okunan değerleri gösteren dört
+alan görünür. Her iki dilde aynı arama sözcüklerini deneyebilmeniz için
+etkinlik başlıkları iki sayfada da aynıdır.
+
+1. **Campus** yerine **Web** yazın ve **Yalnızca boş yer olanlar** kutusunun işaretini kaldırın. Listede **Web Workshop** göründüğünü doğrulayın. Sıfırlama dinleyicisinin arama alanı ve kutu için okuyacağı değerleri tahmin edin.
+2. **Sıfırla · erken oku** düğmesine basın. Şekil 5.18'de alan **Campus** değerine dönmüş ve kutu yeniden işaretlenmiştir. **reset dinleyicisinde** ve **Sonuçlara uygulanan filtreler** alanlarında önceki değerler, **Çağrı tamamlandığında** alanında ise geri yüklenen değerler görülür.
+3. Alanları yeniden değiştirin ve **Sıfırla ve sonuçları güncelle** düğmesine basın. Şekil 5.19'da çağrıdan sonraki değerlerle uygulanan filtreler birbirini tutar. Dinleyici yine **Web** ve işaretsiz kutu durumunu okumuştur. Ancak liste daha sonraki okumaya göre oluşturulduğu için bu kez **Campus Robotics** görünür.
+4. Alanları yeniden değiştirip **Bir sonraki sıfırlamayı iptal et** kutusunu işaretleyin. **Sıfırla ve sonuçları güncelle** düğmesine basın. Alanlar ve liste değişiklikleri korur. Durum satırı iptali bildirir. Aynı düğmeye tekrar basın. Kutu artık işaretsiz olduğundan bu kez sıfırlama gerçekleşebilir.
+
+<!-- media:form-reset-early -->
+
+<!-- media:form-reset-synced -->
+
+Her denemede arama sözcüğünü, kutunun durumunu ve görünür etkinliğin
+başlığını kaydedin. İkinci denemede listeyi oluşturan değerlerin,
+formda kalan değerlerden nerede ayrıldığını gösterin. Dördüncü denemede
+olay iptal edildiği için çağrıdan önceki ve sonraki değerler aynı
+kalmalıdır. [Atölye dosyalarında](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-05-reset)
+ortak betiği ve iki dildeki sayfaları bulabilirsiniz.
+
+**Öğretim elemanı için kontrol noktası.** Bir öğrenciye,
+`document.querySelector("#query").defaultValue` özelliği sıfırlamadan
+önce `"Web"` yapılırsa ne olacağını sorun. Varsayılan değerlerle güncel
+değerleri ayrı ayrı incelemesini isteyin. Ardından sonuçları da
+güncelleyen sıfırlama düğmesini kullansın. Hem sıfırlama hem listeyi
+yenileme yeni varsayılanı kullanır. Öğrenci böylece alanın güncel
+değeriyle sıfırlandığında alacağı değeri ayrı ayrı gözlemleyebilir.
+
 ## Temeller laboratuvarı 5 - Girdi, veri ve ekrandaki sonucu ayırın
 
 Veri yüklendikten sonra eşiği 6 yapıp formu gönderin. Sonuç sayısı sıfırdır. Bu, geçerli bir girdinin geçerli verilere uygulanmasıyla elde edilen doğru bir yanıttır. Şimdi alanı boş bırakıp tekrar göndermeyi deneyin. Tarayıcı, zorunlu alan boş olduğu için gönderimi durdurur. İlk durumda uygun kayıt yoktur. İkinci durumda tarayıcı henüz soruyu kabul edemez.
@@ -1903,6 +2013,16 @@ Gözlemler arasındaki farkları kullanarak her sınırda neyin değiştiğini a
     ve işlem sonrasında hangi gözlemleri beklediğinizi yazın.
 53. Kullanıcı odaktaki filtreyi değiştiriyor. Liste yeni düğmelerle
     oluşturuluyor. Odağın filtrede kaldığını hangi gözlem doğrular?
+54. Campus Hub'ın varsayılanları `"Campus"` ve `true`. Alanların güncel
+    değerleri `"Web"` ve `false`. Sıfırlama iptal edildiğinde ve iptal
+    edilmediğinde `reset` dinleyicisinde ve `form.reset()` çağrısından
+    sonra hangi değerler okunur?
+55. Alanlar sıfırlandı, ancak etkinlik listesi hâlâ **Web Workshop**
+    gösteriyor. Bu durumun iki olası nedenini ve çözümünü açıklayın.
+56. Güncel arama `"Web"`. Arama alanının `defaultValue` özelliğini
+    `"Concert"`, kutunun `defaultChecked` özelliğini `false`
+    yapıyorsunuz. Başarılı bir sıfırlamadan ve liste güncellemesinden
+    sonra hangi etkinlik görünür?
 
 ---
 
@@ -2340,6 +2460,35 @@ belgeden ayrılır. Filtre listenin dışında olduğu için kod bir kart
 kimliği kaydetmez ve odağı taşımaz. Son olarak Tab tuşuna basıp
 gezinmenin yeni listeye doğru devam ettiğini doğrulayın.
 
+## Yanıt 54
+
+Her iki denemede de olay denetimler varsayılanlarına dönmeden önce
+gerçekleşir. Bu yüzden dinleyici `"Web"` ve `false` değerlerini okur.
+Olay iptal edilmezse çağrı sonunda `"Campus"` ve `true` okunur.
+Dinleyici olayı iptal ederse geri yükleme yapılmaz ve çağrı sonrasında
+değerler `"Web"` ve `false` olarak kalır. İki anı da kaydetmek,
+sıfırlama girişimiyle geride bıraktığı değerleri ayırmanızı sağlar.
+
+## Yanıt 55
+
+Liste, eski değerleri okuyan `reset` dinleyicisinin içinde yeniden
+oluşturulmuş olabilir. Kod, sıfırlama sırasında gönderilmeyen
+`input` veya `change` olaylarını beklemiş de olabilir. Her iki
+durumda denetimlerin güncel değerleriyle listenin kullandığı
+değerler ayrışır. Sıfırlama düğmesini uygulama yönetiyorsa
+`form.reset()` tamamlandıktan sonra denetimleri yeniden okuyun ve
+listeyi bu değerlerle oluşturun. Çözümü doğrulamak için uygulanan
+filtreleri çağrı sonrasında okunan değerlerle karşılaştırın.
+
+## Yanıt 56
+
+Sıfırlama, aramayı `"Concert"` değerine döndürür ve kutunun işaretini
+kaldırır. Başlık aramayla eşleştiği ve işaretsiz kutu dolu
+etkinliklere de izin verdiği için **Campus Concert** görünür.
+Kutu işaretli kalsaydı bu arama atölyede boş liste üretirdi.
+Etkinlik verisi aynı kaldığı hâlde kutunun varsayılan değeri
+değiştiği için sonuç farklıdır.
+
 # 14. Kısa sınav
 
 1. DOM neyin kısaltmasıdır? **Document Object Model.**
@@ -2398,6 +2547,10 @@ gezinmenin yeni listeye doğru devam ettiğini doğrulayın.
 47. Odak ve kayıt durumu neden bağımsız değişebilir? **Odak bir tarayıcı
     düğümüne aittir. Kayıt kümesi ise kullanıcının kaydettiği etkinliklerin
     kimliklerini tutar.**
+48. `form.reset()` çağrısı arama alanını her zaman boşaltır mı?
+    **Alan varsayılana döner. Varsayılan doluysa arama alanı da dolu olur.**
+49. Başarılı bir sıfırlamadan sonra sonuçları oluşturmak için alanlar ne
+    zaman okunur? **Yöntem tamamlanıp denetimler varsayılanlarına döndüğünde.**
 
 ---
 
@@ -2458,13 +2611,13 @@ işleyin: optimizasyonu tartışmadan önce küçük uygulamayı ölçün, tek d
 kaydını gösterin ve herkesten bileşen kütüphanesi istemeden bir shadow root olay
 yolunu inceleyin.
 
-İlk derste hazır olma ve seçim üzerine kısa bir denetim yapın. İkinci derste öğrenciler
-eşli çalışsın ve kart listesini yeniden oluşturmadan önce odaklanacak öğeyi tahmin etsin.
-Üçüncü derste her çifte ekranda aynı sonucu veren iki gönderim izi verin. Hangi aşamaların
-çalıştığını açıklamalarını isteyin. İleri uygulama için yalnızca kayıtlı etkinlikleri
-gösteren bir görünüm, başka kodun yönettiği bir bölgeye bağlı gözlemci veya taşınabilen bir
-özel öğe seçin. Değişiklik boyunca korunacak davranışı tarif etmelerini ve duruma göre
-klavye ya da yaşam döngüsü sınamasıyla iki kez göstermelerini isteyin.
+İlk derste betiğin ne zaman çalıştığını ve öğe seçimini denetleyin. İkinci
+derste öğrenciler eşli çalışıp liste yenilenmeden önce odak hedefini tahmin
+etsin. Üçüncü derste aynı ekranla sonuçlanan iki gönderimin izini
+karşılaştırsınlar. İleri uygulamada kayıtlı etkinlik görünümü, başka kodun
+yönettiği bir bölgeyi izleyen gözlemci veya taşınabilen özel öğe seçilebilir.
+Öğrenciler, korunacak davranışı tarif edip klavye ya da yaşam döngüsü
+sınamasıyla iki kez doğrulasın.
 
 ## Standartlar ve ileri okuma
 
@@ -2490,6 +2643,8 @@ Son teknik inceleme 14 Aralık 2026'da yapıldı.
    gönderimle karşılaştırmak için okuyun.
 - W3C Web Accessibility Initiative, [Form doğrulaması](https://www.w3.org/WAI/tutorials/forms/validation/)
    ve [Kullanıcı bildirimleri](https://www.w3.org/WAI/tutorials/forms/notifications/).
+   [Durum iletileri](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)
+   kaynağı, odağı koruyan bildirimlerle düzeltme bekleyen iletileri karşılaştırır.
 - Stanford CS142, [DOM ve olay dersleri](https://web.stanford.edu/class/cs142/lectures.html).
    DOM ile olayları ayrı öğretip uygulama geliştirmeye ilerleyen bir üniversite sırası.
 - University of Washington CSE 154, [JavaScript ve DOM](https://courses.cs.washington.edu/courses/cse154/20su/lectures/lec06-dom-events/index.html),
@@ -2504,5 +2659,3 @@ Son teknik inceleme 14 Aralık 2026'da yapıldı.
 - MDN, [DOMContentLoaded](https://developer.mozilla.org/en-US/docs/Web/API/Document/DOMContentLoaded_event) ve
    [requestSubmit()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit).
    Tahminlerinizi hazır olma örnekleriyle ve gönderim sırasıyla karşılaştırın.
-- W3C Web Accessibility Initiative, [Durum İletilerini Anlamak](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html). Odağı koruyan bildirimlerle
-   kullanıcıdan düzeltme bekleyen doğrulama iletilerini karşılaştırın.

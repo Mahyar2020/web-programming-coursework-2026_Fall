@@ -1747,6 +1747,112 @@ and keyboard navigation can expose different focus behavior.
 
 ---
 
+## 11.2 Form reset workshop - Restore the controls and rebuild the results
+
+Campus Hub starts with **Campus** in its search field and **Open seats
+only** checked. Only **Campus Robotics** meets both conditions. Replace
+the search with **Web** and clear the checkbox. The results now show
+**Web Workshop**. When you ask to restore the filters, you expect
+the search field, checkbox, and event list to agree again. Yet it is
+possible to see **Campus** in the field while the page still displays
+**Web Workshop**. The browser restored its controls, but the event list
+was drawn from an earlier reading.
+
+### Follow the values through the reset
+
+Table 5.6 distinguishes the values that a reset connects. Read down
+the table while imagining the user has typed **Web** and cleared the
+checkbox.
+
+**Table 5.6 - Defaults, current control values, and filters used by the results**
+
+| Layer | Where to inspect it | Values before reset |
+|---|---|---|
+| Reset defaults | `query.defaultValue` and `openOnly.defaultChecked` | `"Campus"` and `true` |
+| Live controls | `query.value` and `openOnly.checked` | `"Web"` and `false` |
+| Filters used by the results | The `appliedFilters` object passed to the workshop's renderer | `{ query: "Web", openOnly: false }` |
+
+The defaults start with `value="Campus"` and `checked` in the markup.
+Typing changes the search field's current value. Toggling the checkbox
+changes its current checkedness. Those edits leave the defaults intact.
+Reset uses the defaults in effect when it runs. Code that deliberately
+replaces `defaultValue` or `defaultChecked` can therefore change what
+the next reset restores. Clearing the search is a separate operation that
+assigns an empty string to `value`. Here, resetting returns the search
+to `"Campus"`. [MDN's reference for defaultValue](https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/defaultValue)
+describes how the default relates to the markup attribute.
+
+Figure 5.17 shows the timing when the application calls `form.reset()`.
+The browser first dispatches a cancelable `reset` event. A listener
+reading the controls at that point sees the edits. If it cancels the event
+with `event.preventDefault()`, the controls keep those edits. Otherwise
+the browser restores the controls before the method returns. The
+application can then read the restored values and update the results.
+A reset restores control values without sending an `input` or `change`
+event for those restorations. A renderer wired only to those edit events
+needs an explicit update after the reset. [HTML Standard, resetting a form](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#resetting-a-form)
+and [MDN's reset() reference](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/reset)
+describe the sequence.
+
+<!-- figure:form-reset-order -->
+
+### Put the renderer after the reset
+
+The workshop's two buttons are `type="button"`. They share the same
+`form.reset()` call so you can compare when the values are read.
+The early branch renders inside the `reset` listener. The corrected
+branch waits for the call to return. This excerpt is from
+`labs/week-05-reset/reset.js`.
+
+```javascript
+form.reset();
+const restored = readFilters();
+after.textContent = describe(restored);
+if (!readEarly && !cancelled) render(restored);
+```
+
+`readFilters()` reads the live search value and checkbox state together.
+The renderer receives that pair and derives the visible event list.
+The cancellation flag is set by the workshop's own listener. It describes
+this page's decision. The return value of `form.reset()` is `undefined`
+in both cases, so it cannot tell a caller whether a reset was canceled.
+In this workshop, the **Cancel the next reset** checkbox stands outside
+the form and the listener clears it after one use. Code that owns a
+single reset action can use this same sequence to synchronize a model
+and its view. When diagnosing an ordinary `type="reset"` button, remember
+that the listener still observes the form before the default action.
+
+### Laboratory - Find the first point at which the values differ
+
+From the repository root, run `node scripts/serve-static.mjs labs/week-05-reset 8188`.
+Leave the server terminal running and open
+[the local workshop](http://localhost:8188/). Expect a filter form, an
+event list, and four readings under **Reset evidence**. The event titles
+are identical in both languages so the search trials use the same input.
+
+1. Replace **Campus** with **Web** and clear **Open seats only**. Confirm that **Web Workshop** is the visible event. Predict the query and checkbox state inside a reset listener.
+2. Choose **Reset · read too early**. Figure 5.18 shows the mismatch. The fields have returned to **Campus** and a checked box. **Inside the reset listener** and **Filters used by results** both show the earlier values. **After the call returns** shows the restored values.
+3. Repeat the edit. Choose **Reset and update results**. In Figure 5.19 the after-call reading and applied filters agree. The listener still saw **Web** and an unchecked box. **Campus Robotics** now appears because rendering used the later reading.
+4. Repeat the edit and select **Cancel the next reset**. Choose **Reset and update results**. The fields and event list keep the edit, and the status reports cancellation. Press the same button again. The checkbox has cleared, so the next reset can proceed.
+
+<!-- media:form-reset-early -->
+
+<!-- media:form-reset-synced -->
+
+Keep a trace for each trial with the query, checkbox, and rendered event
+title. For trial 2, the viewer should be able to locate the divergence
+between the values the renderer consumed and the values left in the
+form. For trial 4, the before and after readings should match because
+the event was canceled. The [workshop files](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-05-reset)
+contain the shared script and both pages.
+
+**Instructor checkpoint.** Ask a student to predict the effect of editing
+`document.querySelector("#query").defaultValue` to `"Web"` before
+resetting. Have them examine the defaults and the live values separately,
+then use the corrected reset button. The reset and render should both
+use the new default. The experiment makes the distinction between a
+field's current value and its reset destination observable.
+
 ## Foundations clinic 5 - Separate control state, data state, and rendered output
 
 With loaded data, change the threshold to 6 and submit. The app reports zero matches. This is valid input applied to valid data. Now clear the input and try to submit again. The native form control rejects the blank required field instead. Compare the two results: an empty set is a legitimate answer, while invalid input is a question the browser cannot accept yet.
@@ -1859,6 +1965,15 @@ boundary.
     filter is a useful focus destination and give the expected evidence after restoration.
 53. A user changes the filter while it has focus. The renderer makes fresh buttons.
     What evidence would show that it left the filter alone?
+54. Campus Hub has the defaults `"Campus"` and `true`. The live controls
+    show `"Web"` and `false`. Predict the readings inside `reset` and
+    after `form.reset()` returns, with and without cancellation.
+55. The fields are restored, yet the event list still shows **Web Workshop**.
+    Explain two ways the application could arrive at this mismatch and how
+    to correct it.
+56. The live query is `"Web"`. You set the query field's `defaultValue`
+    to `"Concert"` and the checkbox's `defaultChecked` to `false`.
+    Predict the rendered result after a successful, synchronized reset.
 
 # 13. Worked answers
 
@@ -2310,6 +2425,34 @@ nodes should be detached. The checkbox was outside the replaced list,
 so the renderer captured no card identifier and made no focus transfer.
 Press Tab afterwards to check that navigation continues into the new list.
 
+## Answer 54
+
+The listener observes `"Web"` and `false` in both trials because the
+reset event runs before the controls restore their defaults. When the
+event proceeds, the after-call reading is `"Campus"` and `true`.
+When a listener cancels the event, restoration is skipped and the
+after-call reading remains `"Web"` and `false`. Record both moments
+to distinguish the attempted action from the values it left behind.
+
+## Answer 55
+
+The renderer may have read the old values inside the `reset` listener
+and redrawn the old list. It might also have waited for `input` or
+`change` events that the reset itself does not send. In either case,
+the controls and the data used for the view diverged. With an explicit
+reset button, read the live controls after `form.reset()` returns
+and render from those values. Compare the applied filters with the
+after-call reading to confirm the correction.
+
+## Answer 56
+
+The reset restores the search to `"Concert"` and clears the checkbox.
+The renderer then finds **Campus Concert** because the title matches
+and the unchecked box permits full events. With the box checked, the
+same search would produce an empty list in this workshop. The difference
+comes from the changed default checkbox value even though the event
+data stayed the same.
+
 # 14. Retrieval quiz
 
 1. What does DOM stand for? **Document Object Model.**
@@ -2388,6 +2531,10 @@ Press Tab afterwards to check that navigation continues into the new list.
     replacement, while the active button still belongs to the document.**
 47. Why can focus and saved state change independently? **Focus belongs to a browser
     node, while the saved set records which event identifiers the user saved.**
+48. Does calling `form.reset()` necessarily empty a search field? **It restores
+    the field's default. A nonempty default produces a nonempty search.**
+49. Where should a caller read fields to draw results after a successful reset?
+    **After the method returns, when the restored control values are available.**
 
 ---
 

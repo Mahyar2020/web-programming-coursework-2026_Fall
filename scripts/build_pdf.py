@@ -233,6 +233,14 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-05-focus-filtered-en.png",
         "Figure 5.16. The saved card leaves the unsaved list. The focus outline and the evidence panel identify the filter as the next control.",
     ),
+    "form-reset-early": (
+        ROOT / "assets" / "images" / "week-05-reset-early-en.png",
+        "Figure 5.18. The fields return to Campus and open seats only. The result still shows Web Workshop because its filters were read inside the reset listener.",
+    ),
+    "form-reset-synced": (
+        ROOT / "assets" / "images" / "week-05-reset-synced-en.png",
+        "Figure 5.19. The renderer reads the restored fields after the call. Campus Robotics matches both applied filters.",
+    ),
     "week-06-browser-output": (
         ROOT / "assets" / "images" / "week-06-browser-output.png",
         "Figure 6.12. The completed asynchronous Campus Hub shows an explicit ready state, fetched event cards, availability, saved state, and a reload control.",
@@ -308,6 +316,8 @@ MEDIA_MAX_HEIGHT_MM = {
     "submit-trace-handled": 96,
     "focus-restored": 88,
     "focus-filtered": 88,
+    "form-reset-early": 88,
+    "form-reset-synced": 88,
     "http-journey": 90,
     "orientation-check": 88,
     "clinic-ready": 90,
@@ -369,6 +379,8 @@ TURKISH_MEDIA_CAPTIONS = {
     "submit-trace-handled": "Şekil 5.13. Form, denetim düğmesiyle başlatılan submit olayını alır. İşleyici gezinmeyi iptal eder ve iki girdiyi gösterir.",
     "focus-restored": "Şekil 5.15. Odak çizgisi Robotik Gecesi'nin yeni düğmesini gösterir. İki gözlemde de aynı etkinlik kimliği görülür.",
     "focus-filtered": "Şekil 5.16. Kaydedilen kart listeden çıkar. Odak çizgisi ve gözlem alanı, sıradaki denetimin filtre olduğunu gösterir.",
+    "form-reset-early": "Şekil 5.18. Alanlar varsayılanlarına döner. Filtreler reset dinleyicisinde okunduğu için sonuçta hâlâ Web Workshop görünür.",
+    "form-reset-synced": "Şekil 5.19. Liste, çağrı tamamlandıktan sonra okunan değerlerle oluşturulur. Campus Robotics iki filtreyi de karşılar.",
     "week-06-browser-output": "Şekil 6.12. Tamamlanmış eşzamansız Campus Hub; açık bir hazır durumu, ağdan alınan etkinlik kartlarını, uygunluk bilgisini, kalıcı kaydetme durumunu ve yeniden yükleme denetimini gösterir.",
     "week-07-browser-output": "Şekil 7.10. Test edilmiş TypeScript Campus Hub; doğrulanmış etkinlikleri, tür güvenli kategori süzmesini, kalan yer hesaplarını ve açık bir hazır durumunu gösterir.",
     "week-07-concepts-output": "Şekil 7.11. Test edilmiş kavram kanıtı sayfası; canlı bağları, literal yapılandırmayı, generic ilişkileri, eksiksiz durum işlemeyi ve kabul edilen ya da reddedilen çalışma zamanı verilerini görünür kılar.",
@@ -406,6 +418,8 @@ TURKISH_MEDIA_FILES = {
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "focus-restored": ROOT / "assets" / "images" / "week-05-focus-restored-tr.png",
     "focus-filtered": ROOT / "assets" / "images" / "week-05-focus-filtered-tr.png",
+    "form-reset-early": ROOT / "assets" / "images" / "week-05-reset-early-tr.png",
+    "form-reset-synced": ROOT / "assets" / "images" / "week-05-reset-synced-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
     "orientation-check": ROOT / "assets" / "images" / "orientation-check-tr.png",
     "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",
@@ -867,6 +881,7 @@ class ConceptFigure(Flowable):
         "mutation-observer-batch": "Figure 5.10. Events report occurrences; a mutation observer later receives a batch of DOM change records.",
         "shadow-dom-boundary": "Figure 5.11. A shadow host connects light DOM, an encapsulated shadow tree, slots, and a retargeted public event path.",
         "dom-focus-restoration": "Figure 5.14. Keep the event identifier while replacing the cards. It lets you locate the new button, or choose a stable focus destination if the action disappeared.",
+        "form-reset-order": "Figure 5.17. The reset event runs before restoration. If the event proceeds, read the new control values after form.reset() returns.",
         "async-event-loop": "Figure 6.1. Browser facilities wait outside the JavaScript stack, then schedule tasks or microtasks that run to completion on the stack.",
         "promise-states": "Figure 6.2. A promise is pending until it settles once as fulfilled or rejected; resolution may adopt another promise's eventual state.",
         "async-await-suspension": "Figure 6.3. await suspends only the current async function while its caller and the browser remain able to continue.",
@@ -940,6 +955,7 @@ class ConceptFigure(Flowable):
         "mutation-observer-batch": "Şekil 5.10. Olaylar oluşumları bildirir; değişiklik gözlemcisi DOM değişiklik kayıtlarını daha sonra toplu alır.",
         "shadow-dom-boundary": "Şekil 5.11. Shadow host; light DOM, kapsüllenmiş gölge ağacı, slotlar ve yeniden hedeflenen genel olay yolunu bağlar.",
         "dom-focus-restoration": "Şekil 5.14. Kartları yenilerken etkinlik kimliğini saklayın. Bu kimlikle yeni düğmeyi bulun. Eylem görünümden çıktıysa odağı görünür kalan uygun bir denetime verin.",
+        "form-reset-order": "Şekil 5.17. reset olayı geri yüklemeden önce çalışır. Olay iptal edilmezse form.reset() çağrısı tamamlandığında yeni değerleri okuyun.",
         "async-event-loop": "Şekil 6.1. Tarayıcı olanakları JavaScript yığınının dışında bekler; ardından yığında tamamlanarak çalışan task veya microtask zamanlar.",
         "promise-states": "Şekil 6.2. Promise beklemededir ve yalnız bir kez fulfilled ya da rejected olarak sonuçlanır; çözülme başka bir promise'in sonucunu benimseyebilir.",
         "async-await-suspension": "Şekil 6.3. await yalnızca içinde bulunduğu async işlevi askıya alır; çağıran kod ve tarayıcı çalışmayı sürdürebilir.",
@@ -1128,6 +1144,7 @@ class ConceptFigure(Flowable):
             "mutation-observer-batch": 76,
             "shadow-dom-boundary": 82,
             "dom-focus-restoration": 75,
+            "form-reset-order": 67,
             "async-event-loop": 80,
             "promise-states": 72,
             "async-await-suspension": 74,
@@ -2944,6 +2961,33 @@ class ConceptFigure(Flowable):
             c.setFillColor(INK)
             c.setFont("BookSans", 7)
             c.drawCentredString(center, 32.4 * mm, branch)
+
+    def _draw_form_reset_order(self, c):
+        if self.language == "tr":
+            top = ("form.reset() çağrısı", "reset olayı · eski değerler", "Varsayılanları geri yükle")
+            bottom = ("preventDefault() · değerler kalır", "Çağrı biter · oku ve çiz")
+            proceed = "İptal yok"
+        else:
+            top = ("Call form.reset()", "reset event · edited values", "Restore control defaults")
+            bottom = ("preventDefault() · keep edits", "Call returns · read and render")
+            proceed = "Proceeds"
+
+        xs, widths = self._horizontal_layout([37, 43, 43], left_mm=7, right_mm=7)
+        for i, (x, width, label) in enumerate(zip(xs, widths, top)):
+            self._box(c, x, 41 * mm, width, 13 * mm, label, size=7.4)
+            if i:
+                self._arrow(c, xs[i - 1] + widths[i - 1], 47.5 * mm, x, 47.5 * mm)
+        gap_center = (xs[1] + widths[1] + xs[2]) / 2
+        c.setFillColor(MUTED)
+        c.setFont("BookSans", 6)
+        c.drawCentredString(gap_center, 56 * mm, proceed)
+
+        accents = ((PALE_GOLD, HexColor("#B06A2F")), (PALE_TEAL, TEAL))
+        for i, (label, (fill, stroke)) in enumerate(zip(bottom, accents), start=1):
+            center = xs[i] + widths[i] / 2
+            self._arrow(c, center, 41 * mm, center, 24 * mm, color=stroke)
+            self._box(c, center - 26 * mm, 10 * mm, 52 * mm, 14 * mm,
+                      label, fill=fill, stroke=stroke, size=7.3)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)

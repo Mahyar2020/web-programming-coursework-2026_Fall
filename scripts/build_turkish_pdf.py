@@ -113,7 +113,7 @@ def refresh_contents(writer, generated, refresh_opening_link):
     ]
     chapter_details = [(title, dest) for title, dest in chapter if re.match(r"^\d+\.\d+ ", title)]
     later = [(title, dest) for title, dest in destinations[session5:]
-             if re.match(r"^(?:Oturum [5-7]|Ek [A-H]) -|^11\.1 Klavye odağı atölyesi", title)]
+             if re.match(r"^(?:Oturum [5-7]|Ek [A-H]) -|^11\.1 Klavye odağı atölyesi|^11\.2 Formu sıfırlama atölyesi", title)]
     labels = ("Oturum 4 - İçindekiler", "Oturum 4 - Alt bölümler", "Oturumlar 5–7 ve ekler")
     for offset, (label, entries) in enumerate(zip(labels, (chapter_main, chapter_details, later))):
         index = CONTENTS_START + offset

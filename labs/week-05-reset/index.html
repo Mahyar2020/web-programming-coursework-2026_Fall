@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form reset workshop · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="reset.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>When does a form reset?</h1>
+      <p>Campus Hub · Compare the values in the fields with the filters that produced the event list.</p>
+    </header>
+    <noscript><p>Enable JavaScript and reload to run this workshop.</p></noscript>
+    <div id="workshop" hidden>
+      <div class="bench">
+        <form id="event-filters" aria-labelledby="filters-heading">
+          <h2 id="filters-heading">Event filters</h2>
+          <label for="query">Search title</label>
+          <input type="search" id="query" name="q" value="Campus">
+          <p class="hint">The default search is Campus. Try Web.</p>
+          <label class="check"><input type="checkbox" id="open-only" name="open" checked> Open seats only</label>
+          <div class="actions">
+            <button type="button" id="early">Reset · read too early</button>
+            <button type="button" id="sync">Reset and update results</button>
+          </div>
+        </form>
+        <section class="results" aria-labelledby="results-heading">
+          <h2 id="results-heading">Visible events</h2>
+          <ul id="results"></ul>
+          <label class="check"><input type="checkbox" id="keep-edits"> Cancel the next reset</label>
+        </section>
+      </div>
+      <section aria-labelledby="trace-heading">
+        <h2 id="trace-heading">Reset evidence</h2>
+        <dl class="evidence">
+          <div><dt>Before the call</dt><dd id="before">—</dd></div>
+          <div><dt>Inside the reset listener</dt><dd id="during">—</dd></div>
+          <div><dt>After the call returns</dt><dd id="after">—</dd></div>
+          <div><dt>Filters used by results</dt><dd id="applied">—</dd></div>
+        </dl>
+        <p id="status" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

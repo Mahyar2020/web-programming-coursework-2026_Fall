@@ -156,6 +156,9 @@ Run `npm run serve:submit-trace` on port 8085.
 The [bilingual keyboard-focus workshop](week-05-focus/README.md) uses real
 keyboard input to trace focus during list replacement and filtering.
 
+The [bilingual form-reset workshop](week-05-reset/README.md) compares
+the values read before, during, and after a reset with the filters applied to the event list.
+
 - [Student laboratory](week-05/index.html)
 - [Maintainer starter](starters/week-05/index.html)
 - [Reference solution](solutions/week-05/index.html)
