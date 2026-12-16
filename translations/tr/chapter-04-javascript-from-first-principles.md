@@ -2127,6 +2127,95 @@ dinleyicileri ve artık işlenmeyecek verileri yaşam döngüsüne göre
 temizleyin. Belleğin hangi anda geri kazanılacağını uygulama
 davranışının parçası yapmayın.
 
+### Girdileri değişmeyen bir hesaplamanın sonucunu saklayın
+
+Robotik Gecesi kaydında kapasite sekiz, kayıtlı kişi sayısı beştir.
+Etkinlik kartında üç boş yer görünür. Üç sayısı **türetilmiş veridir**.
+Sayfa yeniden çizildiğinde bu iki alan değişmemişse kart aynı sonucu
+yeniden hesaplayabilir. Hesabın dayanağı, kaydın güncel alanlarıdır.
+
+Çıkarma işlemi her çizimde tekrarlanabilecek kadar ucuzdur. Bu kez kartın
+büyük bir oturma planını tarayarak yan yana boş yerleri bulması gerektiğini
+düşünün. Sayfanın birkaç bölümü değişmeyen aynı plan için bu hesabı istiyorsa
+ilk sonucu saklamak yararlı olabilir. Bir hesaplamanın sonucunu bu şekilde
+saklayıp aynı girdilerle yeniden kullanmaya **memoizasyon** denir. Aranan
+girdi önbellekte yoksa sonuç hesaplanıp eklenir (*cache miss*). Girdi varsa
+saklanan sonuç okunur (*cache hit*). Şekil 4.48'de önce kayıttan saklanan
+değere giden yolu, ardından bir kişi daha kaydolduğunda olanları izleyin.
+
+Atölyede sonucu elle doğrulayabilmek için çıkarma işlemini kullanıyoruz.
+`labs/week-04-state/cache-model.js` dosyasındaki kurucu işlev her okuyucu
+için ayrı bir önbellek oluşturur. Döndürdüğü yöntemler, önbelleğe ve
+hesaplama sayacına kapanış üzerinden erişir.
+
+```js
+export function createSeatReader() {
+  const cache = new WeakMap();
+  let computations = 0;
+
+  return {
+    read(event) {
+      if (cache.has(event)) return cache.get(event);
+
+      const remaining = Math.max(0, event.capacity - event.registered);
+      cache.set(event, remaining);
+      computations += 1;
+      return remaining;
+    },
+    invalidate(event) {
+      return cache.delete(event);
+    },
+    get computations() {
+      return computations;
+    },
+  };
+}
+```
+
+Burada anahtar, etkinlik nesnesinin kendisidir. İki değişken aynı nesneyi
+gösteriyorsa önbellekte aynı girdiye ulaşır. `{ ...event }` ifadesi yeni
+bir nesne oluşturur. Alanları ve etkinlik kimliği aynı kalsa bile yeni
+nesnenin bellek kimliği ayrıdır. Sayaç yalnızca sonuç yeniden hesaplanınca
+artar. `get computations()` erişimcisi, arayüzün sayacı bir özellik gibi
+okumasını sağlar. `has(event)`, kaydedilen sonuç sıfır olsa da girdinin
+varlığını saptar. `if (cache.get(event))` koşulu ise sıfır okuduğunda
+girdi yokmuş gibi davranır ve hesabı gereksiz yere tekrarlar.
+
+`event.registered += 1` ataması mevcut nesnenin bir alanını değiştirir.
+Önbellek aynı nesneyi bulur ve güncel kayıtta iki boş yer kalmışken üç
+sonucunu döndürür. Saklanan değer artık **güncelliğini yitirmiştir**.
+Kayıtlar yerinde güncelleniyorsa sonucu etkileyen her değişiklikten sonra,
+bir sonraki okumadan önce ilgili girdi silinmelidir. `invalidate(event)`
+bu girdiyi kaldırır. Değişiklik için yeni bir kayıt oluşturulduğunda,
+okuyucu yeni nesneyi alır ve ilk okumada hesabı yapar. Yayma sözdizimi
+yalnızca dış kaydı kopyalar. Hesap iç içe bir oturma planına bağlıysa
+güncelleme sırasında eski kaydın iç verileri de korunmalıdır.
+
+Anahtar, sonucu değiştirebilecek bütün girdileri ayırt etmelidir. Bazı
+görünümlerin erişilebilirlik için ayrılan koltukları saydığını, bazılarının
+bu yerleri dışarıda bıraktığını düşünün. Aynı etkinlik nesnesi için iki
+geçerli sonuç vardır. Her kural için ayrı bir okuyucu oluşturabilir veya
+etkinliğin önbellek girdisinde kuralı sonuca bağlayan küçük bir `Map`
+tutabilirsiniz. Önbellekte arama zaman alır ve saklanan girdiler bellekte
+yer kaplar. Memoizasyon kullanmaya karar vermeden önce gerçekçi bir
+iş yükünde tekrarlanan okumaların maliyetini ölçün.
+
+Ulaşılabilir durumdaki bir `Map`, anahtarlarını bellekte tutar ve
+girdilerinin listelenmesini sağlar. Girdileri incelemek veya sayısına
+sınır koymak istediğinizde bu özellikler işe yarar. `WeakMap`, bir
+nesneyi veriyle ilişkilendirir. Bu ilişki tek başına anahtar nesneyi
+bellekte tutmaz. Koleksiyonda girdi listesi, `size` özelliği ve
+`clear()` yöntemi bulunmaz. Atölye başa dönerken yeni bir okuyucu
+oluşturur. Sayaç yalnızca hesabın kaç kez çalıştığını gösterir ve çöp
+toplama hakkında bilgi vermez. Atölyede anahtarlar nesnedir. Güncel
+JavaScript, genel simge kaydına eklenmemiş simgeleri de zayıf anahtar
+olarak kabul eder. Metin biçimindeki bir etkinlik kimliğini anahtar
+yapmak için `Map` gibi metin anahtarlarını destekleyen bir yapı
+kullanın. Koleksiyon işlemleri ve anahtarların yaşam süresi için
+[MDN WeakMap](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap)
+ve [ECMAScript koleksiyon belirtimine](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-weakmap-objects)
+bakabilirsiniz.
+
 ## 15.3 Canlı içe aktarımı kaynak modülden ekrana kadar izleyin
 
 Campus Hub sayfası açıldığında etkinlikte iki boş yer vardır. Sayfa güncel
@@ -2805,6 +2894,47 @@ silen sınamayı bulun. Geri çağırım kimliği döndürdüğü
 hâlde eşleşen kaydı bulamadığında sayfanın ne
 göstereceğine karar verin.
 
+## Boş yer önbelleği atölyesi - İkinci okumada hangi değerin kullanıldığını izleyin
+
+Depo kökünde `npm run serve:state-workshop` komutunu çalıştırın ve
+terminali açık bırakın. Terminalde yazan adresi tarayıcıda açıp yolu
+`/cache-workshop.html?lang=tr` olarak değiştirin. Şekil 4.48'i
+inceleyerek mevcut nesne değiştiğinde ve yerine yeni bir nesne
+geldiğinde okuyucunun vereceği sonucu tahmin edin.
+
+<!-- figure:javascript-seat-cache -->
+
+1. Panellerin ilk durumuna bakın. Nesne 1'de sekiz yerin beşi doludur.
+   İki panel de 3 boş yer gösterir. Okuyucu hesabı bir kez yapmıştır.
+   **Yeniden oku** düğmesine basın. Hesaplama sayısı 1'de kalır.
+2. **Aynı nesneye kayıt ekle** düğmesine basın. Kayıtlı kişi sayısı
+   altıya çıkar, nesnenin kimliği değişmez. Şekil 4.49'da önbellekten
+   okunan eski 3 değeri güncel 2 değerinin yanındadır. Okuyucu sayacı
+   hâlâ 1'dir.
+3. **Yeni nesneyle kayıt ekle** düğmesine basın. Nesne 2, yedi
+   kayıt içerir. Bu nesnenin ilk okumasında önbellekte girdi bulunmaz.
+   İki panel de 1 gösterir ve hesaplama sayısı 2 olur. Etkinlik kimliği
+   yine `"robotics"` metnidir.
+4. Bir kez daha **Aynı nesneye kayıt ekle** düğmesine basın. Etkinlik
+   dolmuştur ama önbellekte 1 değeri durur. **Girdiyi sil ve yeniden oku**
+   düğmesine basınca okuyucu 0 sonucunu hesaplar ve sayaç 3 olur.
+   **Yeniden oku** düğmesine basın. Sonucun yine 0, sayacın yine 3
+   olduğunu doğrulayın.
+5. Depo kökünde açık ikinci bir terminalde
+   `node --test labs/week-04-state/cache-model.test.js` komutunu çalıştırın.
+   Üç sınama sıfırın yeniden kullanılmasını, farklı nesnelerin ayrı
+   girdilere sahip olmasını ve değişiklikten sonra girdi silmeyi denetler.
+   Sınama dosyasını açın. Okuyucu girdi varlığını okumadan dönen değerin
+   doğru veya yanlış sayılmasına göre belirleseydi hangi doğrulamanın
+   başarısız olacağını bulun.
+
+<!-- media:week-04-cache-workshop -->
+
+İlk sınamada, okuyucu önbellekteki değeri bir koşul olarak sınasa
+bile iki okuma da 0 döndürür. Yalnızca dönen değerleri denetlemek
+hatayı yakalamaya yetmez. Hesap iki kez yapıldığı için
+`assert.equal(reader.computations, 1)` doğrulaması başarısız olur.
+
 # Alıştırmalar
 
 ## Temeller
@@ -3253,6 +3383,33 @@ ne döndürür?
 karşılaştırın. İki döngü gövdesi de `() => i`
 işlevini saklıyor. Döngülerden sonra sonuçları
 yazıp farkın nedenini açıklayın.
+
+### Alıştırma 83 - Okumaları ve hesaplamaları sayın
+
+Yeni bir okuyucu ve `const event = { capacity: 8, registered: 5 }`
+ile başlayın. Nesneyi iki kez okuyun, `event.registered = 6` atamasını
+yapın ve bir kez daha okuyun. Önbellekteki girdiyi silip nesneyi iki
+kez daha okuyun. Beş sonucu sırayla yazın. Her okumanın ardından
+`reader.computations` değerini ve önbellekte girdi bulunup
+bulunmadığını belirtin.
+
+### Alıştırma 84 - Güncelleme sırasında nesne kimliğini izleyin
+
+Kapasitesi sekiz ve kayıtlı kişi sayısı beş olan `event` nesnesini
+bir kez okuyun. `const next = { ...event, registered: 6 }` ile
+yeni bir kayıt oluşturup `next` nesnesini iki kez okuyun. Her çağrıda
+hangi değer döner? `event` nesnesini yeniden okuyun. İlk nesnenin
+anahtarı hangi sonucu verir? Bir geri çağırım hangi durumda bu
+sonucu göstermeyi sürdürür?
+
+### Alıştırma 85 - Hesabın bütün girdilerini anahtara yansıtın
+
+`countSeats(event, includeReserved)` işlevi, ayrılan koltukların
+sayıma katılıp katılmayacağını bir mantıksal değerle belirliyor.
+Geliştirici önbellekte yalnızca etkinlik nesnesini anahtar olarak kullanıyor.
+Hatayı ortaya çıkaracak bir çağrı sırası yazın ve önbelleği yeniden
+tasarlayın. Kayıt alanları yerinde değiştirilirse hangi güncellemelerde
+girdilerin silinmesi gerektiğini açıklayın.
 
 # Gerekçeli yanıtlar
 
@@ -3762,6 +3919,38 @@ yineleme ayrı bir bağlama alır. Saklanan işlevler
 atama yaptığı için döngü bittiğinde üç işlev
 de 3 okur.
 
+## Yanıt 83
+
+İlk okumada girdi bulunmaz ve `8 - 5 = 3` hesaplanır. İkinci okuma
+saklanan 3 değerini döndürür. `registered` alanı değişse de nesne
+kimliği korunduğu için üçüncü okuma aynı girdiyi bulur ve yine 3 döndürür.
+Girdi silindikten sonra dördüncü okuma `8 - 6 = 2` hesabını yapar.
+Beşinci okuma önbellekten 2 alır. Sonuçlar `3, 3, 3, 2, 2`,
+okumaların ardından sayaç değerleri `1, 1, 1, 2, 2` olur. Silme işlemi
+bir boş yer hesabı yapmaz.
+
+## Yanıt 84
+
+`event` nesnesinin ilk okuması 3 döndürür. `next` nesnesinin ilk
+okumasında girdi bulunamaz ve 2 hesaplanır. İkinci okuma önbellekten
+2 alır. İlk nesnede hâlâ beş kayıt, önbellek girdisinde ise 3 değeri
+vardır. Eski nesneye kapanış üzerinden erişen bir geri çağırım,
+sayfadaki listeye yeni nesne yerleştirildikten sonra da eski girdiyi
+okuyabilir. Geri çağırımın güncel değeri göstermesi gerekiyorsa
+okuyucuyu çağırmadan önce etkinlik kimliğiyle güncel nesneyi bulun.
+
+## Yanıt 85
+
+Ayrılan yerler sayıma katılınca 5, dışarıda bırakılınca 3 sonucunu
+veren bir etkinlik düşünün. Önce `true`, sonra `false` ile okuyun.
+Yalnızca nesneyi anahtar yapan önbellek iki okumada da 5 döndürür.
+Dışta `WeakMap` kullanarak her etkinlik nesnesini bir iç `Map` ile
+eşleyin. İç koleksiyonda `true` anahtarına 5, `false` anahtarına 3
+yazın. Kayıtlı kişi sayısı ya da ayrılan koltukların sayısı mevcut
+nesnede değiştirilirse bir sonraki okumadan önce dış girdiyi silin.
+Böylece iki sonuç da tek işlemle kaldırılır. Kurallar için ayrı
+okuyucu kullanırsanız her iki okuyucudaki girdiyi silmeniz gerekir.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -3865,6 +4054,12 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 81. Üç yinelemeli bir `var` döngüsünde oluşturulan üç geri çağırım, döngü bitince neden 3 okur?
 82. `let` döngü dizinini hatırlamak hangi durumda yanlış kaydı seçebilir?
 83. Saklanan etkinlik kimliği bulunamazsa `find()` ne döndürür?
+84. Bir etkinlik nesnesi için önbellekte 0 saklanıyor. `cache.has(event)`
+    hangi değeri döndürür?
+85. Yeni bir etkinlik nesnesinin alanları, önbellekteki bir nesneyle aynı.
+    Yeni nesnenin ilk okuması eski girdiyi bulur mu?
+86. Ulaşılabilir durumdaki bir `Map`, sayfanın değiştirdiği eski etkinlik
+    nesnelerini anahtar olarak kullanırsa bellek tüketimi neden artabilir?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -3951,6 +4146,15 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 81. İşlev kapsamındaki aynı bağlamayı okurlar. Son artırma bu bağlamaya 3 değerini verir.
 82. Dizin bir konumu gösterir. Dizi yeniden sıralandığında aynı konuma farklı bir kayıt gelebilir.
 83. `undefined` döndürür. Arayüz, etkinliğin artık bulunmadığını gösterebilir.
+84. `true` döndürür. `has()` anahtar için bir girdi olup olmadığına
+    bakar. Sıfır geçerli bir sonuçtur ve sonraki okumada kullanılabilir.
+85. İlk okuma değeri hesaplayıp yeni anahtara kaydeder. Alanlar aynı
+    olsa bile iki nesnenin bellek kimliği ayrıdır.
+86. `Map`, anahtarlarına ve değerlerine erişimi sürdürür. Sayfa eski
+    kaydı bıraktığında bile koleksiyondaki girdiden bu kayda ulaşılabilir.
+    Girdi artık kullanılmayacaksa silin. Yalnızca nesne anahtarıyla
+    okumak yeterliyse ve girdinin anahtarla birlikte kaybolması kabul
+    edilebiliyorsa zayıf ilişki kullanabilirsiniz.
 
 # Oturum özeti
 

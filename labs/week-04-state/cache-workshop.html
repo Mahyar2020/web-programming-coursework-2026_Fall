@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seat cache workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./cache-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Seat cache workshop</h1>
+      <p id="intro">Robotics Night has eight seats. Follow the value used by the event card as registrations change.</p>
+      <p>
+        <button id="read" type="button">Read again</button>
+        <button id="mutate" type="button">Register in place</button>
+        <button id="replace" type="button">Register with a new record</button>
+        <button id="invalidate" type="button">Delete entry and reread</button>
+        <button id="reset" type="button">Reset</button>
+      </p>
+      <div class="results" aria-live="polite">
+        <section>
+          <h2 id="record-title">Current record</h2>
+          <dl>
+            <dt id="version-label">Object in memory</dt>
+            <dd id="version"></dd>
+            <dt id="registered-label">Registered</dt>
+            <dd id="registered"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="cache-title">Seat reader</h2>
+          <dl>
+            <dt id="cached-label">Remaining from cache</dt>
+            <dd id="cached"></dd>
+            <dt id="computed-label">Reader computations</dt>
+            <dd id="computed"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="check-title">Independent check</h2>
+          <dl>
+            <dt id="fresh-label">Remaining from current fields</dt>
+            <dd id="fresh"></dd>
+            <dt id="result-label">Result</dt>
+            <dd id="result"></dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

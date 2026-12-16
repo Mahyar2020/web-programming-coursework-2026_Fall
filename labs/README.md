@@ -113,6 +113,8 @@ Open `/deadline-workshop.html` to test a closing-time comparison before,
 at, and after the boundary.
 Open `/handler-workshop.html` to compare callbacks that keep a shared
 index, an index for one iteration, or an event identifier.
+Open `/cache-workshop.html` to compare a cached seat count with the
+current record after editing it in place, replacing it, or deleting the entry.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),

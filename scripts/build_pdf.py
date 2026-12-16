@@ -177,6 +177,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-handler-en.png",
         "Figure 4.47. After reversal, the stored position selects a different record and the identifier still finds Robotics Night.",
     ),
+    "week-04-cache-workshop": (
+        ROOT / "assets" / "images" / "week-04-cache-en.png",
+        "Figure 4.49. After the in-place edit, the cached count is 3 and the current record has 2 seats left.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -301,6 +305,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-preview-workshop": "Şekil 4.43. Önizleme başarısız olunca laboratuvarda iki hata adı görünür ve meşgul durumu temizlenir.",
     "week-04-deadline-workshop": "Şekil 4.45. Hatalı karşılaştırma iki komşu durumda geçer ve bitiş anında kalır.",
     "week-04-handler-workshop": "Şekil 4.47. Dizi ters çevrilince saklanan konum başka bir kaydı, kimlik ise yine Robotik Gecesi'ni bulur.",
+    "week-04-cache-workshop": "Şekil 4.49. Yerinde güncellemeden sonra önbellekte 3 değeri durur. Güncel kayıtta 2 boş yer vardır.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -342,6 +347,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-preview-workshop": ROOT / "assets" / "images" / "week-04-preview-error-tr.png",
     "week-04-deadline-workshop": ROOT / "assets" / "images" / "week-04-deadline-tr.png",
     "week-04-handler-workshop": ROOT / "assets" / "images" / "week-04-handler-tr.png",
+    "week-04-cache-workshop": ROOT / "assets" / "images" / "week-04-cache-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -786,6 +792,7 @@ class ConceptFigure(Flowable):
         "javascript-preview-cause": "Figure 4.42. The preview error keeps the constructor failure as its cause. Cleanup runs before the result reaches the page.",
         "javascript-deadline-boundary": "Figure 4.44. The deadline is the first instant at which registration is closed.",
         "javascript-loop-closure": "Figure 4.46. After the loop, var callbacks read one shared binding and let callbacks read their own iteration bindings.",
+        "javascript-seat-cache": "Figure 4.48. Editing an object preserves its cache key. Replacing it gives the reader a new key.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -851,6 +858,7 @@ class ConceptFigure(Flowable):
         "javascript-preview-cause": "Şekil 4.42. Önizleme hatası yapıcının hatasını neden olarak saklar. Sonuç sayfaya ulaşmadan temizleme çalışır.",
         "javascript-deadline-boundary": "Şekil 4.44. Bitiş anı, kaydın kapalı olduğu ilk andır.",
         "javascript-loop-closure": "Şekil 4.46. Döngüden sonra var geri çağırımları tek bağlamayı, let geri çağırımları kendi yineleme bağlamalarını okur.",
+        "javascript-seat-cache": "Şekil 4.48. Nesne yerinde düzenlenince önbellek anahtarı korunur. Yeni nesne, okuyucuya yeni bir anahtar verir.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -1031,6 +1039,7 @@ class ConceptFigure(Flowable):
             "javascript-preview-cause": 83,
             "javascript-deadline-boundary": 70,
             "javascript-loop-closure": 78,
+            "javascript-seat-cache": 91,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2492,6 +2501,34 @@ class ConceptFigure(Flowable):
             c.setFillColor(MUTED)
             c.setFont("BookSans", 6.7)
             c.drawCentredString(center, 9 * mm, caption)
+
+    def _draw_javascript_seat_cache(self, c):
+        columns = (
+            ("İlk okuma", "Nesne 1 · 5 / 8 kayıt", "İlk kez", "Girdi yok", "Hesapla", "3 boş yer"),
+            ("Yerinde kayıt ekle", "Nesne 1 · 6 / 8 kayıt", "Aynı anahtar", "Girdi var", "Önbellekten oku", "3 · eski değer"),
+            ("Yeni nesneyle kayıt ekle", "Nesne 2 · 7 / 8 kayıt", "Yeni anahtar", "Girdi yok", "Hesapla", "1 boş yer"),
+        ) if self.language == "tr" else (
+            ("First read", "Object 1 · 5 of 8 registered", "First lookup", "Cache miss", "Calculate", "3 seats left"),
+            ("Register in place", "Object 1 · 6 of 8 registered", "Same key", "Cache hit", "Read entry", "3 · stale value"),
+            ("Register with a new record", "Object 2 · 7 of 8 registered", "New key", "Cache miss", "Calculate", "1 seat left"),
+        )
+        xs, widths = self._horizontal_layout([48, 48, 48])
+        for i, ((title, record, lookup, result, action, value), x, width) in enumerate(zip(columns, xs, widths)):
+            middle = x + width / 2
+            c.setFillColor(NAVY)
+            c.setFont("BookSans-Bold", 7.4)
+            c.drawCentredString(middle, 82 * mm, title)
+            self._box(c, x, 62 * mm, width, 14 * mm, record, size=7.1)
+            self._box(c, x, 37 * mm, width, 14 * mm, result, fill=PALE_GOLD, size=7.1)
+            self._box(c, x, 12 * mm, width, 14 * mm, value,
+                      fill=PALE_GOLD if i == 1 else PALE_TEAL, size=7.1)
+            arrow_x = x + 10 * mm
+            self._arrow(c, arrow_x, 62 * mm, arrow_x, 51 * mm)
+            self._arrow(c, arrow_x, 37 * mm, arrow_x, 26 * mm)
+            c.setFillColor(MUTED)
+            c.setFont("BookSans", 7)
+            c.drawString(x + 15 * mm, 55 * mm, lookup)
+            c.drawString(x + 15 * mm, 30 * mm, action)
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

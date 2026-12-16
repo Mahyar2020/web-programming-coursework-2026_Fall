@@ -3602,6 +3602,87 @@ A weak collection can help associate metadata without keeping a key
 alive, and it is unsuitable when you need to enumerate all entries
 or rely on deterministic cleanup.
 
+### Cache a derived value while its inputs stay the same
+
+The Robotics Night record contains a capacity of eight and five registrations.
+The event card shows three seats remaining. That number is **derived data**.
+If the two input fields survive a page update, the card can calculate three
+again from them. The two fields are the source of truth for this calculation.
+
+Subtraction is cheap enough to do on every render. Imagine instead that the
+card needs to check a large seating plan and count groups of adjacent seats.
+If several parts of the page request that result for the same unchanged plan,
+it may be worth saving the first result. **Memoization** is a cache for a
+calculation. A *miss* means the reader must calculate and store a result. A
+*hit* means it can return a result it already has. In Figure 4.48, follow the
+record to its saved value and then trace what happens when registration changes.
+
+The lab uses subtraction so the answer can be checked by hand. In
+`labs/week-04-state/cache-model.js`, the factory creates a fresh cache for
+each reader. Its methods close over that cache and the count of computations.
+
+```js
+export function createSeatReader() {
+  const cache = new WeakMap();
+  let computations = 0;
+
+  return {
+    read(event) {
+      if (cache.has(event)) return cache.get(event);
+
+      const remaining = Math.max(0, event.capacity - event.registered);
+      cache.set(event, remaining);
+      computations += 1;
+      return remaining;
+    },
+    invalidate(event) {
+      return cache.delete(event);
+    },
+    get computations() {
+      return computations;
+    },
+  };
+}
+```
+
+The key here is the event object itself. Two variables can point to that
+same object and therefore find the same entry. A spread expression creates
+another object, so `{ ...event }` has its own identity even when its fields
+and event identifier match. The count advances only on a miss. The
+`get computations()` getter lets the interface read the count as a property.
+`has(event)` checks whether an entry exists, including when the saved result
+is zero. A condition such as `if (cache.get(event))` would treat zero as a miss.
+
+A write such as `event.registered += 1` changes a field of the existing object.
+The cache still finds that object and returns three while the current record
+has only two seats left. This is a **stale result**. A codebase that updates
+records in place needs to invalidate the entry after every relevant edit and
+before the next read. `invalidate(event)` removes that specific entry.
+In a codebase that replaces records, the next read receives a new object
+and misses. Spread copies the outer record. If the calculation depends on
+a nested seat plan, the update must also preserve the snapshot contract for
+that nested data.
+
+The key must distinguish every input that can change the answer. Suppose
+some views exclude accessible seats and others show all available seats.
+The same event object would then have two possible results. Keep separate
+readers for the two rules, or include the rule in the lookup, for example
+by storing a small `Map` of rule-to-result entries for each event object.
+Cache lookup costs time and each entry uses memory. Measure repeated reads
+of a realistic workload before adopting memoization.
+
+A reachable `Map` retains its keys and supports listing entries. That is
+useful when you need to inspect entries or limit their number explicitly.
+A `WeakMap` can associate data with an object without the association
+alone keeping the key alive. It provides no entry list, `size`, or
+`clear()`. The workshop resets by making a new reader. Its counter measures
+executions of the calculation and gives no information about garbage
+collection. The exercise uses object keys. Modern JavaScript also permits
+non-registered symbols as weak keys. A string event identifier belongs in a
+`Map` or another string-keyed structure. [MDN WeakMap](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap)
+and the [ECMAScript keyed collections specification](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-weakmap-objects)
+describe the collection operations and key lifetimes.
+
 ---
 
 ## 15.3 Follow a live import from its owner to the screen
@@ -4409,6 +4490,41 @@ Find the test that removes the captured event. Decide
 what the page should say when the callback returns
 an identifier but no matching record.
 
+## Seat cache workshop - Check what a second read reuses
+
+From the repository root, run `npm run serve:state-workshop`. Leave that
+terminal open. In your browser, open the address the terminal prints and
+change its path to `/cache-workshop.html`. Use Figure 4.48 to predict how
+the seat reader will respond when an object is edited and when it is replaced.
+
+<!-- figure:javascript-seat-cache -->
+
+1. Read the initial panels. Object 1 holds five registrations out of eight.
+   Both counts show 3 and the reader has computed the value once. Select
+   **Read again**. The calculation count stays at 1.
+2. Select **Register in place**. The record now holds six registrations, with
+   the same object identity. Figure 4.49 shows the stale 3 beside the fresh 2.
+   The reader's computation count is still 1.
+3. Select **Register with a new record**. Object 2 holds seven registrations.
+   Its first read is a miss. Both counts show 1 and the calculation count
+   becomes 2. The string identifier is still `"robotics"`.
+4. Select **Register in place** once more. The record is full, and the
+   cached count is still 1. Select **Delete entry and reread**. The reader
+   calculates 0 and its computation count becomes 3. Select **Read again**
+   to confirm that the next read also returns 0 and leaves the count at 3.
+5. In a separate terminal at the repository root, run
+   `node --test labs/week-04-state/cache-model.test.js`. The three tests
+   check reuse of zero, separate entries for distinct objects, and invalidation
+   after mutation. Open the test file and identify the assertion that would
+   fail if the reader looked up the entry with a truthiness check.
+
+<!-- media:week-04-cache-workshop -->
+
+In the first test, both reads would still return 0 after a truthiness check,
+so checking the returned values alone would miss the defect.
+`assert.equal(reader.computations, 1)` would fail because the calculation
+would have run twice.
+
 # Exercises
 
 ## Foundation
@@ -4914,6 +5030,27 @@ Compare `for (let i = 0; i < 3; i += 1)` with
 `let i; for (i = 0; i < 3; i += 1)`. Both loop
 bodies store `() => i`. Give the results after each
 loop and explain why they differ.
+
+### Exercise 83 - Count reads and computations
+
+Start with a new reader and `const event = { capacity: 8, registered: 5 }`.
+Read it twice, assign `event.registered = 6`, read it once, invalidate
+the entry, then read it twice. List the five returned values. After each read,
+record `reader.computations` and say whether the reader hit or missed.
+
+### Exercise 84 - Track identity across an update
+
+Read `event` once with eight seats and five registrations. Then set
+`const next = { ...event, registered: 6 }` and read `next` twice.
+What does the reader return for each call? Read `event` again. Which result
+will the original key yield, and why might a callback still display it?
+
+### Exercise 85 - Choose a complete cache key
+
+Suppose `countSeats(event, includeReserved)` uses a Boolean flag to include
+seats held in reserve. A developer caches the result by event object alone.
+Describe a sequence that exposes the problem and redesign the lookup.
+Explain which updates must invalidate results if records are edited in place.
 
 # Worked answers
 
@@ -5627,6 +5764,36 @@ separate binding. The second loop assigns to the
 one `i` declared before it. All three functions
 read 3 when they are called after that loop.
 
+## Answer 83
+
+The first read misses and computes `8 - 5 = 3`. The second hits and returns
+3. Updating `registered` changes the fields while preserving the key, so the
+third read hits and still returns 3. After deletion, the fourth read misses
+and computes `8 - 6 = 2`. The fifth hits and returns 2. The results are
+`3, 3, 3, 2, 2`. The counts after those reads are `1, 1, 1, 2, 2`.
+Deletion itself performs no seat calculation.
+
+## Answer 84
+
+The first read of `event` returns 3. The first read of `next` returns 2
+on a miss and the second returns 2 on a hit. The original object still holds
+five registrations and its entry still holds 3. A callback that closed over
+the original record can still read that entry even after a page replaces the
+record in its list. If the callback needs the latest registration count, have
+it resolve the current record by identifier before calling the reader.
+
+## Answer 85
+
+Take an event whose results are 5 with reserved seats included and 3 with
+them excluded. Read with `true` first, then with `false`. An event-only
+cache returns 5 again. With `WeakMap<event, Map<boolean, number>>` as a
+description of the data structure, the outer lookup selects the event and
+the inner lookup selects the rule. Store 5 under `true` and 3 under
+`false`. If a registration or reserve field changes in place, remove the
+event's outer entry before the next read. This removes both results in one
+operation. Two independent readers can also work if the update invalidates
+both entries.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -5740,6 +5907,12 @@ execution order.
 81. Why do three callbacks created in a `var` loop all read 3 after a three-iteration loop?
 82. When can remembering a `let` loop index still select the wrong record?
 83. What does `find()` return when the captured event identifier is absent?
+84. An event object already has the cached value 0. Does `cache.has(event)`
+    return true or false?
+85. A new event object has the same fields as a cached event. Does its first
+    read find the old cache entry?
+86. Why can a reachable `Map` keyed by old event objects hold more memory
+    than intended after a page replaces its records?
 
 ## Quiz answers and misconception notes
 
@@ -5826,6 +5999,14 @@ execution order.
 81. They close over the same function-scoped binding, which the final increment leaves at 3.
 82. The index names a position. If the array is reordered, a different record can occupy that position.
 83. It returns `undefined`. The interface can show that the event is unavailable.
+84. True. Membership tests whether the key has an entry. Zero is a valid value,
+    so this read can reuse the calculation.
+85. It misses. Field equality does not make two object identities equal.
+    The first read calculates the result and associates it with the new key.
+86. The `Map` keeps references to its keys and values. Even after the page
+    discards an old record, that entry still makes it reachable. Delete
+    obsolete entries or use a weak association if you only need object-key
+    lookups and the entry can disappear with its key.
 
 ---
 
