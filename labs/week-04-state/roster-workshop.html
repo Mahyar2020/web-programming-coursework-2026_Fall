@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Training roster workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./roster-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Training roster workshop</h1>
+      <p id="intro">Compare workshop registrations with completed training.</p>
+      <div class="results">
+        <section>
+          <h2 id="source-title">Input lists</h2>
+          <dl>
+            <dt id="rows-label">Registration rows</dt>
+            <dd id="rows"></dd>
+            <dt id="registered-label">Unique registrations</dt>
+            <dd id="registered"></dd>
+            <dt id="completed-label">Completed training</dt>
+            <dd id="completed"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="results-title">Set results</h2>
+          <dl>
+            <dt id="eligible-label">In both sets</dt>
+            <dd id="eligible"></dd>
+            <dt id="pending-label">Registered and awaiting training</dt>
+            <dd id="pending"></dd>
+            <dt id="unregistered-label">Trained without a registration</dt>
+            <dd id="unregistered"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="display-title">Attendance order</h2>
+          <dl>
+            <dt id="ordered-label">Eligible in registration order</dt>
+            <dd id="ordered"></dd>
+          </dl>
+          <p><button id="complete" type="button">Record training for S-02</button></p>
+          <p id="status" class="workshop-output" role="status"></p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

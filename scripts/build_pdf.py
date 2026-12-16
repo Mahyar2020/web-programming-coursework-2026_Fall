@@ -161,6 +161,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-ranking-en.png",
         "Figure 4.39. The seat-only ranking keeps B before A. The identifier tie-breaker places A ahead of B.",
     ),
+    "week-04-roster-workshop": (
+        ROOT / "assets" / "images" / "week-04-roster-en.png",
+        "Figure 4.41. The browser shows unique registrations, both differences, and the eligible participants in registration order.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -281,6 +285,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-price-workshop": "Şekil 4.35. Tarayıcı, bilet toplamını kuruş cinsinden gösterir ve iki yerel ayara göre biçimlendirir.",
     "week-04-ledger-workshop": "Şekil 4.37. İki yer ayrıldığında güncel defterde üç, başlangıç kaydında bir kayıt vardır.",
     "week-04-ranking-workshop": "Şekil 4.39. Yalnızca boş yere göre sıralama B'yi A'nın önünde tutar. Kimlik ölçütü A'yı öne alır.",
+    "week-04-roster-workshop": "Şekil 4.41. Tarayıcı benzersiz kayıtları, iki farkı ve katılabilecek kişileri kayıt sırasıyla gösterir.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -318,6 +323,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-price-workshop": ROOT / "assets" / "images" / "week-04-price-tr.png",
     "week-04-ledger-workshop": ROOT / "assets" / "images" / "week-04-ledger-tr.png",
     "week-04-ranking-workshop": ROOT / "assets" / "images" / "week-04-ranking-tr.png",
+    "week-04-roster-workshop": ROOT / "assets" / "images" / "week-04-roster-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -758,6 +764,7 @@ class ConceptFigure(Flowable):
         "javascript-price-flow": "Figure 4.34. Decimal text becomes an exact total in kuruş before it is formatted for display.",
         "javascript-ledger-flow": "Figure 4.36. A public method checks the request before changing private state. A getter reads the result.",
         "javascript-ranking-tie": "Figure 4.38. Both events have two seats. The second comparison changes the order of the tied pair.",
+        "javascript-roster-overlap": "Figure 4.40. The overlap contains eligible participants. The two outer regions answer different follow-up questions.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -819,6 +826,7 @@ class ConceptFigure(Flowable):
         "javascript-price-flow": "Şekil 4.34. Ondalık metinden önce kuruş cinsinden kesin toplam hesaplanır, ardından gösterim için biçimlendirilir.",
         "javascript-ledger-flow": "Şekil 4.36. Açık yöntem özel durumu değiştirmeden önce isteği denetler. Okuyucu sonucu verir.",
         "javascript-ranking-tie": "Şekil 4.38. İki etkinliğin de iki boş yeri vardır. İkinci ölçüt eşit ikilinin sırasını değiştirir.",
+        "javascript-roster-overlap": "Şekil 4.40. Kesişimde atölyeye katılabilecek kişiler vardır. Dış bölgeler iki ayrı takip listesi oluşturur.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -995,6 +1003,7 @@ class ConceptFigure(Flowable):
             "javascript-price-flow": 69,
             "javascript-ledger-flow": 69,
             "javascript-ranking-tie": 79,
+            "javascript-roster-overlap": 88,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2330,6 +2339,45 @@ class ConceptFigure(Flowable):
             c.setFont("BookSans", 6.2)
             label_y = 57 if y > 40.5 else 21
             c.drawCentredString(80 * mm, label_y * mm, note)
+
+    def _draw_javascript_roster_overlap(self, c):
+        turkish = self.language == "tr"
+        left = self.width / 2 - 22 * mm
+        right = self.width / 2 + 22 * mm
+        middle = self.width / 2
+        y, radius = 40 * mm, 30 * mm
+        for center, fill in ((left, PALE_BLUE), (right, PALE_GOLD)):
+            c.setFillColor(fill)
+            c.circle(center, y, radius, fill=1, stroke=0)
+        c.saveState()
+        overlap = c.beginPath()
+        overlap.circle(left, y, radius)
+        c.clipPath(overlap, stroke=0, fill=0)
+        c.setFillColor(PALE_TEAL)
+        c.circle(right, y, radius, fill=1, stroke=0)
+        c.restoreState()
+        for center, color in ((left, BLUE), (right, HexColor("#A95B1F"))):
+            c.setStrokeColor(color)
+            c.setLineWidth(.8)
+            c.circle(center, y, radius, fill=0, stroke=1)
+        titles = ("Atölyeye kayıtlı", "Eğitimi tamamlamış") if turkish else (
+            "Registered for workshop", "Completed training"
+        )
+        c.setFillColor(NAVY)
+        c.setFont("BookSans-Bold", 8)
+        for center, title in zip((left, right), titles):
+            c.drawCentredString(center, 76 * mm, title)
+        labels = ("Eğitim bekliyor", "Uygun", "Kaydı yok") if turkish else (
+            "Awaiting training", "Eligible", "No registration"
+        )
+        centers = (middle - 34 * mm, middle, middle + 34 * mm)
+        for center, label, ids in zip(centers, labels, (("S-02", "S-05"), ("S-01", "S-03"), ("S-04",))):
+            c.setFillColor(INK)
+            c.setFont("BookSans-Bold", 7.1)
+            c.drawCentredString(center, 47 * mm, label)
+            c.setFont("BookMono", 7.2)
+            for index, identifier in enumerate(ids):
+                c.drawCentredString(center, (39 - index * 6) * mm, identifier)
 
     def _draw_dom_source_live_tree(self, c):
         xs, ws = self._horizontal_layout([44, 52, 44], left_mm=7, right_mm=7)

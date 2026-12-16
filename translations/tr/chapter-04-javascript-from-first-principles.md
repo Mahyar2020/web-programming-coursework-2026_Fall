@@ -1355,6 +1355,106 @@ ihtiyaç duyuldukça yapılmasını veya tüketici işi bitirince üretecinin
 kullandığı kaynağın serbest bırakılmasını sağlar. 6. oturumda bu modeli
 beklemeli işlemler için genişleteceksiniz.
 
+## 13.2 İki listeyi küme işlemleriyle karşılaştırın
+
+Campus Hub'daki bir atölyeye katılmak için başlangıç
+eğitimini tamamlamak gerekiyor. Kayıt dosyasındaki
+kimlikler sırasıyla `S-03`, `S-01`, `S-02`, `S-01`
+ve `S-05`. Eğitim dosyasında ise `S-01`, `S-03` ve
+`S-04` var. Beş kayıt satırı dört ayrı kişiye karşılık
+geliyor. Atölye için hem kayıt olan hem eğitimini
+tamamlayan kişileri bulmamız gerekiyor. Ayrıca eğitimini
+bekleyen kayıtlı kişileri ve atölyeye kaydı bulunmayan
+eğitim kayıtlarını ayrı listelerde görmek istiyoruz.
+
+Benzersiz katılımcı kimliklerini toplamak için
+`new Set(registrationRows)` yazın. `S-01` ikinci kez
+geldiğinde kümede zaten vardır. Aynı kimliğin ikinci
+satırı yeni üye eklemez. Küme ilk eklenme sırasını
+korur. `registered.size` benzersiz kayıt sayısını
+verir. `registered.has("S-01")` üyeliği sınar.
+Yinelenen satırlar denetim için gerekli olabilecekse
+özgün diziyi de saklayın. Atölye kayıt satırlarını ve
+bunlardan oluşan kümeyi birlikte gösterir.
+
+Kümeler değerleri `SameValueZero` kuralıyla karşılaştırır.
+Katılımcı kimliklerinde aynı dizge eşleşir. `1` sayısı
+ile `"1"` dizgesi farklı değerlerdir. Kümede bir
+`NaN` değeri başka bir `NaN` değeriyle eşleşir.
+Pozitif ve negatif sıfır tek değer sayılır. Nesneler
+kimliğe göre karşılaştırılır. Aynı `id` özelliğine sahip
+ayrı ayrı oluşturulmuş iki nesne iki ayrı üyedir.
+Her katılımcı tek üye olacaksa doğrulanmış kimlik
+dizgesini küme üyesi olarak kullanın.
+
+### Kesişimi ve iki yönlü farkı okuyun
+
+```js
+function reconcileRoster(registered, completed) {
+  const eligible = registered.intersection(completed);
+  return {
+    eligible,
+    pending: registered.difference(completed),
+    unregistered: completed.difference(registered),
+    eligibleInRegistrationOrder: [...registered].filter(id => eligible.has(id)),
+  };
+}
+```
+
+**Kesişim**, iki kümede de bulunan üyelerden oluşur.
+Bu örnekte `S-01` ve `S-03` bulunur. İlk **fark**,
+kayıtlılar kümesinden eğitimi tamamlayanları çıkarır
+ve `S-02` ile `S-05` kalır. Bu katılımcıların eğitimini
+tamamlaması gerekir. İkinci fark işlemi ters yönde
+yapılır. Eğitimi tamamlayanlardan kaydı olanları
+çıkarınca `S-04` kalır. Bu kişinin eğitim kaydı
+vardır, atölye kaydı yoktur. Eğitim listesi atölyesindeki
+Şekil 4.40, her kimliğin bu üç bölgeden hangisinde
+olduğunu gösterir. Fark işleminde noktanın solundaki
+küme, hangi listeden başlayacağınızı belirler.
+
+Bir rapor iki listeden herhangi birinde yer alan
+herkesi istiyorsa `registered.union(completed)`
+ile **birleşimi** alın. Örnekte beş kimlik vardır.
+`registered.symmetricDifference(completed)` ise
+yalnızca bir listede bulunanları verir. Bu
+**simetrik fark**, eğitimini bekleyen iki kişiyi
+ve kaydı olmayan bir kişiyi içerir. Her işlem yeni
+bir küme döndürür. Girdi kümeleri üyelerini korur.
+
+Bazı yöntemler Boole değeri döndürür.
+`registered.isSubsetOf(completed)`, bütün kayıtlıların
+eğitimi tamamlayıp tamamlamadığını sorar. `S-02` ve
+`S-05` eğitimini beklediği için sonuç `false` olur.
+`completed.isSupersetOf(registered)`, alıcı ve argümanın
+yerini değiştirerek aynı soruyu sorar.
+`registered.isDisjointFrom(completed)`, kesişimin boş
+olup olmadığını sorar. İki katılımcı her iki kümede de
+bulunduğu için sonuç `false` olur. Küme işlemleri,
+kursun sabitlediği çalışma ortamında ve destekleyen
+tarayıcılarda kullanılabilir.
+
+### Ekranda gösterilecek sırayı ayrıca seçin
+
+`intersection()`, üye sayısı daha az olan kümenin
+sırasını izler. Kümelerin üye sayısı eşitse noktanın
+solundaki kümenin sırasını izler. Eğitim kümesi
+`S-01` ile başlar ve kayıt kümesinden küçüktür.
+Bu nedenle kesişimde önce `S-01`, sonra `S-03`
+gelir. Katılım ekranı kayıt sırasını izlemeliyse
+kayıtları baştan sona okuyun ve kesişimde bulunan
+kimlikleri alın. İşlev bu amaçla `registered`
+kümesini diziye açıp `eligible.has(id)` ile filtreler.
+Dizide aynı iki katılımcı vardır. Bu kez önce `S-03`,
+sonra `S-01` gelir. Girdi kümelerinin büyüklüğü
+sonradan değişse bile arayüzün sıralama kuralı bellidir.
+
+Arayüzün kimlikten tam katılımcı kaydına ulaşması gerekiyorsa
+`Map` kullanın. `Set` bir kişinin kümede bulunup bulunmadığını
+söyler. `Map` kimliği katılımcının adı veya başka özellikleriyle
+eşleyebilir. Atölye örnek kimlikler kullanır ve bu iki
+sorumluluğu ayrı tutar.
+
 # 14. Yerleşik araçlar veri sınırlarını tanımlar
 
 Yerleşik türler ve işlevler sayıyı, metni, zamanı, veri değişimini ve
@@ -2295,6 +2395,38 @@ açtığınız ikinci terminalde `npm run test:state-workshop`
 komutunu çalıştırın. Karşılaştırıcı sınamalarının tüm
 sıralı listeye bakmadan önce neyi denetlediğini açıklayın.
 
+## Eğitim listesi atölyesi - Kayıtları eşleştirin ve sırayı seçin
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Terminalde yazan adresi açıp yolu
+`/roster-workshop.html?lang=tr` olarak değiştirin.
+Çıktıyı okumadan önce Şekil 4.40'ta katılabilecek
+iki kişiyi ve iki fark işleminin sonuçlarını bulun.
+
+<!-- figure:javascript-roster-overlap -->
+
+Şekil 4.41, beş kayıt satırından oluşan girdiyi ve dört
+üyeli kayıt kümesini gösterir. Orta paneldeki kesişimin
+sırasıyla sağdaki katılım sırasını karşılaştırın.
+İkisi de aynı iki kimliği içerir.
+
+<!-- media:week-04-roster-workshop -->
+
+**S-02 için eğitimi kaydet** düğmesine basın. Eğitimini
+bekleyenler arasında yalnızca `S-05` kalır ve
+`S-02` katılım listesine eklenir. Kaydı olmayan
+eğitim katılımcısı `S-04` olarak kalır. Düğmeye
+bastıktan sonra girdi kümeleri eşit büyüklüktedir
+ve kesişim kayıt kümesinin sırasını izler. Katılım
+listesi de kayıt sırasını kendi açık kuralıyla
+belirler. İlk verilere dönmek için sayfayı yenileyin.
+Depo kökünde açtığınız ikinci terminalde
+`npm run test:state-workshop` komutunu çalıştırın.
+`labs/week-04-state/roster-model.test.js` dosyasında
+eğitimini bekleyen bir katılımcının listeye geçişini
+denetleyen sınamayı ve eğitim listesi boşken çalışan
+sınamayı bulun.
+
 # Alıştırmalar
 
 ## Temeller
@@ -2654,6 +2786,28 @@ Hangi karşılaştırma kuralının bozulduğunu açıklayın.
 seçin. Sıralı görünüm daha sonra dönen dizideki bir
 etkinlik nesnesini değiştirirse iki görünümün bundan
 nasıl etkileneceğini açıklayın.
+
+### Alıştırma 71 - Farkı iki yönde hesaplama
+
+Kayıtlar `S-02, S-01, S-02, S-03`, eğitimi
+tamamlayanlar `S-01, S-04` olsun. Benzersiz kayıt
+kümesini, iki farkı ve kesişimi yazın. Eğitim
+hatırlatması hangi listedeki kişilere gönderilmeli?
+
+### Alıştırma 72 - Ekranda kayıt sırasını koruma
+
+Kayıtlar kümeye `S-03, S-01, S-02`, eğitim
+kayıtları `S-01, S-03` sırasıyla ekleniyor.
+Kesişimin yinelenme sırasını tahmin edin. Kesişimin
+üyelerini kayıt sırasıyla döndüren JavaScript
+ifadesini yazın.
+
+### Alıştırma 73 - Doğru üyelik anahtarını seçme
+
+İki satırın nesne değerleri `{ id: "S-02" }` ve
+`{ id: "S-02" }` olsun. Her yazım ayrı bir nesne
+oluşturur. İki nesneyi içeren kümenin büyüklüğü nedir?
+Benzersiz katılımcıları nasıl sayarsınız?
 
 # Gerekçeli yanıtlar
 
@@ -3059,6 +3213,31 @@ bir etkinliği yerinde düzenlerseniz diğer görünüm de
 güncel etkinliği gösterebilir. Değişiklik bir görünüme
 özelse o görünüm için yeni bir kayıt oluşturun.
 
+## Yanıt 71
+
+Benzersiz kayıt kümesi `S-02, S-01, S-03` üyelerini
+içerir. Kesişim `S-01` üyesinden oluşur. Kayıt
+kümesinden eğitimi tamamlayanlar çıkarılınca
+hatırlatma listesindeki `S-02, S-03` kalır.
+Ters yöndeki farkta kaydı denetlenmesi gereken
+`S-04` bulunur. İki satırda görülen `S-02`
+kayıt kümesinde bir üyedir.
+
+## Yanıt 72
+
+İki üyeli eğitim kümesi küçük olduğundan kesişim
+`S-01, S-03` sırasıyla yinelenir. Kesişim `eligible`
+değişkenindeyse `[...registered].filter(id => eligible.has(id))`
+ifadesi `["S-03", "S-01"]` döndürür. Filtre kayıt
+sırasını izler ve her kimlik için üyeliğe bakar.
+
+## Yanıt 73
+
+Kümenin büyüklüğü ikidir. Küme, birbirinden ayrı iki
+nesne referansı tutar. Kimlikleri doğruladıktan sonra
+`new Set(rows.map(row => row.id))` yazın. İki satır
+da aynı dizgeyi verdiği için yeni kümenin büyüklüğü birdir.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -3150,6 +3329,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 69. Negatif karşılaştırıcı sonucu argümanların sırası hakkında ne söyler?
 70. Kararlı sıralamada eşit sayılan kayıtların birbirine göre sırasını ne belirler?
 71. `toSorted()` sonucunda düzenlenen kayıt neden kaynak listede de değişebilir?
+72. Hem kayıt hem eğitim listesinde bulunan kimlikleri hangi işlem bulur?
+73. `completed.difference(registered)` eğitim hatırlatması için neden uygun değildir?
+74. Atölyedeki ilk kesişimin sırasını hangi girdi belirler?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -3224,6 +3406,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 69. İlk argüman ikinci argümandan önce yerleştirilir. Sonucun işareti önemlidir.
 70. Karşılaştırıcının eşit saydığı kayıtların sırasını girdi belirler. Uygulama başka bir kural gerektiriyorsa ikinci bir ölçüt ekleyin.
 71. Yeni dizi aynı kayıt nesnelerinin referanslarını içerir. Bir kaydın durumu ayrı tutulacaksa o kaydı kopyalayın veya yeni bir kayıtla değiştirin.
+72. `registered.intersection(completed)` her iki kümeye de ait üyeleri tutar.
+73. Bu ifade eğitimi tamamlayan ama kayıt olmayanları bulur. Hatırlatma için `registered.difference(completed)` kullanılır.
+74. Başlangıçta daha küçük olan eğitim kümesi kesişimin sırasını belirler. Katılım ekranı, kayıt sırasını izleyip kesişimdeki kimlikleri filtreler.
 
 # Oturum özeti
 
@@ -3286,6 +3471,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [MDN Number.EPSILON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON), [BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt) ve [Intl.NumberFormat.format()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format). İkili sayı kesinliğini, tamsayı hesabını ve yerel ayara göre gösterimi karşılaştırın.
 - [MDN özel sınıf öğeleri](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) ve [okuyucular](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get). Özel alanları sıradan nesne işlemleriyle bulunabilen özelliklerle karşılaştırın.
 - [Harvard CS50 algoritma notları](https://cs50.harvard.edu/x/notes/3/), [MDN sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) ve [MDN toSorted()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted). Sıralama problemini JavaScript'in karşılaştırıcı ve dönüş değeri kurallarıyla birlikte inceleyin.
+- [MDN Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) ve [ECMAScript anahtarlı koleksiyon kuralları](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-set-objects). Küme üyeliğini, farkın yönünü ve kesişimin yineleme sırasını inceleyin.
 
 ## Sık değişen bilgiler
 

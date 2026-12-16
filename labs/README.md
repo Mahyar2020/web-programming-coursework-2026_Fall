@@ -105,6 +105,8 @@ Open `/ledger-workshop.html` to make reservations through a class method
 and compare private state with an explicit data record.
 Open `/ranking-workshop.html` to compare stable seat ordering with an
 explicit tie-breaker when the input order changes.
+Open `/roster-workshop.html` to reconcile registrations and completed
+training with set operations and a separate display order.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),

@@ -2773,6 +2773,96 @@ work should be performed on demand or a producer owns a resource that should
 be released when its consumer finishes. Chapter 6 extends this model to work
 that must wait.
 
+## 13.2 Reconcile two lists with set operations
+
+Campus Hub runs a workshop that requires introductory training.
+The registration file lists `S-03`, `S-01`, `S-02`, `S-01`,
+and `S-05`. The training file lists `S-01`, `S-03`, and
+`S-04`. There are five registration rows and four distinct
+people. The workshop must decide who has both a registration
+and a training record. It also needs one list for registered
+people still awaiting training and another for training records
+without a matching registration.
+
+Use `new Set(registrationRows)` to collect distinct participant
+identifiers. When `S-01` appears for the second time, it already
+belongs to the set. The second row for that identifier adds no
+new member. The set retains the order of first insertion.
+`registered.size` gives the unique count and
+`registered.has("S-01")` checks membership. If a duplicate row
+is important evidence for an audit, keep the original array
+as well. The workshop shows both the rows and the unique set.
+
+Sets compare values by a rule called `SameValueZero`. For
+participant identifiers, the same string matches exactly. The
+number `1` and the string `"1"` are separate values. Numeric
+`NaN` matches another `NaN` in a set, and positive and negative
+zero are treated as one value. An object is compared by identity.
+Two separately created objects with the same `id` property
+are separate members. If the rule is one member per participant,
+use the validated identifier string as the set entry.
+
+### Read the overlap and the two differences
+
+```js
+function reconcileRoster(registered, completed) {
+  const eligible = registered.intersection(completed);
+  return {
+    eligible,
+    pending: registered.difference(completed),
+    unregistered: completed.difference(registered),
+    eligibleInRegistrationOrder: [...registered].filter(id => eligible.has(id)),
+  };
+}
+```
+
+The **intersection** contains members of both sets. Here it
+contains `S-01` and `S-03`. The first **difference**, registered
+minus completed, gives `S-02` and `S-05`. These participants
+still need training. The second difference goes in the opposite
+direction. It gives `S-04`, whose completion has no matching
+registration. Figure 4.40 in the training roster workshop places
+each identifier in one of these three regions. In a difference,
+the receiver to the left of the dot decides which list you start with.
+
+If a report needs everyone on either list, `registered.union(completed)`
+returns the **union**. It contains five identifiers in this example.
+`registered.symmetricDifference(completed)` returns members found
+on exactly one list. It contains the two awaiting training and
+the one without a registration. Each operation returns a new set.
+The inputs still hold their original members.
+
+Other methods return a Boolean answer. `registered.isSubsetOf(completed)`
+asks whether every registration has completed training. It is
+`false` here because `S-02` and `S-05` are pending.
+`completed.isSupersetOf(registered)` asks the same question with
+the receiver and argument reversed. `registered.isDisjointFrom(completed)`
+asks whether the overlap is empty. It is `false` here because
+two participants belong to both sets. The set operations are
+available in the course's pinned runtime and supported browsers.
+
+### Choose the screen order separately
+
+The order of `intersection()` follows the smaller set. If the
+sizes are equal, it follows the receiver. The training set
+starts with `S-01` and is smaller than the registration set,
+so the intersection initially lists `S-01` before `S-03`.
+For an attendance screen that should follow registration order,
+iterate over the registrations and keep each identifier found
+in the overlap. That is why the function spreads `registered`
+into an array and filters it with `eligible.has(id)`. This array
+has the same eligible members, listed as `S-03` and then `S-01`.
+The interface has an explicit ordering rule even if the sizes
+of the input sets later change.
+
+Use a map when the interface also needs a full participant
+record by identifier. The set answers whether someone belongs.
+The map can attach a name or other data to that identifier.
+The workshop works with synthetic identifiers and keeps the
+two responsibilities separate.
+
+---
+
 # 14. Standard built-ins define common data boundaries
 
 The standard library supplies reusable objects and functions. Knowing their
@@ -3940,6 +4030,35 @@ seat count. Run `npm run test:state-workshop` from a second
 terminal in the repository root. Explain what the comparison
 tests check before they look at an entire sorted list.
 
+## Training roster workshop - Match records and choose an order
+
+From the repository root, run `npm run serve:state-workshop`.
+Open the address printed in the terminal and change the path to
+`/roster-workshop.html`. In Figure 4.40, find the two eligible
+participants and the two directional differences before reading
+the output.
+
+<!-- figure:javascript-roster-overlap -->
+
+Figure 4.41 shows five registration rows but only four members
+of the registration set. Compare the order of the intersection
+in the middle panel with the attendance list on the right.
+They contain the same two identifiers.
+
+<!-- media:week-04-roster-workshop -->
+
+Click **Record training for S-02**. The pending list now
+contains only `S-05`, and `S-02` joins the eligible list.
+The unmatched completion stays `S-04`. After the click,
+the input sets have equal sizes and the intersection follows
+the registration set's order. The attendance list still
+uses the explicit registration-order rule. Reload to recover
+the initial data. Run `npm run test:state-workshop` from a
+second terminal in the repository root. Find the test in
+`labs/week-04-state/roster-model.test.js` that checks the
+transition from pending to eligible and the test for an empty
+training list.
+
 # Exercises
 
 ## Foundation
@@ -4363,6 +4482,27 @@ list and the other shows original arrival order. Choose
 `sort()` or `toSorted()` for the first view. Explain what
 would happen to both views if the ranked view then edited an
 event object in its returned array.
+
+### Exercise 71 - Reconcile both directions
+
+For registrations `S-02, S-01, S-02, S-03` and completions
+`S-01, S-04`, give the unique registration set, both
+differences, and the intersection. Which result belongs in
+the training reminder list?
+
+### Exercise 72 - Keep the display in registration order
+
+Registrations are inserted as `S-03, S-01, S-02`, and
+completions as `S-01, S-03`. Predict the iteration order
+of the intersection and give a JavaScript expression that
+returns its members in registration order.
+
+### Exercise 73 - Choose the correct membership key
+
+Two rows have the object values `{ id: "S-02" }` and
+`{ id: "S-02" }`. Each literal creates a different object.
+What is the size of a set containing both objects? How would
+you count the number of distinct participants?
 
 # Worked answers
 
@@ -4978,6 +5118,29 @@ their original identities. Editing an event in the sorted array
 can therefore change the event shown in the other view. Create
 a replacement record if the change belongs only to one view.
 
+## Answer 71
+
+The unique registration set has `S-02, S-01, S-03`.
+The intersection has `S-01`. Registration minus completion
+gives `S-02, S-03`, the reminder list. Completion minus
+registration gives `S-04`, which needs a registration check.
+The repeated `S-02` remains one member of the registration set.
+
+## Answer 72
+
+The intersection iterates as `S-01, S-03` because the two-member
+completion set is smaller. Given the result in `eligible`, use
+`[...registered].filter(id => eligible.has(id))` to get
+`["S-03", "S-01"]`. The filter walks the registration order
+and asks a membership question for each identifier.
+
+## Answer 73
+
+The set has size two. Its entries are separate object
+references. Create `new Set(rows.map(row => row.id))` after
+validating the identifiers. The resulting set has size one
+because both rows supply the same string.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -5079,6 +5242,9 @@ execution order.
 69. What does a negative comparator result say about the argument order?
 70. What determines the relative order of tied records in a stable sort?
 71. Why can changes to a record in a `toSorted()` result still appear in the original list?
+72. Which operation finds identifiers present in both registration and training?
+73. Why is `completed.difference(registered)` unsuitable for a training reminder list?
+74. Which input's order controls the initial intersection in the workshop?
 
 ## Quiz answers and misconception notes
 
@@ -5153,6 +5319,9 @@ execution order.
 69. The first argument is ordered before the second. Only the sign matters.
 70. The input sequence determines the relative order of records the comparator treats as equivalent. Add a second key if the domain requires another rule.
 71. The new array contains references to the same record objects. Copy or replace a particular record when it needs independent state.
+72. `registered.intersection(completed)` retains members belonging to both sets.
+73. It finds people who completed training without a registration. A reminder list needs `registered.difference(completed)`.
+74. The smaller completion set controls the initial order. The attendance display explicitly filters the registration order.
 
 ---
 
@@ -5256,6 +5425,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 31. [MDN Number.EPSILON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON), [BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt), and [Intl.NumberFormat.format()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format). Compare binary precision, exact integer calculation, and locale-aware output.
 32. [MDN private elements](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) and [getters](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get). Compare private state with properties that can be discovered through ordinary object operations.
 33. [Harvard CS50, Algorithms](https://cs50.harvard.edu/x/notes/3/) and [MDN on sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) and [toSorted](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted). Compare the sorting problem with the JavaScript callback and return-value contracts.
+34. [MDN on Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) and the [ECMAScript keyed collections specification](https://tc39.es/ecma262/multipage/keyed-collections.html#sec-set-objects). Check set membership, directional differences, and the iteration order of intersections.
 
 ## What changes often?
 
