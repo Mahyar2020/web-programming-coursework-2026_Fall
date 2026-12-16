@@ -48,11 +48,14 @@ def verify() -> None:
         "Şekil 4.27",
         "Şekil 4.28",
         "Şekil 4.29",
+        "Şekil 4.30",
+        "Şekil 4.31",
         "Yanıt 43",
         "Yanıt 47",
         "Yanıt 50",
         "Yanıt 53",
         "Yanıt 56",
+        "Yanıt 58",
         "npm run test:state-workshop",
         "i=2 total=7",
         "Tablo 4.15",
@@ -115,7 +118,10 @@ def verify() -> None:
         for ann in page.get("/Annots", [])
     ]
     targets = {ann["/Dest"][0].idnum for ann in contents if ann.get("/Dest")}
-    for title in ("Durum atölyesi -", "Etkinlik planı atölyesi -", "İçe aktarma atölyesi -", "Derslik kodu atölyesi -"):
+    for title in (
+        "Durum atölyesi -", "Etkinlik planı atölyesi -", "İçe aktarma atölyesi -",
+        "Derslik kodu atölyesi -", "Modül atölyesi -",
+    ):
         workshop = next((item for item in outline if item.title.startswith(title)), None)
         if workshop is None or reader.pages[reader.get_destination_page_number(workshop)].indirect_reference.idnum not in targets:
             raise AssertionError(f"Turkish contents do not link to {title.rstrip(' -')}")

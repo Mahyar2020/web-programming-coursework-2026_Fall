@@ -1274,13 +1274,103 @@ dinleyicileri ve artık işlenmeyecek verileri yaşam döngüsüne göre
 temizleyin. Belleğin hangi anda geri kazanılacağını uygulama
 davranışının parçası yapmayın.
 
+## 15.3 Canlı içe aktarımı kaynak modülden ekrana kadar izleyin
+
+Campus Hub sayfası açıldığında etkinlikte iki boş yer vardır. Sayfa güncel
+sayıyı ekranda gösterir. Özet modülü de etkinliğin dolu olup olmadığına aynı
+sayıyla karar verir. İki modül ayrı sayaç tutarsa bir yer ayrıldığında
+ekrandaki sayı azalabilir, özet ise hâlâ iki boş yer gösterebilir.
+Atölyede sayıyı `seat-pool.js` tutar. Bu modül, sayının sıfırın altına
+inmesini önleyen kuralı da uygular.
+
+```js
+// seat-pool.js
+export let remaining = 2;
+
+export function reserveSeat() {
+  if (remaining === 0) return false;
+  remaining -= 1;
+  return true;
+}
+```
+
+`import { remaining, reserveSeat } from "./seat-pool.js"` satırındaki
+süslü parantezler iki adlı dışa aktarımı seçer. Sayfa `remaining` adını
+her okuduğunda kaynak modüldeki bağlamanın güncel değerini alır. Sayıyı
+değiştirmek için `reserveSeat()` işlevini çağırır. Sayfa modülünde
+`remaining = 10` satırı çalışırsa `TypeError` oluşur. İçe aktaran
+modül için bu ad salt okunurdur. Dışa aktarılan değer değiştirilebilir
+bir nesneyse kaynak modül koruma sağlamadığı sürece nesnenin özellikleri
+değiştirilebilir. Bu örnekte dışa aktarılan değer bir sayıdır ve
+değişiklik işlev çağrısıyla yapılır.
+
+Şimdi sayfa modülündeki `const openingCount = remaining` satırına bakın.
+Sağ taraf o anda `2` değerini verir. İçeri aktarılan `remaining` daha
+sonra `1` değerini gösterse bile `openingCount` değeri `2` kalır.
+Atama, okuma anındaki sayıyı saklar. İçe aktarma ise adı kaynak
+bağlamaya bağlar. Özet modülü de `remaining` adını içe aktarır ve
+`readSeatSummary()` her çağrıldığında o anki değeri okur. Modül
+atölyesindeki Şekil 4.30, bir yer ayrıldıktan sonra bu üç okumanın
+sonuçlarını gösterir.
+
+### Giriş modülünü çalıştırmadan önce bağımlılıkları izleyin
+
+Tarayıcı önce `module-workshop.html` dosyasındaki betik öğesiyle
+karşılaşır. Öğenin `src` adresi belgenin temel adresine göre çözülür.
+Giriş modülünün içindeki `./seat-pool.js` yolu ise giriş modülünün
+adresine göre çözülür. Betik `app/` klasöründe olsaydı aynı yol
+`seat-pool.js` dosyasını o klasörde arardı. Tarayıcı özet modülünün
+belirttiği bağımlılığı da izler. Bu sayfada iki modülün yolu da
+aynı modül adresine çıkar.
+
+Bu bağımlılık ağında çalışma ortamı kaynakları yükler ve ayrıştırır.
+İstenen adları dışa aktarımlara bağlar. Ardından giriş modülünün üst
+düzey kodundan önce bağımlılıkları yürütür. Yer sayacını tutan modül
+bu ağda bir kez yürütüldüğü için sayfa ve özet aynı sayıyı okur.
+Sayfayı yenilediğinizde atölye yeniden başlar ve sayı iki olur.
+İki tarayıcı sekmesi ayrı sayaçlar tutar. Gerçek bir yer ayırma
+sisteminde sınırı tüm kullanıcılar için sunucu uygular.
+
+### Modül arayüzünü seçin ve bağlantı hatasını bulun
+
+`import { remaining as seatsLeft } from "./seat-pool.js"` gibi
+bir deyimle içe aktarılan ada yerel bir ad verebilirsiniz.
+`as` sözcüğünün solundaki ad bir dışa aktarımla eşleşmelidir.
+Sağdaki ad, içe aktaran dosyada kullanılır. Bir modül ayrıca
+bir varsayılan dışa aktarım tanımlayabilir. Varsayılan içe
+aktarımda süslü parantez kullanılmaz ve yerel adı içe aktaran
+dosya seçer. `import * as pool from "./seat-pool.js"` deyimi
+dışa aktarımları bir ad alanında toplar. `pool.remaining` güncel
+değeri okur. Bu örnekte adlı dışa aktarımlar, sayfanın hangi
+adlara bağlı olduğunu dosyanın başında gösterir.
+
+Tarayıcı bir bağımlılığı bulamazsa geliştirici araçlarını açın,
+**Network (Ağ)** panelini seçin ve sayfayı yenileyin. Başarısız
+isteğin adresini, yolu yazan modüldeki içe aktarım deyimiyle
+karşılaştırın. İstek başarılı olduğu hâlde **Console (Konsol)**
+belirli bir adın dışa aktarılmadığını bildiriyorsa içe aktaran
+deyimdeki ve kaynak dosyadaki adları karşılaştırın. Başarılı istek
+dosyanın ulaştığını gösterir. Bağlama aşamasında her istenen
+adın karşılığı bulunmalıdır. Hata **Bir yer ayır** düğmesine
+bastıktan sonra ortaya çıkarsa sayfa olay işleyicisini kuracak
+ölçüde çalışmıştır. İncelemeye işleyici ve çağırdığı işlevle başlayın.
+
+Döngülü bir bağımlılık ağında modüllerden biri, ilgili modül henüz
+başlangıç değerini vermeden bir bağlamayı okumaya çalışabilir.
+Bu durumda `ReferenceError` oluşabilir. Yer sayacının yeniden
+kullanılabilmesi için sayfa ve özet modülü sayacı içe aktarır.
+Sayaç modülü bu iki tüketiciye bağımlı değildir. 7. bölüm, paket
+belirteçleri ve derleme araçları için bu ilişkiyi ayrıntılandırır.
+
+---
+
 # 16. Dil temeli sonraki tarayıcı katmanlarını hazırlar
 
 Bu bölümde bir metni doğruladınız, sayıya çevirdiniz, kararı hesapladınız,
 kayıt listesini dönüştürdünüz ve sonucu sınadınız. 5. oturumda bu
 sözleşmeleri canlı belge, olaylar ve formlarla bağlayacaksınız.
-6. oturumda işlemin sonucu daha sonra geldiğinde zamanlamayı ve hata
-sınırlarını yöneteceksiniz. 7. oturumda modül bağımlılıkları, araçlar
+Altıncı oturumda sonucu daha sonra gelen işlemlerin zamanlamasını ve
+hata sınırlarını ele alacaksınız. 7. oturumda modül bağımlılıkları, araçlar
 ve TypeScript ile veri sözleşmeleri daha açık hâle gelecek.
 
 İlerleme ölçütü olarak bir sonucun kaynağını gösterin. Girdi hangi
@@ -1577,6 +1667,40 @@ bir örnek, `SC-431` koduyla da bir örnek ekleyin. Her iki girdi
 derslik kodu desenine uyar. Sözleşmenin hangi kuralının bu iki
 girdiyi ayırdığını açıklayın.
 
+## Modül atölyesi - Güncel yer sayısını izleyin
+
+Depo kökünde `npm run serve:state-workshop` komutunu çalıştırın.
+Terminali açık bırakın. Terminalde yazan adresi tarayıcıda açıp
+yolu `/module-workshop.html?lang=tr` olarak değiştirin. Canlı içe
+aktarım ve başlangıç sayısı `2` gösterir. **Bir yer ayır** düğmesine
+bir kez basın. Şekil 4.30, güncellenen bağlamanın iki okumasını ve
+sayfa açılırken saklanan sayıyı gösterir.
+
+<!-- figure:javascript-live-import -->
+
+Şekil 4.31'de mavi panel `readSeatSummary()` ile
+güncel sayıyı okur. Orta panelde `openingCount` değeri `2` kalır.
+
+<!-- media:week-04-module-workshop -->
+
+İkinci ve üçüncü tıklamanın sonucunu tahmin edin. İkinci tıklama
+son yeri ayırır. Özet `remaining: 0` ve `full: true` değerlerini
+gösterir. Üçüncü istek reddedilir ve sayı sıfırda kalır. Sayfayı
+yenileyerek iki boş yere dönün. `labs/week-04-state/module-workshop.js`
+dosyasında tıklama işlemini, `seat-pool.js` dosyasında kapasite
+kuralını, `seat-summary.js` dosyasında ayrı okumayı bulun.
+Depo kökünde açtığınız ikinci terminalde
+`npm run test:state-workshop` komutunu çalıştırın. Atölye sınamaları
+üç yer ayırma isteğini ve içe aktarılan ada atama hatasını denetler.
+
+Bağlama hatasını görmek için giriş modülünün içe aktarımında
+yalnızca `remaining` adını `available` yapın. Sayfayı yenileyip
+Konsol'daki hatayı bulun. Kaynak modül `remaining` adını dışa
+aktarır. Yükleyici `available` adını bağlayamadığı için giriş
+modülü tıklama işleyicisini kuramaz. Değişikliği geri alın.
+Çalışmanızı kaydetmeden önce sayfayı yenileyip başlangıç sayısını
+doğrulayın.
+
 # Alıştırmalar
 
 ## Temeller
@@ -1835,6 +1959,21 @@ hangileri kabul edilir?
 Aynı `/EN-203/g` nesnesi `"EN-203"` girdisinde üç kez
 `test()` ile kullanılıyor. Her çağrının mantıksal sonucunu ve
 sonraki `lastIndex` değerini tahmin edin.
+
+### Alıştırma 57 - Saklanan değerle canlı içe aktarımı karşılaştırma
+
+Modül atölyesini yeni bir sayfada açın. Bir yer ayrıldıktan sonra
+canlı sayıyı, başlangıç sayısını ve özet nesnesini tahmin edin.
+Hangi ifade bir kez değerlendirilir? Hangi ad başka bir modüldeki
+değişiklikleri izler?
+
+### Alıştırma 58 - Eksik adlı dışa aktarımı düzeltme
+
+Tarayıcı `seat-pool.js` dosyasını alıyor, ancak Konsol dosyanın
+`available` adlı dışa aktarımı sağlamadığını bildiriyor. Giriş
+modülü yerel ad olarak `available` kullanacak biçimde içe aktarımı
+düzeltin. Hata hangi aşamada oluştu? Dosya yolunun çalıştığını
+hangi kanıt gösteriyor?
 
 # Gerekçeli yanıtlar
 
@@ -2110,6 +2249,25 @@ karşılar. `XY` bina kümesinde yoktur ve `99` derslik numarası
 ve konum yeniden 6 olur. Bu sıra aynı desen nesnesinin yeniden
 kullanılmasıyla oluşur.
 
+## Yanıt 57
+
+Sayfa `remaining` değerini `1`, `openingCount` değerini `2`
+olarak okur. `readSeatSummary()` çağrısı
+`{ remaining: 1, full: false }` döndürür. `reserveSeat()` yer
+sayacının bağlamasını değiştirir ve iki içe aktarım da aynı
+bağlamayı okur. `openingCount` ilk değerini bir kez alıp `2`
+sayısını saklamıştır.
+
+## Yanıt 58
+
+Dosya yolu çözülmüş ve dosya tarayıcıya ulaşmıştır. Hata bağlama
+aşamasındadır. Süslü parantezler adlı bir dışa aktarım ister.
+Giriş modülü `available` adını kullanacaksa `import { available }`
+yerine `import { remaining as available }` yazın. Kaynak
+modüle dokunmadan giriş modülünde `available` adını kullanın.
+Sayfayı yenileyin. Bir yer ayırmadan önce başlangıç sayısını,
+ayırdıktan sonra güncellenen sayıyı doğrulayın.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -2187,6 +2345,8 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 55. `exec()` eşleşme bulamazsa ne döndürür?
 56. Hangi bayrak başlangıç ve bitiş işaretlerinin satır sınırlarını da tanımasını sağlar?
 57. `EN-299` desenle eşleştiği hâlde neden kabul edilmez?
+58. Dışa aktarılan `remaining` bağlamasına hangi modül atama yapabilir?
+59. İki içe aktarım aynı sayıyı okurken ikinci sekme neden iki boş yerle başlar?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -2247,6 +2407,8 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 55. `null` döndürür. Yakalama grubunu okumadan önce sonucu denetleyin.
 56. Çok satırlı arama bayrağı `m`, `^` ve `$` işaretlerinin davranışını değiştirir.
 57. Kodun yazımı geçerlidir. Kampüs kuralı son iki rakamın 01 ile 30 arasında olmasını ister.
+58. Bağlamayı `seat-pool.js` tanımlar ve değiştirebilir. Çağıran modül `reserveSeat()` ile değişiklik ister. İçe aktardığı ad salt okunurdur.
+59. Aynı sekmedeki iki modülün yolu yer sayacının tek örneğine çıkar. İkinci sekme kendi belgesini ve modül ağını yükler. `remaining = 2` ifadesi o ağda yeniden çalışır.
 
 # Oturum özeti
 
@@ -2304,6 +2466,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [JSON veri değişimi biçimi](https://www.rfc-editor.org/rfc/rfc8259) ve [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Aktarım biçiminin temsil ettiği değerlerle JavaScript'in yazdığı değerleri karşılaştırın.
 - [Adlandırılmış yakalama grupları](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), [matchAll()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll) ve [lastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/lastIndex). Tek eşleşmeden alan çıkarmayı arka arkaya yapılan aramalarla karşılaştırın.
 - [The Modern JavaScript Tutorial](https://javascript.info/) ve [GeeksforGeeks JavaScript kılavuzu](https://www.geeksforgeeks.org/javascript/javascript-tutorial/). Ek örneklerle pratik yapın. Kesin yürütme kurallarını dil standardından denetleyin.
+- [MDN JavaScript modülleri rehberi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) ve [ECMAScript betik ve modül kuralları](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html). Tarayıcıda yüklemeyi ve içe aktarım sözdizimini dilin bağlama ve yürütme kurallarıyla karşılaştırın.
 
 ## Sık değişen bilgiler
 

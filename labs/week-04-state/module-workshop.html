@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Module workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./module-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Module workshop</h1>
+      <p id="intro">Reserve a seat and compare the two reads with the opening count.</p>
+      <div class="results">
+        <section>
+          <h2 id="action-title">Reserve a seat</h2>
+          <p class="workshop-output"><code>reserveSeat()</code></p>
+          <button id="reserve" type="button">Reserve one seat</button>
+          <p id="status" class="workshop-output" role="status"></p>
+        </section>
+        <section>
+          <h2 id="reads-title">Compare two reads</h2>
+          <dl>
+            <dt><span id="live-title">Live import</span> · <code>remaining</code></dt>
+            <dd id="live"></dd>
+            <dt><span id="snapshot-title">Opening value</span> · <code>openingCount</code></dt>
+            <dd id="snapshot"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="summary-title">Read from a second module</h2>
+          <p class="workshop-output"><code>readSeatSummary()</code></p>
+          <pre id="summary" class="workshop-output"></pre>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

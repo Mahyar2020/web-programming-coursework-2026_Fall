@@ -2828,6 +2828,90 @@ or rely on deterministic cleanup.
 
 ---
 
+## 15.3 Follow a live import from its owner to the screen
+
+The seat counter on a Campus Hub page starts at two. The page needs the current
+count for its display, and a summary module needs it to decide whether the event
+is full. If both modules kept independent counters, a reservation could change
+one display while the other still reported two. The workshop gives one module,
+`seat-pool.js`, responsibility for the count and the rule that prevents it from
+falling below zero.
+
+```js
+// seat-pool.js
+export let remaining = 2;
+
+export function reserveSeat() {
+  if (remaining === 0) return false;
+  remaining -= 1;
+  return true;
+}
+```
+
+The braces in `import { remaining, reserveSeat } from "./seat-pool.js"` select
+two named exports. Each time the page reads `remaining`, it gets the current
+value of the exporter's binding. The page calls `reserveSeat()` to ask the owner
+to change the count. Assigning `remaining = 10` in the page module raises a
+`TypeError` when that statement executes. An import is read-only in the
+importing module. If the exported value is a mutable object, its properties
+can still be changed unless the owner protects them. Here, the exported value
+is a number, and the permitted change is an explicit call.
+
+Now read `const openingCount = remaining` in the page module. At that instant
+the right-hand side evaluates to `2`. Later reads of `openingCount` still
+produce `2`, even after an imported read produces `1`. This assignment stores
+a number. The import itself links a name to a binding. The summary module
+also imports `remaining` and reads it every time `readSeatSummary()` runs.
+Figure 4.30 in the module workshop follows these three reads after one
+reservation.
+
+### Read the dependency graph before running the entry
+
+The browser first encounters the script element in `module-workshop.html`.
+The element's `src` is resolved using the document's base address. The
+`./seat-pool.js` specifier inside the entry module is resolved using the
+entry module's address. If the script lived in an `app/` folder, the same
+specifier would look for `seat-pool.js` inside that folder. The browser also
+follows the summary module's import of the pool. In this page, both specifiers
+resolve to the same module address.
+
+For this graph, the host loads and parses the source, links the requested
+names to exports, then evaluates the dependencies before the entry's
+top-level code runs. The pool is evaluated once for this module graph,
+so the page and summary module read the same count. Reloading the page
+creates a new instance of the workshop and starts the count at two again.
+Two browser tabs have separate counts. A real reservation system needs
+a server to enforce the seat limit across users.
+
+### Choose a module interface and diagnose a broken link
+
+A named import can use a local alias such as
+`import { remaining as seatsLeft } from "./seat-pool.js"`. The name on the
+left of `as` must match an export. The name on the right is used within the
+importing file. A module may also declare one default export. A default
+import omits the braces and chooses its own local name. An import such as
+`import * as pool from "./seat-pool.js"` puts the exports under a namespace.
+Read `pool.remaining` to get the live value. Use named exports here so a
+reader can see the page's dependencies at the top of the file.
+
+If the browser cannot find a dependency, open Developer Tools, select
+**Network**, and reload the page. Compare the failed request address with the
+specifier in the file that imported it. If the network request succeeds but
+the console reports that the module does not provide an export, inspect the
+names in the import statement and in the exporting file. A successful
+response confirms delivery. Linking still requires each requested export.
+If an error appears after clicking **Reserve one seat**, the page has
+already loaded and run far enough to install its event handler. Start with
+the handler and the call it makes.
+
+In a cyclic graph, one module can try to read a binding before the module
+that declares it has initialized it. The result can be a `ReferenceError`.
+To keep the pool reusable, let the page and summary import the pool. Give
+the pool no dependency on either consumer. Chapter 7 develops these ideas
+for package specifiers and build tools.
+
+---
+
 # 16. Language mastery prepares later browser layers
 
 This chapter covers the language model used throughout the book. The remaining
@@ -3295,6 +3379,38 @@ positions. Add an example with the valid boundary room `SC-430`
 and one with `SC-431`. Both inputs follow the room code pattern.
 Explain which part of the contract distinguishes them.
 
+## Module workshop - Follow the live seat count
+
+From the repository root, run `npm run serve:state-workshop`. Leave the
+terminal running. Open the printed address in the browser and change the
+path to `/module-workshop.html`. The live import and the opening count
+both show `2`. Click **Reserve one seat** once. Figure 4.30 traces the two
+reads of the updated binding and the number saved when the page opened.
+
+<!-- figure:javascript-live-import -->
+
+In Figure 4.31, the blue
+panel reads the updated count through `readSeatSummary()`, while the
+middle panel still shows `2` for `openingCount`.
+
+<!-- media:week-04-module-workshop -->
+
+Predict what a second and third click will show. The second consumes the
+last seat. The summary then has `remaining: 0` and `full: true`. The
+third is declined, so the count stays at zero. Reload to return to two
+seats. Find the action in `labs/week-04-state/module-workshop.js`,
+the capacity rule in `seat-pool.js`, and the separate read in
+`seat-summary.js`. Run `npm run test:state-workshop` from another
+terminal in the repository root. The workshop tests verify the three
+reservations and the error on assignment to the imported name.
+
+For a link-time failure, change only the entry module's import from
+`remaining` to `available`. Reload and find the error in the Console.
+The exporter declares `remaining`, so the loader cannot link
+`available` and the entry module never attaches its click handler.
+Restore the original name, reload, and verify the initial count before
+committing your work.
+
 # Exercises
 
 ## Foundation
@@ -3630,6 +3746,19 @@ campus rules?
 The same `/EN-203/g` object is tested three times against
 `"EN-203"`. Predict each Boolean result and the value of
 `lastIndex` after each call.
+
+### Exercise 57 - Separate a saved value from a live import
+
+Open the module workshop on a fresh page. Predict the live count, the opening
+count, and the summary object after one reservation. Explain which expression
+is evaluated once and which name follows changes in another module.
+
+### Exercise 58 - Repair a missing named export
+
+The browser receives `seat-pool.js` successfully, but the Console reports
+that it does not provide an export named `available`. Repair the import so
+that the entry module can use `available` as its local name. Which stage
+failed, and which evidence tells you the file path worked?
 
 # Worked answers
 
@@ -4129,6 +4258,23 @@ The second starts at position 6, returns `false`, and resets
 `lastIndex` at 6 again. The trace depends on reusing the same
 expression object.
 
+## Answer 57
+
+The page reads `remaining` as `1` and `openingCount` as `2`.
+`readSeatSummary()` returns `{ remaining: 1, full: false }`. Calling
+`reserveSeat()` changes the pool's binding, and both imports read that
+binding. The initializer of `openingCount` ran once and stored the number
+`2`.
+
+## Answer 58
+
+The path has resolved and the file has arrived. The error is in the
+linking step. The braces request a named export, so replace
+`import { available }` with `import { remaining as available }` if the
+page needs the local name `available`. Use `available` in the entry
+module and keep the exporter unchanged. After reloading, the initial
+count and the updated count should both appear when expected.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -4216,6 +4362,8 @@ execution order.
 55. What does `exec()` return when it cannot find a match?
 56. Which flag would let the two input anchors also recognize line boundaries?
 57. Why is a pattern match for `EN-299` insufficient for acceptance?
+58. Which module can assign to the exported `remaining` binding?
+59. Why can two imports read the same count while a second tab starts at two?
 
 ## Quiz answers and misconception notes
 
@@ -4276,6 +4424,8 @@ execution order.
 55. It returns `null`. Check that result before reading a capture group.
 56. The multiline flag `m` changes the behavior of `^` and `$`.
 57. The code follows the expected spelling. The campus room rule restricts the final two digits to 01 through 30.
+58. `seat-pool.js` declares the binding and can change it. A caller uses `reserveSeat()` to request a change. Its imported name is read-only.
+59. Both consumers in one tab resolve their specifiers to one instance of the pool. The second tab loads its own document and module graph and evaluates `remaining = 2` there.
 
 ---
 
@@ -4374,6 +4524,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 26. [Date and time string format](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format) and [formatToParts()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts). Compare what is accepted at input with what gets displayed.
 27. [JSON data interchange format](https://www.rfc-editor.org/rfc/rfc8259) and [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Compare what the interchange format can express with the values JavaScript serializes.
 28. [Named capturing groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), [matchAll()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll), and [lastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/lastIndex). Use these to compare a single extraction with a sequence of searches.
+29. [MDN JavaScript modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) and [ECMAScript scripts and modules](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html). Compare browser loading and import syntax with the language's linking and evaluation rules.
 
 ## What changes often?
 
