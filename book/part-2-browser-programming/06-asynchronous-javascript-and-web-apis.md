@@ -1776,11 +1776,128 @@ demonstrate that sequence without relying on request timing.
 
 ## 9.5 Cache semantics remain HTTP semantics
 
-Fetch participates in browser HTTP caching according to request options and
-response headers. Adding `?timestamp=${Date.now()}` to every request may hide a
-cache problem while defeating useful validation and increasing traffic. Inspect
-`Cache-Control`, validators such as `ETag`, response status, and the Network
-panel. Service-worker caches are a separate programmable layer introduced later.
+Suppose two Campus Hub views ask for the same event list a few seconds
+apart. If the browser can reuse the first response, the second view can
+show the events without sending another request. The browser's Hypertext
+Transfer Protocol (HTTP) cache stores eligible responses and decides when
+to reuse them. Use the response's `Cache-Control` field to see what the
+server permits. The application can also choose a cache mode for a
+particular call to `fetch()`.
+
+An address that changes on every call, for example by adding
+`?timestamp=${Date.now()}`, gives the browser a different cache key each
+time. Keep the address stable when you want to reuse or validate the
+response for that resource. Service-worker caches and the Web Storage
+examples in this chapter have their own storage rules.
+
+### 9.5.1 HTTP cache workshop - reuse, verify, replace
+
+The workshop begins with **Web Studio** in room A. The first successful
+event request gives the browser the room, an entity tag (`ETag`) of
+`"campus-r1"`, and the response directive `private, max-age=300` in
+`Cache-Control`. Here `private` allows storage in a private cache such
+as the browser's and disallows storage in a shared cache. The age
+limit is in seconds. While this response is younger than 300 seconds
+and remains stored, the ordinary read can use it immediately. HTTP
+calls that saved response *fresh*. Freshness expresses permission to
+reuse the response without checking. The event can move rooms during
+that interval. When the freshness lifetime ends, the browser can still
+retain the bytes and their tag for validation.
+[HTTP Caching, freshness and validation](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2).
+
+Figure 6.36 traces three paths from a read to the result shown in the
+page. When you request revalidation, the browser can send the stored
+tag in `If-None-Match`. That header asks the server whether the current
+representation still matches the browser's copy. A matching tag yields
+`304 Not Modified` without a message body. Fetch updates the stored
+response's metadata from the check and delivers the cached success
+response, including its body. Here `response.status` is `200` and
+`response.json()` can still read the room. When the tag differs, the
+server replies with a new `200`, a new tag, and the new room. That
+response can replace the cached copy.
+[HTTP Semantics, 304 Not Modified](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.5).
+[Fetch Standard, HTTP-network-or-cache fetch](https://fetch.spec.whatwg.org/#http-network-or-cache-fetch).
+
+<!-- figure:http-cache-workshop -->
+
+In `cache-app.js`, each trial creates an event address with a unique
+`run` value. The two read buttons keep this address fixed throughout
+the trial and change only the cache mode. Read the central lines in
+the `readEvent()` function.
+
+```javascript
+const previousGets = eventGets;
+const reply = await fetch(eventsUrl, { cache });
+if (!reply.ok) throw new Error(`Event request failed (${reply.status})`);
+const event = await reply.json();
+const observation = await observeServer();
+```
+
+Here `cache` is `"default"` for an ordinary read and `"no-cache"`
+for an explicit revalidation. The browser supplies any conditional
+request headers it needs. With an eligible fresh response, `default`
+can reuse it. With an older response and a usable validator, the
+browser can revalidate it. The `no-cache` mode asks for a check even
+while the copy is fresh. If there is no usable copy to validate,
+the browser makes an ordinary request. For an operation that must
+bypass the HTTP cache and avoid updating it, Fetch provides
+`"no-store"`. Response directives named `no-cache` and `no-store`
+express server policy, while these Fetch options direct the behavior
+of this call. [MDN, Request.cache](https://developer.mozilla.org/en-US/docs/Web/API/Request/cache).
+
+The page compares two observations. The left card reads the status,
+tag, and room from the response provided to JavaScript. The right
+card reads the server's event-request count and most recent event
+request through a separate observation endpoint. That observation
+response uses `Cache-Control` with `no-store`, so the page can see the
+current count. When the count stays the same, the last server status
+still describes the previous transfer. Figures 6.37–6.39 show the
+output of this code along the three paths.
+
+**Laboratory.** Open a terminal in the coursework folder that contains
+`package.json`, run `npm run serve:response-workshop`, and leave that
+terminal running. Open the [local cache workshop](http://127.0.0.1:8086/cache.html).
+The handout and code are in [the response workshop folder](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response).
+If using Chrome or Edge Developer Tools, open **Network**, leave
+**Disable cache** unchecked, and filter by `cache-events`. Complete
+the reuse steps within five minutes of the response or validation.
+
+1. Click **Read event**. Record room A and `"campus-r1"` on the left.
+   The server card should show one event GET and a last status of `200`.
+2. Click **Read event** again. Compare both cards with Figure 6.37.
+   The left still shows `200`, while the right still counts one GET.
+   That unchanged count is the evidence that this read used the cache.
+3. Click **Revalidate now**. In Figure 6.38 the count reaches two,
+   the server records `If-None-Match` with the first tag and a
+   `304`, and Fetch still gives the code a successful response for
+   room A. If you inspected Network, compare its transfer information
+   with the status printed by JavaScript.
+4. Click **Publish room B**, then click **Read event**. The server
+   publishes B through a separate address. The left card can still show
+   A because the saved event response is fresh. The server shows B and
+   the GET count stays at two. Notice which card describes each copy.
+5. Click **Revalidate now**. Figure 6.39 shows the third GET carrying
+   the old tag. The server returns `200` with a new tag and room B.
+   Click **Read event** again and check that B remains visible with
+   the count still at three. **New trial** gives you a fresh address
+   and resets the experiment.
+
+<!-- media:cache-fresh -->
+
+<!-- media:cache-validated -->
+
+<!-- media:cache-updated -->
+
+For a lab submission, record the five observations as pairs of
+server GET count and displayed room. The expected sequence is
+`(1, A), (1, A), (2, A), (2, A), (3, B)`. The third row's server
+status is `304`. The fourth row retains that status from the previous
+request. Ask a partner to identify the latest retrieval in which
+the server sent representation bytes. In the last row the old and
+new tags differ and the server supplies the new body. If the count
+rises on both ordinary reads, confirm that **Disable cache** is
+unchecked, the server has stayed running, and you have used the
+same trial within its freshness window.
 
 ## 9.6 Measure asynchronous work on a timeline
 
@@ -1962,6 +2079,15 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
 72. One page has an empty events array and a nonempty next cursor.
     Explain what the generator does and which separate check bounds
     an endless sequence of distinct cursors.
+73. The cache workshop shows room A and Fetch status `200`. The server
+    shows `304` and its event GET count has increased. Explain where the
+    room data came from and which response carried it.
+74. Predict the room and event GET count if you change the event address
+    to a new `run` value after publishing B in the old trial. Compare
+    this with revalidating the old address.
+75. A directory may be reused for 60 seconds, while a room-change notice
+    must be checked before every read. Choose a cache policy for each.
+    Explain how keeping an entity tag helps the second policy.
 
 ---
 
@@ -2554,6 +2680,35 @@ the repeated-cursor check will stay clear. The independent request
 budget stops the lab after 20 page requests and reports a limit error
 if another page is still needed.
 
+## Answer 73
+
+The additional GET was a conditional request. Its `If-None-Match`
+value matched the current tag, so the server sent `304` with no body.
+The browser refreshed the stored response's metadata and gave Fetch
+the stored success response. The original `200` carried the room
+bytes. JavaScript reads those bytes through the response object it
+receives for this call, which also has status `200`.
+
+## Answer 74
+
+The new `run` value changes the address. The browser has no stored
+entry for a brand-new trial. The fixture initializes that trial in
+room A and records its first GET. Revalidating the old address instead
+tests the original trial's saved tag against the now-published room B.
+The server returns B and a new tag, and that trial's count increments.
+Separate trial state lets you repeat this experiment without sharing
+the publication state of another browser tab.
+
+## Answer 75
+
+For a browser-private directory response, the server can set
+`Cache-Control` to `private, max-age=60`. A stored response can be reused
+by an ordinary read while its age is below the limit. For the notice,
+a `no-cache` response directive requires successful validation before
+reuse. Keep an `ETag` that changes when the notice changes. It gives the
+browser a conditional request when it has an earlier copy. An unchanged
+notice then costs a validation round trip while saving a body transfer.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -2648,6 +2803,16 @@ if another page is still needed.
 62. What does early `break` do to this generator?
     **The loop awaits iterator closure, allowing the generator's
     `finally` block to run.**
+63. Which observation proves the second ordinary read used the cache
+    in the workshop?
+    **The event GET count stays at one while Fetch returns the room.
+    A status of `200` alone can accompany either a cached or a newly
+    downloaded response. The count distinguishes them in this fixture.**
+64. What does `cache: "no-cache"` do with a fresh response and a usable
+    tag?
+    **It requests validation. The browser can use that tag in a
+    conditional GET, reuse the stored body after a `304`, or store a
+    changed response after a new `200`.**
 
 ---
 

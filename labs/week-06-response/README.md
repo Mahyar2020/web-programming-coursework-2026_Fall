@@ -135,6 +135,26 @@ istek ve beş kayıt görünür. Ardından **İkinci sayfada tekrarlanan
 belirteç** seçeneğini deneyin. Yineleyici üçüncü istek gönderilmeden
 önce tekrarlanan belirteci hata olarak bildirir.
 
+### HTTP cache / HTTP önbelleği
+
+Open [the English cache page](http://127.0.0.1:8086/cache.html) with
+the response workshop server running. If Developer Tools is open, leave
+**Disable cache** unchecked on the **Network** tab. Read the event
+twice. The second read should leave the event GET count at one.
+Choose **Revalidate now** and compare the server's 304 with Fetch's
+200. Publish room B, then read normally and revalidate once more.
+Room A can still come from the fresh cache entry. Revalidation detects
+the new entity tag and delivers room B. Use **New trial** to repeat.
+
+Aynı sunucu çalışırken [Türkçe önbellek sayfasını](http://127.0.0.1:8086/cache-tr.html)
+açın. Geliştirici Araçları açıksa **Network** sekmesinde **Disable cache**
+kutusunu boş bırakın. Etkinliği iki kez okuyun. İkinci okumada etkinlik
+için GET sayısı birde kalmalıdır. **Şimdi doğrula** düğmesine basın ve
+sunucudaki 304 ile Fetch'in döndürdüğü 200'ü karşılaştırın. B salonunu
+yayımlayıp normal okumayı ve doğrulamayı yineleyin. Normal okuma taze
+önbellek kaydından A salonunu gösterebilir. Doğrulama yeni varlık etiketini
+saptar ve B salonunu getirir. **Yeni deneme** ile başa dönün.
+
 ### Tests / Testler
 
 ```text

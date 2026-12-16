@@ -47,6 +47,47 @@ export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
   // The same local server serves the pages and their teaching fixtures.
   const serveFiles = createStaticServer(directory).listeners("request")[0];
   const held = new Map();
+  const cacheTrials = new Map();
+
+  function serveCacheTrial(request, response, url) {
+    const publish = url.pathname === "/api/cache-revision";
+    const read = url.pathname === "/api/cache-events";
+    const method = publish ? "POST" : "GET";
+    if (request.method !== method) return send(response, 405, "Method not allowed", { Allow: method });
+    const run = url.searchParams.get("run") ?? "";
+    if (!/^[a-z0-9-]{1,64}$/.test(run)) return send(response, 400, "Missing or invalid run ID");
+
+    let trial = cacheTrials.get(run);
+    if (!trial) {
+      if (!read) return send(response, 404, "Read the event list in a new trial first");
+      // Keep the local fixture bounded even if students reload it repeatedly.
+      if (cacheTrials.size === 64) cacheTrials.delete(cacheTrials.keys().next().value);
+      trial = { revision: 1, gets: 0, lastStatus: null, lastTag: null };
+      cacheTrials.set(run, trial);
+    }
+    if (publish) {
+      trial.revision = 2;
+      return send(response, 204);
+    }
+    const json = { "Content-Type": "application/json; charset=utf-8" };
+    if (!read) return send(response, 200, JSON.stringify(trial), json);
+
+    const etag = `"campus-r${trial.revision}"`;
+    const cacheHeaders = { ETag: etag, "Cache-Control": "private, max-age=300" };
+    const received = request.headers["if-none-match"] ?? null;
+    // This local fixture compares the single tag that the browser cached for this URL.
+    const status = received === etag ? 304 : 200;
+    trial.gets += 1;
+    trial.lastStatus = status;
+    trial.lastTag = received;
+    if (status === 304) return send(response, status, "", cacheHeaders);
+
+    const room = trial.revision === 1 ? "A" : "B";
+    return send(response, status, JSON.stringify({ title: "Web Studio", room }), {
+      ...cacheHeaders,
+      ...json,
+    });
+  }
 
   function hold(run, response, advance) {
     const timer = setTimeout(() => response.destroy(), holdLimitMs);
@@ -61,6 +102,9 @@ export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
 
   return http.createServer((request, response) => {
     const url = new URL(request.url, "http://localhost");
+    if (["/api/cache-events", "/api/cache-observation", "/api/cache-revision"].includes(url.pathname)) {
+      return serveCacheTrial(request, response, url);
+    }
     if (url.pathname === "/api/event-pages") {
       if (request.method !== "GET") return send(response, 405, "Method not allowed", { Allow: "GET" });
       const cursor = url.searchParams.get("cursor");

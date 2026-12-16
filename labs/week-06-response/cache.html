@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When does the browser ask again? · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cache.css">
+  <script type="module" src="cache-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="cache-tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>When does the browser ask again?</h1>
+      <p>Campus Hub · Follow one event address as the browser reuses, checks, and replaces its saved response.</p>
+    </header>
+    <section class="panel" aria-labelledby="control-title">
+      <h2 id="control-title">Try the cache</h2>
+      <div class="cache-controls">
+        <button id="read" type="button">Read event</button>
+        <button id="validate" type="button" disabled>Revalidate now</button>
+        <button id="publish" type="button" disabled>Publish room B</button>
+        <a href="cache.html">New trial</a>
+      </div>
+    </section>
+    <p id="cache-status" role="status"
+    data-reuse="The browser reused the stored response. No new event request reached the server."
+    data-validation="The server sent 304. Fetch delivered the stored event body."
+    data-download="The server sent 200 with an event body."
+    data-published="Room B is now published. Read again to see what the browser delivers."
+    data-error="The action failed. Check that the workshop server is running, then start a new trial.">Start by reading the event.</p>
+    <div class="bench">
+      <section class="panel cache-reader" aria-labelledby="reader-title">
+        <h2 id="reader-title">What Fetch delivered</h2>
+        <dl>
+          <div><dt>Web Studio room</dt><dd id="room">—</dd></div>
+          <div><dt><code>Response.status</code></dt><dd id="response-status">—</dd></div>
+          <div><dt>Response ETag</dt><dd id="etag">—</dd></div>
+        </dl>
+      </section>
+      <section class="panel cache-server" aria-labelledby="server-title">
+        <h2 id="server-title">What the server observed</h2>
+        <dl>
+          <div><dt>Published room</dt><dd id="revision">A</dd></div>
+          <div><dt>Event GET requests</dt><dd id="gets">0</dd></div>
+          <div><dt>Last event HTTP status</dt><dd id="wire-status">—</dd></div>
+          <div><dt>Last If-None-Match</dt><dd id="received-tag">—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

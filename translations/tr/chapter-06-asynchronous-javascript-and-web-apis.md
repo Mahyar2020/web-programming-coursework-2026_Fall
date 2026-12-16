@@ -1540,11 +1540,141 @@ yineleyici oluşturmalarını, `next()` yöntemini üç kez çağırıp
 doğrulamalarını isteyin. [Atölye dosyaları ve testler](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
 bu sırayı istek zamanlamasına bağlı kalmadan gösterir.
 
-## 9.5 Cache davranışı HTTP davranışıdır
+## 9.5 HTTP önbelleği ve Fetch
 
-Her URL'ye rastgele timestamp eklemek doğrulama cache'ini bozabilir. Önce
-`Cache-Control`, `ETag`, status ve Network kanıtını inceleyin. Service-worker
-cache'i ayrı programlanabilir katmandır.
+Kampüs Portalı'nda iki görünümün birkaç saniye arayla aynı etkinlik
+listesini istediğini düşünün. Tarayıcı ilk yanıtı yeniden kullanabiliyorsa
+ikinci görünüm, sunucuya bir istek daha göndermeden etkinlikleri
+gösterebilir. Tarayıcının Hiper Metin Aktarım Protokolü (HTTP,
+*Hypertext Transfer Protocol*) önbelleği, saklanmaya uygun yanıtları
+tutar ve bunları ne zaman kullanabileceğini belirler. Sunucunun
+verdiği izinleri yanıtın `Cache-Control` alanında görebilirsiniz.
+Uygulama da her `fetch()` çağrısı için bir önbellek kipi seçebilir.
+
+Adrese her çağrıda `?timestamp=${Date.now()}` gibi farklı bir değer
+eklerseniz tarayıcı her seferinde farklı bir önbellek anahtarıyla
+çalışır. Aynı kaynağın yanıtını yeniden kullanmak veya doğrulamak
+istediğinizde adresi sabit tutun. Servis çalışanının (service worker)
+önbelleği ve bu bölümdeki Web Storage örnekleri kendi saklama
+kurallarına göre çalışır.
+
+### 9.5.1 HTTP önbelleği atölyesi - kullanma, doğrulama, güncelleme
+
+Atölye başladığında **Web Studio** etkinliği A salonundadır.
+Tarayıcı, ilk başarılı etkinlik isteğinde salon bilgisini, varlık
+etiketini (`ETag`, *entity tag*) ve `Cache-Control` alanındaki
+`private, max-age=300` yönergesini alır. Buradaki `private` değeri,
+yanıtın tarayıcınınki gibi bir özel önbellekte tutulmasına izin verir
+ve paylaşılan önbellekte tutulmasını engeller. Yaş sınırı saniye
+cinsindendir. Saklanan yanıtın yaşı 300 saniyenin altındaysa normal
+okuma bu yanıtı hemen kullanabilir. HTTP böyle bir yanıtı *taze*
+olarak niteler. Tazelik, sunucuya sormadan önceki yanıtı kullanma
+iznidir. Etkinliğin salonu bu süre içinde değişebilir. Süre dolduğunda
+tarayıcı, doğrulama için yanıt baytlarını ve etiketi saklayabilir.
+[HTTP Caching, tazelik ve doğrulama](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2).
+
+Şekil 6.36, okuma işleminden sayfada görünen sonuca giden üç yolu
+gösterir. Yeniden doğrulama istediğinizde tarayıcı, sakladığı etiketi
+`If-None-Match` alanında gönderebilir. Sunucu bu alanı kullanarak
+kaynağın güncel gösteriminin tarayıcının kopyasıyla eşleşip eşleşmediğini
+belirler. Etiket eşleşirse sunucu mesaj gövdesi olmadan
+`304 Not Modified` (Değiştirilmedi) durumunu gönderir. Fetch,
+doğrulama yanıtıyla saklanan yanıtın üstverisini günceller ve
+gövdesiyle birlikte saklanan başarılı yanıtı döndürür. Bu denemede
+`response.status` değeri `200` olur ve `response.json()` salon
+bilgisini okuyabilir. Etiket farklıysa sunucu yeni bir `200` yanıtıyla
+yeni etiketi ve yeni salonu gönderir. Bu yanıt, önbellekteki
+kopyanın yerini alabilir.
+[HTTP Semantics, 304 Not Modified](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.5).
+[Fetch Standardı, ağ veya önbellek üzerinden getirme](https://fetch.spec.whatwg.org/#http-network-or-cache-fetch).
+
+<!-- figure:http-cache-workshop -->
+
+`cache-app.js` dosyasındaki kod, her deneme için farklı bir `run`
+değeri içeren etkinlik adresi oluşturur. İki okuma düğmesi de deneme
+boyunca aynı adresi kullanır ve yalnızca önbellek kipini değiştirir.
+`readEvent()` işlevinin şu satırlarını inceleyin.
+
+```javascript
+const previousGets = eventGets;
+const reply = await fetch(eventsUrl, { cache });
+if (!reply.ok) throw new Error(`Event request failed (${reply.status})`);
+const event = await reply.json();
+const observation = await observeServer();
+```
+
+`cache` değeri normal okumada `"default"`, açıkça doğrulama
+istendiğinde `"no-cache"` olur. Koşullu istek için gereken alanları
+tarayıcı ekler. Uygun ve taze bir yanıt varsa `default` bu yanıtı
+kullanabilir. Daha eski yanıt için geçerli bir doğrulayıcı varsa
+tarayıcı bu yanıtı doğrulayabilir. `no-cache` kipinde tarayıcı,
+kopya taze olsa bile doğrulama ister. Doğrulanabilecek bir kopya
+bulamazsa normal bir istek gönderir. HTTP önbelleğini kullanmadan
+ve güncellemeden veri almak istediğinizde Fetch'in `"no-store"`
+kipini kullanabilirsiniz. Sunucunun yanıtında yer alan
+`no-cache` ve `no-store` yönergeleri sunucunun saklama politikasını
+bildirir. Buradaki Fetch seçenekleri ise tek bir çağrının nasıl
+yapılacağını belirler. [MDN, Request.cache](https://developer.mozilla.org/en-US/docs/Web/API/Request/cache).
+
+Sayfa iki gözlemi karşılaştırır. Soldaki kutu JavaScript'e verilen
+yanıttaki durum kodunu, etiketi ve salonu gösterir. Sağdaki kutu,
+sunucuya ulaşan etkinlik isteklerinin sayısını ve son etkinlik
+isteğinin bilgilerini ayrı bir gözlem adresinden alır. Sunucu,
+gözlem yanıtında `Cache-Control` alanına `no-store` yazar.
+Böylece sayfa güncel sayacı okur. Sayaç aynı kaldığında sağdaki son
+durum kodu önceki aktarımı gösterir. Şekil 6.37–6.39, bu kodun
+üç yoldaki çıktısını gösterir.
+
+**Laboratuvar.** Ders deposunda `package.json` dosyasının bulunduğu
+klasörde bir terminal açın. `npm run serve:response-workshop`
+komutunu çalıştırın ve terminali açık bırakın. Tarayıcıda
+[yerel önbellek atölyesini](http://127.0.0.1:8086/cache-tr.html)
+açın. Yönerge ve kodlar [yanıt atölyesi klasöründedir](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response).
+Chrome veya Edge'de Geliştirici Araçları'nı kullanıyorsanız
+**Network** sekmesini açın. **Disable cache** kutusunu boş bırakın
+ve `cache-events` yazarak istekleri süzün. Önceki yanıtın
+kullanıldığı adımları, yanıtı aldıktan veya doğruladıktan sonra
+beş dakika içinde tamamlayın.
+
+1. **Etkinliği oku** düğmesine basın. Solda A salonunu ve
+   `"campus-r1"` etiketini kaydedin. Sağda etkinlik için GET
+   sayısı bir, son durum kodu `200` olmalıdır.
+2. **Etkinliği oku** düğmesine yeniden basın. Kutuları Şekil 6.37
+   ile karşılaştırın. Solda yine `200` görünür. Sağda GET sayısı
+   birde kalır. Sayaç artmadığına göre tarayıcı önbelleği kullanmıştır.
+3. **Şimdi doğrula** düğmesine basın. Şekil 6.38'de sayaç ikiye
+   çıkar. Sunucu `If-None-Match` alanındaki ilk etiketi ve `304`
+   durumunu kaydeder. Fetch ise koda A salonunu içeren başarılı
+   yanıtı verir. Network sekmesi açıksa aktarım bilgilerini
+   JavaScript'in ekrana yazdığı durum koduyla karşılaştırın.
+4. **B salonunu yayımla**, ardından **Etkinliği oku** düğmesine
+   basın. Sunucu B salonunu ayrı bir adres üzerinden yayımlar.
+   Saklanan etkinlik yanıtı taze olduğu için solda A salonu
+   kalabilir. Sağda ise yayımdaki salon B olur ve GET sayısı
+   ikide kalır. Her kutunun hangi kopyayı gösterdiğine dikkat edin.
+5. **Şimdi doğrula** düğmesine basın. Şekil 6.39'da üçüncü GET,
+   eski etiketi taşır. Sunucu yeni etiket ve B salonuyla `200`
+   döndürür. **Etkinliği oku** düğmesine tekrar basın. B görünmeye
+   devam etmeli ve sayaç üçte kalmalıdır. **Yeni deneme** bağlantısı,
+   farklı bir adresle atölyeyi baştan başlatır.
+
+<!-- media:cache-fresh -->
+
+<!-- media:cache-validated -->
+
+<!-- media:cache-updated -->
+
+Tesliminizde beş gözlemi sunucudaki GET sayısı ve ekranda görünen
+salon çiftleri olarak yazın. Beklenen sıra
+`(1, A), (1, A), (2, A), (2, A), (3, B)` biçimindedir. Üçüncü
+satırda sunucunun durum kodu `304` olur. Dördüncü satırda,
+önceki isteğin durum kodu ekranda kalır. Bir arkadaşınızdan
+sunucunun etkinlik gövdesini son olarak hangi okumada gönderdiğini
+bulmasını isteyin. Son satırda eski etiketle yeni etiket farklıdır
+ve sunucu yeni gövdeyi gönderir. İki normal okumada da sayaç
+artarsa **Disable cache** kutusunun boş olduğunu, sunucunun
+çalışmaya devam ettiğini ve tazelik süresi içinde aynı denemeyi
+kullandığınızı denetleyin.
 
 ## 9.6 Eşzamansız işi zaman çizelgesinde ölçün
 
@@ -1714,6 +1844,17 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
 72. Bir sayfada boş etkinlik dizisi ve boş olmayan bir devam
     belirteci bulunuyor. Üretecin ne yapacağını ve sürekli farklı
     belirteçler gelirse hangi denetimin işlemi sınırlayacağını açıklayın.
+73. Atölyede A salonu ve Fetch'in `200` durum kodu görünüyor.
+    Sunucu `304` gösteriyor ve etkinlik için GET sayısı artmış.
+    Salon bilgisinin nereden geldiğini ve bu bilgiyi hangi yanıtın
+    taşıdığını açıklayın.
+74. Eski denemede B salonunu yayımladıktan sonra etkinlik adresini
+    yeni bir `run` değeriyle açarsanız hangi salonu ve kaç GET
+    isteği görürsünüz? Eski adresi doğrulama sonucuyla karşılaştırın.
+75. Bir dizin 60 saniye boyunca yeniden kullanılabilir. Salon
+    değişikliği duyurusunun ise her okumadan önce doğrulanması
+    gerekir. İkisi için birer önbellek politikası seçin. İkinci
+    politikada varlık etiketinin nasıl işe yaradığını açıklayın.
 
 ---
 
@@ -2217,6 +2358,38 @@ belirteci bildirir. Her belirteç farklıysa tekrar denetimi
 hata üretmez. Bağımsız istek bütçesi 20 sayfadan sonra
 uygulanır. Hâlâ bir sayfa gerekiyorsa atölye sınır hatası verir.
 
+## Yanıt 73
+
+Sayacı artıran GET koşullu bir istektir. İsteğin `If-None-Match`
+alanındaki etiket güncel etiketle eşleştiğinden sunucu gövdesiz
+`304` gönderir. Tarayıcı, saklanan yanıtın üstverisini günceller ve
+Fetch'e saklanan başarılı yanıtı verir. Salon bilgisinin baytları
+ilk `200` yanıtında gelmiştir. JavaScript bu baytları, son çağrıda
+aldığı ve durum kodu da `200` olan yanıt nesnesinden okur.
+
+## Yanıt 74
+
+Yeni `run` değeri adresi değiştirir. Tarayıcının bu yeni deneme
+için sakladığı bir yanıt yoktur. Atölye sunucusu denemeyi A
+salonuyla başlatır ve ilk GET'i kaydeder. Eski adresi
+doğrularsanız ilk denemede saklanan etiket, artık yayımlanmış
+olan B salonunun etiketiyle karşılaştırılır. Sunucu B salonunu
+ve yeni etiketi gönderir. İlk denemenin sayacı da bir artar.
+Denemelerin ayrı tutulması, başka bir sekmedeki yayından
+etkilenmeden deneyi tekrarlamanızı sağlar.
+
+## Yanıt 75
+
+Sunucu, tarayıcının özel önbelleğinde saklanabilecek dizin için
+`Cache-Control` alanına `private, max-age=60` yazabilir. Yanıtın
+yaşı bu sınırın altında kaldığı sürece normal okuma saklanan
+kopyayı kullanabilir. Duyuru yanıtında ise `no-cache` yönergesi,
+kopyanın yeniden kullanılmadan önce başarıyla doğrulanmasını
+gerektirir. Duyuru her değiştiğinde güncellenen bir `ETag` tutun.
+Tarayıcının elinde önceki kopya varsa etiketle koşullu istek
+gönderebilir. Duyuru değişmediyse doğrulama için bir gidiş dönüş
+yeterli olur ve sunucu gövdeyi tekrar göndermez.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -2300,6 +2473,16 @@ uygulanır. Hâlâ bir sayfa gerekiyorsa atölye sınır hatası verir.
 62. Erken `break` üreteci nasıl etkiler?
     **Döngü yineleyicinin kapanmasını bekler. Bu sırada üretecin
     `finally` bloğu çalışır.**
+63. Atölyede ikinci normal okumanın önbelleği kullandığını hangi
+    gözlem gösterir?
+    **Fetch salonu döndürürken etkinlik için GET sayısı birde kalır.
+    Hem önbellekten gelen hem yeni indirilen bir yanıtta `200`
+    bulunabilir. Atölyede bu durumları sayaç ayırır.**
+64. Taze bir yanıt ve kullanılabilir bir etiket varsa
+    `cache: "no-cache"` seçeneği ne yapar?
+    **Doğrulama ister. Tarayıcı etiketi koşullu GET'te kullanabilir.
+    `304` geldiğinde saklanan gövdeyi kullanabilir. Yeni bir
+    `200` geldiğinde değişen yanıtı saklayabilir.**
 
 ---
 

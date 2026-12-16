@@ -1,0 +1,21 @@
+.cache-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.cache-controls button { margin: 0; }
+.cache-controls a { padding: .35rem; }
+#cache-status {
+  margin: .7rem 0;
+  padding: .55rem .75rem;
+  background: #e9f3f7;
+  border-inline-start: .22rem solid #17627d;
+}
+.cache-reader { border-top: .28rem solid #17627d; }
+.cache-server { border-top: .28rem solid #846423; }
+.bench dl { margin: .4rem 0 0; }
+.bench dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .1rem .75rem;
+  border-top: 1px solid #d5e2e8;
+  padding-block: .34rem;
+}
+.bench dd { margin: 0; font: 650 1rem ui-monospace, monospace; }
