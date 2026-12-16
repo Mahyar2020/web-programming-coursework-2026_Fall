@@ -1063,6 +1063,139 @@ erişilebilir. Bir alt sınıfın kurucusu `this` değerini kullanmadan önce
 basit etkinlikler için nesne ve işlev yeterli olabilir. Davranış ve
 değişmezler ortak bir sınır gerektiriyorsa sınıfı değerlendirin.
 
+## 12.2 Rezervasyonlar değişirken örneğin geçerliliğini koruyun
+
+Dört kişilik bir etkinlikte bir kayıt olsun. İki kişilik
+istek kabul edilince kayıt sayısı üçe çıkar. İkinci bir iki
+kişilik istek geldiğinde kayıt sayısı üçte kalmalıdır.
+Bu sınıfın bir **değişmezi** vardır. Örnek oluşturulduğunda
+ve her işlemden sonra bu kural geçerli olmalıdır. Kayıt
+sayısı sıfır ile kapasite arasında, uçlar dahil, bir
+tamsayıdır. Kapasite pozitif ve güvenli bir tamsayıdır.
+
+Kayıt defteri iki sayıyı özel alanlarda saklar. Sınıfı
+yukarıdan aşağı okuyun. Yapıcı önce değişmezi kurar.
+Okuyucu özellik kaç yer kaldığını bildirir. Rezervasyon
+yöntemi isteği denetler ve ancak denetimler geçerse
+sayıyı değiştirir. Son olarak `toRecord()` iki değeri
+yeni bir düz nesneye kopyalar. `new RegistrationLedger(4, 5)`
+ifadesini de düşünün. Yapıcı beş kaydın dört kişilik
+kapasiteyi aştığını saptar ve örnek oluşturma işlemi hatayla durur.
+
+```js
+class RegistrationLedger {
+  #capacity;
+  #registered;
+
+  constructor(capacity, registered = 0) {
+    if (!Number.isSafeInteger(capacity) || capacity < 1) {
+      throw new RangeError("Capacity must be a positive safe integer.");
+    }
+    if (!Number.isSafeInteger(registered) || registered < 0 || registered > capacity) {
+      throw new RangeError("Registered must be a safe integer within capacity.");
+    }
+    this.#capacity = capacity;
+    this.#registered = registered;
+  }
+
+  get remaining() {
+    return this.#capacity - this.#registered;
+  }
+
+  reserve(count) {
+    if (!Number.isSafeInteger(count) || count < 1) {
+      throw new RangeError("Reservation count must be a positive safe integer.");
+    }
+    if (count > this.remaining) return false;
+    this.#registered += count;
+    return true;
+  }
+
+  toRecord() {
+    return { capacity: this.#capacity, registered: this.#registered };
+  }
+}
+```
+
+`new RegistrationLedger(4, 1)` ifadesi yapıcıyı çağırır
+ve yeni örnekte iki özel alanı başlatır. Burada dört
+kapasiteyi, bir başlangıçtaki kayıt sayısını gösterir.
+İkinci argüman verilmezse başlangıç sayısı sıfırdır.
+Her `new` çağrısı bağımsız alan değerleri oluşturur.
+Açık yöntemler ve okuyucu, örneklerin paylaştığı sınıf
+prototipinde tanımlıdır. Kayıt defteri atölyesindeki
+Şekil 4.36, bir isteğin özel alanlara nasıl ulaştığını
+ve sonucun nasıl okunduğunu gösterir.
+
+### Okuyucuyu özellik gibi okuyun, yöntemi çağırın
+
+Okuyucuyu kullanmak için `ledger.remaining` yazın.
+Özellik okununca okuyucunun gövdesi çalışır ve güncel
+farkı verir. `ledger.remaining()` yazmak önce bir
+sayı okur, sonra bu sayıyı işlev gibi çağırmaya çalışır
+ve `TypeError` oluşur. Okuyucunun yazıcı karşılığı
+yoktur. Bu nedenle katı kipte çalışan modülde
+`ledger.remaining = 10` ataması da `TypeError` üretir.
+Program boş yer sayısını ayrıca saklayıp güncel tutmak
+zorunda kalmaz.
+
+Değişiklik istemek için `ledger.reserve(2)` çağrısını
+yapın. Sıfır, kesirli bir sayı veya `"2"` dizgesi yöntem
+sözleşmesine uymaz ve `RangeError` oluşur. Geçerli bir
+miktar da boş yer sayısını aşabilir. Bu durumda yöntem
+`false` döndürür ve örneğin durumu korunur. İstenen
+miktar boş yer sayısına eşitse istek kabul edilir.
+Kayıt sayısı kapasiteye ulaşır ve okuyucu sıfır döndürür.
+Formdan gelen sayısal metni yöntemi çağırmadan önce
+doğrulayın ve sayıya dönüştürün.
+
+`ledger.reserve(2)` çağrısı `ledger` nesnesini `this`
+olarak verir. `const reserve = ledger.reserve` yazıp
+sonra `reserve(2)` çağrısı yaparsanız işlev çağrı
+alıcısını kaybeder. Sınıf yöntemi katı kipte çalışır.
+`this` değeri `undefined` olduğundan `this.remaining`
+okunurken hata oluşur. Düğme işleyicisine işlem vermek
+için `() => ledger.reserve(2)` kullanabilir veya alıcıyı
+`ledger.reserve.bind(ledger)` ile bağlayabilirsiniz.
+
+### Aktaracağınız veriyi açıkça belirleyin
+
+Baştaki `#`, özel alan sözdiziminin bir parçasıdır.
+Sınıfın dışından `ledger.#registered` erişimi yazılırsa
+kod ayrıştırılamaz. Alt çizgiyle başlayan bir ad ise
+sıradan bir özellik olur. Özel alanlar `Object.keys()`
+sonucunda, nesne yayılımında veya standart JavaScript
+Nesne Gösterimi (JSON) serileştirmesinde görünmez.
+Bu örnekte `Object.keys(ledger)` sonucu `[]` olur.
+Örnek iki özel değeri de saklamaya devam eder.
+`Object.freeze(ledger)` sıradan özellikleri etkiler.
+Sınıfın kendi yönteminin özel alanları değiştirmesini
+engellemez.
+
+Arayüzün sayılara ihtiyacı varsa `ledger.toRecord()`
+çağrısını yapın. Yöntem, iki sayıyı içeren yeni bir
+nesne oluşturur. Rezervasyondan önce alınan kayıt,
+sayılar kopyalandığı için önceki değerleri korur.
+Bu kaydı serileştirerek hangi verileri aktardığınızı
+belirleyebilirsiniz. Doğrulanmış kayıttan yeni bir
+örnek oluşturmak için alanları
+`new RegistrationLedger(record.capacity, record.registered)`
+çağrısına verin. Yapıcı ilk örnekteki değişmezi yine
+uygular. Düz nesneye sınıf prototipi atamak tek başına
+özel alanları kurmaz.
+
+Durum taşıyan bir modelin güncellemelerini tek yerde
+denetlemek için sınıf kullanabilirsiniz. Her işlem
+çağıran kodun saklayacağı yeni veri üretiyorsa düz kayıt
+ve saf işlevler de uygun bir seçimdir. Denetleyici,
+bileşim yoluyla bir kayıt defteri tutup onun açık
+yöntemlerini çağırabilir. Bu laboratuvarda tarayıcı
+bellekte tek defter tutar. Birden çok istemcinin
+katıldığı gerçek bir sistemde sunucu kapasiteyi
+denetlemeli ve her rezervasyonu tek işlemde kaydetmelidir.
+
+---
+
 # 13. Koleksiyonu yanıtlayacağı soruya göre seçin
 
 Bir sırayı dolaşmak için `Array`, alanları adlarıyla okumak için
@@ -1990,6 +2123,42 @@ açtığınız ikinci terminalde `npm run test:state-workshop`
 komutunu çalıştırın. `labs/week-04-state/price-model.test.js`
 dosyasındaki doğrulama ve biçimlendirme sınamalarını bulun.
 
+## Kayıt defteri atölyesi - Yer ayırın ve kaydı inceleyin
+
+Depo kökünde `npm run serve:state-workshop` komutunu
+çalıştırın. Terminali açık bırakın. Terminalde yazan
+adresi açın ve yolu `/ledger-workshop.html?lang=tr`
+olarak değiştirin. Dört yerin biri doluyken, düğmeye
+basmadan önce okuyucunun döndüreceği değeri tahmin edin.
+Şekil 4.36'da açık yöntemi, özel alanları ve okuyucuyu
+sırasıyla izleyin.
+
+<!-- figure:javascript-ledger-flow -->
+
+**İki yer ayır** düğmesine bir kez basın. Okuyucu artık
+`1` döndürür. Şekil 4.37'de `Object.keys(ledger)`
+sonucu boş listedir. Güncel veride üç, başlangıç
+kaydında bir kayıt görünür. İki kaydı alan alan karşılaştırın.
+
+<!-- media:week-04-ledger-workshop -->
+
+**İki yer ayır** düğmesine yeniden basın. İstenen
+miktar geçerlidir. Eldeki tek boş yer isteği
+karşılayamadığı için istek reddedilir ve güncel
+kayıt sayısı üçte kalır. **Bir yer ayır** düğmesine
+basarak etkinliği doldurun. Okuyucu `0` döndürür.
+Sayfayı yenilediğinizde bir başlangıç kaydı olan
+yeni bir örnek oluşur.
+
+`labs/week-04-state/registration-ledger.js` dosyasını
+açın. Geçersiz miktarı ve geçerli olmasına rağmen
+boş yer sayısını aşan isteği reddeden satırları bulun.
+Depo kökünde açtığınız ikinci terminalde
+`npm run test:state-workshop` komutunu çalıştırın.
+Reddedilen istekten sonra kayıt sayısını denetleyen
+sınamayı bulun. Yöntem boş yerleri denetlemeden önce
+miktarı ekleseydi ne olacağını açıklayın.
+
 # Alıştırmalar
 
 ## Temeller
@@ -2304,6 +2473,27 @@ Türk lirası cinsinden 5.985 kuruşluk teklif için bir
 JSON kaydı verin. Alıcının kesin tamsayıyı nasıl elde
 ettiğini ve tutarı hangi biçimden hareketle gösterdiğini
 açıklayın.
+
+### Alıştırma 65 - Değişmezi izleme
+
+Bir defter dört kişilik kapasite ve bir kayıtla
+başlıyor. Sırasıyla 2, 2 ve 1 kişilik isteklerin
+sonucunu ve her birinden sonra kalan yer sayısını
+tahmin edin. Hangi isteğin durumu neden değiştirmediğini
+açıklayın.
+
+### Alıştırma 66 - Alıcısından ayrılan yöntemi düzeltme
+
+`const reserve = ledger.reserve` atamasından sonra
+geri çağırım çalışıyor. `reserve(1)` çağrısı hata
+üretiyor. Nedenini açıklayın. Geri çağırıma işlem
+verirken alıcıyı koruyacak iki yol gösterin.
+
+### Alıştırma 67 - Sınıf örneğinden veri aktarma
+
+`Object.keys(ledger)` sonucu `[]` olur. Serileştirilecek
+düz kaydı üreten ifadeyi yazın. Kaydın `registered`
+özelliğine atama yapmak defteri değiştirir mi?
 
 # Gerekçeli yanıtlar
 
@@ -2652,6 +2842,34 @@ biçimlendirmek için lira cinsinden `"59.85"` dizgesini
 oluşturur. Para birimi kodu tamsayının anlamını belirler.
 Biçimlendirilmiş metin, kullanıcıya gösterilirken üretilir.
 
+## Yanıt 65
+
+İlk istek başarılıdır ve bir yer kalır. İkinci istek
+`false` döndürür ve yine bir yer kalır. İstek boş
+yer sayısını aştığında yöntem toplama yapmadan döner.
+Son istek kabul edilir ve boş yer sıfıra düşer.
+Kayıt sayısı 1'den 3'e çıkar, 3'te kalır ve 4'e ulaşır.
+
+## Yanıt 66
+
+Özellik okuması işlev değerini verir. Noktanın solundaki
+nesne işlevle birlikte saklanmaz. Düz çağrıda, katı kipteki
+bu yöntemin `this` değeri `undefined` olur.
+`const reserve = ledger.reserve.bind(ledger)` yazıp
+daha sonra `reserve(1)` çağrısını yapabilirsiniz.
+Diğer yol `() => ledger.reserve(1)` ifadesini işlem
+olarak iletmektir. Bağlanmış işlev alıcıyı sağlar.
+Ok işlevi ise çağrıldığında normal bir yöntem çağrısı yapar.
+
+## Yanıt 67
+
+`const record = ledger.toRecord()` yazın ve kaydı
+`JSON.stringify(record)` ile serileştirin. Yöntem
+yeni bir nesne oluşturur ve sayıları o nesneye
+kopyalar. `record.registered` ataması yalnızca
+kaydın özelliğini değiştirir. Özel alanı, defterin
+kendi yöntemleri günceller.
+
 # Hata ayıklama kliniği
 
 ## Belirti 1 - remaining adı tanımlı değil
@@ -2737,6 +2955,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 63. Ayrıştırıcı `0.1` girdisini neden kabul edip `10n` döndürür?
 64. `1995n` değeri `3` sayısıyla çarpılırsa ne olur?
 65. Türkçe gösterimdeki virgül, saklanan teklif tamsayısını değiştirir mi?
+66. Kayıt defteri `remaining` değerini neden okuyucuyla hesaplar?
+67. Geçerli bir istek neden `false` döndürebilir?
+68. `Object.keys(ledger)` özel alanları gösterir mi?
 
 ## Yanıtlar ve gerekçeleri
 
@@ -2805,6 +3026,9 @@ Karşılaştırmadan önce kaynak dizinin ve nesnelerin kime ait olduğunu belir
 63. Tek kesir rakamı liranın onda birini gösterir. Sağa sıfır eklemek yüzde bir lira biriminde `"10"`, yani on kuruş verir.
 64. `BigInt` ve `Number` karıştığı için ifade `TypeError` üretir. Doğrulamadan sonra `3n` ile çarpınca `5985n` elde edilir.
 65. Ayırıcı yerelleştirilmiş metnin parçasıdır. İki gösterim de kuruş cinsinden aynı `BigInt` değerinden üretilir.
+66. Fark, kapasiteden ve o anki kayıt sayısından türetilir. Okuma sırasında hesaplanması, her kabul edilen rezervasyondan sonra sonucun tutarlı olmasını sağlar.
+67. Pozitif güvenli tamsayı girdi sözleşmesine uyar. Miktar yine de boş yer sayısına sığmalıdır. Fazla yer isteyen geçerli bir istek kayıt sayısını değiştirmez.
+68. Özel alanlar sıradan özellik listelemesinde görünmez. Sınıf bu değerleri veri olarak sunacaksa `toRecord()` gibi açık bir yöntem kullanın.
 
 # Oturum özeti
 
@@ -2865,6 +3089,7 @@ Tablo 4.15'teki terimleri bir Campus Hub örneğinde işaretleyin. Bir bağlama 
 - [MDN JavaScript modülleri rehberi](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) ve [ECMAScript betik ve modül kuralları](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html). Tarayıcıda yüklemeyi ve içe aktarım sözdizimini dilin bağlama ve yürütme kurallarıyla karşılaştırın.
 - [Harvard CS50 algoritma notları](https://cs50.harvard.edu/x/notes/3/#recursion), [Eloquent JavaScript işlevler bölümü](https://eloquentjavascript.net/03_functions.html) ve [MDN çağrı yığını hata başvurusu](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion). Temel durumları ve özyinelemeli ilerlemeyi karşılaştırın. Ardından aşırı çağrı derinliğinin ürettiği hataları inceleyin.
 - [MDN Number.EPSILON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON), [BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt) ve [Intl.NumberFormat.format()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format). İkili sayı kesinliğini, tamsayı hesabını ve yerel ayara göre gösterimi karşılaştırın.
+- [MDN özel sınıf öğeleri](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) ve [okuyucular](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get). Özel alanları sıradan nesne işlemleriyle bulunabilen özelliklerle karşılaştırın.
 
 ## Sık değişen bilgiler
 

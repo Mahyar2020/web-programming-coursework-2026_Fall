@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registration ledger workshop | Campus Hub</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./ledger-workshop.js"></script>
+  </head>
+  <body>
+    <main>
+      <p id="course" class="course">Campus Hub · Week 4</p>
+      <h1 id="heading">Registration ledger workshop</h1>
+      <p id="intro">Start with four seats and one registration. Request seats, then compare the live ledger with its opening record.</p>
+      <div class="results">
+        <section>
+          <h2 id="request-title">Request seats</h2>
+          <p><button id="reserve-two" type="button">Reserve two seats</button></p>
+          <p><button id="reserve-one" type="button">Reserve one seat</button></p>
+          <p id="status" class="workshop-output" role="status"></p>
+        </section>
+        <section>
+          <h2 id="ledger-title">Read the instance</h2>
+          <dl>
+            <dt><code>ledger.remaining</code></dt>
+            <dd id="remaining"></dd>
+            <dt><code>Object.keys(ledger)</code></dt>
+            <dd id="keys"></dd>
+            <dt><code>ledger.toRecord()</code></dt>
+            <dd id="live-record"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2 id="record-title">Read the opening record</h2>
+          <dl>
+            <dt><code>openingRecord</code></dt>
+            <dd id="opening-record"></dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

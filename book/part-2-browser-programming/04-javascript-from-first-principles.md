@@ -2481,6 +2481,129 @@ writable representations of the same fact invites disagreement. Use
 composition when a class needs a collaborator without a genuine
 subtype relationship.
 
+## 12.2 Keep an instance valid as reservations change
+
+An event has four seats and one registration. A request for two
+more seats succeeds, bringing the registration count to three.
+A second request for two must leave the count at three. This
+gives the class an **invariant**, a rule that must hold after
+construction and after every operation. The registered count
+must be a whole number between zero and capacity, inclusive.
+Capacity must be a positive safe integer.
+
+The ledger keeps both numbers in private fields. Read the class
+from top to bottom. First the constructor establishes the
+invariant. Then the getter tells callers how much space remains.
+The reservation method checks the request and changes the count
+only after those checks have passed. Finally, `toRecord()`
+copies the two facts into a plain object. Consider
+`new RegistrationLedger(4, 5)` as you read the constructor.
+Five registrations exceed capacity, so construction stops
+with an exception.
+
+```js
+class RegistrationLedger {
+  #capacity;
+  #registered;
+
+  constructor(capacity, registered = 0) {
+    if (!Number.isSafeInteger(capacity) || capacity < 1) {
+      throw new RangeError("Capacity must be a positive safe integer.");
+    }
+    if (!Number.isSafeInteger(registered) || registered < 0 || registered > capacity) {
+      throw new RangeError("Registered must be a safe integer within capacity.");
+    }
+    this.#capacity = capacity;
+    this.#registered = registered;
+  }
+
+  get remaining() {
+    return this.#capacity - this.#registered;
+  }
+
+  reserve(count) {
+    if (!Number.isSafeInteger(count) || count < 1) {
+      throw new RangeError("Reservation count must be a positive safe integer.");
+    }
+    if (count > this.remaining) return false;
+    this.#registered += count;
+    return true;
+  }
+
+  toRecord() {
+    return { capacity: this.#capacity, registered: this.#registered };
+  }
+}
+```
+
+The expression `new RegistrationLedger(4, 1)` calls the constructor
+and initializes a separate pair of fields on the new instance.
+Here, four is the capacity and one is the initial registration
+count. If the second argument is omitted, the default is zero.
+Separate calls to `new` create independent field values.
+The public methods and getter are defined on the class's
+prototype, which the instances share. Figure 4.36 in the
+registration ledger workshop traces a request into the
+private state and a read back out.
+
+### Read a getter, call a method
+
+Write `ledger.remaining` to read the getter. The read invokes
+the getter body and produces the current difference. Calling
+`ledger.remaining()` would first read a number and then try to
+call it, which raises `TypeError`. The getter has no setter,
+so `ledger.remaining = 10` also raises `TypeError` in the
+strict-mode module. There is no separately stored count of
+vacancies for the rest of the program to keep synchronized.
+
+To request a change, call `ledger.reserve(2)`. A count of
+zero, a fraction, or the string `"2"` is outside the method's
+contract and raises `RangeError`. A valid quantity may still
+exceed availability. In that case the method returns `false`
+and leaves the instance as it was. A valid quantity equal
+to the available space is accepted. The new registered count
+then equals capacity, and the getter returns zero. If a
+form supplies a number as text, validate and convert it before
+calling the method.
+
+The call expression `ledger.reserve(2)` supplies `ledger` as
+`this`. If you write `const reserve = ledger.reserve` and call
+`reserve(2)`, the function loses that receiver. The class method
+runs in strict mode, so the read of `this.remaining` fails because
+`this` is `undefined`. Use `() => ledger.reserve(2)` when passing
+an action to a button handler, or use `ledger.reserve.bind(ledger)`
+to keep the receiver.
+
+### Make the data you exchange explicit
+
+The leading `#` is part of the private field syntax. Source code
+outside the class that tries to use `ledger.#registered` fails
+to parse. A name beginning with an underscore would be an ordinary
+property. Private fields also do not appear in `Object.keys()`,
+object spread, or ordinary JavaScript Object Notation (JSON)
+serialization. In this example `Object.keys(ledger)` yields
+`[]`. The instance still contains its two private values.
+Likewise, `Object.freeze(ledger)` affects ordinary properties
+and does not stop a method from updating its private fields.
+
+If an interface needs the numbers, call `ledger.toRecord()`.
+It constructs a new object with two numbers. A record saved
+before a reservation keeps its earlier values because the method
+copied the numbers out. Serializing that record gives explicit
+data. When restoring from an approved record, pass its checked
+fields into `new RegistrationLedger(record.capacity, record.registered)`.
+The constructor applies the same invariant as it did for the
+original instance. Turning plain data into an object with the
+class prototype alone does not install private fields.
+
+Use a class when a stateful model benefits from controlling
+its updates in one place. A plain record and pure functions also
+work well when each operation returns new data for a caller to
+store. A controller can hold a ledger and call its public methods
+by composition. Here, the browser lab keeps one ledger in memory.
+For real registration across multiple clients, the server must
+check capacity and commit each reservation as a single operation.
+
 ---
 
 # 13. Choose a collection by the question it must answer
@@ -3664,6 +3787,37 @@ the quantity to `0` to test the separate quantity rule. Restore
 in the repository root. Find the validation and formatting checks
 in `labs/week-04-state/price-model.test.js`.
 
+## Registration ledger workshop - Make and inspect a reservation
+
+From the repository root, run `npm run serve:state-workshop`. Leave
+the terminal running. Open the address it prints and change the
+path to `/ledger-workshop.html`. With one of four places taken,
+predict the getter value before pressing a button. Follow the
+public method, private fields, and getter in Figure 4.36.
+
+<!-- figure:javascript-ledger-flow -->
+
+Press **Reserve two seats** once. The getter now returns `1`.
+Figure 4.37 shows an empty list from `Object.keys(ledger)`, the
+current data with three registrations, and the opening record
+with one registration. Compare the two records one field at a time.
+
+<!-- media:week-04-ledger-workshop -->
+
+Press **Reserve two seats** again. The requested quantity is
+valid, but one free seat cannot satisfy it. The request is declined
+and the current count stays at three. Press **Reserve one seat**
+to fill the event. The getter becomes `0`. Reloading makes a new
+instance with one initial registration.
+
+Open `labs/week-04-state/registration-ledger.js` and identify
+the lines that reject an invalid quantity and a valid request
+that exceeds availability. From a second terminal in the repository
+root, run `npm run test:state-workshop`. Find the test that checks
+the registration count after a declined request. Explain what
+would go wrong if the method added the quantity before checking
+the available count.
+
 # Exercises
 
 ## Foundation
@@ -4048,6 +4202,24 @@ for all 100 kuruş.
 Give a JSON record for a 5,985 kuruş quote in Turkish lira.
 Explain how the receiver gets an exact integer back, and which
 representation it uses to display the amount.
+
+### Exercise 65 - Trace the invariant
+
+A ledger starts with capacity four and one registration. Predict
+the result and the remaining count after successive requests for
+2, 2, and 1 seats. Explain which request does not change the state.
+
+### Exercise 66 - Repair a detached method call
+
+A callback runs after `const reserve = ledger.reserve`. Invoking
+`reserve(1)` raises an error. Explain why and show two ways to
+retain the receiver when passing an action to the callback.
+
+### Exercise 67 - Export data from an instance
+
+`Object.keys(ledger)` prints `[]`. Write the expression that
+produces a plain record for serialization. Can assigning to
+the record's `registered` property change the ledger?
 
 # Worked answers
 
@@ -4612,6 +4784,32 @@ It then reconstructs the major-unit decimal string `"59.85"` for
 locale-aware formatting. Saving the currency code gives meaning to
 the integer. The display string belongs at the presentation boundary.
 
+## Answer 65
+
+The first request succeeds and leaves one seat. The second
+returns `false` and still leaves one seat. The method returns
+before the addition when the request exceeds availability.
+The last succeeds and leaves zero seats. The registration
+count progresses from 1 to 3, stays at 3, and reaches 4.
+
+## Answer 66
+
+A property read gives the function value without retaining the
+object before the dot. A plain call then sets `this` to
+`undefined` in this strict-mode method. Use
+`const reserve = ledger.reserve.bind(ledger)` and later call
+`reserve(1)`, or pass `() => ledger.reserve(1)` as the action.
+The bound function supplies the receiver itself. The arrow
+function performs a method call when invoked.
+
+## Answer 67
+
+Use `const record = ledger.toRecord()` and serialize `record`
+with `JSON.stringify(record)`. The method constructs a fresh
+object and copies numbers into it. Changing `record.registered`
+updates only that property. The private field changes through
+the ledger's own methods.
+
 # Debugging clinic
 
 ## Symptom 1 - `ReferenceError: remaining is not defined`
@@ -4707,6 +4905,9 @@ execution order.
 63. Why does the parser accept `0.1` and return `10n`?
 64. What happens if a calculation multiplies `1995n` by the number `3`?
 65. Does a comma in the Turkish display change the quote's stored integer?
+66. Why does the ledger compute `remaining` with a getter?
+67. Why can a valid request return `false`?
+68. Does `Object.keys(ledger)` reveal the private fields?
 
 ## Quiz answers and misconception notes
 
@@ -4775,6 +4976,9 @@ execution order.
 63. The single fractional digit represents tenths of a lira. Padding it on the right gives `"10"` hundredths, or ten kuruş.
 64. The expression throws `TypeError` because the operands mix `BigInt` and `Number`. After validation, multiply by `3n` to get `5985n`.
 65. The separator is part of the localized text. Both formats derive from the same `BigInt` in kuruş.
+66. The difference is derived from capacity and the current registered count. Computing it on read keeps it consistent with every accepted reservation.
+67. A positive safe integer meets the input contract. It still needs to fit within the current number of available seats. An oversized request leaves the count unchanged.
+68. Private fields are outside ordinary property enumeration. Use a public method such as `toRecord()` if the class is meant to expose those values as data.
 
 ---
 
@@ -4876,6 +5080,7 @@ deliberately concise; the numbered sections provide the mechanisms and examples.
 29. [MDN JavaScript modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) and [ECMAScript scripts and modules](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html). Compare browser loading and import syntax with the language's linking and evaluation rules.
 30. [Harvard CS50, Algorithms](https://cs50.harvard.edu/x/notes/3/#recursion), [Eloquent JavaScript, Functions](https://eloquentjavascript.net/03_functions.html), and [MDN's call-stack error reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion). Compare base cases and recursive progress, then examine the errors produced by excessive call depth.
 31. [MDN Number.EPSILON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON), [BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt), and [Intl.NumberFormat.format()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format). Compare binary precision, exact integer calculation, and locale-aware output.
+32. [MDN private elements](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) and [getters](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get). Compare private state with properties that can be discovered through ordinary object operations.
 
 ## What changes often?
 

@@ -153,6 +153,10 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-04-price-en.png",
         "Figure 4.35. The browser shows the integer ticket total in kuruş and formats it for two locales.",
     ),
+    "week-04-ledger-workshop": (
+        ROOT / "assets" / "images" / "week-04-ledger-en.png",
+        "Figure 4.37. After two seats are reserved, the live ledger has three registrations and the opening record has one.",
+    ),
     "week-04-language-evidence": (
         ROOT / "assets" / "images" / "week-04-language-evidence.png",
         "Figure 4.11. One tested browser page makes loop traces, function return shapes, and array manipulation results visible for comparison.",
@@ -271,6 +275,7 @@ TURKISH_MEDIA_CAPTIONS = {
     "week-04-module-workshop": "Şekil 4.31. Bir yer ayrıldıktan sonra canlı okumalar bir, başlangıç sayısı iki yer gösterir.",
     "week-04-tree-workshop": "Şekil 4.33. Tarayıcı, iç içe programı ve iki algoritmanın aynı ziyaret sırasıyla bulduğu yer toplamını gösterir.",
     "week-04-price-workshop": "Şekil 4.35. Tarayıcı, bilet toplamını kuruş cinsinden gösterir ve iki yerel ayara göre biçimlendirir.",
+    "week-04-ledger-workshop": "Şekil 4.37. İki yer ayrıldığında güncel defterde üç, başlangıç kaydında bir kayıt vardır.",
     "week-04-browser-output": "Şekil 4.17. Sınanmış JavaScript modeli üç etkinlik kaydını tarayıcıdaki boş yer özetlerine dönüştürür.",
     "week-04-language-evidence": "Şekil 4.11. Sınanmış sayfa döngü izlerini, işlev dönüşlerini ve dizi işlemlerinin sonuçlarını gösterir.",
     "form-receipt": "Şekil 2.9. GET formu ile sunucu alındısı, iki konu değeri dâhil hangi alanların gönderildiğini gösterir.",
@@ -306,6 +311,7 @@ TURKISH_MEDIA_FILES = {
     "week-04-module-workshop": ROOT / "assets" / "images" / "week-04-modules-tr.png",
     "week-04-tree-workshop": ROOT / "assets" / "images" / "week-04-tree-tr.png",
     "week-04-price-workshop": ROOT / "assets" / "images" / "week-04-price-tr.png",
+    "week-04-ledger-workshop": ROOT / "assets" / "images" / "week-04-ledger-tr.png",
     "submit-trace-blocked": ROOT / "assets" / "images" / "week-05-submit-blocked-tr.png",
     "submit-trace-handled": ROOT / "assets" / "images" / "week-05-submit-handled-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
@@ -744,6 +750,7 @@ class ConceptFigure(Flowable):
         "javascript-live-import": "Figure 4.30. Two modules read the updated seat count. The entry also keeps the number it read at startup.",
         "javascript-programme-tree": "Figure 4.32. Each group returns the sum of its children's seats. The Campus Hub root returns five.",
         "javascript-price-flow": "Figure 4.34. Decimal text becomes an exact total in kuruş before it is formatted for display.",
+        "javascript-ledger-flow": "Figure 4.36. A public method checks the request before changing private state. A getter reads the result.",
         "dom-source-live-tree": "Figure 5.1. HTML source is parsed into a live DOM tree whose current state contributes to rendered pixels.",
         "dom-interface-map": "Figure 5.2. DOM interfaces specialize from Node to Element and HTMLElement, while Text remains a different kind of Node.",
         "safe-dom-content": "Figure 5.3. textContent treats input as text; innerHTML parses markup and requires trusted HTML.",
@@ -803,6 +810,7 @@ class ConceptFigure(Flowable):
         "javascript-live-import": "Şekil 4.30. İki modül güncel yer sayısını okur. Giriş modülü açılışta okuduğu sayıyı da saklar.",
         "javascript-programme-tree": "Şekil 4.32. Her grup çocuklarının boş yer toplamını döndürür. Campus Hub kökü beş yer döndürür.",
         "javascript-price-flow": "Şekil 4.34. Ondalık metinden önce kuruş cinsinden kesin toplam hesaplanır, ardından gösterim için biçimlendirilir.",
+        "javascript-ledger-flow": "Şekil 4.36. Açık yöntem özel durumu değiştirmeden önce isteği denetler. Okuyucu sonucu verir.",
         "dom-source-live-tree": "Şekil 5.1. HTML kaynağı, geçerli durumu ekrandaki piksellere katkı veren canlı DOM ağacına ayrıştırılır.",
         "dom-interface-map": "Şekil 5.2. DOM arayüzleri Node'dan Element ve HTMLElement'e özelleşir; Text ise farklı bir Node türüdür.",
         "safe-dom-content": "Şekil 5.3. textContent girdiyi metin sayar; innerHTML işaretlemeyi ayrıştırır ve güvenilir HTML gerektirir.",
@@ -977,6 +985,7 @@ class ConceptFigure(Flowable):
             "javascript-live-import": 74,
             "javascript-programme-tree": 90,
             "javascript-price-flow": 69,
+            "javascript-ledger-flow": 69,
             "dom-source-live-tree": 74,
             "dom-interface-map": 72,
             "safe-dom-content": 72,
@@ -2248,6 +2257,30 @@ class ConceptFigure(Flowable):
         labels = ('"19.95" · "3"', "1995n × 3n = 5985n", "59.85 / 59,85")
         notes = ("Ücret ve miktarı doğrula", "Tamsayıları çarp", "Para birimini biçimlendir") if turkish else (
             "Validate price and quantity", "Multiply integers", "Format the currency"
+        )
+        xs, widths = self._horizontal_layout([45, 47, 43], left_mm=8, right_mm=8)
+        for index, (x, width, title, label, note, fill) in enumerate(zip(
+            xs, widths, titles, labels, notes, (PALE_BLUE, PALE_GOLD, PALE_TEAL),
+        )):
+            center = x + width / 2
+            c.setFillColor(NAVY)
+            c.setFont("BookSans-Bold", 7.4)
+            c.drawCentredString(center, 52 * mm, title)
+            self._box(c, x, 28 * mm, width, 17 * mm, label, fill=fill, size=7.1)
+            c.setFillColor(MUTED)
+            c.setFont("BookSans", 6.6)
+            c.drawCentredString(center, 17 * mm, note)
+            if index < 2:
+                self._arrow(c, x + width, 36.5 * mm, xs[index + 1], 36.5 * mm)
+
+    def _draw_javascript_ledger_flow(self, c):
+        turkish = self.language == "tr"
+        titles = ("Açık yöntem", "Özel durum", "Okuyucu") if turkish else (
+            "Public method", "Private state", "Getter"
+        )
+        labels = ("ledger.reserve(2)", "#registered: 1 → 3", "ledger.remaining → 1")
+        notes = ("İstek boş yerlere sığar", "#capacity = 4", "4 - 3 = 1") if turkish else (
+            "Request fits available seats", "#capacity = 4", "4 - 3 = 1"
         )
         xs, widths = self._horizontal_layout([45, 47, 43], left_mm=8, right_mm=8)
         for index, (x, width, title, label, note, fill) in enumerate(zip(

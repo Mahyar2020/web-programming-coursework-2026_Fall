@@ -101,6 +101,8 @@ Open `/tree-workshop.html` to count seats in a nested programme using
 recursive calls and an explicit stack.
 Open `/price-workshop.html` to convert decimal text to kuruş, calculate an
 exact ticket total, and compare English and Turkish display formats.
+Open `/ledger-workshop.html` to make reservations through a class method
+and compare private state with an explicit data record.
 Add `?lang=tr` for the Turkish view.
 
 - The zero-start examples provide [a first Node.js file](starters/week-04/hello.js),
