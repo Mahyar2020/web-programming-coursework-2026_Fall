@@ -1465,6 +1465,107 @@ text decoder such as `TextDecoderStream`, then apply the framing rules
 of the protocol. For line-delimited records, keep an unfinished line
 for the next chunk. Do not assume each read returns a complete line.
 
+### 9.2.1 Streaming workshop - Turn bytes into complete event records
+
+Suppose Campus Hub can display each event as its information arrives.
+The first title, **Web Studio**, is complete. The second title, **Göl
+Atölyesi**, has only begun to arrive. The server can send some of its
+bytes now and finish the line later. The browser needs two kinds of
+memory. The text decoder holds a partial UTF-8 character, while the
+application holds decoded text belonging to an incomplete event line.
+Keeping those two buffers separate lets the page show Web Studio without
+inventing a second record.
+
+#### Find the character boundary and then the record boundary
+
+The lab uses newline-delimited JavaScript Object Notation (NDJSON).
+Each line is a complete JSON value followed by a line feed (LF,
+`\n`). A parser also accepts a carriage return followed by that line
+feed (CRLF, `\r\n`). This workshop expects an event object on every
+line, rejects blank lines, and uses `application/x-ndjson` as the
+response's media type. The newline defines the record boundary. A single
+read can return bytes belonging to part of a line or to several lines.
+The server's writes, the transport's packets, the browser's reads, and
+the application's records have their own boundaries. [NDJSON specification](https://github.com/ndjson/ndjson-spec/blob/master/README.md)
+
+Figure 6.24 shows the split inside `ö`, encoded as hexadecimal
+bytes `C3 B6` in Unicode Transformation Format with eight-bit
+code units (UTF-8). The first delivery includes `C3` at the end.
+A decoder with `stream: true` retains that unfinished sequence.
+It emits `ö` after the next delivery supplies `B6`. Separately,
+the application keeps the decoded beginning of the second line,
+which ends in `G` at the first pause. When it sees the next `\n`,
+it can parse the complete line and validate the event.
+[Encoding Standard, TextDecoder](https://encoding.spec.whatwg.org/#interface-textdecoder)
+
+<!-- figure:ndjson-record-boundaries -->
+
+#### Read, decode, frame, validate, and publish
+
+After checking the response status and media type, the lab reads
+`response.body` with one stream reader. Each `read()` returns
+`{ done, value }`. While `done` is false, `value` contains bytes.
+The core loop in `ndjson.js` passes those bytes to the same decoder
+and then hands the returned text to the line consumer.
+
+```javascript
+while (true) {
+  const { done, value } = await reader.read();
+  if (done) break;
+  bytes += value.byteLength;
+  consume(decode(value, true));
+}
+ended = true;
+consume(decode(undefined, false));
+```
+
+`consume()` appends new text to the unfinished line, removes each
+complete line in turn, and applies `JSON.parse()` to one line at a
+time. The parser then checks that the record contains nonempty string
+`id` and `title` fields before showing it. It limits an unfinished
+or complete line to 4096 UTF-16 code units before the line feed. That
+limit bounds the retained line, while a larger production feed would
+also need a policy for the number of rows kept on screen.
+
+When the reader reports `done`, the decoder flushes any remaining
+state. With the lab's `fatal: true` setting, an incomplete UTF-8
+sequence then fails instead of producing a replacement character.
+After the flush, any remaining text without a line feed is a framing
+failure under the lab's NDJSON contract. The parser only announces a
+complete list after both checks succeed. If decoding or parsing fails
+before the stream ends, it cancels the reader, then releases its lock.
+This leaves one path to cleanup after either success or failure.
+[MDN TextDecoder.decode()](https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder/decode)
+and [WHATWG Streams Standard](https://streams.spec.whatwg.org/#rs-get-reader)
+
+#### Laboratory - Observe a partial line and an incomplete list
+
+From the repository root, run `npm run serve:response-workshop`.
+Leave the server terminal running and open
+[the local stream workshop](http://127.0.0.1:8086/stream.html).
+The server sends the body in three controlled parts. The button becomes
+available when the current part's bytes have been read. Those byte
+offsets are a teaching control. The line parser itself works with any
+chunk division.
+
+1. Choose **All records end with a newline** and select **Start stream**. In Figure 6.25, Web Studio is already visible. **Decoded text waiting for a newline** shows the start of the second object through `G`. The list is still partial.
+2. Select **Send next part**. **Göl Atölyesi** appears with its correct spelling. The previous text buffer is empty now that the second line has ended. Send the final part. Figure 6.26 shows **Music Lab** and the complete-list notice.
+3. Repeat with **Final record has no newline**. Send both remaining parts. Figure 6.27 shows only the first two events, even though the pending text contains a complete-looking third JSON object. The page reports a partial list because the stream ended before that line's delimiter.
+4. Start a final run and cancel after the first event appears. The first event remains visible with a cancellation notice that describes the list as partial. Compare this user action with the missing delimiter in trial 3.
+
+<!-- media:ndjson-pending -->
+
+<!-- media:ndjson-complete -->
+
+<!-- media:ndjson-unterminated -->
+
+**Instructor checkpoint.** Ask students what it would take to reproduce
+the split without relying on the network. The tests pass the same encoded
+records to the parser as one large chunk and as one byte per chunk.
+Both arrangements must produce the same titles and empty buffer.
+They also check that an unterminated final record never reaches the
+display. [Workshop source and run instructions](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+
 ## 9.3 Limit concurrency instead of starting everything
 
 `Promise.all(items.map(loadItem))` starts every mapped operation immediately.
@@ -1644,6 +1745,13 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
     to `false`. Identify the likely write and propose a deterministic test.
 63. Which cleanup actions may a superseded request still perform, and
     which require ownership of the view? Give one example of each.
+64. A chunk ends with `C3` and the next begins with `B6`. Explain
+    what the decoder and the line buffer each retain before the second chunk.
+65. Two valid lines have been published when the stream ends with
+    `{"id":"x","title":"Music Lab"}` and no newline. Predict the view
+    and explain why the last object is treated as incomplete.
+66. Design a test that proves record output is independent of the chunk
+    sizes chosen by the transport. Include a multi-byte character and CRLF.
 
 ---
 
@@ -2157,6 +2265,33 @@ for the current operation requires the current request's identity.
 The distinction is what a write affects. A `finally` block can
 contain both kinds of cleanup, so check ownership for the shared changes.
 
+## Answer 64
+
+The decoder retains `C3` because that byte starts a two-byte
+UTF-8 sequence. The application sees only the decoded characters
+preceding it. If those characters belong to an unfinished line,
+it keeps them in its text buffer. After receiving `B6`, the decoder
+emits `ö`. The event is ready to parse only after the line delimiter
+has arrived.
+
+## Answer 65
+
+The two validated rows remain visible with a notice that the list is
+partial. The third object is valid-looking JSON text, but the stream
+contract requires a newline to complete the record. After the decoder
+flushes, the line buffer still contains the object. The parser
+reports a framing error and leaves the third row unpublished.
+
+## Answer 66
+
+Encode two valid lines, one with `ö` in a title and one using
+`\r\n`. Feed the bytes through the same reader in one chunk and
+again as a separate chunk for each byte. The second test splits both
+the UTF-8 sequence and CRLF. Assert that both runs yield the same
+ordered records and finish with an empty line buffer. Also test an
+unterminated final line to prove that closing the stream alone does
+not cause a final record to appear.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -2235,6 +2370,11 @@ contain both kinds of cleanup, so check ownership for the shared changes.
     shared state.**
 56. Which request owns a single results view after B starts?
     **B, even while A is still working and regardless of which finishes first.**
+57. Which boundary tells this parser when it can parse a record?
+    **The newline in decoded text, after any preceding carriage return.**
+58. When should the page announce a complete streamed list?
+    **After the body ends, the decoder flushes successfully, and all
+    record lines have passed framing and validation.**
 
 ---
 

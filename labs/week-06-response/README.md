@@ -85,6 +85,21 @@ geçersiz bir gövde seçin. A'yı önce tamamlatın. İşlem izi A'nın
 hatasını ve temizliğini kaydederken B'nin görünümü, gövdesi
 tamamlanana kadar meşgul kalır.
 
+### Framing a stream / Akışta kayıt sınırlarını bulma
+
+With the same server running, open [the English stream page](http://127.0.0.1:8086/stream.html).
+Start the stream. **Web Studio** appears while the second line waits for
+more bytes. Send the second part to complete **Göl Atölyesi**, then send
+the last part to finish the list. Repeat with **Final record has no newline**.
+Observe that the earlier two events remain visible with a partial-list notice.
+
+Aynı sunucu çalışırken [Türkçe akış sayfasını](http://127.0.0.1:8086/stream-tr.html)
+açıp akışı başlatın. İkinci satır yeni baytları beklerken **Web Studio**
+görünür. İkinci parçayı gönderip **Göl Atölyesi** kaydını tamamlayın.
+Son parçayla liste tamamlanır. Deneyi **Son kaydın satır sonu eksik**
+seçeneğiyle yineleyin. İlk iki etkinlik görünür kalır ve sayfa
+listenin kısmi olduğunu bildirir.
+
 ### Tests / Testler
 
 ```text

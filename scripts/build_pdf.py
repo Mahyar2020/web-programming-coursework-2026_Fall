@@ -273,6 +273,18 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-06-ownership-protected-en.png",
         "Figure 6.23. Full protection keeps B busy while its body is pending. A's earlier error and cleanup leave the view alone.",
     ),
+    "ndjson-pending": (
+        ROOT / "assets" / "images" / "week-06-stream-pending-en.png",
+        "Figure 6.25. Web Studio is visible while the decoded prefix of the second record waits for its newline.",
+    ),
+    "ndjson-complete": (
+        ROOT / "assets" / "images" / "week-06-stream-complete-en.png",
+        "Figure 6.26. All three records have passed validation. The stream is complete and the decoded-text buffer is empty.",
+    ),
+    "ndjson-unterminated": (
+        ROOT / "assets" / "images" / "week-06-stream-unterminated-en.png",
+        "Figure 6.27. When the final object has no terminating newline, it stays unpublished and the list is labeled partial.",
+    ),
     "week-07-browser-output": (
         ROOT / "assets" / "images" / "week-07-browser-output.png",
         "Figure 7.10. The tested TypeScript Campus Hub displays validated events, typed category filtering, remaining-seat calculations, and an explicit ready state.",
@@ -353,6 +365,9 @@ MEDIA_MAX_HEIGHT_MM = {
     "ownership-overwritten": 97,
     "ownership-premature": 97,
     "ownership-protected": 97,
+    "ndjson-pending": 90,
+    "ndjson-complete": 90,
+    "ndjson-unterminated": 90,
     "http-journey": 90,
     "orientation-check": 88,
     "clinic-ready": 90,
@@ -424,6 +439,9 @@ TURKISH_MEDIA_CAPTIONS = {
     "ownership-overwritten": "Şekil 6.21. Sahiplik denetlenmediğinde A daha geç biter ve Web Studio'nun yerine Robotics Night'ı gösterir.",
     "ownership-premature": "Şekil 6.22. A'nın sonucu gösterilmez, ancak B hâlâ beklerken A'nın temizliği aria-busy değerini kapatır.",
     "ownership-protected": "Şekil 6.23. Tam korumada B'nin gövdesi beklerken meşgul durumu korunur. A'nın hatası ve temizliği görünümü değiştirmez.",
+    "ndjson-pending": "Şekil 6.25. Web Studio görünürken ikinci kaydın çözümlenmiş başlangıcı satır sonunu bekler.",
+    "ndjson-complete": "Şekil 6.26. Üç kayıt da doğrulanmıştır. Akış tamamlanmış ve çözümlenmiş metin tamponu boşalmıştır.",
+    "ndjson-unterminated": "Şekil 6.27. Son nesnenin satır sonu yoksa o nesne gösterilmez ve liste kısmi olarak işaretlenir.",
     "week-07-browser-output": "Şekil 7.10. Test edilmiş TypeScript Campus Hub; doğrulanmış etkinlikleri, tür güvenli kategori süzmesini, kalan yer hesaplarını ve açık bir hazır durumunu gösterir.",
     "week-07-concepts-output": "Şekil 7.11. Test edilmiş kavram kanıtı sayfası; canlı bağları, literal yapılandırmayı, generic ilişkileri, eksiksiz durum işlemeyi ve kabul edilen ya da reddedilen çalışma zamanı verilerini görünür kılar.",
     "chapter-07-module-workshop": "Şekil 7.12. Modüler bir web projesi; tarayıcı yüklemesi, statik denetim, çalışma zamanı doğrulaması, otomatik testler, paket incelemesi ve üretim derlemesinden oluşan iş birliği içindeki istasyonlardan geçer.",
@@ -469,6 +487,9 @@ TURKISH_MEDIA_FILES = {
     "ownership-overwritten": ROOT / "assets" / "images" / "week-06-ownership-overwritten-tr.png",
     "ownership-premature": ROOT / "assets" / "images" / "week-06-ownership-premature-tr.png",
     "ownership-protected": ROOT / "assets" / "images" / "week-06-ownership-protected-tr.png",
+    "ndjson-pending": ROOT / "assets" / "images" / "week-06-stream-pending-tr.png",
+    "ndjson-complete": ROOT / "assets" / "images" / "week-06-stream-complete-tr.png",
+    "ndjson-unterminated": ROOT / "assets" / "images" / "week-06-stream-unterminated-tr.png",
     "http-journey": ROOT / "assets" / "images" / "week-01-http-journey-tr.png",
     "orientation-check": ROOT / "assets" / "images" / "orientation-check-tr.png",
     "clinic-ready": ROOT / "assets" / "images" / "clinic-ready-tr.png",
@@ -944,6 +965,7 @@ class ConceptFigure(Flowable):
         "two-tab-storage-flow": "Figure 6.14. Tab B's empty snapshot predates Tab A's save. Writing a new list from that snapshot replaces the whole shared value.",
         "retry-workshop-gate": "Figure 6.17. A retry requires an eligible status, an available attempt, and time to wait. Cancellation can stop the operation before the next GET.",
         "response-ownership-order": "Figure 6.20. B takes ownership when it starts. A still finishes later, but its result cannot replace B's view when ownership is checked.",
+        "ndjson-record-boundaries": "Figure 6.24. The decoder waits for the second byte of ö. The line buffer then waits for a line feed before publishing the second event.",
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
@@ -1021,6 +1043,7 @@ class ConceptFigure(Flowable):
         "two-tab-storage-flow": "Şekil 6.14. B sekmesinin boş kopyası A'nın kaydından önce alınmıştır. Bu kopyadan türetilen liste, ortak değerin tamamının üzerine yazılır.",
         "retry-workshop-gate": "Şekil 6.17. Yeniden deneme için uygun durum kodu, kalan deneme hakkı ve yeterli süre gerekir. İptal işlemi bir sonraki GET'ten önce durdurabilir.",
         "response-ownership-order": "Şekil 6.20. B başlarken görünümün sahibi olur. A daha sonra tamamlansa bile sahiplik denetlendiğinde B'nin görünümünü değiştiremez.",
+        "ndjson-record-boundaries": "Şekil 6.24. Çözücü ö karakterinin ikinci baytını bekler. Satır tamponu, ikinci etkinlik gösterilmeden önce satır beslemesini bekler.",
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
@@ -1213,6 +1236,7 @@ class ConceptFigure(Flowable):
             "two-tab-storage-flow": 62,
             "retry-workshop-gate": 72,
             "response-ownership-order": 73,
+            "ndjson-record-boundaries": 74,
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
@@ -3127,6 +3151,31 @@ class ConceptFigure(Flowable):
         c.drawCentredString(self.width / 2, 64 * mm, time)
         self._box(c, 9 * mm, 11 * mm, self.width - 18 * mm, 10 * mm, note,
                   fill=WHITE, stroke=BLUE, size=7.5)
+
+    def _draw_ndjson_record_boundaries(self, c):
+        if self.language == "tr":
+            top_title = "Birinci parça · ikinci kayıt henüz tamamlanmadı"
+            top = ("… G + C3", "Çözücü C3'ü tutar", "Tampon G'de biter", "İkinci kayıt bekler")
+            bottom_title = "İkinci parça · karakter ve satır tamamlanır"
+            bottom = ("B6 … + LF", "Çözücü ö üretir", "LF satırı bitirir", "Göl Atölyesi görünür")
+        else:
+            top_title = "First delivery · the second record is incomplete"
+            top = ("… G + C3", "Decoder holds C3", "Buffer ends at G", "Second row waits")
+            bottom_title = "Second delivery · the character and line finish"
+            bottom = ("B6 … + LF", "Decoder emits ö", "LF ends the line", "Show Göl Atölyesi")
+
+        xs, widths = self._horizontal_layout([31, 35, 34, 34], left_mm=7, right_mm=7)
+        for title, values, y, fill, stroke in (
+            (top_title, top, 47, PALE_BLUE, BLUE),
+            (bottom_title, bottom, 20, PALE_TEAL, TEAL),
+        ):
+            c.setFillColor(MUTED)
+            c.setFont("BookSans-Bold", 7.4)
+            c.drawString(xs[0], (y + 17) * mm, title)
+            for i, (x, width, value) in enumerate(zip(xs, widths, values)):
+                self._box(c, x, y * mm, width, 12 * mm, value, fill=fill, stroke=stroke, size=7.2)
+                if i:
+                    self._arrow(c, xs[i - 1] + widths[i - 1], (y + 6) * mm, x, (y + 6) * mm, color=stroke)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)

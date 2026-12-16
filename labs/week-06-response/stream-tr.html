@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akış baytlarından etkinlik kayıtlarına · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="stream.css">
+  <script type="module" src="stream-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="stream.html" lang="en" hreflang="en">English</a>
+      <h1>Akış baytlarından etkinlik kayıtlarına</h1>
+      <p>Campus Hub · Yanıt açıkken tamamlanan etkinliklerin nasıl göründüğünü izleyin.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="control-title">
+        <h2 id="control-title">Akış deneyi</h2>
+        <label for="scenario">Yanıtın bitiş biçimi</label>
+        <select id="scenario">
+          <option value="complete">Tüm kayıtlar satır sonuyla bitiyor</option>
+          <option value="unterminated">Son kaydın satır sonu eksik</option>
+        </select>
+        <div class="controls">
+          <button id="start" type="button">Akışı başlat</button>
+          <button id="next" type="button" disabled>Sonraki parçayı gönder</button>
+          <button id="cancel" type="button" disabled>İptal et</button>
+        </div>
+        <p class="hint">Başlat düğmesi ilk parçayı gönderir. Sunucu, kalan her parçadan önce komutunuzu bekler.</p>
+      </section>
+      <section class="panel evidence" aria-labelledby="result-title">
+        <h2 id="result-title">Doğrulanan etkinlikler</h2>
+        <p id="status" role="status">Kayıtları incelemek için akışı başlatın.</p>
+        <ol id="events"></ol>
+        <dl class="stream-readings">
+          <div><dt>Okunan bayt sayısı</dt><dd id="bytes">0</dd></div>
+          <div><dt>Satır sonu bekleyen çözümlenmiş metin</dt><dd><code id="pending">""</code></dd></div>
+        </dl>
+      </section>
+    </div>
+    <noscript><p>Atölyeyi çalıştırmak için JavaScript'i etkinleştirip sayfayı yenileyin.</p></noscript>
+  </main>
+</body>
+</html>

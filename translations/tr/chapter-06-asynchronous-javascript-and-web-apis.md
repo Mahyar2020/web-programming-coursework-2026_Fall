@@ -1213,6 +1213,116 @@ protokolün kayıt sınırlarını uygulayın. Satırla ayrılan kayıtlarda
 bitmemiş satırı bir sonraki parça için saklayın. Her okumanın
 tam satır döndüreceğini varsaymayın.
 
+### 9.2.1 Akış atölyesi - Baytlardan tam etkinlik kayıtlarına
+
+Campus Hub'ın her etkinliği, bilgileri geldiğinde gösterebildiğini
+düşünün. İlk başlık olan **Web Studio** tamamlandı. İkinci başlığın,
+**Göl Atölyesi** adının, baytları ise gelmeye yeni başladı. Sunucu
+bu baytların bir bölümünü şimdi gönderip satırı daha sonra
+tamamlayabilir. Tarayıcıda iki ayrı yerde bekleyen veri olur. Metin
+çözücü yarım kalan UTF-8 karakterinin baytlarını tutar. Uygulama ise
+henüz tamamlanmamış etkinlik satırının çözümlenmiş metnini tutar.
+Bu iki tampon ayrı tutulduğunda sayfa, ikinci kaydı zamanından önce
+oluşturmadan Web Studio'yu gösterebilir.
+
+#### Önce karakteri, ardından kayıt sınırını bulun
+
+Atölyede satır sonlarıyla ayrılmış JavaScript Nesne Gösterimi,
+yani NDJSON, kullanılır. Her satırda tam bir JSON değeri ve ardından
+satır besleme karakteri (LF, `\n`) bulunur. Ayrıştırıcı,
+satır başına dönme karakteriyle başlayan satır sonunu da kabul
+eder (CRLF, `\r\n`). Bu atölyede her satırın bir etkinlik nesnesi
+taşıması gerekir. Boş satırlar reddedilir ve yanıtın ortam türü
+`application/x-ndjson` olarak bildirilir. Kayıt sınırını satır
+sonu belirler. Tek okuma, bir satırın yalnızca bazı baytlarını
+veya birden çok satırın baytlarını döndürebilir. Sunucunun yazma
+adımları, taşıma paketleri, tarayıcının okumaları ve uygulamanın
+kayıtları ayrı sınırlara sahiptir. [NDJSON belirtimi](https://github.com/ndjson/ndjson-spec/blob/master/README.md)
+
+Şekil 6.24'te `ö` karakteri iki parçaya ayrılır. Sekiz bitlik kod
+birimleri kullanan Unicode Dönüşüm Biçimi'nde (UTF-8) bu karakter
+onaltılık `C3 B6` baytlarıyla kodlanır. İlk parça `C3` ile biter.
+`stream: true` seçeneğiyle çalışan çözücü, henüz tamamlanmamış
+diziyi bellekte tutar. İkinci parçayla `B6` geldiğinde `ö`
+karakterini üretir. Uygulama ise ikinci satırın çözümlenmiş
+başlangıcını ayrı tutar. İlk duraklamada bu metin `G` ile
+biter. Bir sonraki `\n` geldiğinde uygulama tam satırı
+ayrıştırıp etkinliği doğrulayabilir.
+[Encoding Standard, TextDecoder](https://encoding.spec.whatwg.org/#interface-textdecoder)
+
+<!-- figure:ndjson-record-boundaries -->
+
+#### Okuyun, çözümleyin, satırı ayırın ve doğrulayın
+
+Atölye, yanıtın durumunu ve ortam türünü denetledikten sonra
+`response.body` gövdesini tek bir akış okuyucusuyla okur.
+Her `read()` çağrısı `{ done, value }` nesnesini döndürür.
+`done` değeri `false` iken baytlar `value` alanındadır.
+`ndjson.js` dosyasındaki döngü, bu baytları aynı çözücüye
+verir ve elde edilen metni satır işleyen işleve aktarır.
+
+```javascript
+while (true) {
+  const { done, value } = await reader.read();
+  if (done) break;
+  bytes += value.byteLength;
+  consume(decode(value, true));
+}
+ended = true;
+consume(decode(undefined, false));
+```
+
+`consume()` yeni metni tamamlanmamış satıra ekler. Ardından tam
+satırları sırayla ayırır ve her satıra ayrı ayrı `JSON.parse()`
+uygular. Ayrıştırıcı, etkinliği göstermeden önce `id` ve
+`title` alanlarının boş olmayan dizeler olduğunu doğrular.
+Satır besleme karakterinden önceki metin, tamamlanmış olsun ya
+da olmasın, en fazla 4096 UTF-16 kod birimi içerebilir. Bu sınır
+elde tutulan satırın uzunluğunu belirler. Daha büyük bir akış
+için, ekranda aynı anda kaç satırın tutulacağını da belirlemek
+gerekir.
+
+Okuyucu `done` bildirdiğinde çözücü elde kalan durumu işler.
+Atölyedeki `fatal: true` ayarı, tamamlanmamış UTF-8 dizisinin
+yerine başka bir karakter koymak yerine hata üretir. Bu son
+işlemden sonra tamponda satır besleme karakteri olmadan metin
+kalırsa atölye bunu NDJSON kayıt sınırı hatası olarak bildirir.
+Listenin tamamlandığı ancak iki denetim de geçildikten sonra
+duyurulur. Akış bitmeden çözümleme veya ayrıştırma hatası oluşursa
+uygulama okuyucuyu iptal eder ve kilidi bırakır. Aynı temizlik
+yolu hem başarıda hem hatada kullanılır.
+[MDN TextDecoder.decode()](https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder/decode)
+ve [WHATWG Streams Standardı](https://streams.spec.whatwg.org/#rs-get-reader)
+
+#### Laboratuvar - Yarım satırı ve kısmi listeyi gözlemleyin
+
+Depo kökünde `npm run serve:response-workshop` komutunu çalıştırın.
+Terminal açık kalsın. Tarayıcıda
+[yerel akış atölyesini](http://127.0.0.1:8086/stream-tr.html) açın.
+Sunucu gövdeyi denetimli üç parça hâlinde gönderir. Sıradaki
+parçanın düğmesi, mevcut parçanın baytları okunduktan sonra
+etkinleşir. Bu bayt konumları deneyin sırasını yönetir.
+Satır ayrıştırıcısı, parçalar farklı yerlerden bölünse de çalışır.
+
+1. **Tüm kayıtlar satır sonuyla bitiyor** seçeneğini seçin ve **Akışı başlat** düğmesine basın. Şekil 6.25'te Web Studio görünür. **Satır sonu bekleyen çözümlenmiş metin** alanında ikinci nesnenin `G` harfine kadarki bölümü vardır. Liste henüz tamamlanmamıştır.
+2. **Sonraki parçayı gönder** düğmesine basın. **Göl Atölyesi** başlığı doğru yazımıyla görünür. İkinci satır bittiği için metin tamponu boşalmıştır. Son parçayı da gönderin. Şekil 6.26'da **Music Lab** ve listenin tamamlandığını bildiren ileti görünür.
+3. Deneyi **Son kaydın satır sonu eksik** seçeneğiyle yineleyin. Kalan iki parçayı da gönderin. Şekil 6.27'de tamponda tam görünen bir JSON nesnesi olmasına rağmen yalnız ilk iki etkinlik gösterilir. Akış, son satırın ayırıcısı gelmeden bittiği için sayfa listenin kısmi olduğunu bildirir.
+4. Yeni bir akış başlatın. İlk etkinlik görünür görünmez iptal edin. İlk etkinlik ekranda kalır ve listeyi kısmi olarak tanımlayan bir iptal iletisi görünür. Bu kullanıcı işlemini üçüncü denemedeki eksik ayırıcıyla karşılaştırın.
+
+<!-- media:ndjson-pending -->
+
+<!-- media:ndjson-complete -->
+
+<!-- media:ndjson-unterminated -->
+
+**Öğretim elemanı için kontrol noktası.** Ağın zamanlamasına
+bağlanmadan aynı bölünmenin nasıl üretilebileceğini sorun.
+Testler aynı kayıtların kodlanmış baytlarını ayrıştırıcıya
+önce tek parça, sonra parça başına bir bayt olarak verir.
+İki düzen de aynı başlıkları ve boş bir tamponu üretmelidir.
+Testler, satır sonu eksik son kaydın görünmediğini de denetler.
+[Atölye kaynak kodu ve çalıştırma yönergesi](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response)
+
 ## 9.3 Eşzamanlılığı sınırlayın
 
 `Promise.all(items.map(loadItem))` bütün işleri hemen başlatır. Bir limiter en
@@ -1371,6 +1481,16 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
 63. Eski bir istek hangi temizlik işlemlerini hâlâ yapabilir?
     Hangileri görünümün sahibi olmayı gerektirir? Her biri için
     bir örnek verin.
+64. Bir parça `C3` ile bitiyor. Sonraki parça `B6` ile başlıyor.
+    İkinci parça gelmeden önce çözücünün ve satır tamponunun ayrı
+    ayrı neyi tuttuğunu açıklayın.
+65. İki geçerli satır ekranda göründükten sonra akış,
+    `{"id":"x","title":"Music Lab"}` metniyle sona eriyor. Sonunda
+    satır sonu yok. Görünümü tahmin edin ve son nesnenin neden
+    tamamlanmamış kayıt sayıldığını açıklayın.
+66. Kayıtların taşıma katmanının parça boyutlarından bağımsız
+    üretildiğini gösteren bir test tasarlayın. Çok baytlı bir
+    karakter ve CRLF kullanın.
 
 ---
 
@@ -1792,6 +1912,35 @@ Ayrım, yazmanın neyi etkilediğine bağlıdır. Bir `finally` bloğu
 iki tür işlemi de içerebilir. Ortak durumdaki değişikliklerden
 önce sahipliği denetleyin.
 
+## Yanıt 64
+
+Çözücü `C3` baytını tutar, çünkü bu bayt iki baytlık bir UTF-8
+dizisini başlatır. Uygulama yalnızca bu bayttan önce çözümlenen
+karakterleri görür. Bu karakterler yarım bir satıra aitse
+uygulama onları metin tamponunda tutar. `B6` geldiğinde çözücü
+`ö` karakterini üretir. Etkinlik ancak satır ayırıcısı da
+geldikten sonra ayrıştırılabilir.
+
+## Yanıt 65
+
+İki doğrulanmış satır görünür kalır ve sayfa listenin kısmi
+olduğunu bildirir. Üçüncü nesne geçerli JSON metnine benzer,
+ancak akış sözleşmesi kaydı tamamlamak için bir satır sonu
+gerektirir. Çözücü son işlemini bitirdiğinde nesne hâlâ satır
+tamponundadır. Ayrıştırıcı kayıt sınırı hatası bildirir ve
+üçüncü satır ekrana yazılmaz.
+
+## Yanıt 66
+
+İki geçerli satırı baytlara dönüştürün. Satırlardan birinin
+başlığında `ö` bulunsun ve satırlardan biri `\r\n` ile bitsin.
+Baytları aynı okuyucuya önce tek parça, sonra her parçada bir bayt
+olacak biçimde verin. İkinci sınama hem UTF-8 dizisini hem CRLF
+ayırıcısını böler. İki denemenin aynı sırada aynı kayıtları
+ürettiğini ve tamponun boşaldığını doğrulayın. Ayrıca satır sonu
+eksik bir son kaydı deneyin. Akışın kapanması tek başına o kaydı
+ekrana çıkarmamalıdır.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -1858,6 +2007,12 @@ iki tür işlemi de içerebilir. Ortak durumdaki değişikliklerden
     arayüz durumunu değiştirebilir.**
 56. B başladıktan sonra ortak sonuç görünümünün sahibi hangi istektir?
     **A hâlâ çalışıyor olsa da önce hangi isteğin bittiğinden bağımsız olarak B.**
+57. Bu ayrıştırıcının bir kaydı ayrıştırabilmesi için hangi sınırı
+    görmesi gerekir? **Çözümlenen metindeki satır beslemesini.
+    Varsa ondan önceki satır başına dönme karakteri de ayırıcıya aittir.**
+58. Sayfa, akış listesinin tamamlandığını ne zaman bildirmelidir?
+    **Gövde bittikten, çözücü son işlemini tamamladıktan ve bütün
+    satırlar kayıt sınırı ve doğrulama denetimlerinden geçtikten sonra.**
 
 ---
 

@@ -1,0 +1,6 @@
+.stream-readings { margin: .65rem 0 0; display: grid; gap: .55rem; }
+.stream-readings dt { font-weight: 700; color: #3c5661; }
+.stream-readings dd { margin: 0; overflow-wrap: anywhere; }
+#events { min-height: 1.5rem; padding-inline-start: 1.45rem; margin: .55rem 0; }
+#events li { padding: .15rem 0; }
+#status[data-phase="framing"] { color: #6e3024; background: #f7e9e4; }

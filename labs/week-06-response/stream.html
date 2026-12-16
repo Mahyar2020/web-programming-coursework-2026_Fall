@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From stream bytes to event records · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="stream.css">
+  <script type="module" src="stream-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="stream-tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>From stream bytes to event records</h1>
+      <p>Campus Hub · Watch complete events appear while the response is still open.</p>
+    </header>
+    <div class="bench">
+      <section class="panel" aria-labelledby="control-title">
+        <h2 id="control-title">Stream experiment</h2>
+        <label for="scenario">How the response ends</label>
+        <select id="scenario">
+          <option value="complete">All records end with a newline</option>
+          <option value="unterminated">Final record has no newline</option>
+        </select>
+        <div class="controls">
+          <button id="start" type="button">Start stream</button>
+          <button id="next" type="button" disabled>Send next part</button>
+          <button id="cancel" type="button" disabled>Cancel</button>
+        </div>
+        <p class="hint">Start sends the first part. The server waits for you before each remaining part.</p>
+      </section>
+      <section class="panel evidence" aria-labelledby="result-title">
+        <h2 id="result-title">Validated events</h2>
+        <p id="status" role="status">Start a stream to inspect the records.</p>
+        <ol id="events"></ol>
+        <dl class="stream-readings">
+          <div><dt>Bytes read</dt><dd id="bytes">0</dd></div>
+          <div><dt>Decoded text waiting for a newline</dt><dd><code id="pending">""</code></dd></div>
+        </dl>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript and reload to run the workshop.</p></noscript>
+  </main>
+</body>
+</html>

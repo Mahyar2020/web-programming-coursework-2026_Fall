@@ -13,6 +13,10 @@ const bodyTails = new Map([
 ]);
 const scenarios = new Set([...bodyTails.keys(), "status", "media"]);
 const retryCases = new Set(["recover", "budget", "missing", "exhausted"]);
+const streamPrefix = Buffer.from(
+  '{"id":"wc-01","title":"Web Studio"}\n{"id":"gl-02","title":"Göl Atölyesi"}\n',
+);
+const split = streamPrefix.indexOf(Buffer.from("ö")) + 1;
 
 function send(response, status, body = "", headers = {}) {
   response.writeHead(status, {
@@ -27,6 +31,18 @@ export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
   // The same local server serves the pages and their teaching fixtures.
   const serveFiles = createStaticServer(directory).listeners("request")[0];
   const held = new Map();
+
+  function hold(run, response, advance) {
+    const timer = setTimeout(() => response.destroy(), holdLimitMs);
+    timer.unref();
+    const pending = { timer, advance };
+    held.set(run, pending);
+    response.once("close", () => {
+      clearTimeout(timer);
+      if (held.get(run) === pending) held.delete(run);
+    });
+  }
+
   return http.createServer((request, response) => {
     const url = new URL(request.url, "http://localhost");
     if (url.pathname === "/api/retry-events") {
@@ -44,11 +60,11 @@ export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
         "Content-Type": "application/json; charset=utf-8",
       });
     }
-    if (!["/api/events", "/api/release"].includes(url.pathname)) {
+    if (!["/api/events", "/api/stream-events", "/api/release"].includes(url.pathname)) {
       return serveFiles(request, response);
     }
 
-    const method = url.pathname === "/api/events" ? "GET" : "POST";
+    const method = url.pathname === "/api/release" ? "POST" : "GET";
     if (request.method !== method) return send(response, 405, "Method not allowed", { Allow: method });
     const run = url.searchParams.get("run") ?? "";
     if (!/^[a-z0-9-]{1,64}$/.test(run)) return send(response, 400, "Missing or invalid run ID");
@@ -56,13 +72,39 @@ export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
     if (url.pathname === "/api/release") {
       const waiting = held.get(run);
       if (!waiting) return send(response, 404, "No body is waiting for this run");
-      held.delete(run);
-      clearTimeout(waiting.timer);
-      waiting.response.end(waiting.tail);
+      if (waiting.advance()) {
+        held.delete(run);
+        clearTimeout(waiting.timer);
+      }
       return send(response, 204);
     }
 
     const scenario = url.searchParams.get("case");
+    if (url.pathname === "/api/stream-events") {
+      if (!["complete", "unterminated"].includes(scenario)) {
+        return send(response, 400, "Unknown stream scenario");
+      }
+      if (held.has(run)) return send(response, 409, "This run is already waiting");
+      let releasedMiddle = false;
+      const lastLine = '{"id":"ms-03","title":"Music Lab"}';
+      hold(run, response, () => {
+        if (!releasedMiddle) {
+          releasedMiddle = true;
+          response.write(streamPrefix.subarray(split));
+          return false;
+        }
+        response.end(scenario === "complete" ? lastLine + "\n" : lastLine);
+        return true;
+      });
+      response.writeHead(200, {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-store",
+        // Fixture byte offsets let the controls advance only after each part is read.
+        "X-Workshop-Gates": `${split},${streamPrefix.length}`,
+      });
+      response.write(streamPrefix.subarray(0, split));
+      return;
+    }
     if (!scenarios.has(scenario)) return send(response, 400, "Unknown workshop scenario");
     if (scenario === "status") return send(response, 503, "Try again later", { "Retry-After": "2" });
     if (scenario === "media") {
@@ -70,13 +112,9 @@ export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
     }
     if (held.has(run)) return send(response, 409, "This run is already waiting");
 
-    const timer = setTimeout(() => response.destroy(), holdLimitMs);
-    timer.unref();
-    const pending = { response, timer, tail: bodyTails.get(scenario) };
-    held.set(run, pending);
-    response.once("close", () => {
-      clearTimeout(timer);
-      if (held.get(run) === pending) held.delete(run);
+    hold(run, response, () => {
+      response.end(bodyTails.get(scenario));
+      return true;
     });
     response.writeHead(200, {
       "Content-Type": "application/json; charset=utf-8",
