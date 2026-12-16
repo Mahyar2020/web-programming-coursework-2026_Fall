@@ -43,8 +43,8 @@ structure while keeping the core course teachable in fifteen weeks.
    reproducible package graphs, supply-chain review, separate tool evidence,
    strict compiler configuration, runtime validation, a tested bilingual Campus
    Hub laboratory, an executable six-panel concept-evidence page, an eight-part
-   engineering extension laboratory, a bilingual native-module diagnosis
-   workshop, 53 worked exercises, and an explained retrieval quiz.
+   engineering extension laboratory, bilingual native-module and checked
+   JavaScript workshops, 56 worked exercises, and an explained retrieval quiz.
 
 ## Part III — Programming on the Server and with Data
 

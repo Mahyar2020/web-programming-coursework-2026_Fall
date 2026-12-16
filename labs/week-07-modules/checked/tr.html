@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kodu denetleyin, veriyi doğrulayın · Campus Hub</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./index.html" lang="en" hreflang="en">English</a>
+      <h1>Kodu denetleyin, veriyi doğrulayın</h1>
+      <p>Kampüs Portalı · Aynı koltuk hesabını JavaScript kaynağına ve gelen JSON verisine uygulayın.</p>
+    </header>
+    <div class="workbench">
+      <section aria-labelledby="trial-title">
+        <h2 id="trial-title">Koltuk sayılarını seçin</h2>
+        <label for="seat-case">Girdi</label>
+        <select id="seat-case">
+          <option value="source">Koda yazılmış değerler</option>
+          <option value="json">Sayı içeren JSON yanıtı</option>
+          <option value="field">Kayıt sayısı metin olan JSON</option>
+          <option value="range">Kapasiteyi aşan kayıt içeren JSON</option>
+        </select>
+        <button id="calculate" type="button">Koltukları hesapla</button>
+        <p id="result-status" role="status"
+           data-source="main.js · nesne değişmezi"
+           data-loading="Seçilen girdi okunuyor."
+           data-ready="Koltuk hesabı tamamlandı."
+           data-field="Çalışma zamanındaki alan denetimi veriyi reddetti."
+           data-range="Koltuk sayıları alan kuralını ihlal ediyor."
+           data-other="Yanıt okunamadı.">Bir örnek seçip sonucu hesaplayın.</p>
+      </section>
+      <section class="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Gözlenen sonuç</h2>
+        <dl>
+          <div><dt>Girdi kaynağı</dt><dd id="input-source">—</dd></div>
+          <div><dt>Okunan değer</dt><dd id="observed-input">—</dd></div>
+          <div><dt>Boş koltuk sayısı</dt><dd id="seat-output">—</dd></div>
+          <div><dt>Tanı</dt><dd id="diagnostic">—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

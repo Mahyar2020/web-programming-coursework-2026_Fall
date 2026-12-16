@@ -31,3 +31,34 @@ Odak testlerini ders deposunun ana klasöründen çalıştırın.
 ```text
 node --test labs/week-07-modules/modules.test.mjs
 ```
+
+## Checked JavaScript / Denetlenen JavaScript
+
+Keep the same static server running. Open the [English workshop](http://127.0.0.1:8087/checked/)
+or [Türkçe atölye](http://127.0.0.1:8087/checked/tr.html). Try the source object
+and the numeric JSON response. Both produce five available seats. The string
+count fails the field check, while 13 registrations for a capacity of 12
+passes the field check and fails the seat-count rule.
+
+Aynı statik sunucu çalışırken denetlenen JavaScript sayfasını açın. Koddaki
+nesneyi ve sayı içeren JSON yanıtını deneyin. Her iki örnekte beş boş koltuk
+görünür. Metin olarak gelen kayıt sayısı alan denetiminde elenir. Kapasite
+12 iken 13 kayıt içeren veri alan denetimini geçer ve koltuk sayısı kuralında
+elenir.
+
+Run these commands from the repository root after installing dependencies.
+Bağımlılıkları kurduktan sonra komutları deponun ana klasöründe çalıştırın.
+
+```text
+node node_modules/typescript/bin/tsc --project labs/week-07-modules/checked/tsconfig.json --pretty false
+node node_modules/typescript/bin/tsc --project labs/week-07-modules/checked/tsconfig.diagnostic.json --pretty false
+node --test labs/week-07-modules/checked/checked.test.mjs
+```
+
+The first check exits successfully without output. The second deliberately
+reports TS2322 for a string argument field and TS2345 for an unvalidated
+`unknown` argument. The four automated tests should pass.
+
+İlk denetim çıktı vermeden başarıyla biter. İkincisi, metin türündeki alan
+için TS2322 ve henüz daraltılmamış `unknown` argüman için TS2345 tanısını
+bilerek üretir. Dört otomatik test de geçmelidir.

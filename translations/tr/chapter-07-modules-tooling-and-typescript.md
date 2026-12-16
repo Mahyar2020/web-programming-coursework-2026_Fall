@@ -741,6 +741,10 @@ uygundur. Her iki durumda gerekçeyi yazın ve önce sınırı yeniden tasarlama
 düşünün. Geçiş, tanı sayısı azaldığında değil; çalışma davranışı, genel sözleşme,
 test ve build doğru kaldığında tamamlanır.
 
+9.2 numaralı bölüm geçişin daha erken bir adımını gösterir.
+Tarayıcı aynı yerel modülü çalıştırmaya devam ederken mevcut
+JavaScript koltuk modelini TypeScript ile denetleyebilirsiniz.
+
 ---
 
 # 8. Yönlendirilmiş laboratuvar: tür güvenli Campus Hub
@@ -1101,6 +1105,157 @@ değerlendirilmiş olduğu için yeni kayıt oluşmaz. Chrome iki
 denemede `TypeError` verir. İlkinde başarısız istek,
 ikincisinde medya türü bu iki denemeyi ayırt eder.
 
+## 9.2 JavaScript tür denetimi atölyesi - kademeli geçişe hazırlanın
+
+9.1 numaralı bölümdeki koltuk önizlemesi bir JavaScript modeli
+içe aktarır. İşlevi çağıran kod, kayıt sayısını yanlışlıkla
+`registered: "7"` biçiminde yazabilir. Kodu okuyan kişi burada
+bir sayı kastedildiğini anlar, ancak tırnak işaretleri değeri
+metne dönüştürür. İşlevin beklediği girdiyi bir JavaScript
+belgeleme yorumuyla (JSDoc) açıklayıp TypeScript derleyicisi
+`tsc` ile dosyayı denetleyebilirsiniz. Böylece hatayı tarayıcıyı
+açmadan görürsünüz.
+
+Şekil 7.21 aynı koltuk hesabına giden iki yolu gösterir.
+Denetim sırasında TypeScript, modelin ve onu çağıran kodun
+kaynağını inceler. Çalışma sırasında tarayıcı, her istekte
+değişebilecek veri alır. Kalan koltukları hesaplamadan önce
+hangi değerleri aldığını doğrular. İki yolun da neden gerekli
+olduğunu görmek için Şekil 7.22–7.25'i karşılaştırın.
+Bütün örnekler yerel modül atölyesindeki modeli kullanır.
+
+<!-- figure:checked-js-paths -->
+
+`model.js` dosyasında `@typedef` girdi yapısına ad verir.
+`@param` bu yapıyı işlevin tek argümanıyla ilişkilendirir.
+Argüman bir nesnedir. Parametre listesindeki süslü parantezler
+nesnenin iki özelliğini ayırır. `@returns` etiketi, hesaplama
+başarıyla tamamlandığında dönen sayıyı açıklar. TypeScript ve
+kod düzenleyicileri bu yorumları okuyabilir. Tarayıcı ise işlev
+gövdesini çalıştırır. Gövde, koltuk sayılarının tam sayı
+olduğunu ve doğru sıralandığını denetler. İki alanın da türü
+`number` olsa bile bu kural ihlal edilebilir.
+[TypeScript, JSDoc başvurusu](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html).
+
+```javascript
+/** @typedef {{ capacity: number, registered: number }} SeatCounts */
+
+/**
+ * @param {SeatCounts} counts
+ * @returns {number}
+ */
+export function seatsRemaining({ capacity, registered }) {
+  if (!Number.isSafeInteger(capacity) || capacity < 0
+    || !Number.isSafeInteger(registered) || registered < 0 || registered > capacity) {
+    throw new RangeError("Expected whole seat counts with 0 <= registered <= capacity.");
+  }
+  return capacity - registered;
+}
+```
+
+`checked/tsconfig.json` dosyasındaki `allowJs`, JavaScript
+dosyalarını projeye almayı sağlar. `checkJs` bu dosyalardaki
+tür hatalarını bildirir. `noEmit`, `tsc` denetimi sırasında
+çıktı dosyası yazılmasını önler. Proje `main.js` ile başlar
+ve onun içe aktarmalarını izler. `tsconfig.diagnostic.json`
+ise kasıtlı hatalar içeren ayrı bir dosyayı başlangıç alır.
+Böylece normal sayfayı denetleyip tanı örneklerini ayrı bir
+komutla çalıştırabilirsiniz. Tarayıcı özgün `.js` dosyalarını
+Hiper Metin Aktarım Protokolü (HTTP, *Hypertext Transfer
+Protocol*) üzerinden almaya devam eder.
+[TypeScript, checkJs](https://www.typescriptlang.org/tsconfig/checkJs.html).
+[TypeScript, noEmit](https://www.typescriptlang.org/tsconfig/noEmit.html).
+
+Sayfa dışarıdan gelen JavaScript Nesne Gösterimi (JSON,
+*JavaScript Object Notation*) metnini çözümler ve ortaya çıkan
+değeri JSDoc ile `unknown` olarak işaretler. Çalışma zamanındaki
+alan denetimi, bir nesne geldiğini ve iki gerekli alanın da
+sayı olduğunu doğrular. Dönüş türünün yorumunda yer alan
+`import("../model.js").SeatCounts`, denetleyiciye hangi türü
+okuyacağını söyler. Hesabı çalışma zamanında yapan işlevi
+`main.js` dosyasındaki JavaScript içe aktarma bildirimi sağlar.
+Alanlar doğrulandıktan sonra `seatsRemaining` kapasite kuralını
+denetler. JSON gövdesinde bir sayı metin olarak gelirse alan
+denetimi başarısız olur. İki alan da sayı olduğu hâlde 12
+koltuğa 13 kayıt verilirse alan denetimi geçilir ve kapasite
+kuralı ihlal edilir.
+[TypeScript El Kitabı, tür daraltma](https://www.typescriptlang.org/docs/handbook/2/narrowing.html).
+
+**Laboratuvar.** Ders deposunda `package.json` dosyasını içeren
+klasöre gidin. Proje bağımlılıkları eksikse `npm ci` komutunu
+çalıştırın. 9.1 numaralı bölümdeki sunucu hâlâ çalışıyorsa
+onu kullanmaya devam edin. Sunucu kapalıysa aşağıdaki komutla
+başlatın ve terminali açık bırakın.
+
+```text
+node scripts/serve-static.mjs labs/week-07-modules 8087
+```
+
+Chrome veya Edge'de [JavaScript tür denetimi atölyesini](http://127.0.0.1:8087/checked/tr.html)
+açın. Dosyalar [JavaScript denetim laboratuvarı klasöründedir](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-07-modules/checked).
+
+Dördüncü adıma geldiğinizde aşağıdaki komutları ikinci terminalde
+çalıştırın. Ders deposunun ana klasöründen başlayın.
+
+```text
+cd labs/week-07-modules/checked
+node ../../../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false
+node ../../../node_modules/typescript/bin/tsc -p tsconfig.diagnostic.json --pretty false
+```
+
+1. **Koda yazılmış değerler** seçeneğini seçin ve **Koltukları
+   hesapla** düğmesine basın. Şekil 7.22'deki girdi kaynağı ile
+   sonucu karşılaştırın. Sayfa modeli koda yazılmış bir nesneyle
+   çağırır ve beş boş koltuk gösterir.
+2. **Sayı içeren JSON yanıtı** seçeneğini çalıştırın. Şekil
+   7.23'te aynı sonuç, sunucudan alınan gövdeden elde edilir.
+   Düğmeye yeniden basmadan önce Geliştirici Araçları'nda
+   **Network** sekmesini açın. `numeric.json` isteğini bulup
+   yanıt gövdesini inceleyin. Sayfa değerleri modele vermeden
+   önce alanları doğrular.
+3. **Kayıt sayısı metin olan JSON** seçeneğini çalıştırın. Sunucu,
+   geçerli JSON ve `200` durumu gönderse de kayıt alan
+   sözleşmesini ihlal edebilir. Şekil 7.24'te `"7"` çevresindeki
+   tırnaklar reddin nedenini gösterir. Ardından **Kapasiteyi
+   aşan kayıt içeren JSON** seçeneğini deneyin. Şekil 7.25 ile
+   karşılaştırın. İki alan da sayıdır. Hesaplama, aralarındaki
+   ilişkiyi reddeder.
+4. Ders deposunun ana klasöründe ikinci bir terminal açın
+   ve yukarıdaki dizin değiştirme ve TypeScript komutlarını
+   çalıştırın. İlk TypeScript denetimi çıktı vermeden başarıyla
+   biter. İkinci denetim iki tanıyı bilerek üretir.
+   İki yapılandırmanın yanındaki `diagnostic.js` dosyasını
+   açın. Üçüncü satırdaki **TS2322**, sayı beklenen alana
+   tırnak içinde bir değer verildiğini bildirir. Yedinci
+   satırdaki **TS2345**, `unknown` olarak işaretlenen değerin
+   doğrudan modele verildiğini gösterir. Tanıların önerdiği
+   çözümler farklıdır. Bildiğiniz argüman için sayı verin.
+   Bilinmeyen argümanı ise çağrıdan önce denetleyip türünü
+   daraltın.
+5. Aynı terminalde `node --test checked.test.mjs` komutunu
+   çalıştırın. Dört test geçmelidir. Testler iki derleyici
+   yapılandırmasını, geçerli yanıtı, hatalı alanı ve geçersiz
+   koltuk sayılarını sınar. Geçiş alıştırması için normal
+   JavaScript projesi denetimden geçtiği hâlde sayfanın iki
+   JSON girdisini neden reddettiğini açıklayın.
+
+<!-- media:checked-js-source -->
+
+<!-- media:checked-js-json -->
+
+<!-- media:checked-js-field -->
+
+<!-- media:checked-js-range -->
+
+**Beklenen kanıt.** Kabul edilen iki girdinin çıktısını ve
+reddedilen her girdide başarısız olan ilk denetimi yazın.
+İki tanı kodunu ve bunlara yol açan çağrıların yerlerini
+kaydedin. Kademeli geçişte bir modülü `.ts` dosyasına
+çevirirken bu sonuçları koruyabilirsiniz. Çalışma zamanı
+denetimlerini koruyun, sınır testlerini yeniden çalıştırın ve
+bir sonraki modüle geçmeden önce aynı tarayıcı davranışını
+gördüğünüzü doğrulayın.
+
 ## Temeller laboratuvarı 7 - Modül sınırı veri doğrulamasının yerini tutmaz
 
 Network panelinde `index.html`, `app.js` ve `model.js` dosyalarının yüklenmesini izleyin. `events.json` ayrı bir istekle gelir. Bu örnekte kaynak modülleri tek tek gözlemleyebilmek için statik sunucuda doğrudan JavaScript modülleri kullanılır. Yedinci haftanın Vite derlemesi aynı kaynakları daha az sayıda çıktı dosyasına dönüştürebilir. Sorumluluklar yine ayrıdır. Bir modülün adresinin çözümlenmesi, JSON yanıtındaki alanın doğru türde olduğunu kanıtlamaz.
@@ -1179,6 +1334,18 @@ Network panelinde `index.html`, `app.js` ve `model.js` dosyalarının yüklenmes
     sayısı görünüyor ancak yeni kayıt eklenmiyor. Sayının
     ve kaydın neyi gösterdiğini açıklayın. Deneyi temiz
     bir modül grafiğiyle nasıl tekrarlarsınız?
+54. Bir çağrıda `registered` değeri `"7"` biçiminde yazılmış.
+    Başka bir çağrıda yanıttan gelen `unknown` değer
+    verilmiş. Tür denetleyicisinin neyi saptayabileceğini
+    ve iki çağrıyı nasıl düzelteceğinizi açıklayın.
+55. Denetlenen proje tür denetiminden geçiyor. Tarayıcı
+    `{"capacity":12,"registered":13}` gövdesini alıyor ve
+    reddediyor. Hangi denetim başarılı, hangisi başarısız?
+    Denetleyici kaynak kodu neden kabul ediyor?
+56. Bir arkadaşınız, `tsc --project tsconfig.json` komutunun
+    atölye için tarayıcı dosyaları üreteceğini düşünüyor.
+    Komutun ne yaptığını nasıl doğrulayacağınızı ve
+    tarayıcının hangi dosyaları çalıştırdığını açıklayın.
 
 ---
 
@@ -1436,6 +1603,39 @@ ardından iki tıklamayı tekrarlayın. İlkinde bir, ikincisinde
 sıfır yeni kayıt bekleyin. İki tıklamada da modül adresini
 aynı tutun.
 
+## Yanıt 54
+
+İlk çağrı, `SeatCounts` türünün sayı istediği alana türü
+bilinen bir metin koyuyor. Değer doğrudan kaynak koda
+yazılıyorsa `7` sayısını kullanın. Bir giriş alanından
+geliyorsa önce o sınırın kurallarına göre dönüştürüp
+doğrulayın. İkinci çağrıda denetleyici yalnızca değerin
+`unknown` türünde olduğunu bilir. Değeri çalışma zamanındaki
+alan denetimine verin. Bu işlev iki sayısal alanı doğrular ve
+bir `SeatCounts` nesnesi döndürür. Böylece iki onarım da
+modelin sözleşmesini karşılar ve veriyi geldiği sınırda
+denetler.
+
+## Yanıt 55
+
+Alan denetimi iki sayısal alanı da kabul eder. Model,
+kayıt sayısı kapasiteyi aştığı için gövdeyi reddeder.
+Kaynak kod tür denetiminden geçer çünkü bilinmeyen girdiyi
+kullanmadan önce doğrular ve modele doğru türde bir nesne
+verir. Sayı türü, alanların hangi türden değerler tuttuğunu
+bildirir. İki alan arasındaki ilişkiyi çalışma zamanı
+kuralı denetler.
+
+## Yanıt 56
+
+Yapılandırmada `noEmit: true` ayarını bulun ve derleyiciyi
+çalıştırın. Başarılı çalışmada komut çıktı vermez ve yeni
+JavaScript dosyası oluşmaz. Yerel statik sunucuyu başlatın.
+Network sekmesinde `main.js`, `data.js` ve
+`../model.js` dosyalarını inceleyin. Tarayıcı bu kaynak
+dosyalarını doğrudan yükler. Tarayıcıda gözlenen JavaScript
+davranışıyla derleyici sonucu iki ayrı kanıttır.
+
 # 12. Kısa sınav
 
 1. Named import hangisidir? A) donmuş kopya B) canlı salt okunur binding C) global
@@ -1470,6 +1670,13 @@ aynı tutun.
     yanıtından hangi karşılaştırma ayırır?
     A) HTTP durumu ve Content-Type B) Koltuk sayısı
     C) Dışa aktarma sayısı D) TypeScript bildirim sayısı E) Dosya boyutu
+18. Hangi yapılandırma JavaScript dosyalarında tür hatalarını
+    bildirir ve derlenmiş dosya yazmaz?
+    A) Tek başına `types` B) JavaScript dâhilken `checkJs` ve `noEmit`
+    C) Tek başına `target` D) `skipLibCheck` E) `lib: ["DOM"]`
+19. İki alan da sayıysa 12 koltuk için 13 kaydı hangi denetim
+    reddeder? A) İçe aktarma çözümlemesi B) `@typedef`
+    C) JSON sözdizimi D) Medya türü E) Modelin çalışma zamanı kapasite kuralı
 
 ## Kısa sınav yanıtları
 
@@ -1499,6 +1706,12 @@ numaralı bölümdeki tarayıcı kayıtlarına dönün.
     Düz metin örneği ise `200` durumuyla desteklenmeyen bir
     medya türü taşır. Tarayıcının neden reddettiğini başlık
     kanıtı gösterir.
+18. **B.** `allowJs` JavaScript dosyalarını projeye alır,
+    `checkJs` dosyaları denetler ve `noEmit` çıktı
+    yazılmasını önler.
+19. **E.** İki sayı da alan türü denetimini geçer ve
+    başarıyla çözümlenir. `registered <= capacity`
+    ilişkisi çalışma zamanındaki model kuralıdır.
 
 ---
 
@@ -1549,6 +1762,12 @@ başarısız içe aktarmanın bir değerlendirme kaydı bırakacağını
 tahmin etmelerini isteyin. İki istek de 200 durumuyla
 sonuçlandığında neden farklı aşamalarda hata çıkabileceğini
 Network kaydı ve tarayıcı mesajıyla açıklamalarını isteyin.
+
+JavaScript tür denetimi atölyesinde, tarayıcı çalışmadan
+önce TypeScript'in hangi hatayı bildirebileceğini öğrencilere
+tahmin ettirin. Sonra proje denetimi başarılıyken reddedilen
+iki JSON yanıtını gösterin ve her kaydı hangi denetimin
+reddettiğini sorun.
 
 ## Standartlar ve ileri okuma
 

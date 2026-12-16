@@ -433,6 +433,22 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-07-native-evaluation-en.png",
         "Figure 7.20. The runtime-error module adds a mark and then throws a range error. The import rejects after evaluation begins.",
     ),
+    "checked-js-source": (
+        ROOT / "assets" / "images" / "week-07-checked-source-en.png",
+        "Figure 7.22. The checked application runs its JavaScript source in the browser. The object literal gives five available seats.",
+    ),
+    "checked-js-json": (
+        ROOT / "assets" / "images" / "week-07-checked-json-en.png",
+        "Figure 7.23. The browser reads numeric JSON. Field validation and the seat-count rule both pass, yielding five seats.",
+    ),
+    "checked-js-field": (
+        ROOT / "assets" / "images" / "week-07-checked-field-en.png",
+        "Figure 7.24. The JSON parses, but the registered field is a string. The runtime reader rejects the field before calculation.",
+    ),
+    "checked-js-range": (
+        ROOT / "assets" / "images" / "week-07-checked-range-en.png",
+        "Figure 7.25. Both fields are numbers. The model rejects the record because registrations exceed capacity.",
+    ),
     "week-07-production-output": (
         ROOT / "assets" / "images" / "week-07-production-output.png",
         "Figure 7.14. Campus Hub running from the production directory. The three event cards show that the built application fetched, validated, and rendered its JSON fixture.",
@@ -496,6 +512,10 @@ MEDIA_MAX_HEIGHT_MM = {
     "chapter-07-module-workshop": 92,
     "chapter-07-two-safety-gates": 92,
     "week-07-production-output": 105,
+    "checked-js-source": 80,
+    "checked-js-json": 80,
+    "checked-js-field": 80,
+    "checked-js-range": 80,
     "native-module-preview": 85,
     "native-module-missing": 85,
     "native-module-media": 85,
@@ -544,6 +564,10 @@ TURKISH_MEDIA_CAPTIONS = {
     "native-module-media": "Şekil 7.18. Tarayıcı düz metin yanıtını değerlendirmeden önce reddeder. Değerlendirme listesine yeni kayıt eklenmez.",
     "native-module-linking": "Şekil 7.19. Tarayıcı remainingSeats dışa aktarma adının eksik olduğunu bildirir. Bağlama, giriş modülü değerlendirme kaydı bırakmadan durur.",
     "native-module-evaluation": "Şekil 7.20. runtime-error modülü bir kayıt ekler, ardından aralık hatası verir. İçe aktarma, değerlendirme başladıktan sonra reddedilir.",
+    "checked-js-source": "Şekil 7.22. Denetlenen uygulama JavaScript kaynağını tarayıcıda çalıştırır. Koda yazılmış nesne beş boş koltuk verir.",
+    "checked-js-json": "Şekil 7.23. Tarayıcı sayı içeren JSON'u okur. Alan denetimi ve koltuk sayısı kuralı geçilir, beş boş koltuk bulunur.",
+    "checked-js-field": "Şekil 7.24. JSON çözümlenir, ancak registered alanı metindir. Çalışma zamanı okuyucusu alanı hesaplamadan önce reddeder.",
+    "checked-js-range": "Şekil 7.25. İki alan da sayıdır. Kayıt sayısı kapasiteyi aştığı için model kaydı reddeder.",
     "week-05-browser-output": "Şekil 5.8. Tamamlanmış Campus Hub etkinlik gezgini etiketli filtreleri, nazik sonuç durumunu, çizilmiş etkinlik kartlarını, uygunluk bilgisini ve kaydetme denetimlerini gösterir.",
     "submit-trace-blocked": "Şekil 5.12. Boş alanın invalid olayını form yakalar. submit olayı oluşmaz.",
     "submit-trace-handled": "Şekil 5.13. Form, denetim düğmesiyle başlatılan submit olayını alır. İşleyici gezinmeyi iptal eder ve iki girdiyi gösterir.",
@@ -644,6 +668,10 @@ TURKISH_MEDIA_FILES = {
     "native-module-media": ROOT / "assets" / "images" / "week-07-native-media-tr.png",
     "native-module-linking": ROOT / "assets" / "images" / "week-07-native-linking-tr.png",
     "native-module-evaluation": ROOT / "assets" / "images" / "week-07-native-evaluation-tr.png",
+    "checked-js-source": ROOT / "assets" / "images" / "week-07-checked-source-tr.png",
+    "checked-js-json": ROOT / "assets" / "images" / "week-07-checked-json-tr.png",
+    "checked-js-field": ROOT / "assets" / "images" / "week-07-checked-field-tr.png",
+    "checked-js-range": ROOT / "assets" / "images" / "week-07-checked-range-tr.png",
     "panel-notice-failed": ROOT / "assets" / "images" / "week-06-panel-notice-failed-tr.png",
     "panel-notice-first": ROOT / "assets" / "images" / "week-06-panel-notice-first-tr.png",
     "timing-comparison": ROOT / "assets" / "images" / "week-06-timing-comparison-tr.png",
@@ -1137,6 +1165,7 @@ class ConceptFigure(Flowable):
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
         "native-module-phases": "Figure 7.15. Read left to right to follow a native module graph from fetching to evaluation. Each step supplies the next.",
+        "checked-js-paths": "Figure 7.21. TypeScript checks the source call. In the browser, the field reader and model check the actual data.",
         "module-specifier-resolution": "Figure 7.2. Relative, root-relative, absolute, and bare specifiers need different resolution evidence.",
         "package-lock-install": "Figure 7.3. The manifest declares requirements, the lockfile records exact resolution, and npm generates the installed dependency tree.",
         "dependency-trust-gate": "Figure 7.4. A dependency should pass need, maintenance, ownership, license, advisory, and lockfile review before entering the project.",
@@ -1222,6 +1251,7 @@ class ConceptFigure(Flowable):
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
         "native-module-phases": "Şekil 7.15. Modül grafiğini getirmeden değerlendirmeye kadar soldan sağa izleyin. Her aşama sonraki aşamaya veri sağlar.",
+        "checked-js-paths": "Şekil 7.21. TypeScript kaynak koddaki çağrıyı denetler. Tarayıcıda alan okuyucusu ve model gerçek veriyi doğrular.",
         "module-specifier-resolution": "Şekil 7.2. Göreli, köke göreli, mutlak ve yalın belirticiler farklı çözümleme kanıtları gerektirir.",
         "package-lock-install": "Şekil 7.3. Bildirim gereksinimleri açıklar, kilit dosyası tam çözümlemeyi kaydeder ve npm kurulu bağımlılık ağacını üretir.",
         "dependency-trust-gate": "Şekil 7.4. Bir bağımlılık projeye girmeden önce gereklilik, bakım, sahiplik, lisans, güvenlik bildirimi ve kilit dosyası incelemesinden geçmelidir.",
@@ -1422,6 +1452,7 @@ class ConceptFigure(Flowable):
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
             "native-module-phases": 68,
+            "checked-js-paths": 84,
             "module-specifier-resolution": 80,
             "package-lock-install": 78,
             "dependency-trust-gate": 84,
@@ -3614,6 +3645,49 @@ class ConceptFigure(Flowable):
             c.setFont("BookSans", 7.8)
             for y, label in zip((24, 19), detail):
                 c.drawCentredString(x + w / 2, y * mm, label)
+
+    def _draw_checked_js_paths(self, c):
+        if self.language == "tr":
+            paths = (
+                ("Kaynak kod denetimi", (
+                    ("JavaScript ve JSDoc", "Çağrı ve tür açıklaması"),
+                    ("TypeScript denetimi", "Alanların türlerini karşılaştır"),
+                    ("Denetim sonucu", "Örneğin TS2322"),
+                )),
+                ("Tarayıcıda çalışma", (
+                    ("JSON verisini oku", "İlk tür: unknown"),
+                    ("Alanları doğrula", "Sayı türlerini denetle"),
+                    ("Kapasite kuralı", "Sonucu hesapla veya hatayı göster"),
+                )),
+            )
+        else:
+            paths = (
+                ("Check the source", (
+                    ("JavaScript and JSDoc", "Call and type description"),
+                    ("TypeScript check", "Compare field types"),
+                    ("Checking result", "For example, TS2322"),
+                )),
+                ("Run in the browser", (
+                    ("Read the JSON value", "Initial type: unknown"),
+                    ("Validate fields", "Check for numeric values"),
+                    ("Apply the capacity rule", "Calculate or show an error"),
+                )),
+            )
+        xs, widths = self._horizontal_layout([43, 47, 44], left_mm=8, right_mm=8)
+        for (heading, stages), base in zip(paths, (50, 20)):
+            c.setFillColor(INK)
+            c.setFont("BookSans-Bold", 8.4)
+            c.drawString(xs[0], (base + 18) * mm, heading)
+            for i, (x, width, (stage, detail)) in enumerate(zip(xs, widths, stages)):
+                fill, stroke = (PALE_TEAL, TEAL) if i == 2 else (PALE_BLUE, BLUE)
+                self._box(c, x, base * mm, width, 12 * mm, stage,
+                          fill=fill, stroke=stroke, size=8.1)
+                if i:
+                    center = (base + 6) * mm
+                    self._arrow(c, xs[i - 1] + widths[i - 1], center, x, center)
+                c.setFillColor(MUTED)
+                c.setFont("BookSans", 7.5)
+                c.drawCentredString(x + width / 2, (base - 4.5) * mm, detail)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)

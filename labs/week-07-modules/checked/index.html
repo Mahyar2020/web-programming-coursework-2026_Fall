@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check the code, read the data · Campus Hub</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Check the code, read the data</h1>
+      <p>Campus Hub · Use the same seat calculation with JavaScript source and with incoming JSON.</p>
+    </header>
+    <div class="workbench">
+      <section aria-labelledby="trial-title">
+        <h2 id="trial-title">Choose the seat counts</h2>
+        <label for="seat-case">Input</label>
+        <select id="seat-case">
+          <option value="source">Values written in code</option>
+          <option value="json">Numeric JSON response</option>
+          <option value="field">JSON with a string count</option>
+          <option value="range">JSON with too many registrations</option>
+        </select>
+        <button id="calculate" type="button">Calculate seats</button>
+        <p id="result-status" role="status"
+           data-source="main.js · object literal"
+           data-loading="Reading the selected input."
+           data-ready="The seat calculation succeeded."
+           data-field="The runtime field check rejected the data."
+           data-range="The seat counts violate the domain rule."
+           data-other="The response could not be read.">Choose a case and calculate the result.</p>
+      </section>
+      <section class="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Observed result</h2>
+        <dl>
+          <div><dt>Input source</dt><dd id="input-source">—</dd></div>
+          <div><dt>Value read</dt><dd id="observed-input">—</dd></div>
+          <div><dt>Available seats</dt><dd id="seat-output">—</dd></div>
+          <div><dt>Diagnostic</dt><dd id="diagnostic">—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

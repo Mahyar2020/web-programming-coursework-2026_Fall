@@ -1010,6 +1010,10 @@ Migration is complete only when runtime behavior, public contracts, tests and
 build output remain correct. A lower diagnostic count is useful evidence, not
 the product goal.
 
+Section 9.2 shows an earlier migration step. It checks the existing
+JavaScript seat model while the browser continues to run the same
+native module.
+
 ---
 
 # 8. Guided laboratory: typed Campus Hub modules
@@ -1402,6 +1406,147 @@ because the same module already evaluated. Two cases produce a
 browser `TypeError` in Chrome. The unsuccessful request in one
 case and the media type in the other distinguish them.
 
+## 9.2 Checked JavaScript workshop - prepare a gradual migration
+
+The seat preview from Section 9.1 already imports a native
+JavaScript model. A caller can still make a mistake when it writes
+`registered: "7"`. A person reading the code recognizes a count,
+but the quotes make the value a string. You can make the caller's
+mistake visible before opening the browser by describing the
+function's input in a JavaScript documentation comment (JSDoc)
+and asking the TypeScript compiler, `tsc`, to check the file.
+
+Figure 7.21 shows two paths to the same seat calculation. At
+check time, TypeScript examines the model and the caller's source.
+At run time, the browser fetches data that can vary from request
+to request. The browser must establish what it received before
+it can calculate the remaining seats. To see why both paths
+matter, compare Figures 7.22–7.25. The examples share the model
+from the native module workshop.
+
+<!-- figure:checked-js-paths -->
+
+In `model.js`, `@typedef` names the shape of the input and
+`@param` associates it with the function's one argument. That
+argument is an object. The braces in the parameter list unpack its
+two properties. The `@returns` tag describes the number the function
+returns when the calculation succeeds. The comments are available to
+TypeScript and editors. The browser runs the function body, including
+the rule that the two values must be whole seat counts in the right
+order. Two properties of type `number` can still violate the rule.
+[TypeScript, JSDoc Reference](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html).
+
+```javascript
+/** @typedef {{ capacity: number, registered: number }} SeatCounts */
+
+/**
+ * @param {SeatCounts} counts
+ * @returns {number}
+ */
+export function seatsRemaining({ capacity, registered }) {
+  if (!Number.isSafeInteger(capacity) || capacity < 0
+    || !Number.isSafeInteger(registered) || registered < 0 || registered > capacity) {
+    throw new RangeError("Expected whole seat counts with 0 <= registered <= capacity.");
+  }
+  return capacity - registered;
+}
+```
+
+In `checked/tsconfig.json`, `allowJs` makes JavaScript available
+to the project and `checkJs` reports type errors in those files.
+`noEmit` tells `tsc` to check without writing output files. The
+config starts with `main.js` and follows its imports. The
+`tsconfig.diagnostic.json` project starts with a separate file of
+deliberate mistakes, so you can run the ordinary page's checks
+and reproduce the diagnostic cases independently. The browser
+still receives the original `.js` files over Hypertext Transfer
+Protocol (HTTP). [TypeScript, checkJs](https://www.typescriptlang.org/tsconfig/checkJs.html).
+[TypeScript, noEmit](https://www.typescriptlang.org/tsconfig/noEmit.html).
+
+To read external JavaScript Object Notation (JSON), the page
+records the parsed value as `unknown` with a JSDoc annotation.
+The runtime field reader checks that it received an object
+containing the two required numbers. Its return annotation
+`import("../model.js").SeatCounts` looks up a type for the checker
+inside a comment. The JavaScript import statement in `main.js`
+supplies the actual calculation at runtime. After the field
+reader succeeds, `seatsRemaining` checks the capacity rule. A
+string in the JSON body fails the field check. Two numbers with
+13 registrations for 12 seats pass the field check and fail the
+capacity rule.
+[TypeScript Handbook, narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html).
+
+**Laboratory.** From the coursework folder containing
+`package.json`, run `npm ci` if the project's dependencies are
+missing. Reuse the server from Section 9.1 if it is still running.
+Otherwise, start it with the following command and leave its
+terminal open.
+
+```text
+node scripts/serve-static.mjs labs/week-07-modules 8087
+```
+
+Open [the checked JavaScript workshop](http://127.0.0.1:8087/checked/)
+in Chrome or Edge. The files are in
+[the checked JavaScript lab folder](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-07-modules/checked).
+
+Use the following commands in the second terminal when you reach
+step 4. Start from the coursework root.
+
+```text
+cd labs/week-07-modules/checked
+node ../../../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false
+node ../../../node_modules/typescript/bin/tsc -p tsconfig.diagnostic.json --pretty false
+```
+
+1. Select **Values written in code** and click **Calculate seats**.
+   Compare the source and result in Figure 7.22. The page calls
+   the model with an object literal and shows five free seats.
+2. Select **Numeric JSON response**. In Figure 7.23 the page shows
+   the same result from a fetched body. In Developer Tools, open
+   **Network** before clicking the button again. Find
+   `numeric.json` and inspect its response body. The browser uses
+   the field reader before passing the values to the model.
+3. Select **JSON with a string count**. The server can return
+   `200` and valid JSON while the record violates the field
+   contract. In Figure 7.24 the quotes around `"7"` explain the
+   rejection. Then try **JSON with too many registrations**.
+   Compare Figure 7.25. Both fields are numeric and the
+   calculation rejects the relationship between them.
+4. Open a second terminal in the coursework folder and run the
+   directory and TypeScript commands shown above.
+   The first TypeScript check exits successfully without output.
+   The second deliberately reports two diagnostics.
+   Open `diagnostic.js` next to the two configurations. On line
+   3, **TS2322** identifies the quoted count passed to the numeric
+   field. On line 7, **TS2345** identifies the value marked as
+   `unknown` being passed directly to the model. The two
+   diagnostics point to different repairs. Supply a number
+   for a known argument, and check and narrow an unknown
+   argument before the call.
+5. In the same terminal, run `node --test checked.test.mjs`.
+   Expect four passing tests. The suite checks both compiler
+   configurations, a valid response, a bad field, and invalid
+   seat counts. For a migration exercise, explain why the
+   ordinary JavaScript project can pass the compiler check
+   while the page still rejects two JSON inputs.
+
+<!-- media:checked-js-source -->
+
+<!-- media:checked-js-json -->
+
+<!-- media:checked-js-field -->
+
+<!-- media:checked-js-range -->
+
+**Expected evidence.** Record the output for the two accepted
+inputs and the first failed check for each rejected input.
+Keep the two diagnostic codes and the locations of the calls
+that caused them. A gradual migration can preserve this
+baseline when you convert a module to `.ts`: keep the runtime
+guards, rerun the boundary tests, and confirm the same browser
+behavior before changing another module.
+
 ## Foundations clinic 7 - A module boundary is not a data guarantee
 
 Trace `index.html` to `app.js` and then `model.js` in the Network panel. A separate request loads `events.json`. This version deliberately uses native JavaScript modules on a static server so each source module is observable. Week 7's Vite build may combine source files into fewer generated files, but the responsibilities remain the same. Locating a module proves it can be fetched; it does not prove that a field in a JSON response has the right type.
@@ -1483,6 +1628,16 @@ Figure C.1 in the clinic appendix shows the browser evidence.
     count but adds zero marks. Explain what the count and the mark
     establish. How would you repeat the experiment from a clean
     module graph?
+54. In one call site, `registered` is written as `"7"`. Another
+    call passes an `unknown` value from a response. Explain what
+    the checker can establish and how to repair each call.
+55. The checked project passes. The browser receives
+    `{"capacity":12,"registered":13}` and rejects it. Which
+    check succeeds, which check fails, and why does the checker
+    accept the source?
+56. A colleague expects `tsc --project tsconfig.json` to create
+    browser assets for this workshop. Explain how to verify
+    what it does and identify the files the browser runs.
 
 ---
 
@@ -1837,6 +1992,37 @@ repeat the two clicks. On the first click, expect one new mark.
 On the second, expect zero. Keep the module address the same
 between clicks.
 
+## Answer 54
+
+The first caller supplies a known string where `SeatCounts`
+requires a number. If the count is a source literal, use the
+number `7`. If it comes from an input field, parse and validate
+it under that boundary's rules first. In the second caller,
+the checker knows only that the type is `unknown`. Pass it to
+the runtime field reader, which verifies both numeric properties
+and returns a `SeatCounts` object. Both repairs meet the public
+contract while preserving a check where the data comes from.
+
+## Answer 55
+
+The field reader accepts both numeric properties. The model
+then rejects the record because registrations exceed capacity.
+The source passes TypeScript checking because it validates the
+unknown input before use and passes a correctly typed object
+to the model. The numeric type says what sort of values the
+properties hold. It leaves the relationship between the fields
+to the runtime rule.
+
+## Answer 56
+
+Inspect `noEmit: true` in the configuration and run the compiler.
+A successful run exits without output, including without new
+JavaScript files. Start the local static server and inspect
+`main.js`, `data.js`, and `../model.js` in the Network panel.
+The browser loads those authored files directly. Its JavaScript
+execution and the compiler result provide two separate pieces
+of evidence about the workshop.
+
 # 12. Retrieval quiz
 
 1. Which statement about a named import is correct?
@@ -1883,6 +2069,14 @@ between clicks.
     module response served as plain text?
     A. HTTP status and Content-Type B. Seat counts C. Number of exports
     D. Number of TypeScript declarations E. Module file size
+18. Which configuration makes TypeScript report errors in
+    JavaScript files without writing compiled files?
+    A. `types` alone B. `checkJs` and `noEmit` with JavaScript included
+    C. `target` alone D. `skipLibCheck` E. `lib: ["DOM"]`
+19. Which check rejects 13 registrations for 12 seats when both
+    counts are numbers?
+    A. Import resolution B. `@typedef` C. JSON syntax
+    D. Media type E. The model's runtime capacity rule
 
 ## Quiz answers and explanations
 
@@ -1918,6 +2112,11 @@ for the questions about module failures.
 17. **A.** The missing file gives a failed response in this lab.
     The plain-text case returns `200` with an unsupported media type,
     so the header evidence identifies the browser's rejection.
+18. **B.** `allowJs` includes the JavaScript, `checkJs` checks it,
+    and `noEmit` keeps the checker from writing output.
+19. **E.** Both numbers pass the field type check and parse
+    successfully. The relationship `registered <= capacity`
+    is a runtime domain rule.
 
 ---
 
@@ -1983,6 +2182,11 @@ In the native module workshop, ask students to predict which of the
 failing imports will add a mark before they run the cases. Have them
 use the Network record and the browser's message to explain why two
 requests with status 200 can still fail at different stages.
+
+For the checked JavaScript workshop, have students predict which
+failure TypeScript can report before the browser runs. Then show
+the two rejected JSON responses after a successful project check
+and ask which guard rejected each record.
 
 ## Standards and further study
 
