@@ -2009,6 +2009,152 @@ bir tamamlanma ise denetimin ne zaman yapılacağını gösterir.
 
 ---
 
+Tablo 6.7'yi bir başlangıç noktası olarak kullanın. Konsolda
+gördüğünüz mesajı Network, Sources, Application veya Performance
+panelindeki kanıtla karşılaştırın. Aynı belirti farklı
+sorunlardan kaynaklanabilir.
+
+## 10.1 Yanıt tanılama atölyesi - son adresi izleyin
+
+Bir öğrencinin Kampüs Portalı'ndaki etkinlik listesinin kaybolduğunu
+bildirdiğini düşünün. Size durum kodu `200` olan bir istek
+gösteriyor. Bu kod, sunucunun bir isteği HTTP düzeyinde başarıyla
+yanıtladığını bildirir. Etkinlik okuyucusuna hangi yanıtın ulaştığını
+ayrıca saptamanız gerekir. Konsolda bir JSON hatası görürseniz
+Tablo 6.7'deki kanıtlarla başlayın. Önce istenen adresi, durum kodunu
+ve yanıt başlıklarını okuyun. Ardından son adresteki yanıtı inceleyin
+ve içeriğini etkinlik okuyucusunun beklentileriyle karşılaştırın.
+
+Şekil 6.47 bu atölyede HTML yanıtı almanın iki yolunu gösterir.
+İlkinde uygulama etkinlik listesini ister. Sunucu `302 Found`
+durum kodunu ve `Location` başlığında `/clinic-sign-in` yolunu
+gönderir. Fetch, varsayılan yönlendirme kipinde bu adresi izler.
+Yerel gösterim sayfası `200` durumuyla bir HTML belgesi gönderir.
+Fetch, uygulamaya son yanıtı verir. Bu yanıtta `redirected` değeri
+`true` olur ve `response.url` son adresi verir. Yönlendirme Fetch
+isteğinin içinde gerçekleştiği için tarayıcının açık sekmesi
+atölye sayfasında kalır.
+[RFC 9110, 302 Found](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.3).
+[MDN, Response.redirected](https://developer.mozilla.org/en-US/docs/Web/API/Response/redirected).
+
+İkinci yolda etkinlik adresinin kendisi, genel gezinme sayfasını
+`200` durumuyla döndürür. İstenen adresle son adres aynıdır.
+Bu senaryo, uygulama programlama arayüzüne (API, *Application
+Programming Interface*) ayrılmış bir adresi genel sayfa
+işleyicisinin yanıtladığı bir siteyi canlandırır. İki yol da
+aynı medya türü denetiminde durur. Hangi rotayı inceleyeceğinizi
+yönlendirme zinciri belirler. Yönlendirme varsa API isteğinin
+neden bir sayfa adresine gönderildiğini araştırın. Doğrudan HTML
+yanıtında ilk API yolunu hangi işleyicinin karşıladığına bakın.
+Atölyede iki HTML yanıtını da yerel ders sunucusu verir.
+
+<!-- figure:clinic-response-paths -->
+
+İstek başlığı `Accept: application/json`, istemcinin hangi
+gösterimi istediğini söyler. Sunucunun gönderdiği türü görmek
+için yanıtın `Content-Type` başlığına bakın. Okuyucuda
+`response.ok` başarılı bir HTTP durumunu denetler. Medya türü
+denetimi ise bu uç nokta için `application/json` türünü arar.
+Sunucu, türün yanına `charset=utf-8` gibi bir parametre ekleyebilir.
+Denetim, noktalı virgülden önceki türü karşılaştırır. Başka
+API'ler farklı medya türleri tanımlayabilir. Denetimi uç noktanın
+sözleşmesine göre yazın.
+[Fetch Standardı, Response](https://fetch.spec.whatwg.org/#response-class).
+
+Bölümün önceki atölyelerinde kullanılan `lifecycle.js` okuyucusunun
+şu satırlarını inceleyin. Atölye iki denetimden önce yanıt bilgilerini
+kaydeder. Şekil 6.48–6.51, yerel sunucuya yapılan deneme isteklerinde
+programın gözlediği değerleri gösterir.
+
+```javascript
+const contentType = response.headers.get("Content-Type");
+// The workshop records the status, final address, and redirect flag here.
+if (!response.ok) throw new ResponseProblem("http", String(response.status));
+const mediaType = (contentType ?? "").split(";")[0].trim().toLowerCase();
+if (mediaType !== "application/json") {
+  throw new ResponseProblem("media", mediaType || "(none)");
+}
+```
+
+İki denetim de geçilirse `response.json()` gövdeyi okur ve
+JavaScript Nesne Gösterimi (JSON, *JavaScript Object Notation*)
+metnini çözümler. Bu sırada bir sözdizimi hatası oluşursa
+gövde baytları geçerli bir JSON değeri oluşturamamıştır.
+*Sözleşme hatası* ise çözümlemeden sonra ortaya çıkar. Çözümlenen
+değer geçerli JSON olabilir, ancak alan adları veya değer
+türleri yanlış olabilir. Bu okuyucu bir `events` dizisi ve
+her etkinlikte boş olmayan `id` ve `title` metinleri bekler.
+`title` yerine `name` alanı içeren bir nesne denetimi geçemez.
+Boş bir `events` dizisi sözleşmeyi karşılar ve boş sonuç
+verir. Bu durumların her birine uygun mesajı ve düzeltmeyi
+seçin. [MDN, Response.json()](https://developer.mozilla.org/en-US/docs/Web/API/Response/json).
+
+**Laboratuvar.** Ders deposunda `package.json` dosyasını içeren
+klasörde bir terminal açın ve `npm run serve:response-workshop`
+komutunu çalıştırın. Terminali açık bırakın. Chrome veya Edge'de
+[yerel yanıt tanılama atölyesini](http://127.0.0.1:8086/clinic-tr.html)
+açın. Malzemeler
+[yanıt atölyesi klasöründedir](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response).
+Geliştirici Araçları'nı açıp **Network** sekmesine geçin. Süzme
+kutusuna `clinic-` yazın. Her denemenin isteklerini tek başına
+görmek için arada **Clear** düğmesini kullanın. Bir isteği
+seçtiğinizde **Headers** sekmesinde durum kodunu ve başlıkları,
+**Response** sekmesinde gövdeyi inceleyin. Sayfadaki **Gözlenen
+yanıt** kutusu, aynı isteğin JavaScript tarafından görülen
+bilgilerini gösterir.
+[Chrome Geliştirici Araçları, Network başvurusu](https://developer.chrome.com/docs/devtools/network/reference).
+
+1. Önce **Etkinlik listesi** ile başarılı bir örnek oluşturun.
+   Network sekmesinde isteği bulun. Okuyucu **Web Studio**
+   adını gösterir. İsteğin `Accept` başlığıyla yanıtın
+   `Content-Type` başlığını karşılaştırın. İstenen yolla son yol
+   aynıdır ve JSON çözümleme tamamlanır.
+2. **HTML sayfasına yönlendirme** örneğini çalıştırın. Network
+   sekmesinde iki satır da görünür kalsın. İlk satırı seçip
+   **Headers** içinde `302` durumunu ve `Location` başlığını
+   bulun. Ardından oturum açma sayfasına ait satırı seçip
+   `200` durumunu ve HTML gövdesini inceleyin. Son yolu ve
+   **Yönlendirme izlendi** değerini Şekil 6.48 ile karşılaştırın.
+   Okuyucu JSON çözümlemeye başlamadan durur.
+3. **İlk adreste HTML** örneğini çalıştırın. Şekil 6.49'da medya
+   türü ve son `200` kodu önceki örnekle aynıdır. HTML'nin
+   doğrudan ilk adresten geldiğini ve Network sekmesinde tek
+   istek göründüğünü doğrulayın. Bu kez hangi sunucu
+   işleyicisini inceleyeceğinizi kanıta dayanarak açıklayın.
+4. Önce **Eksik etkinlik rotası**, sonra **Yanlış alan adları
+   içeren JSON** örneğini çalıştırın. İlkinde hata gövdesi
+   JSON olsa da okuyucu `404` durumunda durur. İkincisinde
+   durum kodu ve medya türü denetimleri geçilir. JSON
+   çözümleme tamamlanır. Ham yanıt gövdesinden `name`
+   alanını bulun. Şekil 6.50, başarılı çözümlemeden
+   sonra ortaya çıkan sözleşme hatasını gösterir.
+5. **Geçerli boş liste** örneğini çalıştırın. Sayfa önceki
+   hatadan çıkar ve geçerli, boş bir liste bildirir. Şekil
+   6.51'de çözümlemenin tamamlandığını doğrulayın.
+   **Etkinlik listesi** örneğini tekrar çalıştırıp başlığı
+   görün. Ders deposunun ana klasöründe başka bir terminal
+   açıp `node --test labs/week-06-response/clinic.test.mjs`
+   komutunu çalıştırın. Dört test de geçmelidir.
+
+<!-- media:clinic-redirect -->
+
+<!-- media:clinic-fallback -->
+
+<!-- media:clinic-shape -->
+
+<!-- media:clinic-empty -->
+
+**Beklenen kanıt.** Her örnek için istenen ve son yolları, son
+durum kodunu, medya türünü ve başarısız olan ilk denetimi yazın.
+İki HTML örneği de medya türü denetiminde durur. Yönlendirilen
+örnekte fazladan bir `302` yanıtı ve son adımda oturum açma
+sayfasının yolu vardır. Doğrudan HTML örneğinde ilk adrese
+giden tek istek görünür. Eksik rota durum kodu denetiminde,
+yanlış alan ise çözümlemeden sonraki sözleşme denetiminde
+durur. Dolu ve boş listeler bütün denetimlerden geçer.
+Raporunuzda her neden için onu aynı son durum koduna sahip
+başka bir örnekten ayıran bir gözlem belirtin.
+
 ## Temeller laboratuvarı 6 - Beklemeyi, eksik kaynağı ve toparlanmayı ayırın
 
 **Eksik dosyayı dene** düğmesine basın. Network panelinde `404` yanıtını inceleyin. Belgeyi yeniden açmadan **Veriyi yeniden yükle** düğmesine basın. Fetch API, sunucu bir HTTP hata kodu gönderdiğinde genellikle bir yanıt nesnesi döndürür. Burada dosyanın bulunamadığını `response.ok` denetimi ayırt eder. Bağlantı veya ayrıştırma başarısız olursa kod `catch` bloğuna geçer. Filtrenin sıfır sonuç vermesi bunlardan farklıdır.
@@ -2163,6 +2309,20 @@ Kod her yeni yüklemede bir `AbortController` oluşturur. Önceki isteği iptal 
     `fetch()` çağrılarını sayıyor. Birim testinde bu
     beklemeyi nasıl kaldıracağınızı ve hangi davranış için
     ayrı bir bütünleştirme testi gerektiğini açıklayın.
+82. İki etkinlik isteğinde son durum kodu `200`, medya türü
+    `text/html` görünüyor. İlkinde `redirected === true`
+    ve son yol `/clinic-sign-in`. İkincisi ise ilk API
+    adresinde sonlanıyor. Network sekmesinde neler
+    görürsünüz? Her durumda önce hangi rotayı incelersiniz?
+83. İlk yanıtın gövdesi geçerli JSON içeriyor. Etkinlik
+    nesnesinde `title` yerine `name` var. İkinci yanıtın
+    JSON metni dizinin ortasında kesiliyor. İki durumda da
+    ilk başarısız denetimi ve bunları ayıran kanıtı açıklayın.
+84. Bir etkinlik uç noktası `404` durumuyla `error` alanı
+    içeren geçerli bir JSON nesnesi döndürüyor. Bir diğeri
+    `200` durumuyla `{"events":[]}` döndürüyor. İstemci
+    her durumda ne göstermeli? İki sonucun neden ayrılması
+    gerektiğini açıklayın.
 
 ---
 
@@ -2770,6 +2930,40 @@ Gerçek yanıtın doğru sınıflandırıldığını ve iptalin gerçek
 isteğe veya gövde okumaya ulaştığını denetlemek için yerel
 sunucuyla ayrı bir bütünleştirme testi çalıştırın.
 
+## Yanıt 82
+
+İlk istekte, etkinlik adresinden bir yönlendirme yanıtı ve
+oturum açma sayfasının yolunda ikinci bir yanıt görünür.
+İlk yanıtın `Location` başlığına bakın ve sunucunun o API
+rotası için nasıl yönlendirme kararı verdiğini inceleyin.
+İkincisinde API adresinde tek bir HTML yanıtı görürsünüz.
+O adrese hangi işleyicinin veya genel sayfa kuralının yanıt
+verdiğini araştırın. İki son gösterim de etkinlik okuyucusunun
+beklentisini karşılamaz. İlk örnekteki yönlendirme ve
+ikincisindeki değişmeyen adres, nedenleri ayırır.
+
+## Yanıt 83
+
+`name` alanını içeren nesne başarıyla çözümlenir. Gerekli
+`title` alanı eksik olduğu için sözleşme denetimi başarısız
+olur. İşlem izinde JSON çözümlemenin tamamlandığı, ham
+gövdede ise beklenmeyen alan adı görülür. Ortasında kesilmiş
+dizi çözümlenemez. Bu yüzden JSON okuyucusu alanları denetlemeden
+önce bir sözdizimi hatasıyla reddedilir. Ham gövdeyi ve kaydedilen
+aşamayı inceleyin. Bu durumda çözümleme başlar ama başarılı
+tamamlanma kaydı oluşmaz.
+
+## Yanıt 84
+
+`404`, istenen adreste etkinlik kaynağının bulunamadığını
+bildirir. Bir istek hatası gösterin. Uygulama hata gövdesini
+tanıyorsa, bu gövdeyi etkinlik verisinden ayrı işleyip
+sorunu açıklamak için kullanabilir. Boş `events` dizisi
+içeren `200` ise sıfır kayıt bulunan başarılı bir yanıttır.
+Boş durum mesajını gösterin ve normal denetimleri
+kullanılabilir bırakın. Durum kodu ve veri sözleşmesi birlikte
+iki sonucu ayırt etmenizi sağlar.
+
 # 13. Hatırlama kısa sınavı
 
 1. Eşzamansız işlem nedir? **Geçerli yığını beklerken işgal etmeden sonucu sonra gözlenen iştir.**
@@ -2887,6 +3081,18 @@ sunucuyla ayrı bir bütünleştirme testi çalıştırın.
     sağlar. Tamamlanma promise'i, panelin yeni görünümü
     ne zaman yayımladığını bildirir. Böylece denetim
     güncellenmiş durumu okur.**
+69. Son durum kodu `200` olan iki HTML yanıtını hangi
+    kanıtla ayırabilirsiniz?
+    **İstenen adresle son adresi karşılaştırın ve Network
+    sekmesinde yönlendirme zincirine bakın. Yönlendirme
+    başka bir adreste bitebilir. Doğrudan HTML yanıtı ilk
+    adreste kalır.**
+70. Okuyucu JSON çözümlemeyi tamamlıyor, sonra `title`
+    eksik olduğu için hata veriyor. Hangi denetim
+    başarısız oldu?
+    **Etkinlik sözleşmesi denetimi. Nesne JSON sözdizimine
+    uygundur. Uygulama etkinliği gösterebilmek için belirli
+    bir alan adı ve değer türü ister.**
 
 ---
 
@@ -2961,6 +3167,13 @@ geçecek ama bir ara durumda başarısız olacak bir denetim
 hangi girdilerin ve denetimlerin değişmesi gerektiğini
 açıklamalarını isteyin. Açıklamalarını görünüm kaydı ve
 ilgili test üzerinden değerlendirin.
+
+Yanıt tanılama atölyesinde iki HTML örneğini adlarını söylemeden
+gösterin. Öğrencilerden hangi yanıtın adresi değiştirdiğini
+bulmalarını ve sunucuda yapacakları ilk denetimi gerekçelendirmelerini
+isteyin. Network ekran görüntüsüyle birlikte veya onun yerine
+yanıt adreslerinin, durum kodlarının ve medya türlerinin yazılı
+kaydını kabul edin.
 
 ## Standartlar ve ileri okuma
 

@@ -7,11 +7,17 @@ export class ResponseProblem extends Error {
 
 export async function readEvents(url, signal, report = () => {}) {
   const response = await fetch(url, { headers: { Accept: "application/json" }, signal });
-  report("headers", { status: response.status, retryAfter: response.headers.get("Retry-After") });
+  const contentType = response.headers.get("Content-Type");
+  report("headers", {
+    status: response.status,
+    retryAfter: response.headers.get("Retry-After"),
+    contentType,
+    url: response.url,
+    redirected: response.redirected,
+  });
   if (!response.ok) throw new ResponseProblem("http", String(response.status));
 
-  const mediaType = (response.headers.get("content-type") ?? "")
-    .split(";")[0].trim().toLowerCase();
+  const mediaType = (contentType ?? "").split(";")[0].trim().toLowerCase();
   if (mediaType !== "application/json") {
     throw new ResponseProblem("media", mediaType || "(none)");
   }

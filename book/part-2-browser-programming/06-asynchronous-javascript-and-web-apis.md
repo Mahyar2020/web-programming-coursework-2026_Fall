@@ -2199,6 +2199,135 @@ correlate it with Network, Sources, Application, and Performance.
 
 ---
 
+## 10.1 Response diagnosis workshop - follow the final address
+
+Imagine a student reports that the Campus Hub event list vanished.
+They show you a request with status `200`. That status tells you the
+server handled a request successfully at the HTTP level. You still
+need to identify the response the event reader received. Table 6.7
+suggests where to start when the Console shows a JSON error.
+Read the requested address, status, and response headers. Then
+inspect the response at the final address and compare its contents
+with what the event reader expects.
+
+Figure 6.47 traces two ways to receive HTML in this workshop. In the
+first, the application asks for the event list. The server sends
+`302 Found` with `Location` set to `/clinic-sign-in`. Fetch follows the
+redirect using its default redirect mode. The local demonstration
+destination sends an HTML page with status `200`. Fetch presents the
+final response to the program. Its `redirected` flag is true, and
+`response.url` gives the final address. The browser stays on the
+workshop page because the redirect occurred inside a Fetch request.
+[RFC 9110, 302 Found](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.3).
+[MDN, Response.redirected](https://developer.mozilla.org/en-US/docs/Web/API/Response/redirected).
+
+In the second path, the event address itself returns a generic
+navigation view with status `200`. The final address stays the same.
+This simulates a site whose page fallback handled an address meant
+for an application programming interface (API). Both paths reach
+the same media-type check. The redirect chain tells you which route
+to investigate. For the redirect, inspect why the API request was
+sent to a page destination. For the fallback, inspect which handler
+served the original API path. In the lab, both HTML responses come
+from the same local teaching server.
+
+<!-- figure:clinic-response-paths -->
+
+The request header `Accept: application/json` says which representation
+the client wants. Inspect the response's `Content-Type` to see what the
+server actually sent. In the reader, `response.ok` checks for a
+successful HTTP status. The media-type check then limits this
+particular endpoint to `application/json`. The response can include
+a parameter such as `charset=utf-8`. The check compares the type
+before the semicolon. Other APIs may define different media types.
+Match the check to the endpoint's contract.
+[Fetch Standard, Response](https://fetch.spec.whatwg.org/#response-class).
+
+Read this excerpt from `lifecycle.js`, the same reader used earlier
+in the chapter. The workshop captures response metadata before using
+the two guards. Figures 6.48–6.51 show the program's observations
+from test requests to the local server.
+
+```javascript
+const contentType = response.headers.get("Content-Type");
+// The workshop records the status, final address, and redirect flag here.
+if (!response.ok) throw new ResponseProblem("http", String(response.status));
+const mediaType = (contentType ?? "").split(";")[0].trim().toLowerCase();
+if (mediaType !== "application/json") {
+  throw new ResponseProblem("media", mediaType || "(none)");
+}
+```
+
+When both guards pass, `response.json()` reads the body and parses
+its JavaScript Object Notation (JSON). A syntax error at this point
+means those bytes failed JSON parsing. A *contract error* happens
+later. The decoded value can be perfectly valid JSON yet have the
+wrong field names or value types. This reader requires an `events`
+array and a nonempty string `id` and `title` for each event. An
+object with a `name` field where the reader expects `title` fails
+that check. An empty `events` array satisfies the contract and leads
+to an empty result. These cases require different messages and
+different repairs. [MDN, Response.json()](https://developer.mozilla.org/en-US/docs/Web/API/Response/json).
+
+**Laboratory.** Open a terminal in the coursework folder that contains
+`package.json` and run `npm run serve:response-workshop`. Leave the
+terminal open. In Chrome or Edge, open
+[the local response diagnosis workshop](http://127.0.0.1:8086/clinic.html).
+The materials are in
+[the response workshop folder](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-06-response).
+Open Developer Tools, select **Network**, and type `clinic-` in
+the filter box. Use **Clear** between runs for one request history at
+a time. Select a request and use **Headers** to inspect its status
+and fields. Open **Response** to read the body. The page's
+**Observed response** panel shows the same request's evidence as
+seen by JavaScript. [Chrome DevTools, Network reference](https://developer.chrome.com/docs/devtools/network/reference).
+
+1. Run **Event list** as a baseline. Find the request in Network.
+   The reader displays **Web Studio**. Compare the request's
+   `Accept` header with the response's `Content-Type`. The
+   requested and final paths agree and JSON decoding completes.
+2. Run **Redirect to HTML**. Keep both Network rows visible.
+   Select the first row, find `302` and `Location` in **Headers**,
+   then select the sign-in row. Inspect its `200` status and HTML
+   body. Compare the final path and **Redirect followed** value
+   with Figure 6.48. The reader stops before decoding JSON.
+3. Run **HTML at the original address**. In Figure 6.49 the media
+   type and final `200` match the previous scenario. Check
+   that the original path served the HTML and a single request
+   appears in Network. Explain why the evidence points to a
+   different server handler.
+4. Run **Missing event route**, then **JSON with the wrong fields**.
+   The first stops at `404`, even though the error body is
+   JSON. For the second, status and media type pass, and the
+   JSON decoder completes. Use the raw response body to locate
+   the `name` field. Figure 6.50 shows a contract error after
+   successful decoding.
+5. Run **Valid empty list**. The page recovers from the previous
+   error and reports a valid empty list. Confirm in Figure 6.51
+   that decoding completed. Select **Event list** again and
+   verify that the title appears. In another terminal in the
+   coursework root, run `node --test labs/week-06-response/clinic.test.mjs`
+   to verify the response checks. Expect four passing tests.
+
+<!-- media:clinic-redirect -->
+
+<!-- media:clinic-fallback -->
+
+<!-- media:clinic-shape -->
+
+<!-- media:clinic-empty -->
+
+**Expected evidence.** Record the original and final paths, the
+final status, the media type, and the first failed check for each
+case. The two HTML cases stop at the media-type check. The
+redirected case includes an extra `302` response and a final sign-in
+path. The direct HTML case has one request at the original path.
+The missing route stops at the status check, and the wrong field
+case stops at the contract check after decoding. The populated
+and empty lists pass all checks. When your report names a cause,
+point to one observed fact that distinguishes it from a case
+with the same final status.
+
 ## Foundations clinic 6 - Distinguish waiting, a missing resource, and recovery
 
 Select **Try a missing file**. Inspect the 404 response in Network, then select **Reload data** without reopening the document. The Fetch API normally resolves to a response for an HTTP error status. Here the explicit `response.ok` check identifies that the file was not found. A connection or parsing failure reaches the catch path instead. A zero-match result is neither of these failures.
@@ -2354,6 +2483,19 @@ Run this checkpoint in the [Foundations clinic](https://github.com/Mahyar2020/we
 81. A retry test sleeps for three seconds and then counts calls
     to `fetch()`. Explain how to replace the sleep in a unit test
     and which behavior needs a separate integration test.
+82. Two event requests have final status `200` and media type
+    `text/html`. One has `redirected === true` and ends at
+    `/clinic-sign-in`. The other ends at the original API address.
+    Describe what Network should show and which route you would
+    investigate first in each case.
+83. In one response, the bytes are valid JSON and the event object
+    has `name` instead of `title`. In another response, the JSON
+    ends halfway through the array. Identify the first failed
+    check for each and the evidence you would use to distinguish them.
+84. An event endpoint responds with `404` and a valid JSON object
+    containing an `error` field. Another responds with `200` and
+    `{"events":[]}`. Explain what the client should display for
+    each and why the two outcomes should remain separate.
 
 ---
 
@@ -3039,6 +3181,38 @@ assert the next call. Use a separate integration test with a
 local server to check that a real response is classified correctly
 and that an abort reaches the actual request or body read.
 
+## Answer 82
+
+The first request should show a redirect response at the original
+address and a second response at the sign-in path. Inspect the
+first response's `Location` and check the server's redirect
+decision for that API route. The second request should show one
+HTML response at the API address. Investigate which handler or
+page fallback serves that address. Both final representations
+are incompatible with the event reader. The first redirect and
+the second request's unchanged address distinguish the causes.
+
+## Answer 83
+
+The object with `name` decodes successfully. The contract check
+fails because `title` is required. In the trace, JSON decoding
+completes, and the raw body shows the unexpected field name.
+The truncated array cannot be parsed, so the JSON reader rejects
+with a syntax error before field validation. Inspect the raw body
+and the recorded stage. In this case the parser started and
+never reported successful decoding.
+
+## Answer 84
+
+The `404` indicates that the event resource was unavailable at
+the requested address. Show a request error. If the application
+understands the error body, it may use that body to explain the
+failure, while keeping it separate from the event data. The
+`200` response with an empty `events` array is a successful
+answer containing zero records. Show an empty state and keep
+normal controls available. The status and the data contract
+together distinguish the two outcomes.
+
 # 13. Retrieval quiz
 
 1. What does asynchronous mean here? **An operation can complete later without
@@ -3162,6 +3336,15 @@ and that an abort reaches the actual request or body read.
     **Resolving the input lets its waiting continuation resume.
     The completion promise tells the test when the panel has
     published the resulting view, so the assertion sees the update.**
+69. Which evidence distinguishes two final HTML responses with `200`?
+    **Compare the requested and final addresses and inspect the
+    redirect chain in Network. A redirect can end at another
+    address. A direct HTML reply stays at the original address.**
+70. The reader completes JSON decoding and then rejects because
+    `title` is missing. Which check failed?
+    **The event contract check. JSON syntax permits the object.
+    The application requires a specific field name and type
+    before it can display an event.**
 
 ---
 
@@ -3240,6 +3423,12 @@ assertion that would pass at the end but fail at an intermediate
 checkpoint. Have them change the arrival order and explain which
 inputs and assertions should change. Evaluate that explanation
 using the view trace and the focused test.
+
+In the response diagnosis workshop, show the two HTML cases without
+their scenario names. Ask students to find which response changed
+the address and to defend the first check they would make on the
+server. Accept a written record of the response addresses, status
+codes, and media types alongside or in place of a Network screenshot.
 
 ## Standards and further study
 

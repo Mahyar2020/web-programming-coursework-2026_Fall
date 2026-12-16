@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yanıtın izini sürün · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="clinic.css">
+  <script type="module" src="clinic-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="clinic.html" lang="en" hreflang="en">English</a>
+      <h1>Yanıtın izini sürün</h1>
+      <p>Kampüs Portalı · Durum kodunu, adresi, medya türünü ve etkinlik okuyucusunun sonucunu karşılaştırın.</p>
+    </header>
+    <div class="bench clinic-workbench">
+      <section class="panel" aria-labelledby="input-title">
+        <h2 id="input-title">Bir yanıt isteyin</h2>
+        <label for="clinic-case">Deneme yanıtı</label>
+        <select id="clinic-case">
+          <option value="known">Etkinlik listesi</option>
+          <option value="missing">Eksik etkinlik rotası</option>
+          <option value="redirect">HTML sayfasına yönlendirme</option>
+          <option value="fallback">İlk adreste HTML</option>
+          <option value="shape">Yanlış alan adları içeren JSON</option>
+          <option value="empty">Geçerli boş liste</option>
+        </select>
+        <button id="inspect" type="button">Yanıtı incele</button>
+        <h3>Etkinlik okuyucusunun sonucu</h3>
+        <p id="clinic-status" role="status"
+           data-checking="Yanıt bilgileri bekleniyor…"
+           data-ready="Etkinlik listesi hazır."
+           data-empty="Etkinlik listesi geçerli ve boş."
+           data-http="Okuyucu HTTP durum kodu denetiminde durdu."
+           data-media="Okuyucu medya türü denetiminde durdu."
+           data-syntax="Gövde JSON sözdizimi denetiminden geçemedi."
+           data-shape="JSON çözümlendi. Etkinlik verisi alan denetiminden geçemedi."
+           data-other="İstek veya gövde okuma başarısız oldu. Ayrıntı için Network sekmesini inceleyin."
+           data-yes="Evet"
+           data-no="Hayır"
+           data-skipped="Atlandı"
+           data-started="Başladı"
+           data-decoded="Tamamlandı">İncelemek için bir yanıt seçin.</p>
+        <ul id="event-results"></ul>
+      </section>
+      <section class="panel clinic-evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Gözlenen yanıt</h2>
+        <dl>
+          <div><dt>İstenen yol</dt><dd id="requested">—</dd></div>
+          <div><dt>Yanıtın son yolu</dt><dd id="response-url">—</dd></div>
+          <div><dt>Son HTTP durumu</dt><dd id="response-status">—</dd></div>
+          <div><dt>Content-Type</dt><dd id="content-type">—</dd></div>
+          <div><dt>Yönlendirme izlendi</dt><dd id="redirected">—</dd></div>
+          <div><dt>JSON çözümleme</dt><dd id="parse">—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

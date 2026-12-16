@@ -15,6 +15,12 @@ const bodyTails = new Map([
 ]);
 const scenarios = new Set([...bodyTails.keys(), "status", "media"]);
 const retryCases = new Set(["recover", "budget", "missing", "exhausted"]);
+const clinicCases = new Map([
+  ["known", [200, '{"events":[{"id":"wc-01","title":"Web Studio"}]}']],
+  ["empty", [200, '{"events":[]}']],
+  ["missing", [404, '{"error":"Event list not found"}']],
+  ["shape", [200, '{"events":[{"id":"wc-01","name":"Web Studio"}]}']],
+]);
 const eventPages = new Map([
   [null, {
     events: [{ id: "wc-01", title: "Web Studio" }, { id: "rc-01", title: "Robotics Night" }],
@@ -104,6 +110,22 @@ export function createWorkshopServer({ holdLimitMs = 90000 } = {}) {
     const url = new URL(request.url, "http://localhost");
     if (["/api/cache-events", "/api/cache-observation", "/api/cache-revision"].includes(url.pathname)) {
       return serveCacheTrial(request, response, url);
+    }
+    if (["/api/clinic-events", "/clinic-sign-in"].includes(url.pathname)) {
+      if (request.method !== "GET") return send(response, 405, "Method not allowed", { Allow: "GET" });
+      const html = { "Content-Type": "text/html; charset=utf-8" };
+      if (url.pathname === "/clinic-sign-in") {
+        return send(response, 200, "<!doctype html><h1>Campus Hub sign-in (demonstration)</h1>", html);
+      }
+      const selected = url.searchParams.get("case");
+      if (selected === "redirect") return send(response, 302, "", { Location: "/clinic-sign-in" });
+      if (selected === "fallback") {
+        return send(response, 200, "<!doctype html><h1>Campus Hub navigation (demonstration)</h1>", html);
+      }
+      const fixture = clinicCases.get(selected);
+      if (!fixture) return send(response, 400, "Unknown clinic case");
+      const [status, body] = fixture;
+      return send(response, status, body, { "Content-Type": "application/json; charset=utf-8" });
     }
     if (url.pathname === "/api/timing-event") {
       if (request.method !== "GET") return send(response, 405, "Method not allowed", { Allow: "GET" });

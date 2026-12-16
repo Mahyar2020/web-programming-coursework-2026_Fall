@@ -1,0 +1,13 @@
+.clinic-workbench { grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); }
+.clinic-workbench h3 { font-size: 1rem; margin: .85rem 0 .25rem; }
+.clinic-evidence { border-block-start: .27rem solid #17627d; }
+.clinic-evidence dl { margin: 0; }
+.clinic-evidence dl div { border-top: 1px solid #d5e2e8; padding-block: .35rem; }
+.clinic-evidence dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+#clinic-status { border-inline-start: .24rem solid #17627d; padding: .5rem .65rem; background: #e5eff5; }
+#clinic-status[data-phase="media"], #clinic-status[data-phase="http"], #clinic-status[data-phase="shape"] {
+  background: #f7e9e4;
+  border-inline-start-color: #ad6049;
+  color: #742f24;
+}
+#event-results { margin: 0; padding-inline-start: 1.3rem; }

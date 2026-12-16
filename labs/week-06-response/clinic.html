@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow the response · Campus Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="clinic.css">
+  <script type="module" src="clinic-app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="clinic-tr.html" lang="tr" hreflang="tr">Türkçe</a>
+      <h1>Follow the response</h1>
+      <p>Campus Hub · Compare status, address, media type, and what the event reader can use.</p>
+    </header>
+    <div class="bench clinic-workbench">
+      <section class="panel" aria-labelledby="input-title">
+        <h2 id="input-title">Request a response</h2>
+        <label for="clinic-case">Fixture</label>
+        <select id="clinic-case">
+          <option value="known">Event list</option>
+          <option value="missing">Missing event route</option>
+          <option value="redirect">Redirect to HTML</option>
+          <option value="fallback">HTML at the original address</option>
+          <option value="shape">JSON with the wrong fields</option>
+          <option value="empty">Valid empty list</option>
+        </select>
+        <button id="inspect" type="button">Inspect response</button>
+        <h3>Event reader result</h3>
+        <p id="clinic-status" role="status"
+           data-checking="Waiting for response evidence…"
+           data-ready="The event list is ready."
+           data-empty="The event list is valid and empty."
+           data-http="The reader stopped at the HTTP status check."
+           data-media="The reader stopped at the media-type check."
+           data-syntax="The body failed the JSON syntax check."
+           data-shape="The JSON decoded. The event data failed the field check."
+           data-other="The request or body read failed. Inspect Network for more evidence."
+           data-yes="Yes"
+           data-no="No"
+           data-skipped="Skipped"
+           data-started="Started"
+           data-decoded="Completed">Choose a response to inspect.</p>
+        <ul id="event-results"></ul>
+      </section>
+      <section class="panel clinic-evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Observed response</h2>
+        <dl>
+          <div><dt>Requested path</dt><dd id="requested">—</dd></div>
+          <div><dt>Final response path</dt><dd id="response-url">—</dd></div>
+          <div><dt>Final HTTP status</dt><dd id="response-status">—</dd></div>
+          <div><dt>Content-Type</dt><dd id="content-type">—</dd></div>
+          <div><dt>Redirect followed</dt><dd id="redirected">—</dd></div>
+          <div><dt>JSON decoding</dt><dd id="parse">—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -341,6 +341,22 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-06-panel-notice-first-en.png",
         "Figure 6.46. The notice has arrived first. Its input is fulfilled while the visitor view keeps it hidden.",
     ),
+    "clinic-redirect": (
+        ROOT / "assets" / "images" / "week-06-clinic-redirect-en.png",
+        "Figure 6.48. The original event path leads to a different path. The final 200 response is HTML, and the reader skips JSON decoding.",
+    ),
+    "clinic-fallback": (
+        ROOT / "assets" / "images" / "week-06-clinic-fallback-en.png",
+        "Figure 6.49. The original path itself returns HTML with status 200. The media check stops the reader before decoding.",
+    ),
+    "clinic-shape": (
+        ROOT / "assets" / "images" / "week-06-clinic-shape-en.png",
+        "Figure 6.50. JSON decoding completes. The event reader then rejects the response because a required field is missing.",
+    ),
+    "clinic-empty": (
+        ROOT / "assets" / "images" / "week-06-clinic-empty-en.png",
+        "Figure 6.51. A valid events array with zero records passes the checks and produces an empty state.",
+    ),
     "week-07-browser-output": (
         ROOT / "assets" / "images" / "week-07-browser-output.png",
         "Figure 7.10. The tested TypeScript Campus Hub displays validated events, typed category filtering, remaining-seat calculations, and an explicit ready state.",
@@ -432,6 +448,10 @@ MEDIA_MAX_HEIGHT_MM = {
     "cache-fresh": 87,
     "timing-blocked": 96,
     "panel-event-first": 90,
+    "clinic-redirect": 86,
+    "clinic-fallback": 86,
+    "clinic-shape": 86,
+    "clinic-empty": 86,
     "panel-notice-failed": 90,
     "panel-notice-first": 90,
     "timing-comparison": 96,
@@ -519,6 +539,10 @@ TURKISH_MEDIA_CAPTIONS = {
     "cache-fresh": "Şekil 6.37. İkinci okuma saklanan A salonunu kullanır. Fetch 200 alırken etkinlik için GET sayısı birde kalır.",
     "timing-blocked": "Şekil 6.41. Etkinlik yaklaşık 630 ms'de hazır olur. 100 ms gecikmeyle kurulan zamanlayıcı, ana iş parçacığındaki görev bitince çalışır.",
     "panel-event-first": "Şekil 6.44. Etkinlik geldi. Duyuru beklenirken ziyaretçi Web Studio adını görür.",
+    "clinic-redirect": "Şekil 6.48. Etkinlik yolu başka bir adrese yönlendirir. Son yanıt 200 durumuyla HTML döndürür ve okuyucu JSON çözümlemeyi atlar.",
+    "clinic-fallback": "Şekil 6.49. İlk yol doğrudan 200 durumuyla HTML döndürür. Medya türü denetimi okuyucuyu çözümlemeden önce durdurur.",
+    "clinic-shape": "Şekil 6.50. JSON çözümleme tamamlanır. Gerekli bir alan eksik olduğu için etkinlik okuyucusu yanıtı reddeder.",
+    "clinic-empty": "Şekil 6.51. Sıfır kayıt içeren geçerli bir etkinlik dizisi denetimleri geçer ve boş durum görünür.",
     "panel-notice-failed": "Şekil 6.45. Etkinlik geldikten sonra duyuru reddedilir. Duyuru hatasına rağmen etkinlik görünür kalır.",
     "panel-notice-first": "Şekil 6.46. Duyuru önce geldi. Girdi başarıyla sonuçlanır, ziyaretçi görünümünde duyuru gizli kalır.",
     "timing-comparison": "Şekil 6.42. Ağ ve dilimli iş denemelerinde zamanlayıcı sonuçtan önce çalışır. Tek uzun görev, zamanlayıcıyı işin bitimine kadar geciktirir.",
@@ -581,6 +605,10 @@ TURKISH_MEDIA_FILES = {
     "cache-fresh": ROOT / "assets" / "images" / "week-06-cache-fresh-tr.png",
     "timing-blocked": ROOT / "assets" / "images" / "week-06-timing-blocked-tr.png",
     "panel-event-first": ROOT / "assets" / "images" / "week-06-panel-event-first-tr.png",
+    "clinic-redirect": ROOT / "assets" / "images" / "week-06-clinic-redirect-tr.png",
+    "clinic-fallback": ROOT / "assets" / "images" / "week-06-clinic-fallback-tr.png",
+    "clinic-shape": ROOT / "assets" / "images" / "week-06-clinic-shape-tr.png",
+    "clinic-empty": ROOT / "assets" / "images" / "week-06-clinic-empty-tr.png",
     "panel-notice-failed": ROOT / "assets" / "images" / "week-06-panel-notice-failed-tr.png",
     "panel-notice-first": ROOT / "assets" / "images" / "week-06-panel-notice-first-tr.png",
     "timing-comparison": ROOT / "assets" / "images" / "week-06-timing-comparison-tr.png",
@@ -1069,6 +1097,7 @@ class ConceptFigure(Flowable):
         "http-cache-workshop": "Figure 6.36. For one event address, three reads can reuse a response, validate the saved copy, or fetch its replacement.",
         "timing-workshop": "Figure 6.40. The probe can run during the response wait or between short slices. One continuous task delays the probe until the end. The timing is schematic.",
         "panel-order": "Figure 6.43. Inspect the middle column while one source is still pending. Each row is a different trial.",
+        "clinic-response-paths": "Figure 6.47. A redirect chain and a direct HTML reply both end with status 200 and HTML. Read each route from left to right.",
         "accessible-async-state": "Figure 6.10. One request moves through perceivable busy, success, empty, or error states while focus remains under the user's control.",
         "storage-reliability-boundaries": "Figure 6.11. Storage scope, quota, retention, and authority are independent guarantees and must be reasoned about separately.",
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
@@ -1152,6 +1181,7 @@ class ConceptFigure(Flowable):
         "http-cache-workshop": "Şekil 6.36. Aynı etkinlik adresinde tarayıcı saklanan yanıtı kullanabilir, doğrulayabilir veya yeni yanıtı alabilir.",
         "timing-workshop": "Şekil 6.40. Zamanlayıcı yanıt beklenirken veya kısa dilimlerin arasında çalışabilir. Tek uzun görev zamanlayıcıyı son ana kadar geciktirir. Süreler şematiktir.",
         "panel-order": "Şekil 6.43. Kaynaklardan biri hâlâ beklenirken ortadaki sütunu inceleyin. Her satır ayrı bir denemeyi gösterir.",
+        "clinic-response-paths": "Şekil 6.47. Yönlendirme zinciri ve doğrudan HTML yanıtı 200 durumuyla HTML getirir. Her yolu soldan sağa okuyun.",
         "accessible-async-state": "Şekil 6.10. Bir istek algılanabilir busy, başarı, boş veya hata durumlarına ilerlerken odak kullanıcının denetiminde kalır.",
         "storage-reliability-boundaries": "Şekil 6.11. Depolama kapsamı, kota, saklama ve yetki birbirinden bağımsız garantilerdir ve ayrı değerlendirilmelidir.",
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
@@ -1350,6 +1380,7 @@ class ConceptFigure(Flowable):
             "http-cache-workshop": 79,
             "timing-workshop": 94,
             "panel-order": 89,
+            "clinic-response-paths": 82,
             "accessible-async-state": 80,
             "storage-reliability-boundaries": 78,
             "module-graph-resolution": 78,
@@ -3466,6 +3497,50 @@ class ConceptFigure(Flowable):
                 c.setFillColor(MUTED)
                 c.setFont("BookSans", 7.8)
                 c.drawCentredString(x + w / 2, (base - 4.5) * mm, visible)
+
+    def _draw_clinic_response_paths(self, c):
+        if self.language == "tr":
+            routes = (
+                ("Yönlendirmeli yanıt", (
+                    ("Etkinlik isteği", "GET /api/clinic-events"),
+                    ("302 · Location başlığı", "/clinic-sign-in"),
+                    ("200 · HTML", "Son yol: /clinic-sign-in"),
+                )),
+                ("İlk adreste yanıt", (
+                    ("Etkinlik isteği", "GET /api/clinic-events"),
+                    ("200 · HTML", "Sayfa işleyicisinin yanıtı"),
+                    ("Yönlendirme yok", "Son yol: /api/clinic-events"),
+                )),
+            )
+        else:
+            routes = (
+                ("Redirected response", (
+                    ("Event request", "GET /api/clinic-events"),
+                    ("302 · Location header", "/clinic-sign-in"),
+                    ("200 · HTML", "Final path: /clinic-sign-in"),
+                )),
+                ("Response at the original address", (
+                    ("Event request", "GET /api/clinic-events"),
+                    ("200 · HTML", "Page handler responds"),
+                    ("No redirect", "Final path: /api/clinic-events"),
+                )),
+            )
+        xs, widths = self._horizontal_layout([43, 47, 44], left_mm=8, right_mm=8)
+        fills = (PALE_BLUE, PALE_GOLD, PALE_TEAL)
+        strokes = (BLUE, HexColor("#B06A2F"), TEAL)
+        for (route, stages), base in zip(routes, (48, 18)):
+            c.setFillColor(INK)
+            c.setFont("BookSans-Bold", 8.6)
+            c.drawString(xs[0], (base + 18) * mm, route)
+            for i, (x, w, (stage, detail)) in enumerate(zip(xs, widths, stages)):
+                self._box(c, x, base * mm, w, 12 * mm, stage,
+                          fill=fills[i], stroke=strokes[i], size=8.1)
+                if i:
+                    center = (base + 6) * mm
+                    self._arrow(c, xs[i - 1] + widths[i - 1], center, x, center)
+                c.setFillColor(MUTED)
+                c.setFont("BookSans", 7.5)
+                c.drawCentredString(x + w / 2, (base - 4.5) * mm, detail)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)

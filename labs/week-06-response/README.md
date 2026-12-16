@@ -209,6 +209,35 @@ deponun ana klasöründen çalıştırın.
 node --test labs/week-06-response/panel.test.mjs
 ```
 
+### Response diagnosis / Yanıt tanılama
+
+With the response workshop server running, open the
+[English debugging page](http://127.0.0.1:8086/clinic.html). Open
+**Network** in Developer Tools and inspect **Redirect to HTML**
+and **HTML at the original address**. Both return final status
+200 with HTML. Only the first has a 302 hop to `/clinic-sign-in`.
+Compare the response body in Network with the reader's diagnosis.
+Then inspect **JSON with the wrong fields** and **Valid empty list**.
+The reader decodes both bodies and accepts only the valid event list.
+
+Yanıt atölyesi sunucusu çalışırken
+[Türkçe hata ayıklama sayfasını](http://127.0.0.1:8086/clinic-tr.html)
+açın. Geliştirici Araçları'nda **Network** sekmesine geçin ve
+**HTML sayfasına yönlendirme** ile **İlk adreste HTML** örneklerini
+inceleyin. İkisinde de son durum kodu 200 ve gövde HTML'dir.
+Yalnızca ilk örnekte `/clinic-sign-in` yoluna 302 yönlendirmesi
+vardır. Network sekmesinde gördüğünüz gövdeyi okuyucunun
+tanısıyla karşılaştırın. Ardından **Yanlış alan adları içeren
+JSON** ve **Geçerli boş liste** örneklerini inceleyin. Okuyucu iki
+gövdeyi de çözümler ve geçerli etkinlik listesini kabul eder.
+
+Run the focused tests from the repository root. Odak testlerini
+deponun ana klasöründen çalıştırın.
+
+```text
+node --test labs/week-06-response/clinic.test.mjs
+```
+
 ### Tests / Testler
 
 ```text
