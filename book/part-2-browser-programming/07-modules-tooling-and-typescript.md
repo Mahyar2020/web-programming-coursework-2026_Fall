@@ -1547,6 +1547,103 @@ baseline when you convert a module to `.ts`: keep the runtime
 guards, rerun the boundary tests, and confirm the same browser
 behavior before changing another module.
 
+## 9.3 Deployment path workshop - verify a build beneath /campus/
+
+Suppose the Campus Hub page opens at `/campus/`. The server sends
+its HyperText Markup Language (HTML) document, but the event list
+never appears. The document and the entry module are separate
+requests. Select the document in Network and check its status.
+Then inspect the script address in the generated HTML and find the
+request it caused. This distinguishes a missing document from a
+document that arrived with unusable asset addresses.
+
+A path that begins with `/` starts at the origin's root. From
+`http://127.0.0.1:8088/campus/`, a script at `/assets/main.js` is
+requested as `http://127.0.0.1:8088/assets/main.js`. The browser
+does not retain the document's `/campus/` directory in that request.
+Vite's `base` setting describes the public path of the built
+application. It influences the addresses Vite generates. Your
+host still has to serve the files at those addresses.
+[Vite, public base path](https://vite.dev/guide/build.html#public-base-path).
+
+Figure 7.26 follows both builds. The workshop places each under
+the same public prefix on a different local port. The first build
+uses `base: "/"` and generates a root-relative script under
+`/assets/`. On its host, that script is actually beneath
+`/campus/assets/`. The document loads and the module request fails.
+The second build uses `base: "/campus/"`. The script address
+matches the host, and the event controls become available.
+
+<!-- figure:deployment-base -->
+
+The public file `public/data/event.json` is copied into the build as
+`data/event.json`. The browser still needs an address for that data.
+Compare the two handlers in `main.js`. Vite supplies
+`import.meta.env.BASE_URL` at build time. With `base: "/campus/"`,
+the template literal produces `/campus/data/event.json`. The
+literal in the first handler still starts at the origin's root.
+[Vite, static asset handling](https://vite.dev/guide/assets.html#the-public-directory).
+
+```javascript
+rootButton.addEventListener("click", () => loadEvent("/data/event.json"));
+baseButton.addEventListener("click", () =>
+  loadEvent(`${import.meta.env.BASE_URL}data/event.json`));
+```
+
+Use a separate rule for a remote application programming interface
+(API). Its address comes from the deployment's API contract. In this
+workshop the JSON file belongs to the application build, so the
+application base belongs in its address.
+
+**Laboratory.** Open a terminal in the coursework folder containing
+`package.json`. Run `npm ci` if dependencies are missing. Start
+both builds and their local static servers with the following command.
+
+```text
+node labs/week-07-deployment/serve.mjs
+```
+
+The terminal prints two addresses. Leave it running and open the
+[root-base comparison page](http://127.0.0.1:8088/campus/) and the
+[prefix-base comparison page](http://127.0.0.1:8089/campus/).
+The [deployment workshop folder](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-07-deployment)
+contains the source and commands.
+
+1. Open Developer Tools on port 8088, select **Network**, and
+   reload. The document returns `200`. The generated module
+   returns `404` at an address beginning with `/assets/`.
+   Figure 7.27 shows the disabled data buttons. The HTML has loaded
+   and the code that enables the buttons has yet to run.
+2. Repeat on port 8089. Compare the generated script address,
+   which now begins with `/campus/assets/`. The module returns
+   `200` and the buttons turn on. Both pages were built from the
+   same source. The changed setting is the base path.
+3. On port 8089 click **Use a root-relative URL**. The request
+   for `/data/event.json` returns `404`, as Figure 7.28 shows.
+   Inspect the request's address rather than changing the JSON.
+4. Click **Use the build base**. In Figure 7.29 the request
+   for `/campus/data/event.json` returns `200` and displays
+   **Web Studio**. In Network, open the response and confirm
+   that its `title` matches the title on the page.
+5. In a second terminal at the coursework root, run
+   `node --test labs/week-07-deployment/deployment.test.mjs`.
+   The test builds both versions and verifies their document,
+   script, and data requests against static servers.
+
+<!-- media:deployment-module-missing -->
+
+<!-- media:deployment-data-missing -->
+
+<!-- media:deployment-data-ready -->
+
+**Expected evidence.** Record the actual requested address and
+status for the entry script and both data requests. The two
+`404` responses occur at different points. Fix the build base
+when a generated script address misses the host's public path.
+Fix the call site when an already running application requests
+its data from the wrong address. Rebuild from source and verify
+the resulting files on a static server at the intended prefix.
+
 ## Foundations clinic 7 - A module boundary is not a data guarantee
 
 Trace `index.html` to `app.js` and then `model.js` in the Network panel. A separate request loads `events.json`. This version deliberately uses native JavaScript modules on a static server so each source module is observable. Week 7's Vite build may combine source files into fewer generated files, but the responsibilities remain the same. Locating a module proves it can be fetched; it does not prove that a field in a JSON response has the right type.
@@ -1638,6 +1735,16 @@ Figure C.1 in the clinic appendix shows the browser evidence.
 56. A colleague expects `tsc --project tsconfig.json` to create
     browser assets for this workshop. Explain how to verify
     what it does and identify the files the browser runs.
+57. A page at `/campus/` returns `200`, but its generated
+    entry script at `/assets/main.js` returns `404`. Explain
+    how to confirm the mismatch and how to rebuild it.
+58. The entry script loads from `/campus/assets/` and a
+    public file is at `/campus/data/event.json`. Predict what
+    happens if the application calls `fetch("/data/event.json")`.
+    Show the address the build-base handler constructs instead.
+59. An application moves from `/campus/` to `/courses/web/`.
+    Name the build setting, host path, and three requests you
+    would verify before release.
 
 ---
 
@@ -2023,6 +2130,33 @@ The browser loads those authored files directly. Its JavaScript
 execution and the compiler result provide two separate pieces
 of evidence about the workshop.
 
+## Answer 57
+
+Check the document and script separately in Network. The script
+address starts at the origin root, while the deployed files are
+under `/campus/`. Build with `base: "/campus/"` and place the
+generated files at that public prefix. Reload the static copy and
+verify that the generated script loads from `/campus/assets/`.
+The successful document alone establishes that the server found
+the document.
+
+## Answer 58
+
+The leading slash resolves the request to the origin's
+`/data/event.json`. That address returns `404` in this deployment.
+Combining the build base `"/campus/"` with `"data/event.json"`
+produces `/campus/data/event.json`. Both requests use the same
+origin. Their paths select different resources.
+
+## Answer 59
+
+Set `base: "/courses/web/"` and configure the host to serve the
+new build under `/courses/web/`. In Network, verify the document
+at that prefix, its generated module beneath the prefix's
+`assets/` directory, and the app-owned JSON request beneath
+the prefix's `data/` directory. Then confirm that the page
+displays the event, which shows that the client used the data.
+
 # 12. Retrieval quiz
 
 1. Which statement about a named import is correct?
@@ -2077,6 +2211,15 @@ of evidence about the workshop.
     counts are numbers?
     A. Import resolution B. `@typedef` C. JSON syntax
     D. Media type E. The model's runtime capacity rule
+20. From a document at `/campus/`, where does a script URL
+    beginning with `/assets/` resolve?
+    A. The document's directory B. A new origin C. The origin root
+    D. The project source folder E. The operating system root
+21. The entry module runs, but an app-owned JSON request
+    goes to `/data/event.json` instead of `/campus/data/event.json`.
+    Which change addresses the failed request?
+    A. Edit the data values B. Enable type checking C. Install a source map
+    D. Use the application base when constructing the data URL E. Rename the HTML
 
 ## Quiz answers and explanations
 
@@ -2117,6 +2260,10 @@ for the questions about module failures.
 19. **E.** Both numbers pass the field type check and parse
     successfully. The relationship `registered <= capacity`
     is a runtime domain rule.
+20. **C.** A leading slash starts at the origin root. The
+    document's path does not become part of that address.
+21. **D.** The data call determines its own address. In this
+    application the public JSON belongs under the app's base.
 
 ---
 

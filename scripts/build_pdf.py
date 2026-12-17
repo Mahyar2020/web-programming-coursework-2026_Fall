@@ -449,6 +449,18 @@ MEDIA_FIGURES = {
         ROOT / "assets" / "images" / "week-07-checked-range-en.png",
         "Figure 7.25. Both fields are numbers. The model rejects the record because registrations exceed capacity.",
     ),
+    "deployment-module-missing": (
+        ROOT / "assets" / "images" / "week-07-deploy-module-missing-en.png",
+        "Figure 7.27. The document loads on port 8088. The missing entry module leaves both data buttons disabled.",
+    ),
+    "deployment-data-missing": (
+        ROOT / "assets" / "images" / "week-07-deploy-data-missing-en.png",
+        "Figure 7.28. On port 8089 the module runs. The root-relative data request still returns 404.",
+    ),
+    "deployment-data-ready": (
+        ROOT / "assets" / "images" / "week-07-deploy-data-ready-en.png",
+        "Figure 7.29. The build-base handler requests the JSON beneath /campus/. The server returns 200 and the event title appears.",
+    ),
     "week-07-production-output": (
         ROOT / "assets" / "images" / "week-07-production-output.png",
         "Figure 7.14. Campus Hub running from the production directory. The three event cards show that the built application fetched, validated, and rendered its JSON fixture.",
@@ -512,6 +524,9 @@ MEDIA_MAX_HEIGHT_MM = {
     "chapter-07-module-workshop": 92,
     "chapter-07-two-safety-gates": 92,
     "week-07-production-output": 105,
+    "deployment-module-missing": 82,
+    "deployment-data-missing": 82,
+    "deployment-data-ready": 82,
     "checked-js-source": 80,
     "checked-js-json": 80,
     "checked-js-field": 80,
@@ -568,6 +583,9 @@ TURKISH_MEDIA_CAPTIONS = {
     "checked-js-json": "Şekil 7.23. Tarayıcı sayı içeren JSON'u okur. Alan denetimi ve koltuk sayısı kuralı geçilir, beş boş koltuk bulunur.",
     "checked-js-field": "Şekil 7.24. JSON çözümlenir, ancak registered alanı metindir. Çalışma zamanı okuyucusu alanı hesaplamadan önce reddeder.",
     "checked-js-range": "Şekil 7.25. İki alan da sayıdır. Kayıt sayısı kapasiteyi aştığı için model kaydı reddeder.",
+    "deployment-module-missing": "Şekil 7.27. 8088'de belge yüklenir. Giriş modülü bulunamadığı için iki veri düğmesi de kapalı kalır.",
+    "deployment-data-missing": "Şekil 7.28. 8089'da modül çalışır. Köke göre oluşturulan veri isteği 404 döndürür.",
+    "deployment-data-ready": "Şekil 7.29. Taban yolunu kullanan işleyici JSON'u /campus/ altından ister. Sunucu 200 döndürür ve etkinlik adı görünür.",
     "week-05-browser-output": "Şekil 5.8. Tamamlanmış Campus Hub etkinlik gezgini etiketli filtreleri, nazik sonuç durumunu, çizilmiş etkinlik kartlarını, uygunluk bilgisini ve kaydetme denetimlerini gösterir.",
     "submit-trace-blocked": "Şekil 5.12. Boş alanın invalid olayını form yakalar. submit olayı oluşmaz.",
     "submit-trace-handled": "Şekil 5.13. Form, denetim düğmesiyle başlatılan submit olayını alır. İşleyici gezinmeyi iptal eder ve iki girdiyi gösterir.",
@@ -672,6 +690,9 @@ TURKISH_MEDIA_FILES = {
     "checked-js-json": ROOT / "assets" / "images" / "week-07-checked-json-tr.png",
     "checked-js-field": ROOT / "assets" / "images" / "week-07-checked-field-tr.png",
     "checked-js-range": ROOT / "assets" / "images" / "week-07-checked-range-tr.png",
+    "deployment-module-missing": ROOT / "assets" / "images" / "week-07-deploy-module-missing-tr.png",
+    "deployment-data-missing": ROOT / "assets" / "images" / "week-07-deploy-data-missing-tr.png",
+    "deployment-data-ready": ROOT / "assets" / "images" / "week-07-deploy-data-ready-tr.png",
     "panel-notice-failed": ROOT / "assets" / "images" / "week-06-panel-notice-failed-tr.png",
     "panel-notice-first": ROOT / "assets" / "images" / "week-06-panel-notice-first-tr.png",
     "timing-comparison": ROOT / "assets" / "images" / "week-06-timing-comparison-tr.png",
@@ -1166,6 +1187,7 @@ class ConceptFigure(Flowable):
         "module-graph-resolution": "Figure 7.1. The browser entry imports boundary and domain modules, while shared types document relationships without becoming runtime values.",
         "native-module-phases": "Figure 7.15. Read left to right to follow a native module graph from fetching to evaluation. Each step supplies the next.",
         "checked-js-paths": "Figure 7.21. TypeScript checks the source call. In the browser, the field reader and model check the actual data.",
+        "deployment-base": "Figure 7.26. Both hosts serve the document under /campus/. Only the build with a matching base requests the entry module at its deployed address.",
         "module-specifier-resolution": "Figure 7.2. Relative, root-relative, absolute, and bare specifiers need different resolution evidence.",
         "package-lock-install": "Figure 7.3. The manifest declares requirements, the lockfile records exact resolution, and npm generates the installed dependency tree.",
         "dependency-trust-gate": "Figure 7.4. A dependency should pass need, maintenance, ownership, license, advisory, and lockfile review before entering the project.",
@@ -1252,6 +1274,7 @@ class ConceptFigure(Flowable):
         "module-graph-resolution": "Şekil 7.1. Tarayıcı giriş modülü sınır ve alan modüllerini içe aktarır; paylaşılan türler çalışma zamanı değerine dönüşmeden ilişkileri belgeler.",
         "native-module-phases": "Şekil 7.15. Modül grafiğini getirmeden değerlendirmeye kadar soldan sağa izleyin. Her aşama sonraki aşamaya veri sağlar.",
         "checked-js-paths": "Şekil 7.21. TypeScript kaynak koddaki çağrıyı denetler. Tarayıcıda alan okuyucusu ve model gerçek veriyi doğrular.",
+        "deployment-base": "Şekil 7.26. İki sunucu da belgeyi /campus/ altında sunar. Taban yolu eşleşen derleme giriş modülünü yayımlandığı adresten ister.",
         "module-specifier-resolution": "Şekil 7.2. Göreli, köke göreli, mutlak ve yalın belirticiler farklı çözümleme kanıtları gerektirir.",
         "package-lock-install": "Şekil 7.3. Bildirim gereksinimleri açıklar, kilit dosyası tam çözümlemeyi kaydeder ve npm kurulu bağımlılık ağacını üretir.",
         "dependency-trust-gate": "Şekil 7.4. Bir bağımlılık projeye girmeden önce gereklilik, bakım, sahiplik, lisans, güvenlik bildirimi ve kilit dosyası incelemesinden geçmelidir.",
@@ -1453,6 +1476,7 @@ class ConceptFigure(Flowable):
             "module-graph-resolution": 78,
             "native-module-phases": 68,
             "checked-js-paths": 84,
+            "deployment-base": 80,
             "module-specifier-resolution": 80,
             "package-lock-install": 78,
             "dependency-trust-gate": 84,
@@ -3688,6 +3712,40 @@ class ConceptFigure(Flowable):
                 c.setFillColor(MUTED)
                 c.setFont("BookSans", 7.5)
                 c.drawCentredString(x + width / 2, (base - 4.5) * mm, detail)
+
+    def _draw_deployment_base(self, c):
+        if self.language == "tr":
+            title = "Belge yolu her iki denemede de /campus/"
+            rows = [
+                ("base = /", "/assets/main-….js", "404 · betik bulunamadı"),
+                ("base = /campus/", "/campus/assets/main-….js", "200 · betik yüklendi"),
+            ]
+            labels = ("Derleme ayarı", "Tarayıcının istediği betik", "Sunucunun yanıtı")
+        else:
+            title = "Document path in both trials is /campus/"
+            rows = [
+                ("base = /", "/assets/main-….js", "404 · script missing"),
+                ("base = /campus/", "/campus/assets/main-….js", "200 · script loaded"),
+            ]
+            labels = ("Build setting", "Browser's script request", "Server response")
+        xs, widths = self._horizontal_layout([40, 51, 43], left_mm=8, right_mm=8)
+        c.setFillColor(INK)
+        c.setFont("BookSans-Bold", 8.6)
+        c.drawString(xs[0], 69 * mm, title)
+        c.setFont("BookSans", 7.6)
+        for x, width, label in zip(xs, widths, labels):
+            c.drawCentredString(x + width / 2, 59 * mm, label)
+        for position, row in enumerate(rows):
+            y = (39 - 22 * position) * mm
+            for i, (x, width, stage) in enumerate(zip(xs, widths, row)):
+                palette = (PALE_BLUE, BLUE)
+                if i == 2:
+                    palette = (PALE_GOLD, HexColor("#B06A2F")) if position == 0 else (PALE_TEAL, TEAL)
+                self._box(c, x, y, width, 13 * mm, stage,
+                          size=8, fill=palette[0], stroke=palette[1])
+                if i:
+                    center = y + 6.5 * mm
+                    self._arrow(c, xs[i - 1] + widths[i - 1], center, x, center)
 
     def _draw_async_event_loop(self, c):
         self._box(c, 62 * mm, 52 * mm, 50 * mm, 14 * mm, "Call stack", fill=PALE_GOLD, stroke=HexColor("#B06A2F"), size=6.5)

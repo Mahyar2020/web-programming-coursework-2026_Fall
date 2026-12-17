@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uygulamayı bir alt yolda yayımlayın · Campus Hub</title>
+  <style>
+    :root { font: 1rem/1.5 system-ui, sans-serif; color: #173447; background: #edf4f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 61rem; margin: auto; padding: clamp(1rem, 4vw, 2.2rem); }
+    a { color: #125d55; }
+    h1 { font-size: clamp(1.65rem, 4vw, 2.65rem); line-height: 1.12; margin: .45rem 0; }
+    h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
+    .workbench { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
+    section { min-width: 0; background: #fcfefe; border: 1px solid #a6c5c9; border-radius: .75rem; padding: 1rem; }
+    section:last-child { border-block-start: .25rem solid #17627d; }
+    button { font: inherit; border: 1px solid #1b6259; background: #1b6259; color: white; border-radius: .4rem; padding: .4rem .65rem; margin: .2rem .15rem .2rem 0; }
+    button:disabled { border-color: #b0c4c8; background: #e3ecec; color: #3b5658; }
+    #deployment-status { background: #e2eef3; padding: .45rem .6rem; border-inline-start: .2rem solid #17627d; }
+    dl { margin: 0; }
+    dt { border-top: 1px solid #d5e2e8; padding-top: .35rem; }
+    dd { margin: 0 0 .4rem; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+    :focus-visible { outline: 3px solid #17627d; outline-offset: 2px; }
+  </style>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <a href="./index.html" lang="en" hreflang="en">English</a>
+    <h1>Uygulamayı bir alt yolda yayımlayın</h1>
+    <p>Kampüs Portalı · Üretilen modül adresini, verinin sunulduğu adresle karşılaştırın.</p>
+    <div class="workbench">
+      <section aria-labelledby="actions-title">
+        <h2 id="actions-title">Veri isteğini deneyin</h2>
+        <button id="root-data" type="button" disabled>Köke göre adres kullan</button>
+        <button id="base-data" type="button" disabled>Derleme taban yolunu kullan</button>
+        <p id="deployment-status" role="status" data-ready="Giriş modülü hazır."
+           data-loading="Etkinlik verisi isteniyor…" data-missing="İstenen yol HTTP hatası döndürdü."
+           data-loaded="Etkinlik verisi yüklendi." data-failed="Etkinlik yanıtı okunamadı.">Giriş modülü bekleniyor.</p>
+      </section>
+      <section aria-labelledby="result-title">
+        <h2 id="result-title">Gözlenen sonuç</h2>
+        <dl>
+          <dt>Derleme taban yolu</dt><dd id="built-base">—</dd>
+          <dt>İstenen veri yolu</dt><dd id="data-path">—</dd>
+          <dt>HTTP durum kodu</dt><dd id="data-status">—</dd>
+          <dt>Etkinlik adı</dt><dd id="event-title">—</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

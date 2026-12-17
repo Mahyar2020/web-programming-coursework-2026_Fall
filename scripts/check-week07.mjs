@@ -58,6 +58,7 @@ run("npm", ["run", "format:week07:check"]);
 run("npm", ["run", "test:week07:unit"]);
 run("node", ["--test", "labs/week-07-modules/modules.test.mjs"]);
 run("node", ["--test", "labs/week-07-modules/checked/checked.test.mjs"]);
+run("node", ["--test", "labs/week-07-deployment/deployment.test.mjs"]);
 run("npm", ["run", "build:week07"]);
 
 // Test the production artifact with no Vite development server to fall back on.

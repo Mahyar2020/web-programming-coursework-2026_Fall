@@ -1256,6 +1256,110 @@ denetimlerini koruyun, sınır testlerini yeniden çalıştırın ve
 bir sonraki modüle geçmeden önce aynı tarayıcı davranışını
 gördüğünüzü doğrulayın.
 
+## 9.3 Dağıtım yolu atölyesi - derlemeyi /campus/ altında doğrulayın
+
+Kampüs Portalı'nın `/campus/` adresinde açıldığını, ancak etkinlik
+listesinin görünmediğini düşünün. Sunucu Hiper Metin İşaretleme Dili
+(HTML, *HyperText Markup Language*) belgesini göndermiştir.
+Belge ile giriş modülü ayrı isteklerle gelir. Network sekmesinden
+önce belgenin durum kodunu inceleyin. Ardından üretilen HTML'deki
+betik adresine bakın ve tarayıcının o adrese gönderdiği isteği bulun.
+Böylece belgenin bulunamamasıyla belgenin geçersiz varlık adresleri
+taşımasını ayırt edebilirsiniz.
+
+`/` ile başlayan yol, adresin kökenindeki kökten başlar.
+`http://127.0.0.1:8088/campus/` sayfasında yer alan
+`/assets/main.js` adresi için tarayıcı
+`http://127.0.0.1:8088/assets/main.js` isteğini gönderir.
+Belgenin `/campus/` dizini bu isteğe eklenmez. Vite'ın
+`base` ayarı, derlenen uygulamanın yayımlanacağı yolu tanımlar
+ve Vite'ın ürettiği adresleri etkiler. Sunucu dosyaları bu
+adreslerde sunmalıdır.
+[Vite, yayımlama taban yolu](https://vite.dev/guide/build.html#public-base-path).
+
+Şekil 7.26 iki derlemeyi karşılaştırır. Atölye ikisini de ayrı
+bağlantı noktalarında aynı `/campus/` öneki altında sunar.
+İlk derleme `base: "/"` kullanır ve betik adresini `/assets/`
+altında üretir. Sunucuda betik `/campus/assets/` altındadır.
+Belge yüklenir ve modül isteği başarısız olur. İkinci derleme
+`base: "/campus/"` kullanır. Betik adresi sunucudaki yolla
+eşleşir ve etkinlik düğmeleri kullanılabilir hâle gelir.
+
+<!-- figure:deployment-base -->
+
+`public/data/event.json` dosyası, derleme çıktısına
+`data/event.json` olarak kopyalanır. Tarayıcının bu dosyayı
+istemek için bir adrese ihtiyacı vardır. `main.js` dosyasındaki
+iki düğme işleyicisini karşılaştırın. Vite, derleme sırasında
+`import.meta.env.BASE_URL` değerini sağlar. `base: "/campus/"`
+iken şablon dizgesi `/campus/data/event.json` adresini
+oluşturur. İlk işleyicideki hazır adres ise kökten başlar.
+[Vite, statik varlıklar](https://vite.dev/guide/assets.html#the-public-directory).
+
+Uzak bir uygulama programlama arayüzünün (API, *Application
+Programming Interface*) adresini dağıtımın API sözleşmesine
+göre belirleyin. Bu atölyedeki JSON dosyası uygulamayla birlikte
+dağıtılır. Bu yüzden dosyanın adresi uygulamanın taban yolunu
+içerir.
+
+```javascript
+rootButton.addEventListener("click", () => loadEvent("/data/event.json"));
+baseButton.addEventListener("click", () =>
+  loadEvent(`${import.meta.env.BASE_URL}data/event.json`));
+```
+
+**Laboratuvar.** Ders deposunda `package.json` dosyasını
+içeren klasörde bir terminal açın. Bağımlılıklar eksikse
+`npm ci` komutunu çalıştırın. İki derlemeyi ve yerel statik
+sunucularını şu komutla başlatın.
+
+```text
+node labs/week-07-deployment/serve.mjs
+```
+
+Terminal iki adres yazar. Terminali açık bırakıp tarayıcıda
+[kök yolu kullanan derlemenin sayfasını](http://127.0.0.1:8088/campus/tr.html)
+ve [alt yolu kullanan derlemenin sayfasını](http://127.0.0.1:8089/campus/tr.html)
+açın. Kaynaklar ve komutlar
+[dağıtım atölyesi klasöründedir](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall/tree/main/labs/week-07-deployment).
+
+1. 8088 bağlantı noktasındaki sayfada Geliştirici Araçları'nı
+   açın. **Network** sekmesine geçip sayfayı yenileyin.
+   Belge `200` döndürür. Üretilen modül, `/assets/` ile
+   başlayan bir adreste `404` alır. Şekil 7.27'de veri
+   düğmeleri kapalıdır. HTML yüklenmiştir ve düğmeleri
+   etkinleştiren kod henüz çalışmamıştır.
+2. Aynı denetimi 8089 bağlantı noktasında yapın. Üretilen
+   betiğin adresi artık `/campus/assets/` ile başlar.
+   Modül `200` döndürür ve düğmeler etkinleşir. İki sayfa
+   aynı kaynaklardan derlenmiştir. Değişen ayar taban yoludur.
+3. 8089'da **Köke göre adres kullan** düğmesine basın.
+   Şekil 7.28'de `/data/event.json` isteği `404` alır.
+   Önce isteğin adresini inceleyin.
+4. **Derleme taban yolunu kullan** düğmesine basın. Şekil
+   7.29'da `/campus/data/event.json` isteği `200` döndürür
+   ve **Web Studio** görünür. Network sekmesinde yanıtı
+   açıp `title` alanını sayfadaki etkinlik adıyla karşılaştırın.
+5. Ders deposunun ana klasöründe ikinci bir terminal açın.
+   `node --test labs/week-07-deployment/deployment.test.mjs`
+   komutunu çalıştırın. Test iki sürümü de derler. Statik
+   sunucularda belge, betik ve veri isteklerini doğrular.
+
+<!-- media:deployment-module-missing -->
+
+<!-- media:deployment-data-missing -->
+
+<!-- media:deployment-data-ready -->
+
+**Beklenen kanıt.** Giriş betiğinin ve iki veri isteğinin
+gerçek adresini ve durum kodunu kaydedin. İki `404` yanıtı
+farklı aşamalarda oluşur. Üretilen betik adresi sunucunun
+yayımlama yoluyla uyuşmuyorsa derleme taban yolunu düzeltin.
+Uygulama çalıştığı hâlde veriyi yanlış adresten istiyorsa
+veri çağrısının yapıldığı satırı düzeltin. Kaynakları yeniden
+derleyin ve üretilen dosyaları, kullanılacak önek altında bir
+statik sunucuda doğrulayın.
+
 ## Temeller laboratuvarı 7 - Modül sınırı veri doğrulamasının yerini tutmaz
 
 Network panelinde `index.html`, `app.js` ve `model.js` dosyalarının yüklenmesini izleyin. `events.json` ayrı bir istekle gelir. Bu örnekte kaynak modülleri tek tek gözlemleyebilmek için statik sunucuda doğrudan JavaScript modülleri kullanılır. Yedinci haftanın Vite derlemesi aynı kaynakları daha az sayıda çıktı dosyasına dönüştürebilir. Sorumluluklar yine ayrıdır. Bir modülün adresinin çözümlenmesi, JSON yanıtındaki alanın doğru türde olduğunu kanıtlamaz.
@@ -1346,6 +1450,16 @@ Network panelinde `index.html`, `app.js` ve `model.js` dosyalarının yüklenmes
     atölye için tarayıcı dosyaları üreteceğini düşünüyor.
     Komutun ne yaptığını nasıl doğrulayacağınızı ve
     tarayıcının hangi dosyaları çalıştırdığını açıklayın.
+57. `/campus/` sayfası `200` döndürüyor, ancak üretilen
+    `/assets/main.js` giriş betiği `404` alıyor. Yol
+    uyuşmazlığını nasıl doğrular ve uygulamayı nasıl yeniden derlersiniz?
+58. Giriş betiği `/campus/assets/` altından yükleniyor ve
+    genel veri dosyası `/campus/data/event.json` adresinde.
+    `fetch("/data/event.json")` çağrısını yaptığınızda ne
+    olur? Taban yolunu kullanan işleyicinin ürettiği adresi gösterin.
+59. Uygulama `/campus/` yolundan `/courses/web/` yoluna
+    taşınıyor. Yayından önce doğrulayacağınız derleme ayarını,
+    sunucu yolunu ve üç ağ isteğini belirtin.
 
 ---
 
@@ -1636,6 +1750,33 @@ Network sekmesinde `main.js`, `data.js` ve
 dosyalarını doğrudan yükler. Tarayıcıda gözlenen JavaScript
 davranışıyla derleyici sonucu iki ayrı kanıttır.
 
+## Yanıt 57
+
+Network sekmesinde belgeyi ve betiği ayrı inceleyin. Betik
+adresi kökten başlar, dağıtılan dosyalar ise `/campus/`
+altındadır. `base: "/campus/"` ile yeniden derleyin ve
+üretilen dosyaları aynı yayımlama yolu altına yerleştirin.
+Statik sayfayı yeniden yükleyip betiğin `/campus/assets/`
+altından geldiğini doğrulayın. Başarılı belge isteği,
+sunucunun belgeyi bulduğunu gösterir.
+
+## Yanıt 58
+
+Baştaki eğik çizgi isteği, kökenin `/data/event.json`
+adresine götürür. Bu dağıtımda o adres `404` döndürür.
+`"/campus/"` taban yoluna `"data/event.json"` eklenince
+`/campus/data/event.json` oluşur. İki istek aynı kökene
+gider. Yollar farklı kaynakları seçer.
+
+## Yanıt 59
+
+`base: "/courses/web/"` ayarını kullanın ve sunucuyu yeni
+derlemeyi `/courses/web/` altında sunacak şekilde yapılandırın.
+Network sekmesinde o önekteki belgeyi, önekin `assets/`
+dizinindeki üretilen modülü ve `data/` dizinindeki
+uygulamaya ait JSON isteğini denetleyin. Son olarak etkinliğin
+ekranda göründüğünü doğrulayın.
+
 # 12. Kısa sınav
 
 1. Named import hangisidir? A) donmuş kopya B) canlı salt okunur binding C) global
@@ -1677,6 +1818,15 @@ davranışıyla derleyici sonucu iki ayrı kanıttır.
 19. İki alan da sayıysa 12 koltuk için 13 kaydı hangi denetim
     reddeder? A) İçe aktarma çözümlemesi B) `@typedef`
     C) JSON sözdizimi D) Medya türü E) Modelin çalışma zamanı kapasite kuralı
+20. `/campus/` adresindeki belgede `/assets/` ile başlayan
+    bir betik adresi nereden çözülür? A) Belgenin dizini
+    B) Yeni köken C) Kökenin kökü D) Projenin kaynak klasörü
+    E) İşletim sisteminin kök dizini
+21. Giriş modülü çalışıyor, ancak JSON isteği `/campus/data/event.json`
+    yerine `/data/event.json` adresine gidiyor. Hangi değişiklik
+    isteği düzeltir? A) Veriyi değiştir B) Tür denetimini aç
+    C) Kaynak haritası kur D) Veri adresini uygulamanın taban yoluyla oluştur
+    E) HTML dosyasını yeniden adlandır
 
 ## Kısa sınav yanıtları
 
@@ -1712,6 +1862,10 @@ numaralı bölümdeki tarayıcı kayıtlarına dönün.
 19. **E.** İki sayı da alan türü denetimini geçer ve
     başarıyla çözümlenir. `registered <= capacity`
     ilişkisi çalışma zamanındaki model kuralıdır.
+20. **C.** Baştaki eğik çizgi kökten başlar. Belgenin
+    yolu oluşan adrese eklenmez.
+21. **D.** Veri çağrısının kendi adresi vardır. Bu uygulamada
+    genel JSON dosyası uygulamanın taban yolunun altındadır.
 
 ---
 
