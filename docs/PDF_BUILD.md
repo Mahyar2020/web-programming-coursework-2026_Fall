@@ -33,6 +33,11 @@ The final artifact is written to:
 output/pdf/web-programming-from-platform-to-production-foundations-edition-revised-v21.pdf
 ```
 
+Each successful build also replaces the same-named student download under
+`course-book/`. Both PDF verifiers check that the download and its build output
+are byte-for-byte identical. Commit the two copies together when publishing an
+edition to GitHub.
+
 Intermediate rendered pages used for visual review belong in `tmp/pdfs/` and are
 ignored by Git.
 

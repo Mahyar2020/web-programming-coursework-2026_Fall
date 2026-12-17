@@ -44,8 +44,8 @@ not for submission as student work.
 
 ## Current PDF editions
 
-- [English Foundations Edition v21](output/pdf/web-programming-from-platform-to-production-foundations-edition-revised-v21.pdf)
-- [Turkish Foundations Edition v21](output/pdf/web-programming-from-platform-to-production-foundations-edition-revised-v21-tr.pdf)
+- [Download the current English PDF](course-book/web-programming-from-platform-to-production-foundations-edition-revised-v21.pdf)
+- [Download the current Turkish PDF](course-book/web-programming-from-platform-to-production-foundations-edition-revised-v21-tr.pdf)
 - [PDF build and publication guide](docs/PDF_BUILD.md)
 - [Editorial and teaching style](docs/EDITORIAL_STYLE.md)
 

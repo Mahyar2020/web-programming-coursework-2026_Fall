@@ -20,6 +20,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Frame, PageBreak, PageTemplate
 
 import build_pdf as book
+from pdf_distribution import refresh_distribution_copy
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -238,6 +239,7 @@ def assemble() -> Path:
     with ASSEMBLED.open("wb") as stream:
         writer.write(stream)
     ASSEMBLED.replace(OUTPUT)
+    refresh_distribution_copy(OUTPUT)
     return OUTPUT
 
 

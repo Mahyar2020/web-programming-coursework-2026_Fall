@@ -7,6 +7,8 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
+from pdf_distribution import verify_distribution_copy
+
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / "output" / "pdf" / "web-programming-from-platform-to-production-foundations-edition-revised-v21-tr.pdf"
@@ -24,6 +26,7 @@ def flatten_outline(items):
 def verify() -> None:
     if not PDF.exists():
         raise FileNotFoundError(PDF)
+    verify_distribution_copy(PDF)
     reader = PdfReader(str(PDF))
     if len(reader.pages) <= LEGACY_BASE_PAGES + 45:
         raise AssertionError(f"Turkish PDF is unexpectedly short: {len(reader.pages)} pages")

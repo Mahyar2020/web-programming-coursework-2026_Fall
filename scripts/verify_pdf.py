@@ -8,6 +8,8 @@ import re
 import pdfplumber
 from pypdf import PdfReader
 
+from pdf_distribution import verify_distribution_copy
+
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / "output" / "pdf" / "web-programming-from-platform-to-production-foundations-edition-revised-v21.pdf"
@@ -17,6 +19,7 @@ def main() -> None:
     if not PDF.exists():
         raise SystemExit(f"PDF does not exist: {PDF}")
 
+    verify_distribution_copy(PDF)
     reader = PdfReader(PDF)
     failures: list[str] = []
     metadata = reader.metadata or {}

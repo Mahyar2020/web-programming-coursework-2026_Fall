@@ -40,6 +40,8 @@ from reportlab.platypus import (
 )
 from reportlab.platypus.tableofcontents import TableOfContents
 
+from pdf_distribution import refresh_distribution_copy
+
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "output" / "pdf" / "web-programming-from-platform-to-production-foundations-edition-revised-v21.pdf"
@@ -4480,6 +4482,7 @@ def build() -> Path:
     story.extend(markdown_to_flowables(clinic.read_text(encoding="utf-8"), styles))
 
     doc.multiBuild(story)
+    refresh_distribution_copy(OUTPUT)
     return OUTPUT
 
 
