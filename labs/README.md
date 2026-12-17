@@ -5,7 +5,7 @@ reference solutions. Students work instead in the personal private repository
 they create from the
 [Fall 2026 coursework template](https://github.com/Mahyar2020/web-programming-coursework-2026_Fall).
 The directly discoverable student activities use `labs/week-01` through
-`labs/week-07`. The separate `labs/starters/` and `labs/solutions/` trees are
+`labs/week-08`. The separate `labs/starters/` and `labs/solutions/` trees are
 maintainer resources; instructors should tell students to work in the
 corresponding direct `labs/week-NN` folder.
 
@@ -30,6 +30,16 @@ npm run serve:week07
 Run only one server command at a time. Use `Ctrl+C` to stop it before serving a
 different week. Run `npm test` to verify the student repository structure and
 local servers.
+
+## Week 8
+
+The [Week 8 laboratory](week-08/README.md) starts with a native HTTP listener
+and then explores an Express API using the browser's Network panel. From the
+repository root, run `npm run serve:week08:native` and visit
+`http://127.0.0.1:8090/health`. For Express, run `npm ci`, then
+`npm run serve:week08` and open `http://127.0.0.1:8091/`. Add `?lang=tr` after
+the slash for the Turkish interface. Run `npm run test:week08` for the three
+integration tests.
 
 ## Course-book maintainer commands
 

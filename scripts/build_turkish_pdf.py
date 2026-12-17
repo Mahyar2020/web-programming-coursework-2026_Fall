@@ -1,4 +1,4 @@
-"""Assemble the Turkish book from the legacy opening and editable Chapters 4–7.
+"""Assemble the Turkish book from the legacy opening and editable Chapters 4–8.
 
 Pages 1–165 carry the opening and Chapters 0–3. Refresh their contents pages
 for Chapter 4 onward when assembling the source-driven continuation.
@@ -30,6 +30,7 @@ CHAPTERS = [TRANSLATIONS / name for name in (
     "chapter-05-dom-events-and-forms.md",
     "chapter-06-asynchronous-javascript-and-web-apis.md",
     "chapter-07-modules-tooling-and-typescript.md",
+    "chapter-08-http-listener-and-express-api.md",
 )]
 APPENDICES = [TRANSLATIONS / name for name in (
     "foundations-clinic.md",
@@ -40,7 +41,7 @@ APPENDICES = [TRANSLATIONS / name for name in (
     "seat-request-workshop.md",
 )]
 TEMP_DIR = ROOT / "tmp" / "pdfs"
-CHAPTER_PDF = TEMP_DIR / "chapters-04-07-tr-source-build.pdf"
+CHAPTER_PDF = TEMP_DIR / "chapters-04-08-tr-source-build.pdf"
 ASSEMBLED = TEMP_DIR / "web-programming-v21-tr-assembled.pdf"
 LEGACY_BASE_PAGES = 165
 CONTENTS_START = 13
@@ -113,8 +114,8 @@ def refresh_contents(writer, generated, refresh_opening_link):
     ]
     chapter_details = [(title, dest) for title, dest in chapter if re.match(r"^\d+\.\d+ ", title)]
     later = [(title, dest) for title, dest in destinations[session5:]
-             if re.match(r"^(?:Oturum [5-7]|Ek [A-H]) -|^11\.1 Klavye odağı atölyesi|^11\.2 Formu sıfırlama atölyesi|^8\.12 İki sekmeli depolama atölyesi|^8\.13 Yeniden deneme atölyesi|^8\.14 İstek sahipliği atölyesi|^9\.2\.1 Akış atölyesi|^9\.3\.1 Eşzamanlılık atölyesi|^9\.4\.1 Sayfalama atölyesi|^9\.5\.1 HTTP önbelleği atölyesi|^9\.6\.1 Performans atölyesi|^9\.7\.1 Kontrollü sonuçlanma atölyesi|^10\.1 Yanıt tanılama atölyesi|^9\.1 Yerel modüllerde hata tanılama atölyesi|^9\.2 JavaScript tür denetimi atölyesi|^9\.3 Dağıtım yolu atölyesi", title)]
-    labels = ("Oturum 4 - İçindekiler", "Oturum 4 - Alt bölümler", "Oturumlar 5–7 ve ekler")
+             if re.match(r"^(?:Oturum [5-8]|Ek [A-H]) -|^11\.1 Klavye odağı atölyesi|^11\.2 Formu sıfırlama atölyesi|^8\.12 İki sekmeli depolama atölyesi|^8\.13 Yeniden deneme atölyesi|^8\.14 İstek sahipliği atölyesi|^9\.2\.1 Akış atölyesi|^9\.3\.1 Eşzamanlılık atölyesi|^9\.4\.1 Sayfalama atölyesi|^9\.5\.1 HTTP önbelleği atölyesi|^9\.6\.1 Performans atölyesi|^9\.7\.1 Kontrollü sonuçlanma atölyesi|^10\.1 Yanıt tanılama atölyesi|^9\.1 Yerel modüllerde hata tanılama atölyesi|^9\.2 JavaScript tür denetimi atölyesi|^9\.3 Dağıtım yolu atölyesi|^5\. Yönlendirmeli laboratuvar - kanıt zincirini kurun", title)]
+    labels = ("Oturum 4 - İçindekiler", "Oturum 4 - Alt bölümler", "Oturumlar 5–8 ve ekler")
     for offset, (label, entries) in enumerate(zip(labels, (chapter_main, chapter_details, later))):
         index = CONTENTS_START + offset
         target_page = writer.pages[index]
@@ -162,7 +163,7 @@ def refresh_contents(writer, generated, refresh_opening_link):
         overlay.rect(book.LEFT_MARGIN - 2, 49, book.CONTENT_WIDTH + 4, 190, stroke=0, fill=1)
         overlay.setFillColor(book.BLUE)
         overlay.setFont("BookSans-Bold", 10)
-        overlay.drawString(book.LEFT_MARGIN, 220, "Oturum 4–7 ve eklerin güncel içindekileri")
+        overlay.drawString(book.LEFT_MARGIN, 220, "Oturum 4–8 ve eklerin güncel içindekileri")
         overlay.drawRightString(A4[0] - book.RIGHT_MARGIN, 220, str(CONTENTS_START + 1))
         overlay.save()
         buffer.seek(0)
@@ -224,14 +225,14 @@ def assemble() -> Path:
     writer.append(base, pages=(0, LEGACY_BASE_PAGES), import_outline=True)
     generated = PdfReader(str(chapter_pdf))
     writer.append(generated, import_outline=True)
-    refresh_contents(writer, generated, base.metadata.get("/TurkishContents") != "4-7")
+    refresh_contents(writer, generated, base.metadata.get("/TurkishContents") != "4-8")
     writer.add_metadata(
         {
             "/Title": "Web Programlama: Platformdan Üretime - Gözden Geçirilmiş Temeller Baskısı",
             "/Author": book.AUTHOR,
             "/Subject": "Üniversite web programlama ders kitabı - Türkçe baskı",
             "/Creator": "Reproducible ReportLab Turkish assembly pipeline",
-            "/TurkishContents": "4-7",
+            "/TurkishContents": "4-8",
         }
     )
     with ASSEMBLED.open("wb") as stream:

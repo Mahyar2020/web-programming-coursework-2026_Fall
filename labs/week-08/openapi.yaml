@@ -1,0 +1,105 @@
+openapi: 3.1.2
+info:
+  title: Campus Hub teaching API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8091
+paths:
+  /health:
+    get:
+      operationId: readHealth
+      responses:
+        '200':
+          description: The listener can answer a request.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [service, status]
+                properties:
+                  service: { const: campus-hub }
+                  status: { const: ok }
+  /api/events:
+    get:
+      operationId: listEvents
+      responses:
+        '200':
+          description: Current events in this process.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Event' }
+    post:
+      operationId: createEvent
+      description: Trims title and room before validation and ignores extra members.
+      requestBody:
+        required: true
+        description: A JSON object in a request body of at most 2048 bytes.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, room]
+              properties:
+                title: { type: string, description: 'After trimming, 1 to 80 Unicode code points.' }
+                room: { type: string, description: 'After trimming, 1 to 40 Unicode code points.' }
+      responses:
+        '201':
+          description: Event created.
+          headers:
+            Location:
+              required: true
+              schema: { type: string }
+              example: /api/events/2
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Event' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /api/events/{id}:
+    get:
+      operationId: readEvent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[1-9][0-9]*$' }
+      responses:
+        '200':
+          description: Matching event.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Event' }
+        '404': { $ref: '#/components/responses/Problem' }
+components:
+  schemas:
+    Event:
+      type: object
+      required: [id, title, room]
+      additionalProperties: false
+      properties:
+        id: { type: integer, minimum: 1 }
+        title: { type: string, minLength: 1, maxLength: 80 }
+        room: { type: string, minLength: 1, maxLength: 40 }
+    Problem:
+      type: object
+      required: [type, title, status, code, requestId]
+      properties:
+        type: { const: 'about:blank' }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        code: { type: string }
+        requestId: { type: string, format: uuid }
+        errors:
+          type: object
+          additionalProperties: { type: string }
+  responses:
+    Problem:
+      description: The request could not be completed. Inspect the status and code.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

@@ -32,7 +32,7 @@ reinstalling software.
 
 ## Part III - Programming on the Server and with Data
 
-8. [ ] From an HTTP Listener to an Express API
+8. [x] [From an HTTP Listener to an Express API](part-3-server-and-data/08-http-listener-and-express-api.md)
 9. [ ] Relational Data and PostgreSQL
 10. [ ] Application Architecture and Reliable Data Changes
 11. [ ] Identity, Sessions, Authorization, and Web Security

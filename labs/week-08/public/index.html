@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus Hub | HTTP Lab</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/client.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="identity"><span aria-hidden="true">CH</span> Campus Hub</div>
+        <a id="language" href="/?lang=tr" lang="tr">Türkçe</a>
+      </header>
+      <h1 id="heading">From request to response</h1>
+      <p id="intro">Send a request to the Express server and read the status, headers, and body it returns.</p>
+      <fieldset>
+        <legend id="actions">Send a request</legend>
+        <button type="button" data-action="list">List events</button>
+        <button type="button" data-action="create">Create an event</button>
+        <button type="button" data-action="invalid">Submit an empty title</button>
+      </fieldset>
+      <section aria-labelledby="result">
+        <h2 id="result">Server response</h2>
+        <p id="status" role="status"></p>
+        <dl>
+          <dt id="request-label">Request</dt><dd><code id="request"></code></dd>
+          <dt>Content-Type</dt><dd><code id="content-type"></code></dd>
+          <dt>Location</dt><dd><code id="location"></code></dd>
+        </dl>
+        <pre><code id="body"></code></pre>
+      </section>
+    </main>
+  </body>
+</html>

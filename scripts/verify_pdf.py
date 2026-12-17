@@ -280,6 +280,13 @@ def main() -> None:
         "npm run test:response-workshop",
         "Figure C.3.",
         "Runtime data must earn its type",
+        "Session 8 - From an HTTP Listener to an Express API",
+        "Figure 8.1. An event is stored",
+        "Figure 8.2. The browser receives 200",
+        "Figure 8.3. The server returns 201",
+        "Figure 8.4. The submitted JSON is readable",
+        "Table 8.1 - HTTP outcomes in the Campus Hub server",
+        "Worked laboratory answer - room filter",
         "Answer 50",
     ]
     for text in required_text:

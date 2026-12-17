@@ -54,7 +54,7 @@ code cannot drift from repository code.
 Run `npm run pdf:tr` followed by `npm run pdf:tr:verify`. The current builder
 uses pages 1-165 of the existing Turkish PDF as the legacy base for the front
 matter and Chapters 0-3. It refreshes the contents from Chapter 4 onward and
-rebuilds Chapters 4-7 and the appendices from editable sources. Edit the Turkish
+rebuilds Chapters 4-8 and the appendices from editable sources. Edit the Turkish
 Chapter 4 file under `translations/tr/` alongside its English source. English
 edits to Chapters 0-3 do not flow through to the legacy Turkish pages. The
 Chapters 0-4 clinic material lives in the editable Turkish Appendix C.

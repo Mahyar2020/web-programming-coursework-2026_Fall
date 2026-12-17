@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "npm run test:links && npm run test:week01 && npm run test:week04 && npm run test:week05 && npm run test:week06 && npm run test:week07 && npm run test:foundations",
+    "test": "npm run test:links && npm run test:week01 && npm run test:week04 && npm run test:week05 && npm run test:week06 && npm run test:week07 && npm run test:week08 && npm run test:foundations",
     "test:links": "node scripts/check-local-links.mjs",
     "test:week01": "node scripts/check-week01.mjs && npm run test:http-journey",
     "test:http-journey": "node scripts/check-http-journey.mjs",
@@ -16,6 +16,7 @@
     "test:week06": "node scripts/check-week06.mjs && npm run test:response-workshop",
     "test:response-workshop": "node --test labs/week-06-response/*.test.mjs",
     "test:week07": "node scripts/check-week07.mjs",
+    "test:week08": "node --test labs/week-08/api.test.mjs",
     "test:foundations": "node scripts/check-foundations.mjs && npm run test:form-receipt && npm run test:layout-context && npm run test:orientation && npm run test:clinic",
     "test:form-receipt": "node scripts/check-form-receipt.mjs",
     "test:layout-context": "node scripts/check-layout-context.mjs",
@@ -55,6 +56,8 @@
     "serve:week07": "vite labs/week-07 --host 127.0.0.1 --port 8000",
     "serve:week07:starter": "vite labs/starters/week-07 --host 127.0.0.1 --port 8000",
     "serve:week07:solution": "vite labs/solutions/week-07 --host 127.0.0.1 --port 8000",
+    "serve:week08:native": "node labs/week-08/serve-native.mjs",
+    "serve:week08": "node labs/week-08/serve.mjs",
     "typecheck:week07": "tsc -p labs/solutions/week-07/tsconfig.json",
     "lint:week07": "eslint labs/solutions/week-07 --max-warnings 0",
     "format:week07": "prettier --write labs/solutions/week-07",
@@ -74,5 +77,8 @@
   },
   "engines": {
     "node": ">=26 <27"
+  },
+  "dependencies": {
+    "express": "5.3.0"
   }
 }

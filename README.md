@@ -8,9 +8,9 @@ course directory.
 
 ## Current status
 
-The curriculum is approved and the book is in active production. Part I and
-Chapters 4-6 are complete and verified. The remaining chapters in Parts II-IV
-complete the core semester, while Part V forms the advanced reference. See the
+The curriculum is approved and the book is in active production. The current
+edition includes the orientation and Sessions 1-8. The remaining chapters in
+Parts III-IV complete the core semester, while Part V forms the advanced reference. See the
 [research-based curriculum proposal](CURRICULUM_PROPOSAL.md),
 [2026 comparative research review](docs/CURRICULUM_RESEARCH_2026.md), and
 [complete book architecture](docs/BOOK_ARCHITECTURE.md) for the teaching path,
@@ -25,7 +25,9 @@ dependencies, assessment model, and chapter release standard.
 - [Session 4 - JavaScript from First Principles](book/part-2-browser-programming/04-javascript-from-first-principles.md)
 - [Session 5 - The DOM, Events, and Forms](book/part-2-browser-programming/05-dom-events-and-forms.md)
 - [Session 6 - Asynchronous JavaScript and Web APIs](book/part-2-browser-programming/06-asynchronous-javascript-and-web-apis.md)
-- [Week 6 laboratory guide](labs/week-06/README.md)
+- [Session 7 - Modules, Tooling, and TypeScript](book/part-2-browser-programming/07-modules-tooling-and-typescript.md)
+- [Session 8 - From an HTTP Listener to an Express API](book/part-3-server-and-data/08-http-listener-and-express-api.md)
+- [Week 8 laboratory guide](labs/week-08/README.md)
 - [Laboratory index](labs/README.md)
 
 ## Canonical GitHub repository

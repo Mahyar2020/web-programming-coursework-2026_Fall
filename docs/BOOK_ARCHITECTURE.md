@@ -52,6 +52,9 @@ structure while keeping the core course teachable in fifteen weeks.
 8. **From an HTTP Listener to an Express API** — the Node runtime, environment
    and process, a minimal native server, routing, middleware, request parsing,
    validation, structured errors, logs, REST semantics, and OpenAPI contracts.
+   **Published 17 December 2026:** includes a loopback-only native listener,
+   an Express 5 event API, a bilingual browser laboratory, an OpenAPI contract,
+   seven worked exercises, and four explained quiz questions.
 9. **Relational Data and PostgreSQL** — entities and relationships, keys,
    constraints, normalization, SQL create/read/update/delete operations, joins,
    parameterized queries, migrations, indexes, and query inspection.

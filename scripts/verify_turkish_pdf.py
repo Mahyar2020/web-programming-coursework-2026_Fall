@@ -1,4 +1,4 @@
-"""Verify the source-driven Turkish Chapters 4–7 publication assembly."""
+"""Verify the source-driven Turkish Chapters 4–8 publication assembly."""
 
 from __future__ import annotations
 
@@ -192,6 +192,13 @@ def verify() -> None:
         "Şekil 7.27. 8088'de belge",
         "Şekil 7.28. 8089'da modül",
         "Şekil 7.29. Taban yolunu",
+        "Oturum 8 - HTTP dinleyicisinden Express API'sine",
+        "Şekil 8.1. Etkinlik",
+        "Şekil 8.2. Tarayıcı",
+        "Şekil 8.3. Sunucu",
+        "Şekil 8.4. Gönderilen",
+        "Tablo 8.1 - Campus Hub",
+        "Gerekçeli laboratuvar yanıtı - derslik süzgeci",
         "Ek C - Campus Hub temeller laboratuvarı",
         "Şekil C.3",
         "Ek D - Oturum 0 için güncel çalışma ortamı rehberi",
@@ -238,6 +245,7 @@ def verify() -> None:
         "Başlık uzunluğu atölyesi -",
         "Metin değiştirme atölyesi -",
         "Modül sırası atölyesi -",
+        "5. Yönlendirmeli laboratuvar - kanıt zincirini kurun",
     ):
         workshop = next((item for item in outline if item.title.startswith(title)), None)
         if workshop is None or reader.pages[reader.get_destination_page_number(workshop)].indirect_reference.idnum not in targets:
@@ -246,7 +254,7 @@ def verify() -> None:
     if not any(ann.get("/Dest") and ann["/Dest"][0] == reader.pages[13].indirect_reference
                for ann in opening_links):
         raise AssertionError("Earlier Turkish contents do not link to the refreshed contents")
-    for number in range(4, 8):
+    for number in range(4, 9):
         matches = [item for item in outline if item.title.startswith(f"Oturum {number} -")]
         if len(matches) != 1:
             raise AssertionError(f"Expected one Turkish Chapter {number} bookmark, found {len(matches)}")

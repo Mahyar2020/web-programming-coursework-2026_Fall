@@ -373,7 +373,8 @@ server-side data handling. Its framework setting is not a prerequisite here.
 | 2-4 | Browser-visible evidence and beginner progression | The HTML, CSS and JavaScript chapter sources are present. A snippet-by-snippet output and translated-figure audit remains open. |
 | 5-6 | Browser-side logic and asynchronous data | Editable chapters and tested reference labs are present. An executable-example parity walk remains open. |
 | 7 | Development versus production | The build omitted a fetched fixture. A module-relative asset URL, static delivery check and genuine rendered capture now cover that failure. |
-| 8-27 | Server, data, applications and production | Outlined, not yet published. Do not treat the architecture document as manuscript coverage. |
+| 8 | Node.js and Express | Published with a native listener, an event API, browser traces, integration tests, and an OpenAPI contract. |
+| 9-27 | Data, applications and production | Outlined for future manuscript development. |
 
 Technical references for this change, reviewed 9 December 2026, are the
 [npm clean-install documentation](https://docs.npmjs.com/cli/v11/commands/npm-ci/)
