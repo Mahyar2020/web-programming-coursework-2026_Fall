@@ -8,6 +8,7 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
+    "types": ["node"],
     "noEmit": true,
     "skipLibCheck": true
   },

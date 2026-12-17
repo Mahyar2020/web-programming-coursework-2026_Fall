@@ -13,11 +13,23 @@ export function seatsRemaining(event) {
 }
 
 export function deriveVisibleEvents(allEvents, state) {
-  // TODO: combine the query, category, and availability predicates.
-  return allEvents;
+  // TODO: filter events by the search query, category, and availability.
+  const query = state.query.trim().toLowerCase();
+  return allEvents.filter((event) => {
+    const matchesQuery = event.title.toLowerCase().includes(query);
+    const matchesCategory = state.category === "all" || event.category === state.category;
+    const matchesAvailability = !state.availableOnly || seatsRemaining(event) > 0;
+    return matchesQuery && matchesCategory && matchesAvailability;
+  });
 }
 
 export function toggleSaved(savedIds, eventId) {
   // TODO: return a new Set with eventId toggled; do not mutate savedIds.
-  return new Set(savedIds);
+  const nextSavedIds = new Set(savedIds);
+  if (nextSavedIds.has(eventId)) {
+    nextSavedIds.delete(eventId);
+  } else {
+    nextSavedIds.add(eventId);
+  }
+  return nextSavedIds;
 }

@@ -13,6 +13,9 @@ increment(); increment();
 requireText("live-binding").textContent = `Imported count after two increments: ${count}`;
 
 // TODO 10: Explain the difference between satisfies and a type assertion.
+// satisfies checks compatibility without replacing the expression's inferred type.
+// Here "as const" preserves the literal values. "as Category" asserts a type
+// instead. Neither performs runtime validation.
 const configuration = { defaultCategory: "academic", pageSize: 3 } as const satisfies {
   defaultCategory: Category;
   pageSize: number;
@@ -26,6 +29,7 @@ requireText("generic-map").textContent = `evt-101 → ${eventsById.get("evt-101"
 
 function describeState(state: LoadState): string {
   // TODO 11: Keep this switch exhaustive when a new state is added.
+  // If a new kind is not handled above default, it cannot be passed as never.
   switch (state.kind) {
     case "loading": return "Loading";
     case "ready": return `Ready: ${state.events.length} validated event.`;
@@ -38,11 +42,14 @@ requireText("load-state").textContent = describeState({ kind: "ready", events })
 requireText("valid-boundary").textContent = `Accepted ${events.length} valid record.`;
 
 // TODO 12: Extend the validator with a cross-field registered/capacity rule.
-try {
-  parseEvents([{ id: "evt-broken", capacity: "many" }]);
-} catch (error: unknown) {
-  requireText("invalid-boundary").textContent = error instanceof Error ? `Rejected: ${error.message}` : "Rejected";
-}
-
 const firstEvent: EventRecord | undefined = events[0];
 if (!firstEvent) throw new Error("The evidence fixture unexpectedly became empty.");
+// Every field remains valid by itself. Together these two counts violate the rule.
+const overbookedFixture: unknown = [{ ...firstEvent, registered: firstEvent.capacity + 1 }];
+try {
+  parseEvents(overbookedFixture);
+  requireText("invalid-boundary").textContent = "Unexpectedly accepted an overbooked event.";
+} catch (error: unknown) {
+  requireText("invalid-boundary").textContent =
+    error instanceof Error ? `Rejected: ${error.message}` : "Rejected";
+}

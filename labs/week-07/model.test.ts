@@ -25,11 +25,19 @@ test("generic indexBy preserves the key and value types", () => {
 
 test("accepts valid unknown data and rejects invalid data", () => {
   assert.deepEqual(parseEvents([event]), [event]);
+  assert.throws(() => parseEvents(event), TypeError);
+  assert.throws(() => parseEvents([event, undefined]), TypeError);
+  assert.throws(() => parseEvents(new Array<unknown>(1)), TypeError);
   assert.throws(() => parseEvents([{ ...event, capacity: "thirty" }]), TypeError);
+  assert.throws(() => parseEvents([{ ...event, date: "not a date" }]), TypeError);
+  assert.throws(() => parseEvents([{ ...event, category: "sports" }]), TypeError);
   // TODO 12 evidence: reject negative registration and overbooking.
   assert.throws(() => parseEvents([{ ...event, registered: -1 }]), TypeError);
   assert.throws(
     () => parseEvents([{ ...event, capacity: 10, registered: 11 }]),
     TypeError,
   );
+  assert.deepEqual(parseEvents([{ ...event, registered: event.capacity }]), [
+    { ...event, registered: event.capacity },
+  ]);
 });
